@@ -1,0 +1,73 @@
+# Established mechanism register
+
+- M01 — Universal Healthcare Interface — Founder approved (bounded)
+- M02 — Environment Discovery and Contextualization — Under engineering
+- M03 — Semantic Representation and Translation — Proposed
+- M04 — Identity, Continuity and Relationship Resolution — Proposed
+- M05 — Actual-State Reconstruction — Proposed
+- M06 — Necessity Discovery and Construction — Proposed
+- M07 — FAITH Digital Twin Construction — Proposed
+- M08 — Temporal Synchronization and State Evolution — Proposed
+- M09 — Gap Discovery and Characterization — Proposed
+- M10 — Causal and Dependency Intelligence — Proposed
+- M11 — Missing-Knowledge Discovery — Proposed
+- M12 — Prospective Evaluation — Proposed
+- M13 — Counterfactual Simulation — Proposed
+- M14 — Consequence Propagation — Proposed
+- M15 — Minimum Evidentiary Closure — Proposed
+- M16 — Minimum State Closure — Proposed
+- M17 — Universal Workflow Discovery and Construction — Proposed
+- M18 — Contextual Workflow Selection and Binding — Proposed
+- M19 — Workflow Orchestration and Execution — Proposed
+- M20 — Workflow Simplification and Burden Optimization — Proposed
+- M21 — Financial State Reconstruction — Proposed
+- M22 — Prospective Reimbursement — Proposed
+- M23 — Financial Reconciliation and Integrity — Proposed
+- M24 — Cost and Resource Economics — Proposed
+- M25 — Financial Forecasting and Optimization — Proposed
+- M26 — Dynamic Metric Discovery and Construction — Proposed
+- M27 — Metric Synthesis and Aggregation — Proposed
+- M28 — Dynamic Scoring and Normalization — Proposed
+- M29 — Performance Attribution and Benchmarking — Proposed
+- M30 — Predictive Metric and Score Synthesis — Proposed
+- M31 — Intelligence Prioritization — Proposed
+- M32 — Dynamic Product Contextualization — Proposed
+- M33 — Interactive Intelligence Visualization — Proposed
+- M34 — Human–Intelligence Collaboration — Proposed
+- M35 — Evidence Integrity and Provenance — Proposed
+- M36 — Authority and Constraint Enforcement — Proposed
+- M37 — Verified State Commitment — Proposed
+- M38 — Outcome Verification and Gap Reassessment — Proposed
+- M39 — Continuous System Regulation — Proposed
+- M40 — Outcome-Driven Learning and Adaptation — Proposed
+- M41 — Cross-Domain Mechanism Transfer — Proposed
+- M42 — Computational Execution and Resource Orchestration — Proposed
+- M43 — Enterprise Configuration and Capability Provisioning — Proposed
+- M44 — Security, Privacy and Organizational Isolation — Proposed
+- M45 — Commercial Usage and Service Economics — Proposed
+- M46 — Continuous Qualification and Release Governance — Proposed
+- M47 — Latent and Emerging Gap Discovery — Proposed
+- M48 — Opportunity Gap Intelligence — Proposed
+- M49 — Gap Relationship and Systemic Deficiency Discovery — Proposed
+- M50 — Gap Significance and Ownership Resolution — Proposed
+- M51 — Gap Closure Pathway Construction — Proposed
+- M52 — Gap Prevention and Recurrence Intelligence — Proposed
+- M53 — Executive Strategic Performance Intelligence — Proposed
+- M54 — Organizational Capacity and Sustainability Intelligence — Proposed
+- M55 — Executive Decision and Scenario Intelligence — Proposed
+- M56 — Individualized Clinician Workflow Synthesis — Proposed
+- M57 — Clinical Evidence and Documentation Assistance — Proposed
+- M58 — Clinical Responsibility and Workflow Protection — Proposed
+- M59 — Patient Healthcare Journey Intelligence — Proposed
+- M60 — Patient Understanding and Communication — Proposed
+- M61 — Patient Participation and Preference Intelligence — Proposed
+- M62 — Patient Financial Intelligence — Proposed
+- M63 — Reciprocal Stakeholder Intelligence — Proposed
+- M64 — Multiscale Healthcare Intelligence — Proposed
+- M65 — Relational Healthcare State Intelligence — Proposed
+- M66 — Physical-to-Evidentiary Reconciliation — Proposed
+- M67 — Prospective Documentation Construction — Proposed
+- M68 — Documentation-to-Reality Reverse Reasoning — Proposed
+- M69 — Documentation-to-Financial Relationship Intelligence — Proposed
+- M70 — Multidimensional Gap Closure Coordination — Proposed
+- M71 — Universal State Construction and Relationship Intelligence — Proposed

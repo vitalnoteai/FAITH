@@ -1,0 +1,2 @@
+# Product output development
+Inventory every intended metric, gauge, score, visualization, recommendation and interactive output. For each establish stakeholder, purpose, definition, units, mathematical construction, evidence, context, refresh trigger, uncertainty, display behavior, actionable meaning, mechanism dependencies and qualification. Full inventory not yet approved. Dynamic gauges and scores must not distort clinical truth.
