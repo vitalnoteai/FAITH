@@ -1,0 +1,3 @@
+# Research migration
+
+The local transfer archive FAITH_repository_transfer.zip contains 587 files before its SHA-256 manifest: four complete historical specification snapshots and original ZIPs, 37 Python research scripts, 35 JSON result files, the M02 runtime ZIP and transfer instructions. Merge its directories into this checkout without replacing root AGENTS.md or mechanism status documents. The archive is not yet committed to GitHub; obtain it from the founder's ChatGPT conversation. Historical specifications are snapshots, not automatically authoritative. Original scripts retain /mnt/data output paths. No experiments were rerun during migration.
