@@ -1,6 +1,6 @@
 # FAITH app
 
-Steps 1 to 3 of 12: the base, the rule library and intake. Made-up patients only.
+Steps 1 to 4 of 12: the base, the rule library, intake and ADAPT. Made-up patients only.
 
 ## What works
 
@@ -35,6 +35,21 @@ Steps 1 to 3 of 12: the base, the rule library and intake. Made-up patients only
 - The page where someone says yes or no shows no plan, no price and no partner results (HH-700).
 - The registration, the invitation preview and the first visit's form are built. The first visit opens with what only the home can answer.
 
+### ADAPT (step 4)
+
+- Clinicians and aides open `/field` on a phone or tablet. It holds their day, the visit, the note, the chart, the inbox and a screen directory. All 35 screens of design 1.1 are built, plus eight the work needed: the ten function scores, signing, the signed note, one section, an aide's tasks and report, a missed visit, and where to put each part in the chart.
+- It works with no signal. Each entry is locked with the clinician's own code and kept on the device until the office says it has it. Turning the device off mid-sentence loses nothing, and sending something twice lands once.
+- Say or type the visit the way you'd tell the next clinician. FAITH sorts it into the chart's sections in your words. Every line points to the entry it came from. A number you take back out loud is dropped and shown. Two numbers with no correction become a question.
+- Each empty section gets one plain question. A question never leads, never names a score or a code, and never mentions money. Nothing is written in a section nobody spoke about.
+- A clinician scores the ten function items before FAITH shows what anyone else wrote (HH-633).
+- Signing waits until every section has been opened. A signature belongs to one version of the words. A correction goes beside the first note, with a reason, and only its author can make it.
+- The same visit charted on two devices keeps both, and only its clinician picks.
+- Each kind of visit opens with its own parts, for nurses, therapists, social workers and aides.
+- The office sees the brief, the visit workspace, the four voices of a visit and what doesn't match in the notes (ADP1 to ADP4, EV01 to EV05). A question goes to one person, and the asker keeps it until it's taken.
+- No sound is taken unless the clinician taps the microphone, and it shows while it's on. Turning speech into words is left to the device.
+- FAITH never asks for a password to the chart. A clinician copies each section over, or an approved connection carries it. Both are stand-ins here.
+- AI drafting is off. `faith/adapt/draft.py` is the one place it plugs in, and a checker blocks any word or number that no entry holds.
+
 ## Start it
 
 It needs Python 3.13, PostgreSQL 16 and pdftotext (the poppler-utils package on Linux, poppler on a Mac).
@@ -47,7 +62,7 @@ python3 -m faith.cli create marlow "Marlow Home Health (made up)" ../data/made-u
 FAITH_AGENCY=marlow FAITH_HTTP=1 python3 -m faith.serve
 ```
 
-Open http://127.0.0.1:8080. The sign-ins are in ~/.faith/marlow.json on your computer and never in this repository. FAITH_HTTP=1 is only for your own computer. Leave it off anywhere else, so sign-in needs a secure connection.
+Open http://127.0.0.1:8080. The sign-ins are in ~/.faith/marlow.json on your computer and never in this repository. FAITH_HTTP=1 is only for your own computer. Leave it off anywhere else, so sign-in needs a secure connection. The phone app also needs one on anything but this computer, because a browser won't lock or store charts without it.
 
 ## Tests
 
@@ -58,7 +73,7 @@ python3 tests/run.py test_step2_windows.py one file
 
 It makes its own copies of the made-up agency and removes them when it ends. The test that keeps two agencies apart also needs one called test_b, built from a copy of data/made-up-agency/build with a different seed in agency.py.
 
-325 of 325 passed on December 26, 2026, in about seven minutes.
+@@TESTS@@
 
 | Step | Done when | Result |
 |---|---|---|
@@ -71,6 +86,13 @@ It makes its own copies of the made-up agency and removes them when it ends. The
 | 3 | Ruth's three items open and close on their days | Passed. The order, the medicines and the face-to-face visit open May 4 and close May 5 |
 | 3 | The packet mistakes are scored against the key | 198 of 198 caught on the first run, 0 missed |
 
+| 4 | No sentence without an entry | Passed for all 21,676 visits, on the device and in the office |
+| 4 | No number changed | Passed. 100 of 100 invented facts were blocked when a stand-in for an AI slipped them in |
+| 4 | Every planted gap asked about | Passed. Every section left out the first time gets a question, for every visit |
+| 4 | A day with no signal loses nothing | Passed. A whole branch's day offline, two dead batteries each, every word in the office once and in order |
+| 4 | All 35 screens match the boards at three sizes (HH-721) | Built and compared side by side. **A person who didn't build it still has to sign that they match** |
+| 4 | Charting takes 22 minutes and not 40 | **Not tested.** That's Cody's estimate. FAITH now times every visit, so it can be |
+
 `tests/test_every_button.py` signs in as each kind of job, opens every page they can reach and presses everything on it.
 
 ## Scored against the answer key
@@ -81,7 +103,15 @@ It makes its own copies of the made-up agency and removes them when it ends. The
 - Referral packets (step 3): the first run caught all 198 planted mistakes of six kinds and missed none. All 146 cases that only look wrong stayed quiet. The 27 false ones are the same first visits as above. The words were written by looking at the made-up packets, which repeat the same sentences, so a real hospital's wording will do worse than this. Wording it doesn't know comes back as can't tell.
 - Skilled needs: the first run missed 8 of 286 needs for watching a patient. One word rule was added and the third run missed none of any kind. It also finds 268 the key doesn't list, mostly with both an order and a note behind them. For 820 of 1,000 patients the whole list matches the key.
 
+- ADAPT: @@ADAPT@@
+
 ## Known limits
+
+- The words ADAPT sorts by were written by reading the made-up notes, which repeat themselves. Real nurses will say things it doesn't know. Those lines wait under Not sorted yet, and it asks. No clinician has approved the word lists.
+- Where the working app differs from the boards on purpose: buttons that said Save on a demo say Send when something is sent, no answer is picked ahead of time on a refusal, times carry no zone because the made-up agency has none on file, and each note shows its parts.
+- Dictation was tested with a stand-in for the device's own speech. Nobody has tried it on a real phone.
+- Charts leave a device after three days without the office, and it locks after 15 minutes. Both numbers are mine and nobody has approved them.
+- A signature in FAITH doesn't replace the one in the chart until counsel, the chart company and the agency agree (HH-636).
 
 - A faxed packet that's only a picture of a page can't be read yet. It goes to Intake as unread. No fax number is connected.
 - The readers of the 50 questions (HH-699) were AI readers and not people. The last four found no question whose wording shows the answer FAITH wants. Three people still have to read them.

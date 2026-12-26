@@ -1,5 +1,12 @@
 # Version history
 
+## Step 4 of 12, ADAPT · 2026-12-26
+
+- The clinician's phone and tablet app is built: all 35 screens of edition 1.1, at three sizes, working with no signal (HH-625 to HH-650, HH-721, HH-435). The visit form, the note's four voices and the desktop chart pages ADP1 to ADP4 and EV01 to EV05 are built from edition 1.3.
+- ADAPT sorts what a clinician says into the chart's sections in their own words, asks about what's missing, and never adds a word or changes a number. It runs on plain code, on the device and in the office, and both give the same answer on all 21,676 visits.
+- AI drafting has a switch and it's off. It needs a key and would cost money.
+- registers/DATA-CONTRACTS.csv gained four fields, for note versions and the function comparison.
+
 ## Step 3 of 12, intake · 2026-12-26
 
 - A referral packet dropped in as a PDF is read, checked ten ways and turned into a patient. Four voices, the 48-hour clock, the yes or no, one question to the office, the registration and the first visit's form are built (HH-651 to HH-654, HH-695 to HH-701, HH-727).
