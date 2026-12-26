@@ -1,0 +1,204 @@
+kind,words,starts_on,source,note
+payment,payment/payments/pay/pays/paid/paying/payer/payers/payor/payors/payable/payout/payouts,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,"Never in a question, the quoted words included"
+payment,unpaid/underpaid/overpaid/prepaid/nonpayment/prepayment/repay*/overpayment*,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,"Never in a question, the quoted words included"
+payment,reimburs*,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,"Never in a question, the quoted words included"
+payment,bill/bills/billed/billing/billable/biller,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,"Never in a question, the quoted words included"
+payment,claim/claims,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,"Never in a question, the quoted words included"
+payment,coverage,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,"Never in a question, the quoted words included"
+payment,covered by,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,"Never in a question, the quoted words included"
+payment,covered under,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,"Never in a question, the quoted words included"
+payment,covered benefit/benefits/service/services/care/visit/visits,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,"Never in a question, the quoted words included"
+payment,noncovered/non-covered,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,"Never in a question, the quoted words included"
+payment,medicare*,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,"Never in a question, the quoted words included"
+payment,medicaid*,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,"Never in a question, the quoted words included"
+payment,insurance,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,"Never in a question, the quoted words included"
+payment,insurer*,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,"Never in a question, the quoted words included"
+payment,health/advantage plan/plans,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,"Never in a question, the quoted words included"
+payment,denial/denials,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,"Never in a question, the quoted words included"
+payment,audit/audits/auditor/auditors,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,"Never in a question, the quoted words included"
+payment,dollar/dollars,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,"Never in a question, the quoted words included"
+payment,$#,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,"Never in a question, the quoted words included"
+payment,fee/fees,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,"Never in a question, the quoted words included"
+payment,revenue,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,"Never in a question, the quoted words included"
+payment,deductible*,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,"Never in a question, the quoted words included"
+payment,copay*/co-pay*,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,"Never in a question, the quoted words included"
+payment,qualify/qualifies,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,"Never in a question, the quoted words included"
+payment,eligib*,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,"Never in a question, the quoted words included"
+payment,authorization/authorizations,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,"Never in a question, the quoted words included"
+payment,prior auth*,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,"Never in a question, the quoted words included"
+payment,quality score/scores/measure/measures,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,"Never in a question, the quoted words included"
+payment,star rating/ratings,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,"Never in a question, the quoted words included"
+payment,case mix,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,"Never in a question, the quoted words included"
+payment,pdgm/hipps/lupa/hhrg,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,"Never in a question, the quoted words included"
+payment,money/moneys/monies/cash,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,"Never in a question, the quoted words included"
+payment,cost/costs/costly/costing,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,"Never in a question, the quoted words included"
+payment,cms/hcfa,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,"Never in a question, the quoted words included"
+payment,hmo/ppo,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,"Never in a question, the quoted words included"
+payment,coinsurance/co-insurance,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,"Never in a question, the quoted words included"
+payment,financ*,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,"Never in a question, the quoted words included"
+payment,recoup*/clawback*,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,"Never in a question, the quoted words included"
+payment,invoice*,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,"Never in a question, the quoted words included"
+payment outside a quote,cover/covers/covered/covering,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,"A page may say a wound is covered or care is approved, so this is looked for in the question's own words only"
+payment outside a quote,approval/approvals,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,"A page may say a wound is covered or care is approved, so this is looked for in the question's own words only"
+payment outside a quote,the/her/his/their/this plan wants/needs/will/won't/says/asks/requires/covers/denied,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,"A page may say a wound is covered or care is approved, so this is looked for in the question's own words only"
+payment outside a quote,fund/funds/funded/funding,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,"A page may say a wound is covered or care is approved, so this is looked for in the question's own words only"
+payment outside a quote,price/prices/charge/charges/charged,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,"A page may say a wound is covered or care is approved, so this is looked for in the question's own words only"
+payment outside a quote,penalty/penalties/penalized,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,"A page may say a wound is covered or care is approved, so this is looked for in the question's own words only"
+payment outside a quote,in/out of network/in-network/out-of-network,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,"A page may say a wound is covered or care is approved, so this is looked for in the question's own words only"
+payment outside a quote,afford*,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,"A page may say a wound is covered or care is approved, so this is looked for in the question's own words only"
+payment outside a quote,loss/losses/lose/profit*/income,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,"A page may say a wound is covered or care is approved, so this is looked for in the question's own words only"
+payment outside a quote,payment/value based/value-based,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,"A page may say a wound is covered or care is approved, so this is looked for in the question's own words only"
+payment outside a quote,outlier/outliers,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,"A page may say a wound is covered or care is approved, so this is looked for in the question's own words only"
+payment outside a quote,budget*,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,"A page may say a wound is covered or care is approved, so this is looked for in the question's own words only"
+payment outside a quote,compensat*/uncompensated,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,"A page may say a wound is covered or care is approved, so this is looked for in the question's own words only"
+payment outside a quote,visit limit/limits,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,"A page may say a wound is covered or care is approved, so this is looked for in the question's own words only"
+leading,we/i think/believe/feel/recommend/suggest/expect/hope/prefer/assume,2026-12-26,The practice brief on questions to a provider (S186),Tells the office which answer is wanted. Looked for outside the quoted words
+leading,should be/have/say/read/include/order,2026-12-26,The practice brief on questions to a provider (S186),Tells the office which answer is wanted. Looked for outside the quoted words
+leading,must,2026-12-26,The practice brief on questions to a provider (S186),Tells the office which answer is wanted. Looked for outside the quoted words
+leading,you forgot/missed/omitted,2026-12-26,The practice brief on questions to a provider (S186),Tells the office which answer is wanted. Looked for outside the quoted words
+leading,left out,2026-12-26,The practice brief on questions to a provider (S186),Tells the office which answer is wanted. Looked for outside the quoted words
+leading,forgot to,2026-12-26,The practice brief on questions to a provider (S186),Tells the office which answer is wanted. Looked for outside the quoted words
+leading,as you know,2026-12-26,The practice brief on questions to a provider (S186),Tells the office which answer is wanted. Looked for outside the quoted words
+leading,to support,2026-12-26,The practice brief on questions to a provider (S186),Tells the office which answer is wanted. Looked for outside the quoted words
+leading,should we/i/you,2026-12-26,The practice brief on questions to a provider (S186),
+leading,can/could/may we/i,2026-12-26,The practice brief on questions to a provider (S186),
+leading,we/i want/need/require,2026-12-26,The practice brief on questions to a provider (S186),
+leading,we'd/i'd like/prefer,2026-12-26,The practice brief on questions to a provider (S186),
+leading,we/i would like/prefer,2026-12-26,The practice brief on questions to a provider (S186),
+leading,make sure,2026-12-26,The practice brief on questions to a provider (S186),
+leading,the agency wants/needs/thinks,2026-12-26,The practice brief on questions to a provider (S186),
+leading,only/just need/needs you,2026-12-26,The practice brief on questions to a provider (S186),
+leading,should/ought/shall,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,
+leading,add/adds/added/adding/addend*,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,
+leading,chang*/correct*/revis*/updat*/amend*/fix/fixes/fixed,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,
+leading,includ*/remov*/omit*,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,
+leading,confirm*/verify/verified/agree*/approve*/justif*,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,
+leading,need/needs/needed/necessary/require*,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,
+leading,has/have/had/having to,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,
+leading,wrong/incorrect*/mistake*/mistaken/error*/inaccura*/invalid/improper*,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,
+leading,the/this/that/first/second/last/other/newer/older/one page/list/order/note/summary/one/visit/sheet/office/hospital is/was/looks/look/seems/seem/sounds/appears right/better/best/old/older/new/newer/current/accurate/valid/complete/enough/fine,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,
+leading,is/was the/this/that page/list/order/note/summary/one/visit right/better/best/old/current/accurate/valid/complete/enough,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,
+leading,is/are/was/were right/best/better,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,
+leading,out of date/outdated/stale/expired/too old/too late/too early,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,
+leading,incomplete/missing/unclear,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,
+leading,seem/seems/seemed/appears/looks/sounds,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,
+leading,pick/choose/tick/check/mark/select/circle the/this/that/number/option/box/only,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,
+leading,go/goes/going with the/this/that/number/option,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,
+leading,did/didn't/do/don't/would/wouldn't you mean/want/intend/agree/like/wish/think/forget,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,
+leading,did/didn't/do/don't/would/wouldn't you,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,
+leading,isn't/aren't/wasn't/weren't/doesn't/shouldn't it/that/this/they/she/he/the,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,
+leading,surely/clearly/obvious*/certainly/definitely/probably/likely/naturally/of course/apparently,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,
+leading,best/better/correct answer,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,
+leading,hope/hoping/hopeful/expect*/prefer*/recommend*/suggest*/ideally,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,
+leading,within ... days/weeks/months,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,
+leading,at least/no later/no more/no less,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,
+service,nurse/nurses/nursing/rn/lpn,2026-12-26,"Services a home health order can name, 42 CFR 409.42 to 409.47",Fine when one of the two quotes says it
+service,physical therap*,2026-12-26,"Services a home health order can name, 42 CFR 409.42 to 409.47",Fine when one of the two quotes says it
+service,pt/pta,2026-12-26,"Services a home health order can name, 42 CFR 409.42 to 409.47",Fine when one of the two quotes says it
+service,occupational therap*,2026-12-26,"Services a home health order can name, 42 CFR 409.42 to 409.47",Fine when one of the two quotes says it
+service,ot/ota,2026-12-26,"Services a home health order can name, 42 CFR 409.42 to 409.47",Fine when one of the two quotes says it
+service,speech,2026-12-26,"Services a home health order can name, 42 CFR 409.42 to 409.47",Fine when one of the two quotes says it
+service,slp,2026-12-26,"Services a home health order can name, 42 CFR 409.42 to 409.47",Fine when one of the two quotes says it
+service,aide/aides,2026-12-26,"Services a home health order can name, 42 CFR 409.42 to 409.47",Fine when one of the two quotes says it
+service,social work*/msw,2026-12-26,"Services a home health order can name, 42 CFR 409.42 to 409.47",Fine when one of the two quotes says it
+service,therapy/therapist/therapists,2026-12-26,"Services a home health order can name, 42 CFR 409.42 to 409.47",Fine when one of the two quotes says it
+service,infusion*,2026-12-26,"Services a home health order can name, 42 CFR 409.42 to 409.47",Fine when one of the two quotes says it
+service,iv/intravenous,2026-12-26,"Services a home health order can name, 42 CFR 409.42 to 409.47",Fine when one of the two quotes says it
+service,injection*,2026-12-26,"Services a home health order can name, 42 CFR 409.42 to 409.47",Fine when one of the two quotes says it
+service,wound care/vac,2026-12-26,"Services a home health order can name, 42 CFR 409.42 to 409.47",Fine when one of the two quotes says it
+service,dressing/dressings,2026-12-26,"Services a home health order can name, 42 CFR 409.42 to 409.47",Fine when one of the two quotes says it
+service,catheter*/foley,2026-12-26,"Services a home health order can name, 42 CFR 409.42 to 409.47",Fine when one of the two quotes says it
+service,oxygen,2026-12-26,"Services a home health order can name, 42 CFR 409.42 to 409.47",Fine when one of the two quotes says it
+service,tube feeding/feedings,2026-12-26,"Services a home health order can name, 42 CFR 409.42 to 409.47",Fine when one of the two quotes says it
+service,telehealth/remote monitoring,2026-12-26,"Services a home health order can name, 42 CFR 409.42 to 409.47",Fine when one of the two quotes says it
+service,hospice,2026-12-26,"Services a home health order can name, 42 CFR 409.42 to 409.47",Fine when one of the two quotes says it
+service,palliative,2026-12-26,"Services a home health order can name, 42 CFR 409.42 to 409.47",Fine when one of the two quotes says it
+service,dietitian/nutritionist,2026-12-26,"Services a home health order can name, 42 CFR 409.42 to 409.47",Fine when one of the two quotes says it
+service,lab/labs/blood draw/draws,2026-12-26,"Services a home health order can name, 42 CFR 409.42 to 409.47",Fine when one of the two quotes says it
+service,wheelchair/walker/commode,2026-12-26,"Services a home health order can name, 42 CFR 409.42 to 409.47",Fine when one of the two quotes says it
+service,once/twice a/per/each day/week/month,2026-12-26,"How often a home health order can say, 42 CFR 409.43",Fine when one of the two quotes says it
+service,one/two/three/four/five/six/seven/eight/nine/ten/# times/visits,2026-12-26,"How often a home health order can say, 42 CFR 409.43",Fine when one of the two quotes says it
+service,every other/second/two/three/four/# day/days/week/weeks,2026-12-26,"How often a home health order can say, 42 CFR 409.43",Fine when one of the two quotes says it
+service,daily/weekly/monthly/nightly,2026-12-26,"How often a home health order can say, 42 CFR 409.43",Fine when one of the two quotes says it
+diagnosis,heart failure/disease/attack,2026-12-26,Conditions common in home health. A clinician or coder adds to this list,Fine when one of the two quotes says it
+diagnosis,chf,2026-12-26,Conditions common in home health. A clinician or coder adds to this list,Fine when one of the two quotes says it
+diagnosis,copd,2026-12-26,Conditions common in home health. A clinician or coder adds to this list,Fine when one of the two quotes says it
+diagnosis,emphysema,2026-12-26,Conditions common in home health. A clinician or coder adds to this list,Fine when one of the two quotes says it
+diagnosis,lung disease,2026-12-26,Conditions common in home health. A clinician or coder adds to this list,Fine when one of the two quotes says it
+diagnosis,pneumonia,2026-12-26,Conditions common in home health. A clinician or coder adds to this list,Fine when one of the two quotes says it
+diagnosis,diabet*,2026-12-26,Conditions common in home health. A clinician or coder adds to this list,Fine when one of the two quotes says it
+diagnosis,hypertension,2026-12-26,Conditions common in home health. A clinician or coder adds to this list,Fine when one of the two quotes says it
+diagnosis,high blood pressure,2026-12-26,Conditions common in home health. A clinician or coder adds to this list,Fine when one of the two quotes says it
+diagnosis,stroke/cva,2026-12-26,Conditions common in home health. A clinician or coder adds to this list,Fine when one of the two quotes says it
+diagnosis,atrial fibrillation/afib,2026-12-26,Conditions common in home health. A clinician or coder adds to this list,Fine when one of the two quotes says it
+diagnosis,coronary,2026-12-26,Conditions common in home health. A clinician or coder adds to this list,Fine when one of the two quotes says it
+diagnosis,kidney disease/failure,2026-12-26,Conditions common in home health. A clinician or coder adds to this list,Fine when one of the two quotes says it
+diagnosis,dialysis,2026-12-26,Conditions common in home health. A clinician or coder adds to this list,Fine when one of the two quotes says it
+diagnosis,cancer,2026-12-26,Conditions common in home health. A clinician or coder adds to this list,Fine when one of the two quotes says it
+diagnosis,tumor*,2026-12-26,Conditions common in home health. A clinician or coder adds to this list,Fine when one of the two quotes says it
+diagnosis,fracture*/broken,2026-12-26,Conditions common in home health. A clinician or coder adds to this list,Fine when one of the two quotes says it
+diagnosis,hip/knee replacement/repair/surgery,2026-12-26,Conditions common in home health. A clinician or coder adds to this list,Fine when one of the two quotes says it
+diagnosis,arthritis,2026-12-26,Conditions common in home health. A clinician or coder adds to this list,Fine when one of the two quotes says it
+diagnosis,osteoporosis,2026-12-26,Conditions common in home health. A clinician or coder adds to this list,Fine when one of the two quotes says it
+diagnosis,ulcer*,2026-12-26,Conditions common in home health. A clinician or coder adds to this list,Fine when one of the two quotes says it
+diagnosis,pressure injury/injuries/sore/sores,2026-12-26,Conditions common in home health. A clinician or coder adds to this list,Fine when one of the two quotes says it
+diagnosis,wound/wounds,2026-12-26,Conditions common in home health. A clinician or coder adds to this list,Fine when one of the two quotes says it
+diagnosis,incision/incisions,2026-12-26,Conditions common in home health. A clinician or coder adds to this list,Fine when one of the two quotes says it
+diagnosis,drain/drains/drainage/draining,2026-12-26,Conditions common in home health. A clinician or coder adds to this list,Fine when one of the two quotes says it
+diagnosis,infection*/infected,2026-12-26,Conditions common in home health. A clinician or coder adds to this list,Fine when one of the two quotes says it
+diagnosis,sepsis,2026-12-26,Conditions common in home health. A clinician or coder adds to this list,Fine when one of the two quotes says it
+diagnosis,cellulitis,2026-12-26,Conditions common in home health. A clinician or coder adds to this list,Fine when one of the two quotes says it
+diagnosis,osteomyelitis,2026-12-26,Conditions common in home health. A clinician or coder adds to this list,Fine when one of the two quotes says it
+diagnosis,dementia,2026-12-26,Conditions common in home health. A clinician or coder adds to this list,Fine when one of the two quotes says it
+diagnosis,alzheimer*,2026-12-26,Conditions common in home health. A clinician or coder adds to this list,Fine when one of the two quotes says it
+diagnosis,parkinson*,2026-12-26,Conditions common in home health. A clinician or coder adds to this list,Fine when one of the two quotes says it
+diagnosis,multiple sclerosis,2026-12-26,Conditions common in home health. A clinician or coder adds to this list,Fine when one of the two quotes says it
+diagnosis,seizure*,2026-12-26,Conditions common in home health. A clinician or coder adds to this list,Fine when one of the two quotes says it
+diagnosis,neuropathy,2026-12-26,Conditions common in home health. A clinician or coder adds to this list,Fine when one of the two quotes says it
+diagnosis,depression/depressed,2026-12-26,Conditions common in home health. A clinician or coder adds to this list,Fine when one of the two quotes says it
+diagnosis,anxiety,2026-12-26,Conditions common in home health. A clinician or coder adds to this list,Fine when one of the two quotes says it
+diagnosis,anemia,2026-12-26,Conditions common in home health. A clinician or coder adds to this list,Fine when one of the two quotes says it
+diagnosis,blood clot/clots,2026-12-26,Conditions common in home health. A clinician or coder adds to this list,Fine when one of the two quotes says it
+diagnosis,dvt,2026-12-26,Conditions common in home health. A clinician or coder adds to this list,Fine when one of the two quotes says it
+diagnosis,embolism,2026-12-26,Conditions common in home health. A clinician or coder adds to this list,Fine when one of the two quotes says it
+diagnosis,edema/swelling/swollen,2026-12-26,Conditions common in home health. A clinician or coder adds to this list,Fine when one of the two quotes says it
+diagnosis,dehydrat*,2026-12-26,Conditions common in home health. A clinician or coder adds to this list,Fine when one of the two quotes says it
+diagnosis,malnutrition,2026-12-26,Conditions common in home health. A clinician or coder adds to this list,Fine when one of the two quotes says it
+diagnosis,obesity,2026-12-26,Conditions common in home health. A clinician or coder adds to this list,Fine when one of the two quotes says it
+diagnosis,incontinen*,2026-12-26,Conditions common in home health. A clinician or coder adds to this list,Fine when one of the two quotes says it
+diagnosis,urinary retention,2026-12-26,Conditions common in home health. A clinician or coder adds to this list,Fine when one of the two quotes says it
+diagnosis,urinary tract infection,2026-12-26,Conditions common in home health. A clinician or coder adds to this list,Fine when one of the two quotes says it
+diagnosis,ostomy/colostomy/ileostomy,2026-12-26,Conditions common in home health. A clinician or coder adds to this list,Fine when one of the two quotes says it
+diagnosis,trach*,2026-12-26,Conditions common in home health. A clinician or coder adds to this list,Fine when one of the two quotes says it
+diagnosis,amputation*,2026-12-26,Conditions common in home health. A clinician or coder adds to this list,Fine when one of the two quotes says it
+diagnosis,fall/falls/fallen,2026-12-26,Conditions common in home health. A clinician or coder adds to this list,Fine when one of the two quotes says it
+diagnosis,weakness,2026-12-26,Conditions common in home health. A clinician or coder adds to this list,Fine when one of the two quotes says it
+diagnosis,pain,2026-12-26,Conditions common in home health. A clinician or coder adds to this list,Fine when one of the two quotes says it
+diagnosis,homebound/housebound,2026-12-26,Conditions common in home health. A clinician or coder adds to this list,Fine when one of the two quotes says it
+medicine,blood thinner/thinners,2026-12-26,Medicines a first visit most often has to settle. A nurse or pharmacist adds to this list,Fine when one of the two quotes says it
+medicine,anticoagulant*,2026-12-26,Medicines a first visit most often has to settle. A nurse or pharmacist adds to this list,Fine when one of the two quotes says it
+medicine,warfarin/coumadin,2026-12-26,Medicines a first visit most often has to settle. A nurse or pharmacist adds to this list,Fine when one of the two quotes says it
+medicine,apixaban/eliquis,2026-12-26,Medicines a first visit most often has to settle. A nurse or pharmacist adds to this list,Fine when one of the two quotes says it
+medicine,rivaroxaban/xarelto,2026-12-26,Medicines a first visit most often has to settle. A nurse or pharmacist adds to this list,Fine when one of the two quotes says it
+medicine,dabigatran/pradaxa,2026-12-26,Medicines a first visit most often has to settle. A nurse or pharmacist adds to this list,Fine when one of the two quotes says it
+medicine,enoxaparin/lovenox,2026-12-26,Medicines a first visit most often has to settle. A nurse or pharmacist adds to this list,Fine when one of the two quotes says it
+medicine,heparin,2026-12-26,Medicines a first visit most often has to settle. A nurse or pharmacist adds to this list,Fine when one of the two quotes says it
+medicine,clopidogrel/plavix,2026-12-26,Medicines a first visit most often has to settle. A nurse or pharmacist adds to this list,Fine when one of the two quotes says it
+medicine,aspirin,2026-12-26,Medicines a first visit most often has to settle. A nurse or pharmacist adds to this list,Fine when one of the two quotes says it
+medicine,insulin,2026-12-26,Medicines a first visit most often has to settle. A nurse or pharmacist adds to this list,Fine when one of the two quotes says it
+medicine,metformin,2026-12-26,Medicines a first visit most often has to settle. A nurse or pharmacist adds to this list,Fine when one of the two quotes says it
+medicine,furosemide/lasix,2026-12-26,Medicines a first visit most often has to settle. A nurse or pharmacist adds to this list,Fine when one of the two quotes says it
+medicine,opioid*/oxycodone/hydrocodone/morphine/fentanyl,2026-12-26,Medicines a first visit most often has to settle. A nurse or pharmacist adds to this list,Fine when one of the two quotes says it
+medicine,steroid*/prednisone,2026-12-26,Medicines a first visit most often has to settle. A nurse or pharmacist adds to this list,Fine when one of the two quotes says it
+medicine,antibiotic*,2026-12-26,Medicines a first visit most often has to settle. A nurse or pharmacist adds to this list,Fine when one of the two quotes says it
+medicine,digoxin,2026-12-26,Medicines a first visit most often has to settle. A nurse or pharmacist adds to this list,Fine when one of the two quotes says it
+medicine,#mg/#mcg/#units,2026-12-26,Medicines a first visit most often has to settle. A nurse or pharmacist adds to this list,Fine when one of the two quotes says it
+medicine,# mg/mcg/units/ml,2026-12-26,Medicines a first visit most often has to settle. A nurse or pharmacist adds to this list,Fine when one of the two quotes says it
+plain,a/an/the/and/or/but/so/if/then/than/as/of/to/in/on/at/by/for/from/with/without/about/into/over/under/up/down/off/out/between/before/after/during/since/until/while/near/per,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,Everyday words. Any other word in a question has to be on one of the pages it quotes
+plain,i/me/my/we/us/our/ours/you/your/yours/he/him/his/she/her/hers/they/them/their/theirs/it/its/who/whom/whose/which/what/when/where/why/how/this/that/these/those/here/there,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,Everyday words. Any other word in a question has to be on one of the pages it quotes
+plain,is/are/was/were/be/been/being/am/do/does/did/done/has/have/had/will/would/can/could/may/might/not/no/yes/isn't/aren't/wasn't/weren't/don't/doesn't/didn't/can't/won't/haven't/hasn't/we're/we've/we'll/i'm/i've/it's/that's/there's/you're/you've/they're,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,Everyday words. Any other word in a question has to be on one of the pages it quotes
+plain,one/two/both/either/neither/each/all/any/some/none/other/another/same/different/first/second/last/next/only/just/also/again/once/more/most/less/few/many/much/very/still/now/today/tomorrow/yesterday/soon/ago/yet/already/always/never/ever/later/earlier,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,Everyday words. Any other word in a question has to be on one of the pages it quotes
+plain,ask/asks/asked/asking/answer/answers/answered/question/questions/say/says/said/saying/tell/tells/told/write/writes/wrote/written/writing/read/reads/reading/send/sends/sent/sending/get/gets/got/give/gives/gave/given/come/comes/came/go/goes/going/went/see/sees/saw/seen/look/know/knows/knew/known/find/finds/found/use/uses/used/keep/keeps/kept/let/make/makes/made/take/takes/took/call/calls/called/reply/hear/heard/mean/means/meant/match/matches/follow/follows/followed/differ/differs/compare,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,Everyday words. Any other word in a question has to be on one of the pages it quotes
+plain,page/pages/note/notes/list/lists/order/orders/ordered/ordering/summary/letter/sheet/record/records/copy/copies/quote/quotes/word/words/line/lines/box/boxes/choice/choices/sign/signs/signed/signature/date/dates/dated/day/days/week/weeks/month/months/year/time/times/morning/afternoon/evening/monday/tuesday/wednesday/thursday/friday/saturday/sunday,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,Everyday words. Any other word in a question has to be on one of the pages it quotes
+plain,home/health/care/service/services/office/hospital/clinic/visit/visits/video/patient/patients/referral/doctor/dr/practitioner/person/people/family/agency/team/staff/reason/reasons/medicine/medicines/leave/leaves/leaving/start/starts/started/phone/fax/email/number/name/born/birth/age/main/part/parts/thing/things/way/well/back/right/plain/short/own/new,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,Everyday words. Any other word in a question has to be on one of the pages it quotes
+plain,please/thank/thanks/hello/hi/dear/good/sincerely/regards/kind/glad/happy/sorry/help/helps/work/works/working/open/ready/able/sure/clear/easy/quick/simple/small/while,2026-12-26,The practice brief on questions to a provider (S186) and HH-699,Everyday words. Any other word in a question has to be on one of the pages it quotes

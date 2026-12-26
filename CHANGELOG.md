@@ -1,5 +1,11 @@
 # Version history
 
+## Step 3 of 12, intake · 2026-12-26
+
+- A referral packet dropped in as a PDF is read, checked ten ways and turned into a patient. Four voices, the 48-hour clock, the yes or no, one question to the office, the registration and the first visit's form are built (HH-651 to HH-654, HH-695 to HH-701, HH-727).
+- First score against the answer key: 198 of 198 planted packet mistakes caught, and all 146 that only look wrong stayed quiet.
+- registers/DATA-CONTRACTS.csv gained ten fields for referrals and questions to an office.
+
 ## 0030 · 2026-12-25
 
 - Added HH-728, 670 in all: the platform runs on the whole made-up agency, and Cody keeps adding data and processes to test it (D155).

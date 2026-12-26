@@ -1,0 +1,12 @@
+skill,words,starts_on,note
+wound care,wound/wounds/ulcer/incision/surgical,2017-01-01,What the packet says that this skill is for. A clinician can add to the list
+heart failure,heart failure,2017-01-01,
+diabetes teaching,diabetes/diabetic/insulin,2017-01-01,
+ostomy,ostomy/colostomy/ileostomy/urostomy/stoma,2017-01-01,
+central lines,central line/lines,2017-01-01,
+central lines,picc/infusion/port-a-cath/intravenous,2017-01-01,
+feeding tubes,feeding tube/tubes,2017-01-01,
+feeding tubes,tube feeding/feedings,2017-01-01,
+feeding tubes,g-tube/peg,2017-01-01,
+airway tubes,tracheostomy/trach/tracheotomy,2017-01-01,
+psychiatric nursing,depression/schizophrenia/bipolar/psychiatric/psychosis/anxiety,2017-01-01,

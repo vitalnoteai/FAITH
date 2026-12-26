@@ -55,8 +55,9 @@ def test_nothing_later_shows(cody, a, day):
         merged = c.execute("select count(*) n from record").fetchone()["n"]
     now = datetime.fromisoformat(day + "T23:59:00"); assert rows and merged and all(r["known_at"] <= now for r in rows)
     assert not [x for r in rows for x in timing.leaks(r["source"], max(r["known_at"], timing.ALWAYS + timedelta(1)) if r["known_at"] != timing.ALWAYS else now, r["body"])]
-    truth = sum(1 for f in glob.glob(DATA + "/patients/*-documents.jsonl") for l in open(f) if json.loads(l)["known_at"][:10] <= day)
-    assert sum(r["source"] == "documents" and "known_at" in r["body"] for r in rows) == truth
+    truth = {d["doc_id"] for f in glob.glob(DATA + "/patients/*-documents.jsonl") for l in open(f) if (d := json.loads(l))["known_at"][:10] <= day}
+    assert truth <= {r["record_key"] for r in rows if r["source"] == "documents"}
+    later = {d["doc_id"] for f in glob.glob(DATA + "/patients/*-documents.jsonl") for l in open(f) if (d := json.loads(l))["known_at"][:10] > day}; assert not later & {r["record_key"] for r in rows}
 
 def test_june_16_brings_its_own_news(cody, a):
     see = lambda: {(r["source"], r["record_key"], r["known_at"]) for r in q_as(a, "CODY", "select source, record_key, known_at from part")}

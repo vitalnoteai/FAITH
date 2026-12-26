@@ -155,6 +155,9 @@ create function outside_once(p_service text, p_key text, p_body jsonb) returns t
 declare n int; begin
   insert into outside select p_service, p_key, now_at, p_body from agency_clock on conflict do nothing; get diagnostics n = row_count;
   return query select o.body, o.at_clock, n = 1 from outside o where o.service = p_service and o.key = p_key; end $$;
+-- The next free chart number. It looks past the clock, because a number that shows up next week is already taken.
+create function next_patient() returns text language sql stable security definer set search_path = public as $$
+  select 'MU-' || lpad(n, greatest(4, length(n)), '0') from (select (coalesce(max(substring(record_key from 4)::int), 0) + 1)::text n from part where source = 'patients' and record_key ~ '^MU-[0-9]+$') x $$;
 create function ai_spend(p_what text, p_model text, p_cost numeric, p_month text) returns text language plpgsql security definer set search_path = public as $$
 declare l ai_limit; used numeric; begin
   select * into l from ai_limit for update;
@@ -180,5 +183,5 @@ grant usage on schema public to {app};
 grant select on all tables in schema public to {app};
 grant insert on log, part, batch to {app}; grant insert, update, delete on worked_out to {app}; grant update on worked_state to {app}; grant insert, update, delete on session to {app}; grant insert, update on preference to {app};
 grant insert, update on device_sent to {app};
-grant execute on function me(), my_visit(text), my_notes(), make_visit(text), outside_once(text,text,jsonb), add_rule(text,text,date,text,jsonb,text,text,text,text), set_clock(timestamp), join_team(text,text), ai_spend(text,text,numeric,text), ai_set_limits(numeric,numeric), merged(jsonb), jsonb_concat(jsonb,jsonb) to {app};
+grant execute on function me(), my_visit(text), my_notes(), make_visit(text), outside_once(text,text,jsonb), add_rule(text,text,date,text,jsonb,text,text,text,text), set_clock(timestamp), join_team(text,text), next_patient(), ai_spend(text,text,numeric,text), ai_set_limits(numeric,numeric), merged(jsonb), jsonb_concat(jsonb,jsonb) to {app};
 """

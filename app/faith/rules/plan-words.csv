@@ -1,0 +1,28 @@
+words,starts_on,note
+insurance/insurer/insurers/insured/uninsured,2017-01-01,"Left off the page where people say yes or no, with the rest of that sentence (HH-700)"
+payer/payers/payor/payors/payment/payments/copay*/deductible*/coinsurance/reimburs*,2017-01-01,
+co-pay*/co-insurance,2017-01-01,
+medicare*/medicaid*/medigap/tricare/champva/mbi,2017-01-01,
+hmo/ppo/pffs/dsnp/d-snp,2017-01-01,
+humana/aetna/cigna/anthem/unitedhealthcare/uhc/wellcare/centene/bcbs/amerigroup,2017-01-01,The names of large plans. A name that isn't here is still left out when a word on this list follows it
+blue cross/shield,2017-01-01,
+united healthcare,2017-01-01,
+kaiser permanente,2017-01-01,
+molina healthcare,2017-01-01,
+commercial plan/insurance/payer/coverage/hmo/ppo/policy,2017-01-01,
+private/self/cash pay,2017-01-01,
+private-pay/self-pay/cash-pay,2017-01-01,
+subscriber/policyholder/beneficiary,2017-01-01,
+member/policy/group/plan id/number,2017-01-01,"Never just ""plan"", ""health plan"" or ""coverage"". A plan of care and a wound's covering have to stay"
+policy/plan/group name,2017-01-01,
+member/policy/group/plan/authorization/auth no #,2017-01-01,
+member/policy/group #,2017-01-01,
+plan pays,2017-01-01,
+allowed amount,2017-01-01,
+out-of-pocket,2017-01-01,
+prior auth*,2017-01-01,
+auth/authorization number/code/id,2017-01-01,
+$#,2017-01-01,An amount of money
+$ #,2017-01-01,
+covered/pays #%,2017-01-01,
+covered at #%,2017-01-01,

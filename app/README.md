@@ -1,6 +1,6 @@
 # FAITH app
 
-Steps 1 and 2 of 12: the base and the rule library. Made-up patients only.
+Steps 1 to 3 of 12: the base, the rule library and intake. Made-up patients only.
 
 ## What works
 
@@ -24,9 +24,20 @@ Steps 1 and 2 of 12: the base and the rule library. Made-up patients only.
 - Saving something reworks only that patient, in about 0.03 seconds. A record that can't be read stops that one patient's dates, and their chart says so in red.
 - Governing sources (AD07), the lock screen, proving it's you, choosing a workspace, your profile and session recovery are built from the designs.
 
+### Intake (step 3)
+
+- Drop a referral packet, a PDF with text in it, on the referral page. FAITH reads it on this computer, fills in the registration, and says which page each answer came from. A page it can't read goes to a person.
+- Ten checks run on every packet: the face-to-face visit, skilled need, homebound, the order, diagnoses, medicines, who will sign, the payer, getting there safely and other care. Each one is met, not met or can't tell, with the page's own words under it. No AI runs. The words it looks for are in `faith/rules/packet-words.csv`, so a nurse can read and correct them.
+- When two records disagree, the four voices page shows what the documents, the order, the clinician and the twins each say, with a date and a source. One person owns it and it has a deadline. A gap never blocks the first visit.
+- The 48-hour clock counts from the referral or the day the patient got home, whichever the rule names.
+- One question can go to a doctor's office about two pages that don't match. It quotes both, never leads, never mentions payment and always allows neither. It's a stand-in, so nothing leaves FAITH. A person writes down what comes back.
+- Saying yes picks a nurse or therapist with an opening that day whose license is in date and whose skills fit. Saying no needs a reason and writes a letter to the office.
+- The page where someone says yes or no shows no plan, no price and no partner results (HH-700).
+- The registration, the invitation preview and the first visit's form are built. The first visit opens with what only the home can answer.
+
 ## Start it
 
-It needs Python 3.13 and PostgreSQL 16.
+It needs Python 3.13, PostgreSQL 16 and pdftotext (the poppler-utils package on Linux, poppler on a Mac).
 
 ```
 cd app
@@ -47,7 +58,7 @@ python3 tests/run.py test_step2_windows.py one file
 
 It makes its own copies of the made-up agency and removes them when it ends. The test that keeps two agencies apart also needs one called test_b, built from a copy of data/made-up-agency/build with a different seed in agency.py.
 
-199 of 199 passed on December 26, 2026, in about three minutes.
+325 of 325 passed on December 26, 2026, in about seven minutes.
 
 | Step | Done when | Result |
 |---|---|---|
@@ -57,6 +68,8 @@ It makes its own copies of the made-up agency and removes them when it ends. The
 | 1 | AI cost tells and stops at the right call | Passed, and with 12 calls at once |
 | 1 | The same tests on a second kind of host (HH-720) | **Not run.** Docker isn't running here, so the package file isn't tested either |
 | 2 | Every window comes out right on both sides of its limit, for all 1,000 patients, with no AI running | Passed. A second count, written apart from the first, agrees on about 13,500 dates |
+| 3 | Ruth's three items open and close on their days | Passed. The order, the medicines and the face-to-face visit open May 4 and close May 5 |
+| 3 | The packet mistakes are scored against the key | 198 of 198 caught on the first run, 0 missed |
 
 `tests/test_every_button.py` signs in as each kind of job, opens every page they can reach and presses everything on it.
 
@@ -65,10 +78,17 @@ It makes its own copies of the made-up agency and removes them when it ends. The
 `python3 scorer/score.py flags AGENCY` is the only code that opens the key, and it isn't part of FAITH. Every run is kept in `scorer/results.csv`, the first one included.
 
 - Dates: all 289 planted mistakes were caught on the first run, and all 104 cases that only look wrong stayed quiet. It also raised 29 the key doesn't have. 27 are first visits past 48 hours by the clock, where the key counts whole days. Two are second recertifications with no record (MU-0666 and MU-0750). They were left in because the records support them.
+- Referral packets (step 3): the first run caught all 198 planted mistakes of six kinds and missed none. All 146 cases that only look wrong stayed quiet. The 27 false ones are the same first visits as above. The words were written by looking at the made-up packets, which repeat the same sentences, so a real hospital's wording will do worse than this. Wording it doesn't know comes back as can't tell.
 - Skilled needs: the first run missed 8 of 286 needs for watching a patient. One word rule was added and the third run missed none of any kind. It also finds 268 the key doesn't list, mostly with both an order and a note behind them. For 820 of 1,000 patients the whole list matches the key.
 
 ## Known limits
 
+- A faxed packet that's only a picture of a page can't be read yet. It goes to Intake as unread. No fax number is connected.
+- The readers of the 50 questions (HH-699) were AI readers and not people. The last four found no question whose wording shows the answer FAITH wants. Three people still have to read them.
+- When a hospital wrote the order, a question goes to the doctor following the patient at home unless a person picks another office.
+- A decline can't be undone on a screen yet, and weekend openings aren't known.
+- Eight or more made-up discharge summaries give an age one year off from the birth date. That's a flaw in the made-up data.
+- An agency made before step 3 has to be made again, because who may see what changed.
 - No qualified person has approved any rule's reading yet. The screen says so on each one.
 - Business days skip weekends and not federal holidays, so a date can come out a day early and never late. State rules aren't in.
 - On June 16, 278 patients on service wait on one answer, how often someone must check on an assistant's work, because state law and the agency's policy set it and neither is on file.
