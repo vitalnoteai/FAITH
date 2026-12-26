@@ -1,7 +1,7 @@
-"""HH-625, 626, 630, 631, 633, 635 to 638, 641 to 643, 646 to 648 and 650: a visit from the device to the signed note and the chart.
+"""HH-435, 625, 626, 630, 631, 633, 635 to 643 and 646 to 650: a visit from the device to the signed note and the chart.
 # parallel: 4
 The visits are made up and so are the words. The device here sorts with the same core the phone runs."""
-import json, os, random, re, subprocess, sys
+import csv, json, os, random, re, subprocess, sys
 from datetime import date, datetime, timedelta
 import pytest
 sys.path.insert(0, os.path.dirname(__file__))
@@ -226,3 +226,81 @@ def test_the_sentences_the_app_writes_land_in_the_right_part():
     said = json.loads(subprocess.run(["node", "-e", code], capture_output=True, text=True, check=True).stdout); assert len(said) > 30; lib = library.starting()
     for d, s in said:
         n = adapt.draft([dict(n=1, at=DAY + "T09:00:00", how="tap", text=s)], {}, field.asks(dict(visit_type="THERAPY", discipline=d, role=d, date=DAY), lib)); assert [(x["section"], x["text"], x["origin"]) for x in n["lines"]] == [("assessment", s, "measured")] and not n["unsorted"], (s, n["lines"], n["unsorted"])
+
+REG = os.path.join(os.path.dirname(__file__), "..", "..", "registers")
+def register(name):
+    with open(os.path.join(REG, name + ".csv"), encoding="utf-8", newline="") as h: return list(csv.DictReader(h))
+
+def test_every_kind_of_visit_opens_with_its_own_parts(a, morning):
+    """HH-640. Thirty of each kind, or every one there is, against the register."""
+    seen = {}
+    with db.connect(a, "owner") as c:
+        lib = library.read(c)
+        for t in register("VISIT-TYPES"):
+            for r in c.execute("select body b from record where source = 'visits' and body->>'visit_type' = %s order by record_key limit 40", (t["visit_type"],)).fetchall():
+                seen[t["visit_type"]] = seen.get(t["visit_type"], 0) + 1; assert field.asks(r["b"], lib)["sections"] == t["sections_adapt_needs"].split(), t["visit_type"]
+        kinds = {r["t"]: r["n"] for r in c.execute("select body->>'visit_type' t, count(*) n from record where source = 'visits' group by 1").fetchall()}
+    assert set(kinds) <= set(seen), set(kinds) - set(seen); assert all(seen[k] >= min(30, n) for k, n in kinds.items()), seen          # nothing the agency makes is missing from the register
+
+def test_each_discipline_sees_its_own_parts_and_nobody_elses_visits(a, morning):
+    """HH-639."""
+    col = dict(SN="nursing", PT="therapy", OT="therapy", ST="therapy", MSW="social_work", AIDE="aide"); part = {x: r for r in register("CHART-SECTIONS") for x in re.findall(r"[a-z_]+", r["in_the_made_up_agency_as"])}; done = set()
+    for v in todays(a):
+        if v["b"]["discipline"] in done: continue
+        d = Device(person(a, v["b"]["staff_id"])); done.add(v["b"]["discipline"]); own = {x["id"] for x in todays(a) if x["b"]["staff_id"] == v["b"]["staff_id"]}
+        assert own <= set(d.v) and all(rows(a, "select body->>'staff_id' s from record where source = 'visits' and record_key = %s", i)[0]["s"] == v["b"]["staff_id"] for i in d.v)          # theirs, and nobody else's
+        for x in d.pack["visits"]:
+            for s in x["ask"]["sections"]: assert part.get(s, {}).get(col[x["discipline"]], "Yes") != "No" or (x["discipline"], s) == ("MSW", "assessment"), (x["discipline"], x["type"], s)          # a social worker's visit has an assessment of its own (VISIT-TYPES), and it isn't the physical one with scores
+            assert not (x["discipline"] in ("MSW", "AIDE") and (x["scored"] or {"skin", "medicines", "vital_signs"} & set(x["ask"]["sections"]) and x["discipline"] == "MSW"))
+        other = next(x for x in todays(a) if x["b"]["staff_id"] != v["b"]["staff_id"]); assert d.p.get(f"/field/api/pack?visit={other['id']}").get_json().get("visits") in (None, [])
+        d.add("arrive", other["id"]); d.sync(); assert d.last[d.out[0]["uid"]]["state"] == "refused"
+    assert done == set(col), done
+
+def test_how_long_charting_takes_is_kept_for_every_visit(a, morning):
+    """HH-649. The device counts it, and the note carries it."""
+    v, d = nurse_visit(a); e = d.text(v["id"], *GOOD["SN"]); d.add("arrive", v["id"], 0); d.out.append(d.out.pop()); u, n = d.note(v["id"], e); d.out[-1]["body"]["seconds"] = 240; s = d.sign(v["id"], u, n); d.out[-1]["body"]["seconds"] = 65; d.sync(); assert d.last[s]["state"] == "kept", d.last[s]
+    x = rows(a, "select body b from record where source = 'note-version' and record_key = %s", u)[0]["b"]; assert x["from_device"]["seconds"] == 305 and x["from_device"]["device"]          # both parts, added once
+    d.sync(again=True) if d.out else None; assert [field.seconds(dict(seconds=y)) for y in (60, 0, -5, 99999, "60", True, None, 1.5)] == [60] + [None] * 7
+    app = os.path.join(os.path.dirname(field.__file__))
+    for root, _, files in os.walk(app):
+        for f in files:
+            if f.endswith((".py", ".js", ".html", ".csv", ".css", ".json")):
+                t = open(os.path.join(root, f), encoding="utf-8").read()
+                for m in re.finditer(r"\b(?:22|twenty-two)[ -]minutes?\b|\b40 (?:minutes )?(?:down )?to 22\b", t): assert "Cody's estimate, not tested yet" in t[max(0, m.start() - 200):m.end() + 200], (f, t[m.start() - 40:m.end() + 40])
+
+def test_a_day_replayed_in_any_order_ends_the_same(a, morning):
+    """HH-435. Nine hours with no signal while the office changes the plan. The same day goes in twice, once in order and once shuffled, into two fresh copies of the agency."""
+    from faith import settings, store; made = [f"r{os.getpid()}{x}" for x in "ab"]; env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1"); here = os.path.join(os.path.dirname(__file__), ".."); cli = lambda *w: subprocess.Popen([sys.executable, "-m", "faith.cli", *w], cwd=here, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+    try:
+        for p in [cli("create", m, "Replay", "../data/made-up-agency") for m in made]: assert p.wait() == 0, p.stderr.read()[-800:]
+        ends, day = [], None
+        for turn, m in enumerate(made):
+            s = settings.load(m); boss = Person(s, "cody", s["founder_password"]); boss.post("/clock", day=DAY, time="07:45"); mine = {}
+            for v in todays(s): mine.setdefault(v["b"]["staff_id"], []).append(v)
+            staff = [i for i in sorted(mine) if any(x["b"]["visit_type"] == "NURSE" and x["b"]["role"] == "RN" for x in mine[i])][:3] + [i for i in sorted(mine) if any(x["b"]["visit_type"] == "THERAPY" and x["b"]["role"] == "PT" for x in mine[i])][:2]; devs = {i: Device(person(s, i), name=f"tablet-{i}") for i in staff}
+            for i, d in devs.items():
+                n = -70          # from 7:50, before the made-up agency's own nurse gets to any of them
+                for x in d.pack["visits"]:
+                    if not x["may_open"] or x["scored"] or x["discipline"] not in GOOD or x["arrived"]: continue
+                    e = d.text(x["id"], *GOOD[x["discipline"]], m=n + 2); d.add("arrive", x["id"], n); u, q = d.note(x["id"], e[:3], m=n + 20); u, q = d.note(x["id"], e, base=u, m=n + 25); d.sign(x["id"], u, q, m=n + 30); d.add("leave", x["id"], n + 32); n += 3
+            visits = sorted({e["visit"] for d in devs.values() for e in d.out}); assert len(visits) >= 12; boss.post("/clock", day=DAY, time="17:05")          # nine hours and more
+            with db.connect(s, "owner") as c:
+                c.execute("select set_config('faith.person', (select person_id from person where role = 'Orders clerk' order by 1 limit 1), false)")
+                for vid in visits[::3]:          # and in between, the office wrote new orders for some of them
+                    pid = store.get(c, "visits", vid)["patient_id"]; store.put(c, "orders", f"{vid}-O", dict(order_id=f"{vid}-O", patient_id=pid, kind="Change in the plan", written=DAY, says="Weigh every day. Call for a gain of 3 pounds in a day.", signed=None), pid, None, why="Changed while the clinician was out")
+            todo = [(d, e) for d in devs.values() for e in d.out]; tries, why = 0, []
+            if turn: random.Random(435).shuffle(todo)
+            while todo:          # what came before its turn is refused with a reason, stays on the device and goes again
+                tries += 1; assert tries < 12, why[:9]; again = []
+                for i in range(0, len(todo), 40):          # a few at a time, everybody's mixed together
+                    for d in devs.values():
+                        d.out = [e for x, e in todo[i:i + 40] if x is d]; sent = list(d.out)
+                        if sent: d.sync(); no = [e for e in sent if d.last[e["uid"]]["state"] == "refused"]; again += [(d, e) for e in no]; why += [(tries, e["kind"], e["visit"], d.last[e["uid"]]["why"]) for e in no] if tries > 9 else []
+                todo = again
+            assert turn or tries == 1; keep = {}; pids = [x["pid"] for x in rows(s, "select distinct patient_id pid from part where source = 'visit-entry'")]
+            for r in rows(s, "select source, record_key k, patient_id pid, merged(body order by known_at, part_id) b from part where part_id not in (select part_id from set_aside) and source in ('visits', 'visit-entries', 'visit-entry', 'note-version', 'note-line', 'note-section', 'documents', 'orders') and patient_id = any(%s) group by 1, 2, 3", pids):
+                keep[r["source"], r["k"]] = r["b"]
+            ends.append(keep); assert all(keep["visits", i]["left"] and keep["visits", i]["note_signed"] for i in visits) and all(("orders", f"{i}-O") in keep for i in visits[::3])
+        same = {k for k in ends[0] if ends[0][k] == ends[1].get(k)}; assert set(ends[0]) == set(ends[1]), sorted(set(ends[0]) ^ set(ends[1]))[:6]; assert not set(ends[0]) - same, [(k, ends[0][k], ends[1][k]) for k in sorted(set(ends[0]) - same)[:2]]
+    finally:
+        for p in [cli("drop", m) for m in made]: p.wait()

@@ -71,14 +71,19 @@ export async function putBack(id, n) { const w = work(id); w.say.struck = (w.say
 export async function decide(id, what, key, v) { const w = work(id), d = { ...(w.say[what] || {}) }; if (v === undefined) delete d[key]; else d[key] = v; w.say[what] = d; w.touched = Date.now(); await keep(); if (what !== 'opened') later() }
 export async function opened(id, s) { const w = work(id); w.say.opened = { ...(w.say.opened || {}), [s]: now() }; await keep() }
 
+/** How long the charting takes (HH-649). It counts only while a charting screen is in front and someone has touched it in the last minute. Each version carries what's been spent since the one before. */
+let last = Date.now(); if (typeof document !== 'undefined') for (const k of ['pointerdown', 'keydown', 'input']) document.addEventListener(k, () => { last = Date.now() }, true)
+export const spend = (id, n) => { if (!document.hidden && Date.now() - last < 60e3 && it.works[id]?.entries && !standing(visit(id)).signed) { const w = work(id); w.secs = (w.secs || 0) + n; w.spent = (w.spent || 0) + n } }
+export const spent = (v) => Math.max(it.works[v.id]?.spent || 0, v.versions.reduce((n, x) => n + (x.from_device?.seconds || 0), 0))
+const taken = (w) => { const n = w.secs || 0; w.secs = 0; return n }
 /** A version of the note, if anything changed since the last one. */
 function snap(id, signing = false) {
   const w = work(id), k = same(w); if (!w.entries.length || (k === w.made && !signing)) return null
-  const r = { uid: uid(), kind: 'version', visit: id, at: now(), body: { entries: w.entries.map(({ n, uid: u }) => ({ n, uid: u })), changes_from: w.base, decided: { ...structuredClone(w.say), form: Object.fromEntries(Object.entries(w.form).filter(([, f]) => w.entries.some((e) => e.n === f.n)).map(([k, f]) => [k, f.n])) } } }
+  const r = { uid: uid(), kind: 'version', visit: id, at: now(), body: { entries: w.entries.map(({ n, uid: u }) => ({ n, uid: u })), changes_from: w.base, decided: { ...structuredClone(w.say), form: Object.fromEntries(Object.entries(w.form).filter(([, f]) => w.entries.some((e) => e.n === f.n)).map(([k, f]) => [k, f.n])) }, seconds: taken(w) } }
   w.base = r.uid; w.made = k; return r
 }
 export async function sign(id) {
-  const w = work(id), v = snap(id, true), when = now(), lines = note(id).lines, s = { uid: uid(), kind: 'sign', visit: id, at: when, body: { version: w.base, checksum: sha(JSON.stringify(lines.map((l) => [l.section, l.text]))) } }
+  const w = work(id), v = snap(id, true), when = now(), lines = note(id).lines, s = { uid: uid(), kind: 'sign', visit: id, at: when, body: { version: w.base, checksum: sha(JSON.stringify(lines.map((l) => [l.section, l.text]))), seconds: taken(w) } }
   w.signed = { version: w.base, at: when }; w.placed = {}; delete w.box.open; await keep(v ? [v, s] : [s]); later(0)
 }
 export function sha(text) {          // SHA-256, so it works where the browser's own doesn't

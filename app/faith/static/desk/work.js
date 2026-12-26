@@ -59,5 +59,6 @@ export async function start(made, how) {
   await look(); ready = true; onChange((k) => { const s = screens[page]; s.typed?.(k) }); d.onData(() => { if (!busy && !$('sheet').open && !document.activeElement?.matches?.('#work input,#work textarea')) refresh() }); refresh()
   addEventListener('popstate', (e) => { const s = e.state?.s || Object.keys(screens).find((k) => location.pathname === new URL(URLS[k], location).pathname); if (screens[s]) { page = s; refresh() } })
   addEventListener('beforeunload', (e) => { if (d.it.out.length || d.unsaid(true).length || typed()) e.preventDefault() })
+  setInterval(() => { if (page !== 'EV01') d.spend(VID, 5) }, 5e3)
   addEventListener('online', () => send().then(refresh)); setInterval(() => { if (d.it.out.some((r) => !r.why) && !d.it.busy) send().then(() => { if (!d.it.out.length) toast('The office has everything now.') }) }, 10e3)
 }

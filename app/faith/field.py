@@ -112,7 +112,9 @@ def k_me():
 def arrive(x, b, at, uid):
     ok, why = x.may()
     if not ok: raise No(why)
-    if x.v["status"] == "done" and not x.v.get("arrived"): raise No("This visit is already in the chart.")
+    if x.v["status"] == "done" and not x.v.get("arrived"):          # charted somewhere else first. A device that was already in the home before the office heard of it, and only had no signal, still counts
+        r = x.c.execute("select min(known_at) t from part where source = 'visits' and record_key = %s and body->>'status' = 'done'", (x.id,)).fetchone()
+        if not r["t"] or at >= str(r["t"])[:19].replace(" ", "T"): raise No("This visit is already in the chart.")
     x.c.execute("select make_visit(%s)", (x.id,)); x.put("visits", x.id, dict(start=at[:16], arrived=at, status="scheduled"), "Arrived"); return dict(arrived=at)
 
 def entry(x, b, at, uid):
@@ -121,13 +123,17 @@ def entry(x, b, at, uid):
     if b.get("how") not in ("tap", "type", "dictate"): raise No("An entry is tapped, typed or dictated.")
     x.put("visit-entry", uid, dict(entry_id=uid, visit=x.id, patient=x.pid, entered_by=x.me["person_id"], entered_at=at, how=b["how"], words=t, on_device_only=False), "What was entered"); x.load(); return {}
 
+def seconds(b):
+    """HH-649: how long a clinician spent charting since the last version, as the device counted it. A number that can't be right is left out."""
+    n = b.get("seconds"); return n if type(n) is int and 0 < n <= 14400 else None
+
 def version(x, b, at, uid, device=None):
     have = {r["record_key"] for r in x.rows if r["source"] == "visit-entry"}; ids = [e["uid"] for e in b.get("entries") or ()]; ns = [e["n"] for e in b.get("entries") or ()]
     if not set(ids) <= have: raise No("Some of what this note stands on hasn't arrived yet. It goes again on the next sync.")
     if len(set(ns)) != len(ns) or not all(isinstance(n, int) for n in ns): raise No("Two entries have the same number.")
     base = b.get("changes_from"); known = {v["id"]: v for v in x.vs["all"]}
     if base and base not in known: raise No("The version this one changes hasn't arrived yet. It goes again on the next sync.")
-    new = dict(version_id=uid, visit=x.id, entries=[dict(n=e["n"], uid=e["uid"]) for e in b["entries"]], decided={k: b.get("decided", {}).get(k) for k in ("placed", "picked", "not_done", "opened", "struck", "form") if b.get("decided", {}).get(k)}, from_device=dict(device=device, person=x.me["person_id"], at=at), chart_state="draft")
+    new = dict(version_id=uid, visit=x.id, entries=[dict(n=e["n"], uid=e["uid"]) for e in b["entries"]], decided={k: b.get("decided", {}).get(k) for k in ("placed", "picked", "not_done", "opened", "struck", "form") if b.get("decided", {}).get(k)}, from_device=dict(device=device, person=x.me["person_id"], at=at, **({"seconds": seconds(b)} if seconds(b) else {})), chart_state="draft")
     mine = x.note(new); before = x.note(known[base]) if base else dict(lines=[]); was, now = [(l["section"], l["text"]) for l in before["lines"]], [(l["section"], l["text"]) for l in mine["lines"]]
     new["changes_from"] = dict(version=base, added=[list(l) for l in now if l not in was], gone=[list(l) for l in was if l not in now]) if base else None; new["lines"] = dict(checksum=checksum(mine["lines"]), n=len(mine["lines"])); x.put("note-version", uid, new, "A version of the note"); x.load()
     two = len(x.vs["heads"]) > 1
@@ -216,7 +222,7 @@ def sign(x, b, at, uid):
     for q in note["sections"]:
         asked = next((y for y in note["questions"] if y["section"] == q["section"]), None); x.put("note-section", f"{x.id}-{q['section']}", dict(section_id=f"{x.id}-{q['section']}", visit=x.id, area=q["section"], needed_because=f"{words.VISIT.get(x.v['visit_type'])}, {words.DISCIPLINE.get(x.ask()['discipline'])}, version {x.lib.visit_type(x.v['visit_type'], x.v['date']).version}", state=f"not done: {q['answer']}" if q["answer"] else "opened", question=asked and asked["question"], answer=q["answer"] or None, opened_at=(ver["decided"].get("opened") or {}).get(q["section"])))
     kind = "Visit note, " + words.DISCIPLINE.get(x.ask()["discipline"], "").lower(); x.put("documents", doc, dict(doc_id=doc, patient_id=x.pid, visit_id=x.id, kind=kind, dated=x.v["date"], author=f"{me['name']}, {me['role']}", signed_at=at[:10], signed_time=at, text=text, version=ver["id"], **({"replaces": x.v["note_id"]} if old and x.v.get("note_id") else {})), "Signed note")
-    x.put("note-version", ver["id"], dict(signed_by=dict(person=me["person_id"], name=me["name"], license=me["role"], how="Signed in on this device and pressed Sign"), signed_at=at, lines=dict(checksum=b["checksum"], n=len(note["lines"]), ids=[f"{uid}-L{i + 1}" for i in range(len(note["lines"]))]), route=chart.route(x.k.s), chart_state="waiting"), "Signed")
+    x.put("note-version", ver["id"], dict(signed_by=dict(person=me["person_id"], name=me["name"], license=me["role"], how="Signed in on this device and pressed Sign"), signed_at=at, lines=dict(checksum=b["checksum"], n=len(note["lines"]), ids=[f"{uid}-L{i + 1}" for i in range(len(note["lines"]))]), route=chart.route(x.k.s), chart_state="waiting", **({"from_device": {**(ver.get("from_device") or {}), "seconds": seconds(b) + ((ver.get("from_device") or {}).get("seconds") or 0)}} if seconds(b) else {})), "Signed")
     empty = any(s_["section"] == "interventions" and s_["answer"] and s_["n"] for s_ in note["sections"]); up = dict(note_id=doc, note_signed=at)
     if empty: up["held"] = "The note names no skilled need today."; x.put("message", f"{uid}-need", dict(message_id=f"{uid}-need", about=dict(visit=x.id, patient=x.pid, kind="No skilled need"), to=dict(person=None, seat="Patient care manager"), why_them="Decides whether this care goes on", why_now="The visit is held off the claim until someone decides.", words=f"{me['name']} found no skilled need on {words.short_day(x.v['date'])}: {next(s_['answer'] for s_ in note['sections'] if s_['section'] == 'interventions')}", where="Inbox", made_at=now, was_it_needed="not known yet", after_hours=False))
     if x.v["visit_type"] in SCORED:

@@ -92,6 +92,7 @@ async function wake() { await d.wake(who); delete state.code; delete state.code2
 function sleep() { stop(); d.flush().catch(() => {}).finally(() => { asleep = true; closeSheet(); d.asleep(); store.lock(); gate = 'code'; render() }) }
 D.addEventListener('faith:lock', sleep)
 D.addEventListener('faith:out', async () => { await d.flush(); let ok = false; try { await d.whoami(); const f = new FormData(); f.set('csrf', d.it.csrf); await fetch('/sign-out', { method: 'POST', body: f, redirect: 'manual' }); ok = true } catch {} sleep(); if (ok) location.href = '/sign-in' })
+const CHARTING = ['VITALS', 'ASSESS', 'SCORES', 'TASKS', 'REPORT', 'SIGNED', 'MARA', 'CL08', 'SECT', 'REVIEW', 'SIGN']; setInterval(() => { if (!asleep && x.v && CHARTING.includes(page)) d.spend(x.v.id, 5) }, 5e3)
 const MINUTES = 15          // after this long without a touch the charts are locked again
 setInterval(() => { if (!asleep && Date.now() - touched > MINUTES * 60e3 && !state.listening) sleep(); else if (!asleep && !D.hidden && (d.it.out.some((r) => !r.why) || d.unsaid().length || Date.now() - d.it.got > 300e3)) d.sync() }, 30e3)
 

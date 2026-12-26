@@ -242,7 +242,7 @@ add('SIGN', 'Read it, then sign', (x) => {
 })
 add('DONE', 'Visit summary', (x) => {
   const { v } = x, st = d.standing(v), r = receipt(st), mine = sentFor(v), open_ = !st.signed || st.state !== 'arrived'
-  return stack(card(tick(d.missed(v) ? 'Visit not made' : 'Departure recorded'), lg(`${d.hm(d.arrived(v) || v.start)} to ${d.hm(d.leftAt(v) || v.end)}`), muted(`${d.name(v.patient)} · ${v.name}`)), open_ ? hint('Your work is still open', st.signed ? 'The note is signed. It isn\'t finished until the chart has it.' : 'The note isn\'t signed yet.') : hint('This visit is finished', 'Signed, and the chart has it.', 'mint'),
+  return stack(card(tick(d.missed(v) ? 'Visit not made' : 'Departure recorded'), lg(`${d.hm(d.arrived(v) || v.start)} to ${d.hm(d.leftAt(v) || v.end)}`), muted(`${d.name(v.patient)} · ${v.name}`), d.spent(v) >= 60 ? row('Your charting took', `${Math.round(d.spent(v) / 60)} minutes`) : ''), open_ ? hint('Your work is still open', st.signed ? 'The note is signed. It isn\'t finished until the chart has it.' : 'The note isn\'t signed yet.') : hint('This visit is finished', 'Signed, and the chart has it.', 'mint'),
     section('Next steps', item('file', 'Review note', st.signed ? `Signed ${d.hm(st.signed)}` : 'Not signed', to('SIGN', x), st.signed ? 'mint' : 'amber'), item('sync', 'Chart receipt', r[0], st.signed ? to('PLACE', x) : to('SYNC', x), r[2]), aide(v) ? '' : item('users', 'Handoff', mine.length ? `${mine[0].taken ? mine[0].to + ' has it' : 'You still own it until ' + (mine[0].to || 'they') + ' takes it'}` : 'Nothing handed over', to('CL12', x))))
 }, 'Back to my day', 'FD01')
 add('PLACE', 'Into the chart', (x) => {
