@@ -66,3 +66,47 @@ at,after_commit,what,note,kind,planted,caught,missed,false
 2026-12-26 13:15,9ee9893,skilled needs,"Step 2, third run: comparing with the limits shows a need again, since the second run lost 32 that way",teaching,265,265,0,44
 2026-12-26 13:15,9ee9893,skilled needs,"Step 2, third run: comparing with the limits shows a need again, since the second run lost 32 that way",tube_airway,62,62,0,0
 2026-12-26 13:15,9ee9893,skilled needs,"Step 2, third run: comparing with the limits shows a need again, since the second run lost 32 that way",wound_care,160,160,0,0
+2026-12-26 14:07,c9422f8,ADAPT,"Step 4, first run ever",aide_plan,785,0,785,0
+2026-12-26 14:07,c9422f8,ADAPT,"Step 4, first run ever",assessment,28070,23441,3977,652
+2026-12-26 14:07,c9422f8,ADAPT,"Step 4, first run ever",coordination,2733,2657,75,1
+2026-12-26 14:07,c9422f8,ADAPT,"Step 4, first run ever",diagnoses,2210,0,2210,0
+2026-12-26 14:07,c9422f8,ADAPT,"Step 4, first run ever",interventions,50839,38297,12496,46
+2026-12-26 14:07,c9422f8,ADAPT,"Step 4, first run ever",medicines,2291,0,2291,0
+2026-12-26 14:07,c9422f8,ADAPT,"Step 4, first run ever",narrative,16479,493,15973,13
+2026-12-26 14:07,c9422f8,ADAPT,"Step 4, first run ever",orders,2249,2209,39,1
+2026-12-26 14:07,c9422f8,ADAPT,"Step 4, first run ever",plan_of_care,3159,2208,949,2
+2026-12-26 14:07,c9422f8,ADAPT,"Step 4, first run ever",signatures,21581,20947,634,0
+2026-12-26 14:07,c9422f8,ADAPT,"Step 4, first run ever",skin,8761,8639,117,5
+2026-12-26 14:07,c9422f8,ADAPT,"Step 4, first run ever",vital_signs,16032,16032,0,0
+2026-12-26 14:07,c9422f8,ADAPT,"Step 4, first run ever",gap: assessment,521,520,1,112
+2026-12-26 14:07,c9422f8,ADAPT,"Step 4, first run ever",gap: coordination,9,9,0,0
+2026-12-26 14:07,c9422f8,ADAPT,"Step 4, first run ever",gap: interventions,1186,1185,1,11
+2026-12-26 14:07,c9422f8,ADAPT,"Step 4, first run ever",gap: medicines,42,41,1,0
+2026-12-26 14:07,c9422f8,ADAPT,"Step 4, first run ever",gap: narrative,469,467,2,10
+2026-12-26 14:07,c9422f8,ADAPT,"Step 4, first run ever",gap: orders,38,38,0,1
+2026-12-26 14:07,c9422f8,ADAPT,"Step 4, first run ever",gap: plan_of_care,30,30,0,277
+2026-12-26 14:07,c9422f8,ADAPT,"Step 4, first run ever",gap: skin,33,32,1,1
+2026-12-26 14:07,c9422f8,ADAPT,"Step 4, first run ever",gap: vital_signs,478,471,7,0
+2026-12-26 14:07,c9422f8,ADAPT,"Step 4, first run ever",number taken back,337,39,298,0
+2026-12-26 14:08,c9422f8,ADAPT,"Step 4, same ADAPT, each fact in a key line counted by itself",aide_plan,1570,1561,9,0
+2026-12-26 14:08,c9422f8,ADAPT,"Step 4, same ADAPT, each fact in a key line counted by itself",assessment,31958,31150,91,717
+2026-12-26 14:08,c9422f8,ADAPT,"Step 4, same ADAPT, each fact in a key line counted by itself",coordination,2809,2807,0,2
+2026-12-26 14:08,c9422f8,ADAPT,"Step 4, same ADAPT, each fact in a key line counted by itself",diagnoses,5947,5947,0,0
+2026-12-26 14:08,c9422f8,ADAPT,"Step 4, same ADAPT, each fact in a key line counted by itself",interventions,65629,64522,976,131
+2026-12-26 14:08,c9422f8,ADAPT,"Step 4, same ADAPT, each fact in a key line counted by itself",medicines,4744,4731,0,13
+2026-12-26 14:08,c9422f8,ADAPT,"Step 4, same ADAPT, each fact in a key line counted by itself",narrative,32452,32238,0,214
+2026-12-26 14:08,c9422f8,ADAPT,"Step 4, same ADAPT, each fact in a key line counted by itself",orders,2327,2326,0,1
+2026-12-26 14:08,c9422f8,ADAPT,"Step 4, same ADAPT, each fact in a key line counted by itself",plan_of_care,4970,4968,0,2
+2026-12-26 14:08,c9422f8,ADAPT,"Step 4, same ADAPT, each fact in a key line counted by itself",signatures,22215,22215,0,0
+2026-12-26 14:08,c9422f8,ADAPT,"Step 4, same ADAPT, each fact in a key line counted by itself",skin,8855,8827,23,5
+2026-12-26 14:08,c9422f8,ADAPT,"Step 4, same ADAPT, each fact in a key line counted by itself",vital_signs,16032,16032,0,0
+2026-12-26 14:08,c9422f8,ADAPT,"Step 4, same ADAPT, each fact in a key line counted by itself",gap: assessment,521,520,1,112
+2026-12-26 14:08,c9422f8,ADAPT,"Step 4, same ADAPT, each fact in a key line counted by itself",gap: coordination,9,9,0,0
+2026-12-26 14:08,c9422f8,ADAPT,"Step 4, same ADAPT, each fact in a key line counted by itself",gap: interventions,1186,1185,1,11
+2026-12-26 14:08,c9422f8,ADAPT,"Step 4, same ADAPT, each fact in a key line counted by itself",gap: medicines,42,41,1,0
+2026-12-26 14:08,c9422f8,ADAPT,"Step 4, same ADAPT, each fact in a key line counted by itself",gap: narrative,469,467,2,10
+2026-12-26 14:08,c9422f8,ADAPT,"Step 4, same ADAPT, each fact in a key line counted by itself",gap: orders,38,38,0,1
+2026-12-26 14:08,c9422f8,ADAPT,"Step 4, same ADAPT, each fact in a key line counted by itself",gap: plan_of_care,30,30,0,277
+2026-12-26 14:08,c9422f8,ADAPT,"Step 4, same ADAPT, each fact in a key line counted by itself",gap: skin,33,32,1,1
+2026-12-26 14:08,c9422f8,ADAPT,"Step 4, same ADAPT, each fact in a key line counted by itself",gap: vital_signs,478,471,7,0
+2026-12-26 14:08,c9422f8,ADAPT,"Step 4, same ADAPT, each fact in a key line counted by itself",number taken back,337,333,4,0
