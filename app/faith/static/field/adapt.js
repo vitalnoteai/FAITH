@@ -1,0 +1,183 @@
+// The same as faith/adapt/__init__.py, on the device, from the same lists. It needs no signal and brings nothing in from outside.
+// tests/test_step4_adapt.py runs both over every made-up visit and finds no difference. Change the words in rules/adapt-*.csv, never here.
+let L = null, SMALL = new Map(), EXACT = new Map(), BY, ALWAYS, PLACED = new Map(), CLEAN = new Map(), PLAIN = new Map();
+export function load(lists) { L = lists; for (const m of [PLACED, CLEAN, PLAIN]) m.clear(); index(); return L.version; }
+export const version = () => L && L.version, sections = () => L.sections;
+
+const rx = (p, flags = "i") => { const k = flags + p; let r = SMALL.get(k); if (!r) SMALL.set(k, r = new RegExp(p, flags)); r.lastIndex = 0; return r; };
+const at = (p, text, i) => { const r = rx(p, "iy"); r.lastIndex = i; return r.exec(text); };
+const keep = (map, k, make) => { let v = map.get(k); if (v === undefined) { if (map.size > 20000) map.clear(); map.set(k, v = make()); } return v; };
+const words = (t) => t.trim() ? t.trim().split(/\s+/).length : 0;
+
+function number(said) {
+  const w = said.toLowerCase().split(/[\s-]+/).filter((x) => x !== "and"), got = [], out = []; let i = 0, k = 0;
+  if (w.length === 1 && L.ones.indexOf(w[0]) >= 0 && L.ones.indexOf(w[0]) < 13) return said;
+  while (i < w.length) {
+    const x = w[i++], ten = L.tens.indexOf(x), one = L.ones.indexOf(x);
+    if (ten >= 0) { let n = 10 * (ten + 2); const u = L.ones.indexOf(w[i]); if (u >= 1 && u < 10) { n += u; i++; } got.push(["n", n]); }
+    else if (one >= 0) got.push(["n", one]); else got.push([x, 0]);
+  }
+  const last = () => out[out.length - 1];
+  while (k < got.length) {
+    let [kind, n] = got[k++];
+    if (kind === "hundred" || kind === "thousand") {
+      const size = kind === "hundred" ? 100 : 1000; n = (out.length ? parseFloat(out.pop()) : 1) * size;
+      if (k < got.length && got[k][0] === "n" && got[k][1] < size) n += got[k++][1];
+      out.push(n < 100000 ? String(Number(n.toPrecision(6))) : String(Math.trunc(n)));
+    } else if (kind === "point") {
+      let tail = ""; while (k < got.length && got[k][0] === "n" && got[k][1] < 10) tail += got[k++][1];
+      if (tail) out.push((out.length && !last().includes(".") ? out.pop() : "0") + "." + tail);
+    } else if (kind === "oh") {
+      if (out.length && k < got.length && got[k][0] === "n" && got[k][1] < 10 && last().length === 1) out[out.length - 1] += "0" + got[k++][1];
+    } else {
+      const before = got[(k - 2 + got.length) % got.length];
+      if (out.length && last().length === 1 && last() !== "0" && n >= 10 && n < 100 && before[0] === "n") out[out.length - 1] += n;
+      else if (out.length && /^\d+$/.test(last()) && +last() >= 90 && +last() < 110 && n < 10 && before[0] === "n") out[out.length - 1] += "." + n;
+      else out.push(String(n));
+    }
+  }
+  return out.join(" ");
+}
+
+export const plain = (text) => keep(PLAIN, text, () => text.replace(rx(L.shorts, "g"), (m) => L.short[m.replace(/\s+/g, " ")]).replace(/\u2019/g, "'").toLowerCase()
+  .replace(rx(L.spoken, "gi"), number).replace(/(\d) over (\d)/g, "$1/$2"));
+const matches = (kind, text) => L.phrases[kind].some((p) => rx(p).test(text));
+
+function index() {
+  BY = new Map(); ALWAYS = [];
+  L.words.forEach((row, i) => {
+    const keys = new Set(); let all = false;
+    for (const w of row[4].replace(/^\^+/, "").toLowerCase().trim().split(/\s+/)[0].split("/")) {
+      const m = /^\w{1,3}/.exec(w); if (w.includes("#") || !m || (m[0].length < 3 && w[m[0].length] === "*")) { all = true; break; } keys.add(m[0]);
+    }
+    if (all) ALWAYS.push(i); else for (const k of keys) BY.has(k) ? BY.get(k).push(i) : BY.set(k, [i]);
+  });
+}
+
+export const place = (text) => keep(PLACED, text, () => {
+  const t = plain(text), best = new Map(), rows = new Set(ALWAYS);
+  for (const k of t.match(/(?<!\w)\w{1,3}/g) || []) for (const i of BY.get(k) || []) rows.add(i);
+  for (const i of [...rows].sort((a, b) => a - b)) {
+    const [s, p, w, origin, why] = L.words[i]; if (!rx(p).test(t)) continue;
+    const was = best.get(s); best.set(s, !was ? [w, origin, why, 0] : [Math.max(was[0], w), w > was[0] ? origin : was[1], w > was[0] ? why : was[2], Math.min(3, was[3] + 1)]);
+  }
+  for (const [s, p, w] of L.not) if (best.has(s) && rx(p).test(t)) { const b = best.get(s); best.set(s, [b[0] + w, b[1], b[2], b[3]]); }
+  if (!best.size) return [null, 0, "unknown", "", null];
+  const order = [...best].map(([s, b]) => [s, b[0] + b[3], L.sections.indexOf(s), b]).sort((a, b) => b[1] - a[1] || a[2] - b[2]), [s, w, , b] = order[0];
+  return [s, w, b[1], b[2], order.length > 1 && w - order[1][1] <= L.close ? order[1][0] : null];
+});
+
+export function fixes(text) {
+  const out = []; let from = 0; if (!rx(L.fixed).test(text)) return out;
+  const kind = (x) => /^(left|right)$/i.test(x) ? "side" : rx(L.day).test(x) ? "day" : rx(L.nth).test(x) ? "nth" : "number", p = new RegExp(L.fix, "ig");
+  for (;;) {
+    p.lastIndex = from; const m = p.exec(text); if (!m) return out;
+    const end = m.index + m[0].length, a = at(L.value, m[0], 0)[0], b = at(L.value, text.slice(end), 0)[0];
+    if (kind(a) === kind(b) && a.toLowerCase() !== b.toLowerCase()) { out.push([m.index, end, a, b]); from = end; } else from = m.index + a.length;
+  }
+}
+
+export const clean = (text) => keep(CLEAN, text, () => {
+  let t = text; for (const [a, b] of fixes(text).reverse()) t = t.slice(0, a) + t.slice(b);
+  return t.replace(rx(L.um, "gi"), "").replace(/\s+/g, " ").replace(/\s+([,.;:])/g, "$1").replace(/^[ ,;]+|[ ,;]+$/g, "");
+});
+
+function pieces(text, stops) {
+  let at_ = [[0, 0]], extra = [0], joins = [false]; const taken = fixes(text), comma = text.indexOf(","), listing = place(clean(text.slice(0, comma > 0 ? comma : text.length)))[1] >= 10;
+  for (const m of text.matchAll(new RegExp(L.gap, "gi"))) {
+    const s = m.index, e = s + m[0].length; if (e >= text.length || s <= at_[at_.length - 1][1] || taken.some(([a, b]) => a < e && e <= b)) continue;
+    const said = m[0].replace(/[\s,]+/g, " ").trim().toLowerCase(), joined = !!said && said !== "and" && said !== "so", opens = !!at(L.opens, text, e), before = text.slice(at_[at_.length - 1][1], s);
+    if (!(joined || m[0].includes(",") || opens) || (rx(L.holds).test(before) && !(joined && rx(L.ends).test(before)))) continue;
+    at_.push([s, e]); joins.push(joined); extra.push(joined && !rx(L.only_um).test(said) ? -3 : joined ? 0 : opens && stops ? 3 : opens ? 0 : listing ? 6 : 3);
+  }
+  if (at_.length === 1) return [[0, text.length]];
+  at_ = at_.slice(0, 40); const cost = words(text) > 12 ? L.split : 8, n = at_.length, best = [[0, null, null]], ends = [...at_.slice(1).map((x) => x[0]), text.length];
+  for (let j = 1; j <= n; j++) {
+    best[j] = null;
+    for (let i = Math.max(0, j - 12); i < j; i++) {
+      if (!best[i]) continue;
+      const here = clean(text.slice(at_[i][1], ends[j - 1])); let [s, w] = place(here); if (w < L.enough) s = null;
+      if (!i && j < n && joins[j] && words(here) <= 5 && matches("attach", plain(here))) { s = "attach"; w = 9; }
+      const v = best[i][0] + (s === null ? 0 : s !== best[i][2] ? Math.min(w, 12) : 3) - (i ? cost + extra[i] : 0);
+      if (!best[j] || v > best[j][0]) best[j] = [v, i, s];
+    }
+  }
+  const out = []; for (let j = n; j;) { const i = best[j][1]; out.push([at_[i][1], ends[j - 1]]); j = i; }
+  return out.reverse();
+}
+
+export function split(text) {
+  const hard = []; let from = 0;
+  for (const m of text.matchAll(/[.!?](?=\s|$)|[;\n]/g)) { if (m[0] === "." && rx(L.title).test(text.slice(from, m.index))) continue; hard.push([from, m.index]); from = m.index + 1; }
+  hard.push([from, text.length]);
+  const trim = ([a, b]) => { const t = text.slice(a, b); return [a + at(L.lead, t, 0)[0].length, b - /[\s,;]*$/.exec(t)[0].length]; };
+  return hard.map(trim).filter(([a, b]) => a < b).flatMap(([a, b]) => pieces(text.slice(a, b), hard.length > 2).map(([i, j]) => trim([a + i, a + j]))).filter(([a, b]) => a < b && /\w/.test(text.slice(a, b)));
+}
+
+function known(section, origin, text) {
+  const t = plain(text);
+  if (matches("told", t) && !["orders", "coordination", "signatures", "interventions"].includes(section)) return "told";
+  if (matches("carried", t) && ["assessment", "skin", "diagnoses", "medicines"].includes(section)) return "carried";
+  return origin === "seen" && (section === "assessment" || section === "skin") && /\d/.test(t) ? "measured" : origin;
+}
+const bare = (t) => plain(t).replace(/^[ .]+|[ .]+$/g, ""), up = (t) => t[0].toUpperCase() + t.slice(1);
+
+export function sort(entries, visit = {}) {
+  const lines = [], unsorted = [], dropped = [], listed = new Set((visit.diagnoses || []).map(bare));
+  for (const e of entries) {
+    const text = e.text.replace(/[\u00a0\u2000-\u200a\u202f\u3000]/g, " "); let last = null;
+    for (const [a, b] of split(text)) {
+      const raw = text.slice(a, b), said = clean(raw); for (const [i, j, x, y] of fixes(raw)) dropped.push({ n: e.n, said: x, kept: y, words: raw.slice(i, j).trim() });
+      if (!said) continue;
+      let [section, score, origin, why, maybe] = place(said);
+      if (e.section) { section = e.section; score = 99; why = "entered there"; maybe = null; }
+      else if (listed.has(bare(said))) { section = "diagnoses"; score = 99; origin = "carried"; why = "on the diagnosis list"; maybe = null; }
+      const few = words(said) <= 5;
+      if (last && !e.section && (score < L.enough || (few && matches("attach", plain(said)) && score < 9) || (few && score === 4))) { last.text += ". " + up(said); last.to = b; last.parts.push([a, b]); continue; }
+      if (score < L.enough) { unsorted.push({ n: e.n, from: a, to: b, text: said }); last = null; continue; }
+      last = { section, text: up(said), n: [e.n], origin: known(section, origin, said), why, maybe, parts: [[a, b]], from: a, to: b }; lines.push(last);
+      if (last.origin === "carried") { const m = /\d{4}-\d\d-\d\d/.exec(said); last.first_dated = m ? m[0] : visit.listed_on || null; if (!last.first_dated) last.origin = "unknown"; }
+    }
+  }
+  const two = twice(lines), held = new Set(two.flatMap((q) => q.lines));
+  return { lines: lines.filter((l) => !held.has(l)), unsorted, dropped, two };
+}
+
+export function twice(lines) {
+  const got = new Map();
+  for (const l of lines) {
+    const t = plain(l.text);
+    for (const [name, p] of L.things) for (const m of t.matchAll(new RegExp(p, "gi"))) {
+      const rest = t.slice(m.index + m[0].length).split(rx(L.next))[0], when = ((t.slice(Math.max(0, m.index - 12), m.index) + rest).match(new RegExp(L.when, "gi")) || []).join(" "), k = name + "|" + when;
+      if (!got.has(k)) got.set(k, [name, []]); got.get(k)[1].push([m[1], l]);
+    }
+  }
+  const out = [];
+  for (const [name, l] of got.values()) { const values = [...new Set(l.map((x) => x[0]))]; if (values.length > 1) out.push({ what: name, values, lines: [...new Set(l.map((x) => x[1]))] }); }
+  return out;
+}
+
+export const needed = (visit) => L.sections.filter((s) => (visit.sections || []).includes(s));
+const row = (kind, section, v) => L.asks.find((r) => r.kind === kind && (!r.section || r.section === section) && (r.visits === "*" || r.visits.split(" ").includes(v.type)) && (r.who === "*" || r.who.split(" ").includes(v.discipline)));
+
+export function ask(got, visit) {
+  const lines = got.lines, no = visit.not_done || {}, out = [], full = new Set([...lines, ...got.two.flatMap((q) => q.lines)].map((l) => l.section)), has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+  if (visit.type === "AIDE_SUP" && full.has("aide_plan")) full.add("narrative");
+  const add = (kind, section, why, r, more = {}) => { r = r || row(kind, section, visit); if (r) out.push({ kind, section, question: r.question, why, order: +r.order, ...more }); };
+  for (const q of got.two) add("two", q.lines[0].section, `Both ${q.values.join(" and ")} were given for ${q.what}.`, null, { values: q.values, what: q.what });
+  for (const s of needed(visit)) if (!full.has(s) && !has(no, s)) add("empty", s, "This kind of visit needs it, and nothing was entered.");
+  if (L.skilled.includes(visit.type) && !has(no, "interventions")) {
+    const text = lines.filter((l) => !["vital_signs", "diagnoses", "signatures"].includes(l.section)).map((l) => plain(l.text)).join(". ");
+    if (full.has("interventions") && !L.needs.some(([, p, who]) => who.includes(visit.discipline) && rx(p).test(text))) add("need", "interventions", "Nothing entered so far shows a skilled need.");
+    const phrase = "A common phrase stands alone here, and it doesn't say what happened.";
+    for (const s of needed(visit)) {
+      const said = lines.filter((l) => l.section === s).map((l) => plain(l.text)), more = said.filter((t) => !matches("stock", t));
+      if (!said.length || more.length === said.length || has(no, s) || s === "vital_signs") continue;
+      if (s === "interventions") { const missing = ["did", "response"].find((k) => !more.some((t) => matches(k, t))); if (missing && !out.some((q) => q.kind === "need")) add("stock", s, phrase, row("stock", missing, visit)); }
+      else if (!more.length) add("stock", s, phrase, row("empty", s, visit));
+    }
+  }
+  for (const r of visit.rules || []) if (!has(no, r.section) && !(r.met && lines.some((l) => rx(r.met).test(plain(l.text))))) add("rule", r.section, r.why, r, { rule: r.rule ?? null });
+  const pos = (s) => { const i = L.sections.indexOf(s); return i < 0 ? 5 : i; };
+  return out.map((q, i) => [q, i]).sort((a, b) => a[0].order - b[0].order || pos(a[0].section) - pos(b[0].section) || a[1] - b[1]).map((x) => x[0]);
+}

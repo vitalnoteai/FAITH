@@ -11,6 +11,12 @@ import csv, functools, hashlib, json, os, re
 from ..rules.library import HERE
 
 SECTIONS = ("vital_signs", "assessment", "skin", "diagnoses", "medicines", "interventions", "plan_of_care", "orders", "narrative", "signatures", "aide_plan", "coordination", "supplies", "incidents")
+SKILLED = ("SOC", "ROC", "RECERT", "FOLLOWUP", "EVAL", "NURSE", "THERAPY", "ASSIST", "PRN", "REASSESS")
+THINGS = (("blood pressure", r"blood pressure (\d+/\d+)"), ("pulse", r"\bpulse (\d+)"), ("breathing", r"\bbreathing (\d+)"), ("temperature", r"\btemperature ([\d.]+)"), ("oxygen", r"\boxygen (?:level |saturation )?(\d+)%?"),
+          ("weight", r"\bweight ([\d.]+)"), ("sugar", r"\bsugar ([\d.]+)"), ("pain", r"\bpain (\d+)"))
+WHEN = r"\b(?:sitting|standing|lying|at rest|after \w+|before \w+|during|after|on \w+ liters?|on \d+ liters?|on room air|left arm|right arm|with \w+|this morning|yesterday|last \w+|uneven|apical|again|recheck\w*|repeat\w*)"
+NEXT = r"[.;]|, (?=blood|pulse|breathing|temp|oxygen|weight|sugar|pain)"
+CLOSE = 2          # another section within this much is offered as one tap
 ENOUGH, SPLIT = 4, 5          # a fact needs this much behind it to be placed, and a cut has to add more than this
 FIRST = r"^(?:(?:i|we|she|he|they|rn|nurse|patient|therapist|aide|then|and|but|so|just|have|has|had|also|today|was|were|again)[^\w]+){0,3}"
 ONES = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(); TENS = "twenty thirty forty fifty sixty seventy eighty ninety".split()
@@ -31,18 +37,25 @@ def cue(words):
 def read(name):
     with open(os.path.join(HERE, name), encoding="utf-8", newline="") as h: return list(csv.DictReader(h))
 
+def patterns(join, hes, fix, hold, end):
+    """The longer patterns, put together once here so the device never has to build its own."""
+    any_of = lambda l: "|".join(sorted((w.replace(" ", r"[\s,]+") for w in l), key=len, reverse=True)); j, h, f = any_of(join + hes), any_of(hes), any_of(fix); small = r"(?:the|a|an|it's|its|like|about)?[\s]*"
+    return dict(gap=rf"(?:[\s]*,[\s]*|[\s]+)(?:(?:{j})(?![\w'])[\s,]*)*", lead=rf"^[\s,;]*(?:(?:{j})(?![\w'])[\s,]*)*", um=rf"(?<![\w'])(?:{h})(?![\w'])[\s,]*", only_um=rf"^(?:(?:{h}) ?)+$",
+                holds=rf"(?<![\w'])(?:{'|'.join(hold)})$", ends=rf"(?<![\w'])(?:{'|'.join(end)})$", spoken=rf"(?<![\w']){RUN}(?![\w'])", fixed=rf"(?<!\w)(?:no|{f})(?!\w)", value=rf"{VALUE}(?![\w])", day=rf"^(?:{DAYS})$", nth=rf"^(?:{NTH})$",
+                fix=rf"(?<![\w.]){VALUE}(?![\w])(?:(?:[^\w.]+{UNITS})?[^\w]*(?:{h}|[^\w])*(?:{f})[^\w]+|[^\w.]+(?:(?:{h})[^\w]+)*no[^\w]+){small}(?={VALUE}(?![\w]))")
+
 @functools.lru_cache(1)
 def lists():
     """Everything both languages need, as plain data. The version is a checksum, so a device can tell when its copy is old."""
     phrases = read("adapt-phrases.csv"); of = lambda k: [r["words"] for r in phrases if r["kind"] == k]
-    out = dict(sections=list(SECTIONS), first=FIRST, value=VALUE, units=UNITS, title=TITLE, enough=ENOUGH, split=SPLIT,
+    out = dict(sections=list(SECTIONS), title=TITLE, enough=ENOUGH, split=SPLIT, close=CLOSE,
                words=[[r["section"], cue(r["words"]), int(r["weight"]), r["origin"], r["words"]] for r in read("adapt-words.csv") if int(r["weight"]) > 0],
                **{"not": [[r["section"], cue(r["words"]), int(r["weight"])] for r in read("adapt-words.csv") if int(r["weight"]) < 0]},
                short={r["short"]: r["full"] for r in read("adapt-short.csv")},
                shorts=r"(?<![\w/])(?:" + "|".join(re.sub(r"([.+?()\[\]{}|\\$^&])", r"\\\1", r["short"]).replace(" ", r"\s+") for r in sorted(read("adapt-short.csv"), key=lambda r: (-len(r["short"]), r["short"]))) + r")(?![\w/])",
                phrases={k: [cue(w) for w in of(k)] for k in ("stock", "did", "response", "told", "carried", "attach")},
-               run=RUN, opens="(?:" + "|".join(cue(w) for w in of("open")) + ")[^\\w]+[\\w]", ends="|".join(sorted({x for w in of("end") for x in w.split("/")}, key=lambda x: (-len(x), x))), holds="|".join(sorted({x for w in of("hold") for x in w.split("/")}, key=lambda x: (-len(x), x))),
-               hesitation=of("hesitation"), join=of("join"), fix=of("fix"), asks=read("adapt-asks.csv"),
+               opens="(?:" + "|".join(cue(w) for w in of("open")) + ")[^\\w]+[\\w]", asks=read("adapt-asks.csv"), things=THINGS, when=WHEN, next=NEXT, ones=ONES, tens=TENS, skilled=SKILLED,
+               **patterns(of("join"), of("hesitation"), of("fix"), *(sorted({x for w in of(k) for x in w.split("/")}, key=lambda x: (-len(x), x)) for k in ("hold", "end"))),
                needs=[[r["need"], cue(r["words"]), r["discipline"].split()] for r in read("need-words.csv") if r["look_in"] == "note" and r["means"] == "shows"])
     out["version"] = hashlib.sha256(json.dumps(out, sort_keys=True).encode()).hexdigest()[:12]; return out
 
@@ -83,7 +96,7 @@ def number(words):
 def plain(text):
     """The words as they'd be read aloud, for looking things up. What the clinician sees keeps its own abbreviations."""
     l = lists(); text = rx(l["shorts"], False).sub(lambda m: l["short"][re.sub(r"\s+", " ", m[0])], text)
-    text = rx(rf"(?<![\w']){RUN}(?![\w'])").sub(lambda m: number(m[0]), text.replace("\u2019", "'").lower())
+    text = rx(l["spoken"]).sub(lambda m: number(m[0]), text.replace("\u2019", "'").lower())
     return re.sub(r"(\d) over (\d)", r"\1/\2", text)
 
 def matches(kind, text): return any(rx(p).search(text) for p in lists()["phrases"][kind])
@@ -108,7 +121,7 @@ def index():
 
 @functools.lru_cache(200_000)
 def place(text):
-    """Where one fact belongs: (section, how much is behind it, how it's known, the words that decided). Section is None when nothing speaks for one."""
+    """Where one fact belongs: (section, how much is behind it, how it's known, the words that decided, another place it could go). Section is None when nothing speaks for one."""
     t = plain(text); best = {}
     by, always = index(); rows = lists()["words"]
     for i in sorted(set(always).union(*(by.get(k, ()) for k in re.findall(r"(?<!\w)\w{1,3}", t)))):
@@ -117,23 +130,20 @@ def place(text):
             was = best.get(section); best[section] = (w, origin, words, 0) if not was else (max(was[0], w), *((origin, words) if w > was[0] else was[1:3]), min(3, was[3] + 1))
     for section, p, w in lists()["not"]:
         if section in best and rx(p).search(t): best[section] = (best[section][0] + w, *best[section][1:])
-    if not best: return None, 0, "unknown", "", False
+    if not best: return None, 0, "unknown", "", None
     s = min(best, key=lambda s: (-(best[s][0] + best[s][3]), SECTIONS.index(s))); w, origin, words, more = best[s]
-    return s, w + more, origin, words, words.startswith("^")
-
-def _join(l): return "|".join(sorted((re.sub(" ", r"[\\s,]+", w) for w in l), key=len, reverse=True))
+    rest = sorted((-(b[0] + b[3]), SECTIONS.index(x)) for x, b in best.items() if x != s)
+    return s, w + more, origin, words, SECTIONS[rest[0][1]] if rest and w + more + rest[0][0] <= CLOSE else None
 
 def fixes(text):
     """A number, a side or a day said and then corrected out loud: [(from, to, what was said first, what replaced it)]. The last one counts (HH-645)."""
-    l = lists(); hes = _join(l["hesitation"])
-    if not rx(rf"(?<!\w)(?:no|{_join(l['fix'])})(?!\w)").search(text): return []
-    small = r"(?:the|a|an|it's|its|like|about)?[\s]*"
-    p = rx(rf"(?<![\w.]){l['value']}(?![\w])(?:(?:[^\w.]+{l['units']})?[^\w]*(?:{hes}|[^\w])*(?:{_join(l['fix'])})[^\w]+|[^\w.]+(?:(?:{hes})[^\w]+)*no[^\w]+){small}(?={l['value']}(?![\w]))"); out = []; at = 0
-    kind = lambda x: "side" if x.lower() in ("left", "right") else "day" if rx(rf"(?:{DAYS})$").match(x) else "nth" if rx(rf"(?:{NTH})$").match(x) else "number"
+    l = lists(); out = []; at = 0
+    if not rx(l["fixed"]).search(text): return out
+    p = rx(l["fix"]); kind = lambda x: "side" if x.lower() in ("left", "right") else "day" if rx(l["day"]).search(x) else "nth" if rx(l["nth"]).search(x) else "number"
     while True:
         m = p.search(text, at)
         if not m: return out
-        a, b = (rx(l["value"] + r"(?![\w])").match(x)[0] for x in (m[0], text[m.end():]))
+        a, b = (rx(l["value"]).match(x)[0] for x in (m[0], text[m.end():]))
         if kind(a) == kind(b) and a.lower() != b.lower(): out.append((m.start(), m.end(), a, b)); at = m.end()
         else: at = m.start() + len(a)
 
@@ -143,14 +153,14 @@ def gap_at(text):
 
 def pieces(text, stops=False):
     """Speech has no full stops. Each place a new fact could start is tried, and it's cut where the two sides speak for different sections."""
-    l = lists(); join, hes = _join(l["join"] + l["hesitation"]), _join(l["hesitation"]); gap = rx(rf"(?:[\s]*,[\s]*|[\s]+)(?:(?:{join})(?![\w'])[\s,]*)*"); at, extra, joins = [(0, 0)], [0], [False]
+    l = lists(); at, extra, joins = [(0, 0)], [0], [False]
     taken = [(a, b) for a, b, *_ in fixes(text)]; listing = place(clean(text[:gap_at(text)]))[1] >= 10
-    for m in gap.finditer(text):
+    for m in rx(l["gap"]).finditer(text):
         if m.end() >= len(text) or m.start() <= at[-1][1] or any(a < m.end() <= b for a, b in taken): continue
         said = re.sub(r"[\s,]+", " ", m[0]).strip().lower(); joined, opens = bool(said) and said not in ("and", "so"), bool(rx(l["opens"]).match(text, m.end()))
         before = text[at[-1][1]:m.start()]
-        if not (joined or "," in m[0] or opens) or rx(rf"(?<![\w'])(?:{l['holds']})$").search(before) and not (joined and rx(rf"(?<![\w'])(?:{l['ends']})$").search(before)): continue
-        strong = joined and not rx(rf"(?:(?:{hes}) ?)+$").match(said); at.append((m.start(), m.end())); joins.append(joined)
+        if not (joined or "," in m[0] or opens) or rx(l["holds"]).search(before) and not (joined and rx(l["ends"]).search(before)): continue
+        strong = joined and not rx(l["only_um"]).search(said); at.append((m.start(), m.end())); joins.append(joined)
         extra.append(-3 if strong else 0 if joined else 3 if opens and stops else 0 if opens else 6 if listing else 3)          # a comma alone is often a list, and "and then" is nearly always a new fact
     if len(at) == 1: return [(0, len(text))]
     at = at[:40]; cost = SPLIT if len(text.split()) > 12 else 8; best = [(0, None, None)] + [None] * len(at); ends = [a for a, _ in at[1:]] + [len(text)]
@@ -167,7 +177,7 @@ def pieces(text, stops=False):
 
 def split(text):
     """[(from, to)]: where each single fact starts and ends in the clinician's own words."""
-    l = lists(); join = _join(l["join"] + l["hesitation"]); lead = rx(rf"^[\s,;]*(?:(?:{join})(?![\w'])[\s,]*)*"); hard, at = [], 0
+    l = lists(); lead = rx(l["lead"]); hard, at = [], 0
     for m in re.finditer(r"[.!?](?=\s|$)|[;\n]", text):
         if m[0] == "." and rx(l["title"]).search(text[at:m.start()]): continue
         hard.append((at, m.start())); at = m.end()
@@ -180,7 +190,7 @@ def split(text):
 def clean(text):
     """Their words without the hesitations, and without a number they took back."""
     for a, b, *_ in reversed(fixes(text)): text = text[:a] + text[b:]
-    return re.sub(r"\s+([,.;:])", r"\1", re.sub(r"\s+", " ", rx(rf"(?<![\w'])(?:{_join(lists()['hesitation'])})(?![\w'])[\s,]*").sub("", text))).strip(" ,;")
+    return re.sub(r"\s+([,.;:])", r"\1", re.sub(r"\s+", " ", rx(lists()["um"]).sub("", text))).strip(" ,;")
 
 def known(section, origin, text):
     """How it's known: seen, measured, done, told by the patient, or carried forward."""
@@ -191,28 +201,24 @@ def known(section, origin, text):
 
 def sort(entries, visit=None):
     """Every entry's facts in their sections. Nothing is lost: what can't be placed comes back in unsorted, and what was taken back in dropped."""
-    visit = visit or {}; lines, unsorted, dropped = [], [], []; listed = {plain(d).strip(" .") for d in visit.get("diagnoses") or ()}
+    visit = visit or {}; entries = [dict(e, text=re.sub("[\u00a0\u2000-\u200a\u202f\u3000]", " ", e["text"])) for e in entries]; lines, unsorted, dropped = [], [], []; listed = {plain(d).strip(" .") for d in visit.get("diagnoses") or ()}
     for e in entries:
         text, last = e["text"], None
         for a, b in split(text):
             raw = text[a:b]; words = clean(raw); dropped += [dict(n=e["n"], said=x, kept=y, words=raw[i:j].strip()) for i, j, x, y in fixes(raw)]
             if not words: continue
-            section, score, origin, why, _ = place(words)
-            if e.get("section"): section, score, why = e["section"], 99, "entered there"
-            elif plain(words).strip(" .") in listed: section, score, origin, why = "diagnoses", 99, "carried", "on the diagnosis list"
+            section, score, origin, why, maybe = place(words)
+            if e.get("section"): section, score, why, maybe = e["section"], 99, "entered there", None
+            elif plain(words).strip(" .") in listed: section, score, origin, why, maybe = "diagnoses", 99, "carried", "on the diagnosis list", None
             few = len(words.split()) <= 5
             if last and not e.get("section") and (score < ENOUGH or few and matches("attach", plain(words)) and score < 9 or few and score == 4):
                 last["text"] += ". " + words[0].upper() + words[1:]; last["to"] = b; last["parts"].append([a, b]); continue
             if score < ENOUGH: unsorted.append(dict(n=e["n"], **{"from": a, "to": b}, text=words)); last = None; continue
-            last = dict(section=section, text=words[0].upper() + words[1:], n=[e["n"]], origin=known(section, origin, words), why=why, parts=[[a, b]], **{"from": a, "to": b}); lines.append(last)
+            last = dict(section=section, text=words[0].upper() + words[1:], n=[e["n"]], origin=known(section, origin, words), why=why, maybe=maybe, parts=[[a, b]], **{"from": a, "to": b}); lines.append(last)
             if last["origin"] == "carried": last["first_dated"] = (re.search(r"\d{4}-\d\d-\d\d", words) or [visit.get("listed_on")])[0]
             if last["origin"] == "carried" and not last["first_dated"]: last["origin"] = "unknown"          # a carried line with no date can't stand (HH-629)
     two = twice(lines); held = {id(l) for q in two for l in q["lines"]}
     return dict(lines=[l for l in lines if id(l) not in held], unsorted=unsorted, dropped=dropped, two=[dict(what=q["what"], values=q["values"], lines=[{k: v for k, v in l.items()} for l in q["lines"]]) for q in two])
-
-THINGS = (("blood pressure", r"blood pressure (\d+/\d+)"), ("pulse", r"\bpulse (\d+)"), ("breathing", r"\bbreathing (\d+)"), ("temperature", r"\btemperature ([\d.]+)"), ("oxygen", r"\boxygen (?:level |saturation )?(\d+)%?"),
-          ("weight", r"\bweight ([\d.]+)"), ("sugar", r"\bsugar ([\d.]+)"), ("pain", r"\bpain (\d+)"))
-WHEN = r"\b(?:sitting|standing|lying|at rest|after \w+|before \w+|during|after|on \w+ liters?|on \d+ liters?|on room air|left arm|right arm|with \w+|this morning|yesterday|last \w+|uneven|apical|again|recheck\w*|repeat\w*)"
 
 def twice(lines):
     """The same thing with two values and nothing to say which one counts. Both are asked about and neither goes in the note (HH-645)."""
@@ -221,7 +227,7 @@ def twice(lines):
         t = plain(l["text"])
         for name, p in THINGS:
             for m in rx(p).finditer(t):
-                rest = re.split(r"[.;]|, (?=blood|pulse|breathing|temp|oxygen|weight|sugar|pain)", t[m.end():])[0]; when = " ".join(rx(WHEN).findall(t[max(0, m.start() - 12):m.start()] + rest)); got.setdefault((name, when), []).append((m[1], l))
+                rest = re.split(NEXT, t[m.end():])[0]; when = " ".join(rx(WHEN).findall(t[max(0, m.start() - 12):m.start()] + rest)); got.setdefault((name, when), []).append((m[1], l))
     out = []
     for (name, when), l in got.items():
         values = list(dict.fromkeys(v for v, _ in l))
@@ -261,5 +267,3 @@ def ask(got, visit):
     for r in visit.get("rules") or ():
         if r["section"] not in no and not (r.get("met") and any(rx(r["met"]).search(plain(l["text"])) for l in lines)): add("rule", r["section"], r["why"], row=r, rule=r.get("rule"))
     return sorted(out, key=lambda q: (q["order"], SECTIONS.index(q["section"]) if q["section"] in SECTIONS else 5))
-
-SKILLED = ("SOC", "ROC", "RECERT", "FOLLOWUP", "EVAL", "NURSE", "THERAPY", "ASSIST", "PRN", "REASSESS")

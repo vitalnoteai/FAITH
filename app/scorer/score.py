@@ -2,6 +2,7 @@
 
     python3 scorer/score.py flags  AGENCY          every kind of flag: caught, missed and false (HH-715)
     python3 scorer/score.py needs  AGENCY          skilled needs found against the ones each patient has (HH-658)
+    python3 scorer/score.py adapt                  every entry sorted, every gap asked about, every number taken back (HH-627, 628, 629, 645)
     add --keep "what changed" to write the counts to scorer/results.csv, --only KIND,KIND for some kinds, --show KIND for the patients
 
 It asks FAITH what it found on the last day of the made-up year, then opens the key and counts. It prints counts and not patients, so
@@ -81,10 +82,14 @@ def keep(what, note, rows):
         for r in rows: w.writerow([datetime.now().strftime("%Y-%m-%d %H:%M"), sha, what, note, r["kind"], r["planted"], r.get("caught", r.get("stayed_quiet")), r.get("missed", r["planted"] - r.get("stayed_quiet", 0)), r.get("false", "")])
 
 def main():
-    a = sys.argv[1:]; opt = lambda n: a[a.index(n) + 1] if n in a else None; what, s = a[0], settings.load(a[1]); note = opt("--keep"); show = opt("--show"); note = f"{note} (patients shown for {show})" if note and show else note
+    a = sys.argv[1:]; opt = lambda n: a[a.index(n) + 1] if n in a else None; what, s = a[0], None if a[0] == "adapt" else settings.load(a[1]); note = opt("--keep"); show = opt("--show"); note = f"{note} (patients shown for {show})" if note and show else note
     if what == "flags":
         t, quiet, sec = score_flags(s, set(opt("--only").split(",")) if opt("--only") else None, show); show_table(t); print(); show_table(quiet)
         n = {k: sum(r[k] for r in t) for k in ("planted", "caught", "missed", "false")}; print(f"\n{n['caught']} of {n['planted']} caught, {n['missed']} missed, {n['false']} false. Worked out in {sec} seconds"); note and keep("flags", note, t) or note and keep("only looks wrong", note, quiet)
+    if what == "adapt":
+        import adapt_score
+        t = adapt_score.score("--wrong" in a); show_table(t); n = {k: sum(r[k] for r in t if r["kind"][:4] != "gap:" and r["kind"] != "number taken back") for k in ("planted", "caught", "missed", "false")}
+        print(f"\n{n['caught']} of {n['planted']} lines in the section the key has, {n['false']} somewhere else, {n['missed']} not whole or not there"); note and keep("ADAPT", note, t)
     if what == "needs":
         t, exact, of, sec = score_needs(s); show_table(t); print(f"\nThe whole list is right for {exact} of {of} patients. Worked out in {sec} seconds"); note and keep("skilled needs", note, t)
 if __name__ == "__main__": main()
