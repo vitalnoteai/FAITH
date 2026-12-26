@@ -5,7 +5,7 @@ sentence has to say which entries it came from, and a separate reader has to fin
 once. If it fails again, the clinician's own words stay. Turning it off in the middle of a visit changes nothing already on the page."""
 from . import check
 
-SAYS = {False: "AI drafting is off. ADAPT sorts your own words, and every check still runs.", True: "AI drafting is on. Every sentence is checked against what you entered."}
+SAYS = {False: "AI drafting is off. FAITH sorts your own words, and every check still runs.", True: "AI drafting is on. Every sentence is checked against what you entered."}
 
 def tidy(note, entries, model=None):
     """The note with each line shortened by the model where that held up. model(lines) gives back [{line, text, n}]. No model means nothing changes."""

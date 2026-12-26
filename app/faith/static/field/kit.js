@@ -16,7 +16,7 @@ export const color = (s, c = 'cyan') => h(`<span class="${c}">${t(s)}</span>`), 
 export const initials = (n) => String(n || '').split(/\s+/).filter(Boolean).slice(0, 2).map((x) => x[0]).join('').toUpperCase(), av = (n) => div('avatar', initials(n))
 export const tap = (html, go, cl = '', label = '', extra = '') => h(`<button type="button" class="${cl}" data-tap="${handlers.push(go) - 1}" ${label ? `aria-label="${esc(label)}"` : ''} ${extra}>${t(html)}</button>`)
 export const btn = (label, go, kind = 'secondary', extra = '') => tap(label, go, 'action ' + kind, '', extra), square = (n, go, label) => tap(icon(n), go, 'square', label)
-export const row = (l, r) => h(`<div class="row"><span>${t(l)}</span><span>${t(r)}</span></div>`)
+export const row = (l, r) => h(`<div class="row"><span>${t(l)}</span><span${typeof r === 'string' && r.length < 16 ? ' class="keep"' : ''}>${t(r)}</span></div>`)
 export const section = (title, ...x) => div('section', [title ? h(`<h3>${t(title)}</h3>`) : '', div('group', x)])
 export const item = (n, title, s, go, c = 'cyan') => tap([div('round ' + c, icon(n, 23)), col(b(title), s ? muted(s) : ''), color(icon('chevron', 20), 'chev')], go, 'item')
 export const told = (n, title, s, c = 'cyan') => div('item', [div('round ' + c, icon(n, 23)), col(b(title), s ? muted(s) : '')])          // the same row when there's nowhere to go

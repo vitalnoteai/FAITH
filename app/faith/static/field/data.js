@@ -15,6 +15,7 @@ const utc = (s) => new Date(String(s).slice(0, 10) + 'T00:00:00Z'), say = (d, o)
 export const day = (s) => s ? say(utc(s), { month: 'short', day: 'numeric' }) : '', long = (s) => say(utc(s), { weekday: 'short', month: 'long', day: 'numeric' }), weekday = (s) => say(utc(s), { weekday: 'short' }) + ' ' + +String(s).slice(8, 10)
 export const days = (a, z) => Math.round((utc(z) - utc(a)) / 864e5), plus = (s, n) => iso(+utc(s) + n * 864e5).slice(0, 10)
 export const hm = (s) => { const m = /T(\d\d):(\d\d)/.exec(s || ''); return m ? `${+m[1] % 12 || 12}:${m[2]} ${+m[1] < 12 ? 'AM' : 'PM'}` : '' }
+export const Age = (s) => { const a = age(s); return a && a[0].toUpperCase() + a.slice(1) }
 export const age = (s) => { if (!s) return ''; const n = days(s, today()); return n === 0 ? (hm(s) ? `today, ${hm(s)}` : 'today') : n === 1 ? 'yesterday' : n < 0 ? day(s) : n < 14 ? `${n} days ago` : day(s) }
 export const at = (visit, clock) => `${visit.date > today() ? visit.date : today()}T${clock}:00`
 
