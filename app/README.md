@@ -73,7 +73,7 @@ python3 tests/run.py test_step2_windows.py one file
 
 It makes its own copies of the made-up agency and removes them when it ends. The test that keeps two agencies apart also needs one called test_b, built from a copy of data/made-up-agency/build with a different seed in agency.py.
 
-@@TESTS@@
+377 of 377 passed on December 26, 2026, in about 14 minutes.
 
 | Step | Done when | Result |
 |---|---|---|
@@ -85,7 +85,6 @@ It makes its own copies of the made-up agency and removes them when it ends. The
 | 2 | Every window comes out right on both sides of its limit, for all 1,000 patients, with no AI running | Passed. A second count, written apart from the first, agrees on about 13,500 dates |
 | 3 | Ruth's three items open and close on their days | Passed. The order, the medicines and the face-to-face visit open May 4 and close May 5 |
 | 3 | The packet mistakes are scored against the key | 198 of 198 caught on the first run, 0 missed |
-
 | 4 | No sentence without an entry | Passed for all 21,676 visits, on the device and in the office |
 | 4 | No number changed | Passed. 100 of 100 invented facts were blocked when a stand-in for an AI slipped them in |
 | 4 | Every planted gap asked about | Passed. Every section left out the first time gets a question, for every visit |
@@ -102,8 +101,7 @@ It makes its own copies of the made-up agency and removes them when it ends. The
 - Dates: all 289 planted mistakes were caught on the first run, and all 104 cases that only look wrong stayed quiet. It also raised 29 the key doesn't have. 27 are first visits past 48 hours by the clock, where the key counts whole days. Two are second recertifications with no record (MU-0666 and MU-0750). They were left in because the records support them.
 - Referral packets (step 3): the first run caught all 198 planted mistakes of six kinds and missed none. All 146 cases that only look wrong stayed quiet. The 27 false ones are the same first visits as above. The words were written by looking at the made-up packets, which repeat the same sentences, so a real hospital's wording will do worse than this. Wording it doesn't know comes back as can't tell.
 - Skilled needs: the first run missed 8 of 286 needs for watching a patient. One word rule was added and the third run missed none of any kind. It also finds 268 the key doesn't list, mostly with both an order and a note behind them. For 820 of 1,000 patients the whole list matches the key.
-
-- ADAPT: @@ADAPT@@
+- ADAPT: every one of the 2,806 planted gaps gets a question. The run before that missed 4. Two were asked under another label, which the scorer now counts, and two led to a rule for a section that holds only a number or only how hard it is to leave home. Of 199,508 lines, 197,843 landed in the section the key has, 791 in another one and 874 weren't found whole. It asks 415 questions the key doesn't call for, 277 of them about the plan of care. 330 of 337 numbers taken back out loud were caught, and the other 7 still need work.
 
 ## Known limits
 
@@ -112,7 +110,7 @@ It makes its own copies of the made-up agency and removes them when it ends. The
 - Dictation was tested with a stand-in for the device's own speech. Nobody has tried it on a real phone.
 - Charts leave a device after three days without the office, and it locks after 15 minutes. Both numbers are mine and nobody has approved them.
 - A signature in FAITH doesn't replace the one in the chart until counsel, the chart company and the agency agree (HH-636).
-
+- When a note gives a timed walk after a longer one, the brief can show the short distance. The fix comes with step 5.
 - A faxed packet that's only a picture of a page can't be read yet. It goes to Intake as unread. No fax number is connected.
 - The readers of the 50 questions (HH-699) were AI readers and not people. The last four found no question whose wording shows the answer FAITH wants. Three people still have to read them.
 - When a hospital wrote the order, a question goes to the doctor following the patient at home unless a person picks another office.
