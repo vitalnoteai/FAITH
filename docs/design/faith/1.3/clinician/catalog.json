@@ -1,0 +1,247 @@
+[
+  {
+    "id": "FD01",
+    "title": "My day",
+    "goal": "See today’s route and the next confirmed window.",
+    "check": "Open Eleanor and return to the same five visits. Confirmation leaves arrival unset.",
+    "action": ""
+  },
+  {
+    "id": "WEEK",
+    "title": "My schedule",
+    "goal": "Inspect a shift before taking its next assignment.",
+    "check": "Check the prior day without showing today’s visits under yesterday’s date.",
+    "action": "Return to today"
+  },
+  {
+    "id": "STOP",
+    "title": "Schedule details",
+    "goal": "Check another route stop without changing the active encounter.",
+    "check": "Check a different appointment. Never show Eleanor’s chart beneath its name.",
+    "action": "Return to schedule"
+  },
+  {
+    "id": "PATIENTS",
+    "title": "Patients",
+    "goal": "Find assigned patients without exposing other records.",
+    "check": "Filter for Mara. Open her prior-day case without loading the active Eleanor visit.",
+    "action": ""
+  },
+  {
+    "id": "PREP",
+    "title": "Visit details",
+    "goal": "Confirm the correct home, service and latest agreed time.",
+    "check": "A confirmed window requires an independent visit check-in. The PT visit remains separate.",
+    "action": "Check in"
+  },
+  {
+    "id": "ARRIVAL",
+    "title": "Check in",
+    "goal": "Record arrival separately from treatment or completion.",
+    "check": "Select No for either check. The visit remains unstarted.",
+    "action": "Record arrival"
+  },
+  {
+    "id": "VISIT",
+    "title": "Nursing visit",
+    "goal": "Work through the assessment in the patient’s home.",
+    "check": "Continue to the first unsaved task. A recorded departure leaves unsigned documentation visible.",
+    "action": "Continue visit"
+  },
+  {
+    "id": "VITALS",
+    "title": "Vital signs",
+    "goal": "Enter observations manually with units and observation time.",
+    "check": "Clear a reading. Prevent silent zero substitution and preserve the remaining fields.",
+    "action": "Save vital signs"
+  },
+  {
+    "id": "ASSESS",
+    "title": "Assessment",
+    "goal": "Record the patient’s words separately from the clinician’s observations.",
+    "check": "Changing the patient report must leave the directly observed field untouched.",
+    "action": "Save assessment"
+  },
+  {
+    "id": "CL08",
+    "title": "Visit note",
+    "goal": "Write a visit narrative while retaining the patient context and source evidence.",
+    "check": "Edit, save and reopen. Retain the entered text without implying a signature or chart receipt.",
+    "action": "Save draft"
+  },
+  {
+    "id": "CL12",
+    "title": "Care handoff",
+    "goal": "Give another clinician a specific follow-up with a due time.",
+    "check": "Request a transfer, then check the visible owner. It remains with J. Kim pending acceptance.",
+    "action": "Review handoff"
+  },
+  {
+    "id": "REVIEW",
+    "title": "Visit closeout",
+    "goal": "Separate time in the home, signature, open tasks and chart receipt.",
+    "check": "Reject a departure before arrival. Valid exit keeps signature, follow-up and external receipt independent.",
+    "action": "Record departure"
+  },
+  {
+    "id": "DONE",
+    "title": "Visit summary",
+    "goal": "See what remains after leaving the home.",
+    "check": "Review the note after departure. Its unsigned status must remain visible.",
+    "action": "Back to my day"
+  },
+  {
+    "id": "CL01",
+    "title": "Patient chart",
+    "goal": "Choose a clinical workspace while preserving the patient and episode.",
+    "check": "Open and return from a linked order. Patient ID and active episode remain unchanged.",
+    "action": "Open nursing visit"
+  },
+  {
+    "id": "CL03",
+    "title": "Episode timeline",
+    "goal": "Review what the team knew at a specific time on December 23.",
+    "check": "Select 7:45 AM, then 7:54 AM. The later schedule and nursing confirmation appear only in the second snapshot.",
+    "action": "Compare visit times"
+  },
+  {
+    "id": "CL04",
+    "title": "Care plan",
+    "goal": "Record how Eleanor defines progress without replacing the active plan.",
+    "check": "Save the goal proposal and reopen the plan. Keep v4 active and show who still needs to review the proposal.",
+    "action": "Save goal proposal"
+  },
+  {
+    "id": "CL05",
+    "title": "OASIS review",
+    "goal": "Compare mobility evidence across settings and leave scoring with the assessor.",
+    "check": "Inspect both dated observations. Save a question and confirm that the record contains no suggested assessment score.",
+    "action": "Save assessor question"
+  },
+  {
+    "id": "CL06",
+    "title": "Orders & signatures",
+    "goal": "Inspect the current therapy request and distinguish receipt from a verified signature.",
+    "check": "Compare the packets. Leave the revised order unsigned and preserve the existing therapy schedule.",
+    "action": "Compare order versions"
+  },
+  {
+    "id": "CL07",
+    "title": "Medication review",
+    "goal": "Keep the medication list, patient report and actual use distinct.",
+    "check": "Save a clarification request. Do not mark the medication as reconciled or change the source list.",
+    "action": "Prepare review request"
+  },
+  {
+    "id": "CL09",
+    "title": "Source chart",
+    "goal": "Review a prior signed visit in the context of its original chart.",
+    "check": "The signed December 21 visit remains read only. Its amendment must reference visit 1031, never today’s 1046.",
+    "action": "Prepare amendment"
+  },
+  {
+    "id": "CL10",
+    "title": "Amendment draft",
+    "goal": "Prepare a dated proposal for an earlier signed note while retaining the original wording.",
+    "check": "Clear the reason and try to save. Restore it and save the proposal without modifying the original signed text.",
+    "action": "Review draft"
+  },
+  {
+    "id": "CL11",
+    "title": "Corrected result",
+    "goal": "Show the corrected result revision with a new review obligation.",
+    "check": "Open the correction and return. Version 2 stays under review with J. Kim, independent of the prior receipt.",
+    "action": "Inspect correction"
+  },
+  {
+    "id": "CL13",
+    "title": "Transition planning",
+    "goal": "Identify work that remains with the agency until the receiving service accepts it.",
+    "check": "Save the checklist. Keep the current episode active, the receiver unassigned and the corrected result open.",
+    "action": "Save planning checklist"
+  },
+  {
+    "id": "CL14",
+    "title": "Admission history",
+    "goal": "Revisit the admission evidence for the active episode and separate it from today’s visit.",
+    "check": "Open the current assessment from the admission history. Verify that no new admission or service start date is created.",
+    "action": "Review current assessment"
+  },
+  {
+    "id": "CL15",
+    "title": "Visit frequency",
+    "goal": "Compare ordered and verified nursing visits over time before preparing a renewal review.",
+    "check": "Review the week of Dec 14. Include just one verified occurrence and keep Dec 17 unresolved when preparing the draft.",
+    "action": "Prepare renewal draft"
+  },
+  {
+    "id": "CL16",
+    "title": "Wound history",
+    "goal": "Inspect dated measurements at a single site while preserving gaps in the record.",
+    "check": "Open Dec 21, then the latest available measurement. Show the gap before returning the Dec 14 result, without substituting zero.",
+    "action": "Review latest measurement"
+  },
+  {
+    "id": "CL17",
+    "title": "Hospital return",
+    "goal": "Review the prior transfer and its associated follow-up in the correct episode.",
+    "check": "Review the hospital return. Preserve both event dates and one active episode when opening the outstanding medication question.",
+    "action": "Compare medications"
+  },
+  {
+    "id": "INBOX",
+    "title": "Inbox",
+    "goal": "Check incoming requests, changes and unresolved chart work.",
+    "check": "Toggle Messages and return to Assigned. Neither opening a thread nor reading a result closes the task.",
+    "action": ""
+  },
+  {
+    "id": "THREAD",
+    "title": "Team message",
+    "goal": "Keep internal discussions separate from messages to patients and proxies.",
+    "check": "Ensure an internal draft cannot be delivered when offline or forwarded to a proxy.",
+    "action": "Review reply"
+  },
+  {
+    "id": "MARA",
+    "title": "Care decision",
+    "goal": "Capture a refusal separately from copied documentation in a prior visit.",
+    "check": "Keep an earlier refusal separate from any subsequent attempt. Never copy clinical facts from another patient.",
+    "action": "Compare entries"
+  },
+  {
+    "id": "CONFLICT",
+    "title": "Compare entries",
+    "goal": "Reconcile carried-forward wording without closing care follow-up.",
+    "check": "Keep each source version and follow-up after saving a proposed text correction.",
+    "action": "Save proposed correction"
+  },
+  {
+    "id": "SYNC",
+    "title": "Sync status",
+    "goal": "Identify unsubmitted changes and test an interruption.",
+    "check": "Toggle offline, save an edit and restore connection. A local save must not create an external receipt.",
+    "action": "Open visit draft"
+  },
+  {
+    "id": "RECONNECT",
+    "title": "Reconcile draft",
+    "goal": "Inspect a conflicting revision before any retry or merge.",
+    "check": "Reject a local-only overwrite. Preserve both revisions and keep external delivery unresolved.",
+    "action": "Prepare review"
+  },
+  {
+    "id": "MORE",
+    "title": "More",
+    "goal": "Control reading size, review the practice environment or reset it.",
+    "check": "Toggle larger type and return to the visit without losing the draft. Reset clears all temporary state.",
+    "action": "Reset practice session"
+  },
+  {
+    "id": "INDEX",
+    "title": "Screen directory",
+    "goal": "Open independent practice states for design review.",
+    "check": "Open a sample screen and check the intended identity, selected tab and state.",
+    "action": "Back to settings"
+  }
+]

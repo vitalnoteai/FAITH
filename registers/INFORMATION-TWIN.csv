@@ -1,0 +1,20 @@
+item_id,what_it_tracks,in_plain_words,how_faith_knows,what_it_does_with_it,example_made_up
+ITW-01,Which systems are connected,"Every system the agency uses, linked or not, and its state","The setup list, sign-in records and the last thing that arrived","Shows the whole picture, including what isn't connected","Nine systems, five connected, two waiting on a vendor, two nobody has asked about"
+ITW-02,Which information each system can provide,"What each one promised and what it really sends, field by field",The connector's definition against a month of real records,Stops anyone from counting on a field that's always blank,"118 fields promised, 9 never filled"
+ITW-03,Which information is missing,What should have come and didn't,"The source's own counts, the usual pattern and the schedule","Names it, and who has it",No visits from the north branch since noon
+ITW-04,Which capabilities depend on that information,What each part of FAITH needs to do its job,registers/DATA-DEPENDENCY.csv,Changes that capability's state at once,Order tracking leans on the unsigned list
+ITW-05,Data freshness,"How old each fact is, against how late is too late",Eleven times on every event,Holds anything that needs to be newer,The medicine list is 19 hours old
+ITW-06,Completeness,How much of the whole picture is here,"Counts by type, by branch and by patient",Says which patients it can't speak for,92 percent of this week's notes
+ITW-07,Reliability,How often this source has been on time and right,Its own history,Counts it for less when it slips,Wrong three times this month about discharge dates
+ITW-08,Accuracy,Whether what arrived matches the truth,"A sample checked by a person, and official results","Lowers confidence, and finds the cause",Two of fifty weights were in kilograms
+ITW-09,Synchronization status,"What's on a device, in a queue or stuck",The device's last contact and the queue's length,"Says it's waiting, never that it's missing",Four visits are on a tablet that hasn't synced since 9:10
+ITW-10,Information conflicts,"Which sources disagree, and about what",The matrix,Opens a question. It doesn't pick a winner,"Three medicine lists, two doses"
+ITW-11,Interface health,Whether each connection is working right now,"A check from outside it, every few minutes",Cuts back only what depends on it,"The payer's connection answers, and answers nothing useful"
+ITW-12,Access restrictions,"Who may see what, and what the terms forbid","Permissions, contracts and the labels on each record","Tells the person something is hidden, when that's allowed",This record can't leave the state
+ITW-13,Processing delays,How far behind FAITH itself is,Its own queues,Works on what can't wait first,"2,000 records behind, 14 of them urgent"
+ITW-14,Source dependencies,When two sources are really one,The trail back to who wrote it first,Counts them once,The chart and the referral copied the same hospital list
+ITW-15,Information redundancy,"Where a second, separate source exists",Fields that arrive two ways,Uses it when the first one fails,Hospital stays show in notices and in claims
+ITW-16,Known blind spots,What FAITH can't see at all,"What's missing, plus what no source here ever sends",Puts it on the screen beside the answer,No hospital in the next county sends notices
+ITW-17,Consequences of information loss,"What losing a source would do, and to whom",The dependency list run forward,"Warns before it happens, and plans the manual way",No payment file for two weeks means 61 unanswered denials
+ITW-18,Alternative evidence sources,Where else the answer could be,The source order for each question in registers/SOURCE-AUTHORITY.csv,"Looks there, if it's allowed",The pharmacy knows what was filled
+ITW-19,Opportunities to obtain better information,"What would make the picture better, and what it's worth","Gaps found, weighed against cost and effort",Puts the best few in front of the person who can say yes,"Hospital notices would catch about a third of these eleven days sooner, in this made-up example"

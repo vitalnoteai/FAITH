@@ -1,0 +1,5 @@
+part_id,answer_lines,codys_words,decision_id,what_it_requires,requirement_ids,where_it_lives,still_open
+Q16-P01,1,No,Q16-A,None of the five options in the brief. FAITH doesn't listen to calls between people,HH-623,specs/18-faith-communications.md,O64
+Q16-P02,1,it uses the clinical record to get all that information,Q16-A,"What was said, what's going on with her and how loaded a clinician is all come from the record",HH-623 HH-231,specs/18-faith-communications.md,
+Q16-P03,1,why can’t you understand reality,Q16-A,Start from how an agency really works. A contact with a patient gets a note in the chart,HH-911,specs/03-governing-rules.md,
+Q16-P04,3,You have to stay focused on what faith is,D113,Every part of FAITH Communications says which record it reads and which gap it closes,HH-624,specs/18-faith-communications.md,O19

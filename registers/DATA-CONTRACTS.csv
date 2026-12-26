@@ -1,0 +1,449 @@
+field_id,record,field,what_it_holds,when_its_required,form_or_allowed_values,requirement_ids
+REC-1.01,Fact,fact_id,One identity for life,Always,Text,HH-004
+REC-1.02,Fact,about,"The person, visit, order, claim, employee, payer or place it describes",Always,Link to one record,HH-161
+REC-1.03,Fact,says,"The value in the source's own terms, and in FAITH's",Always,"Value, unit and code with its version",HH-004
+REC-1.04,Fact,kind,How it came to be,Always,"Observed, stated, copied, calculated, inferred, estimated, predicted, verified or simulated",HH-032 HH-055 HH-426
+REC-1.05,Fact,source,"System, record and version it came from",Always,Three parts,HH-004
+REC-1.06,Fact,origin,"Where it was first written, followed back through copies",When known. Otherwise marked unknown,"Link to a fact, or unknown",HH-371
+REC-1.07,Fact,author,"Who wrote it, and in what role",When known. Otherwise marked unknown,Person and seat,HH-004 HH-142
+REC-1.08,Fact,happened_at,When it was true in the world,When known. Otherwise marked unknown,"Date and time, with how exact it is",HH-004
+REC-1.09,Fact,written_at,When someone wrote it down,When known. Otherwise marked unknown,Date and time,HH-004
+REC-1.10,Fact,arrived_at,When FAITH received it,Always,Date and time,HH-065
+REC-1.11,Fact,replaced_by,The later fact that corrects it,When corrected,Link to a fact,HH-004 HH-061
+REC-1.12,Fact,reliability,How often this source has been right about this kind of fact,Always,"Rate with a count, or not enough history",HH-354
+REC-1.13,Fact,context,"The situation it was true in: visit, shift, episode, department and place",Always,Links,HH-353 HH-354
+REC-1.14,Fact,relevant_to,"What it bears on, so it can be found when it matters",Always,"Links, or none yet",HH-353 HH-354
+REC-1.15,Fact,status,What FAITH can say about it,Always,"Verified, inferred, unavailable or needs outside confirmation",HH-405
+REC-1.16,Fact,good_until,When it expires or gets checked again,Always,"Date, or a condition",HH-354
+REC-1.17,Fact,limits_on_use,What it may be used for and who may see it,Always,Purposes and roles,HH-155 HH-159
+REC-1.18,Fact,proof,The exact spot in the original,Always,"Page and position, or field",HH-004 HH-397
+REC-1.19,Fact,observed_at,When someone or something noticed it,When known. Otherwise marked unknown,Date and time,HH-431
+REC-1.20,Fact,signed_at,When its author signed it,When known. Otherwise marked unknown,Date and time,HH-431
+REC-1.21,Fact,synced_at,When it left the device or system it was written on,When known. Otherwise marked unknown,Date and time,HH-431
+REC-1.22,Fact,evaluated_at,When FAITH first evaluated it,Once evaluated,Date and time,HH-431 HH-432
+REC-1.23,Fact,made_by,"What wrote it: a person, a device, software or AI, with its name and version",Always,"One of four kinds, and which one",HH-426 HH-371
+REC-1.24,Fact,came_through,The connection that brought it,Always,Link to a connection,HH-428
+REC-1.25,Fact,translation,How the source's words became FAITH's,When translated,Link to a translation,HH-421
+REC-2.01,Rule,rule_id,One identity across versions,Always,Text,HH-346
+REC-2.02,Rule,exact_words,The text and its citation,Always,Text with a fingerprint,HH-346
+REC-2.03,Rule,kind,Which of eight it is,Always,"Binding law, contract, professional standard, evidence-based recommendation, benchmark, organizational objective, personal preference or FAITH's own discovery",HH-039
+REC-2.04,Rule,applies_to,"Setting, state, payer, service, agency and kind of person",Always,Conditions software can check,HH-017
+REC-2.05,Rule,starts_on,First service date it covers,Always,Date,HH-017 HH-346
+REC-2.06,Rule,ends_on,Last service date it covers,When known,Date,HH-346
+REC-2.07,Rule,version,"Which edition, and what changed from the last one",Always,Number and link,HH-347
+REC-2.08,Rule,meaning,"The rule in a form software can check, unknown included",Always,"True, false, unknown or doesn't apply",HH-348
+REC-2.09,Rule,unclear_parts,What the text doesn't settle,Always,"Text, or none",HH-348
+REC-2.10,Rule,read_by,The qualified people who approved the reading,Always,Two names and dates,HH-346
+REC-2.11,Rule,tests,Cases on both sides of every date and limit,Always,At least two for each limit,HH-404
+REC-2.12,Rule,conflicts_with,"Other rules it collides with, and how that was settled",When it does,Links,HH-346
+REC-2.13,Rule,duties,"Who has to do what, and by when",Always,List,HH-018 HH-347
+REC-3.01,Finding,finding_id,"One identity, kept when it reopens",Always,Text,HH-007
+REC-3.02,Finding,whats_happening,The condition in one sentence,Always,Text,HH-360
+REC-3.03,Finding,why_it_matters,What it could lead to,Always,Text,HH-360
+REC-3.04,Finding,facts,Evidence for it and against it,Always,Links to facts,HH-055 HH-084
+REC-3.05,Finding,rule,"The rule it touches, if any",When one applies,Link to a rule and version,HH-017
+REC-3.06,Finding,kind,What's missing or possible,Always,"Evidence, care, authority, resources, money, safety or opportunity",HH-020 HH-085
+REC-3.07,Finding,affects,"Every patient, person, dollar and duty, each one named",Always,Links,HH-356
+REC-3.08,Finding,severity,"How bad it could get, and for whom",Always,Agreed scale for each kind of harm. Never one score,HH-072
+REC-3.09,Finding,must_be_told,"A notice somebody is owed, whatever FAITH does",Always,"Who, by when and under which rule, or none",HH-156 HH-359
+REC-3.10,Finding,time_left,The deadline and the latest useful start,Always,Link to a window,HH-048 HH-494
+REC-3.11,Finding,uncertainty,What isn't known and whether it could change the answer,Always,Text and range,HH-334 HH-360
+REC-3.12,Finding,other_explanations,What else could explain it,Always,List,HH-055 HH-079
+REC-3.13,Finding,already_done,What FAITH or anyone else has tried or finished,Always,"Links to earlier work, each with its six answers",HH-360 HH-478
+REC-3.14,Finding,handling,"Which of the eleven ways, the reason, and when to look again",Always,"One way, text and date",HH-352
+REC-3.15,Finding,combined_with,"The larger item it belongs to, or the smaller ones inside it",When combined,Links,HH-355 HH-356
+REC-3.16,Finding,owner,The person who accepted it,Once accepted,Person and seat,HH-386
+REC-3.17,Finding,proof_to_close,What evidence would show it's over,Always,Text a check can read,HH-006
+REC-3.18,Finding,state,How far along it is,Always,"Open, accepted, investigated, acted on, resolved, proved to have worked, reopened or withdrawn",HH-386 HH-505
+REC-3.19,Finding,held_back,Whether something is hidden to protect a source,Always,"Yes or no, with the reason kept apart",HH-077
+REC-3.20,Finding,seen_or_not,"Whether it didn't happen, wasn't seen or is still on its way",Always,"Didn't happen, not seen, or waiting",HH-429
+REC-3.21,Finding,kind_of_mismatch,What a disagreement turned out to be,When sources disagree,"True mismatch, both true, or can't tell yet",HH-427
+REC-3.22,Finding,could_act_from,The first moment anyone could have acted,When known. Otherwise marked unknown,Date and time,HH-431 HH-433
+REC-3.23,Finding,acted_at,When someone did,Once acted on,Date and time,HH-431
+REC-3.24,Finding,verified_at,When the outcome was confirmed,Once verified,Date and time,HH-431
+REC-3.25,Finding,weighed,"Thirteen things about it, each kept apart",Always,"Thirteen answers, never added up",HH-491
+REC-3.26,Finding,five_answers,"What's happening, what isn't known, what's been dealt with, what FAITH can settle and what takes a person",Always,Five short answers,HH-492
+REC-3.27,Finding,worth,"Whether it's worth observing, understanding, telling someone, acting on or stopping everything for",Always,Five yes or no answers,HH-516
+REC-3.28,Finding,protections,The protections that apply and the duties each one carries,Always,"Links, or none",HH-477 HH-486
+REC-3.29,Finding,raised,"Whether FAITH raised the level of protection, and why",When raised,"Text, start and what ends it",HH-489
+REC-3.30,Finding,found_out_first,"What FAITH looked into before asking anyone, and what it couldn't find",Always,"The questions for this kind of problem, each answered or unknown",HH-479 HH-480
+REC-3.31,Finding,shared_cause,What it has in common with others like it,When one is found,Link to a cause,HH-502
+REC-4.01,Option,option_id,One identity,Always,Text,HH-059
+REC-4.02,Option,change,Exactly what would be different,Always,Text and the records it touches,HH-047
+REC-4.03,Option,needs,"Permission, skill, money and time",Always,List,HH-042
+REC-4.04,Option,who_gains,Everyone better off,Always,Links,HH-047
+REC-4.05,Option,who_carries_risk,Everyone who could be worse off,Always,Links,HH-047
+REC-4.06,Option,effects,"What it would do in each area, over four stretches of time",Always,"Ranges, never folded into one number",HH-046 HH-382
+REC-4.07,Option,cost,"Everything it takes, displaced work and repair included",Always,Range in dollars and hours,HH-380
+REC-4.08,Option,can_be_undone,"Whether, how and until when",Always,Text and time,HH-047
+REC-4.09,Option,expires_at,The last moment it can still be chosen,Always,Date and time,HH-048
+REC-4.10,Option,rules_checked,Limits it was tested against,Always,Links,HH-201
+REC-4.11,Option,chosen,"Who chose, when and why",Once decided,"Person, time and text",HH-092 HH-094
+REC-5.01,Permission,permission_id,One identity for one kind of action in one set of circumstances,Always,Text,HH-367
+REC-5.02,Permission,allowed,"What FAITH may do, with limits on number, pace and amount",Always,Limits software can check,HH-368
+REC-5.03,Permission,circumstances,"Patients, payers, places, hours and conditions it covers",Always,Conditions software can check,HH-307 HH-367
+REC-5.04,Permission,vitalnote_key,"Who confirmed the five kinds of minimum, and when",Always,Person and date,HH-212 HH-345
+REC-5.05,Permission,agency_key,"Who said yes, in what seat, with what authority of their own",Always,"Person, seat and date",HH-212 HH-310
+REC-5.06,Permission,proof_of_competence,"The evidence behind it, hard cases included",Always,Links to results,HH-369
+REC-5.07,Permission,must_stay_true,Conditions checked before each action,Always,Conditions software can check,HH-345 HH-368
+REC-5.08,Permission,needs_information,"What has to be readable, and how fresh",Always,List of facts with ages,HH-368
+REC-5.09,Permission,could_fail_by,Failures anyone can foresee,Always,List,HH-368
+REC-5.10,Permission,person_needed_when,What sends it back to a person,Always,Conditions,HH-368
+REC-5.11,Permission,stops_when,What narrows or ends it,Always,Conditions,HH-340 HH-368
+REC-5.12,Permission,unfinished_work,"Who takes what's in progress, and how",Always,"Person, seat and manual way",HH-368 HH-390
+REC-5.13,Permission,who_can_change_it,"Who can modify, take back or restore it",Always,Seats,HH-368
+REC-5.14,Permission,measured_by,Measures and how often they're read,Always,Links,HH-368
+REC-5.15,Permission,ends_on,"When it runs out, whatever happens",Always,Date,HH-309
+REC-5.16,Permission,state,Where it stands,Always,"Proposed, active, cut back, stopped or expired",HH-341
+REC-6.01,Action,action_id,"One identity from request to result, so a retry can't become a second action",Always,Text,HH-325
+REC-6.02,Action,permission,The permission it runs under,Always,Link,HH-211
+REC-6.03,Action,approved_by,"The person, now or ahead of time",Always,"Person, seat and time",HH-211 HH-322
+REC-6.04,Action,content,"Exactly what will be done, sealed at approval",Always,Content with a fingerprint,HH-322 HH-374
+REC-6.05,Action,target,"System, record and the version it was read at",Always,Three parts,HH-308
+REC-6.06,Action,last_check,"What was reread right before, and the answer",Always,Time and list,HH-308
+REC-6.07,Action,permit,"One-time access, made for this action",Always,Expires in minutes,HH-308
+REC-6.08,Action,done_as,"FAITH's own name, and who it acted for",Always,Two names,HH-149
+REC-6.09,Action,stages,"Nine stages, each with its time and proof",Always,"Requested, approved, initiated, transmitted, received, accepted, completed, verified, proven effective",HH-324
+REC-6.10,Action,outcome,What FAITH can honestly say,Always,"Confirmed, failed, partly done or unknown",HH-325 HH-326
+REC-6.11,Action,parts,"Each piece of a bigger job, with its own state",When it has parts,Links,HH-326
+REC-6.12,Action,undo,"How to reverse it, and until when",Always,"Steps and time, or can't be undone",HH-322
+REC-6.13,Action,what_left,Whether what left matches what was approved,Always,"Matched, or stopped",HH-438
+REC-6.14,Action,their_number,The number the other system gave it,When given,Text,HH-436
+REC-6.15,Action,tries,"Each attempt, its time and the reply",Always,List,HH-436 HH-325
+REC-7.01,Result,result_id,One identity,Always,Text,HH-065
+REC-7.02,Result,of,"The action, decision, finding or prediction it answers",Always,Link,HH-065
+REC-7.03,Result,expected,"What was supposed to happen, saved beforehand",Always,Link to a prediction,HH-065
+REC-7.04,Result,happened,What did,Always,Value or text,HH-095
+REC-7.05,Result,proof,Evidence from outside the part that did the work,Always,Links to facts,HH-338 HH-370
+REC-7.06,Result,checked_by,Who or what confirmed it,Always,Person or independent check,HH-206 HH-370
+REC-7.07,Result,other_causes,What else could have caused it,Always,List,HH-350
+REC-7.08,Result,lasted,What later checks found,Always,Dates and results,HH-052
+REC-7.09,Result,work_count,"Completed, declined, transferred, delayed, duplicated, corrected, unresolved and newly created",Always,Eight counts that add up to what came in,HH-373
+REC-7.10,Result,full_cost,"Every cost, oversight and repair included",Always,Dollars and hours,HH-099 HH-402
+REC-7.11,Result,verdict,What it amounts to,Always,"Real, partly real, moved elsewhere, chance or can't tell",HH-052 HH-372
+REC-7.12,Result,what_faith_did_about_it,"Whether FAITH told someone, kept it quiet or never found it",Always,"Told, quiet or missed",HH-510
+REC-7.13,Result,after_harm,"Whether FAITH had what it needed to see it coming, what got in the way and where else that could happen",After an adverse event,"Three answers, using only what had arrived by then",HH-512
+REC-8.01,Prediction,prediction_id,One identity,Always,Text,HH-065
+REC-8.02,Prediction,question,"What's being estimated, for whom and by when",Always,Text,HH-046
+REC-8.03,Prediction,made_at,When it was saved,Always,Date and time. Can't be changed,HH-061 HH-065
+REC-8.04,Prediction,used,Facts and versions behind it,Always,Links,HH-065
+REC-8.05,Prediction,assumes,What has to hold for it to be right,Always,List FAITH can watch,HH-054 HH-092
+REC-8.06,Prediction,range,The likely spread,Always,"Low, middle and high",HH-055
+REC-8.07,Prediction,if_nothing_is_done,What happens without the change,Always,Range,HH-050 HH-350
+REC-8.08,Prediction,wrong_if,What would prove it wrong,Always,Text a check can read,HH-054
+REC-8.09,Prediction,check_on,When the answer will be known,Always,Date,HH-065
+REC-8.10,Prediction,method,"Method and version, and its record on this kind of question",Always,Link and rate,HH-055
+REC-9.01,Message,message_id,One identity,Always,Text,HH-364
+REC-9.02,Message,about,The finding or action,Always,Link,HH-364
+REC-9.03,Message,to,"The person, and the seat they're filling",Always,Person and seat,HH-385
+REC-9.04,Message,why_them,"Authority, skill and time to act",Always,Text,HH-358
+REC-9.05,Message,why_now,What waiting would cost,Always,Text,HH-358
+REC-9.06,Message,words,The thirteen parts as shown,Always,Text with links to facts,HH-360
+REC-9.07,Message,where,"Which screen, app, call or report",Always,One of a list,HH-361 HH-064
+REC-9.08,Message,made_at,When FAITH decided to tell them. This and the three below replace one field that held three times,Always,Date and time,HH-505
+REC-9.09,Message,after_hours,Whether it reached someone off the clock,Always,"Yes or no, with time worked",HH-154
+REC-9.10,Message,was_it_needed,The later judgment,Always,"Needed, late, unclear, misdirected, useless or not known yet",HH-364
+REC-9.11,Message,delivered_at,"When it got to their device, phone or desk",Once true,Date and time,HH-505
+REC-9.12,Message,received_at,When they saw or heard it,Once true,Date and time,HH-505
+REC-9.13,Message,acknowledged_at,When they said they had it,Once true,Date and time,HH-505
+REC-9.14,Message,right_now,"Whether they're qualified, authorized, available and able to do it now",Always,"Four answers, each with its age",HH-498
+REC-9.15,Message,asked_of_them_today,"What else they're already being asked for, by FAITH and everyone else",Always,Count and list,HH-504
+REC-9.16,Message,language_and_form,"The language, reading level and form this person can use",Always,Text,HH-187
+REC-10.01,Connection,connection_id,One identity for one ability of one connection at one agency,Always,Text,HH-437
+REC-10.02,Connection,system,"The outside system, product and version",Always,Link to the vendor registry,HH-414
+REC-10.03,Connection,agency,Whose connection it is,Always,One agency,HH-454
+REC-10.04,Connection,ability,What this one does,Always,"Read, be told, draft, add, change, send or undo",HH-437
+REC-10.05,Connection,way_in,"Which method it uses, and the interface it follows",Always,Links,HH-415
+REC-10.06,Connection,state,How far it has come,Always,One of twelve,HH-463
+REC-10.07,Connection,proof_of_state,What shows it,Always,Link and date,HH-463
+REC-10.08,Connection,agency_said_yes,"Who at the agency allowed it, for what, until when",Always,"Person, seat, scope and dates",HH-412
+REC-10.09,Connection,vendor_said_yes,What the other side allowed,When their yes is needed,Agreement and dates,HH-412 HH-158
+REC-10.10,Connection,terms_that_bind,"Copies, AI use, competing products, sharing and notice",Always,"Five answers, or not known",HH-453 HH-173
+REC-10.11,Connection,signs_in_as,FAITH's own identity on that system,Always,"Text, with no secret in it",HH-149
+REC-10.12,Connection,last_arrival,When something last came in,Always,Date and time,HH-428
+REC-10.13,Connection,expected_and_arrived,"What the source says it sent, and what came",Always,Two counts by type,HH-428
+REC-10.14,Connection,real_delay,"How long each kind of record takes, measured",Always,Usual and longest,HH-434
+REC-10.15,Connection,limits,"Calls, sizes and hours allowed",Always,List,HH-418
+REC-10.16,Connection,feeds,What depends on it,Always,Links to capabilities,HH-449 HH-459
+REC-10.17,Connection,second_way_in,"The next best source, or none",Always,"Link, or none",HH-458
+REC-10.18,Connection,who_to_call,"A person at the agency and one at the vendor, with backups",Always,Names and numbers,HH-418
+REC-10.19,Connection,cost,What it costs to have and to use,Always,"Dollars by month and by use, or not known",HH-465
+REC-10.20,Connection,ends_on,When the permission or agreement runs out,Always,Date,HH-418
+REC-11.01,Translation,translation_id,One identity across versions,Always,Text,HH-421
+REC-11.02,Translation,from_field,"The source's own field, code and label",Always,"Text, exactly as the source has it",HH-421
+REC-11.03,Translation,to,The kind of thing it becomes here,Always,"Link to the data model, or doesn't fit yet",HH-420 HH-424
+REC-11.04,Translation,match,How close the two meanings are,Always,"Same, broader, narrower, partly or none",HH-422
+REC-11.05,Translation,code_set,Which code set and version it uses,When coded,Name and version,HH-422
+REC-11.06,Translation,what_gets_lost,Anything the new form can't hold,Always,"Text, or nothing",HH-421
+REC-11.07,Translation,written_by,Who or what proposed it,Always,Person or software,HH-464
+REC-11.08,Translation,checked_by,The person who confirmed the meaning,Always,"Name, role and date",HH-421
+REC-11.09,Translation,starts_on,First day it's used,Always,Date,HH-421
+REC-11.10,Translation,ends_on,Last day it was used,When replaced,Date,HH-421
+REC-11.11,Translation,way_back,How to turn it back into the source's own terms,Always,"Steps, or can't be done",HH-421
+REC-11.12,Translation,tests,Known pairs it has to get right,Always,"At least two, one of them hard",HH-419
+REC-12.01,Match,match_id,One identity,Always,Text,HH-161 HH-423
+REC-12.02,Match,kind,What's being matched,Always,"Patient, clinician, employee, organization, location, stay or visit",HH-423
+REC-12.03,Match,records,The records it joins,Always,Two or more links,HH-423
+REC-12.04,Match,evidence_for,What agrees,Always,List,HH-161
+REC-12.05,Match,evidence_against,What doesn't,Always,"List, or none",HH-161
+REC-12.06,Match,strength,How sure it is,Always,"Range, with how it's worked out",HH-161
+REC-12.07,Match,decided_by,A rule or a person,Always,"Rule and version, or a name",HH-161
+REC-12.08,Match,built_on_it,"Every finding, message and action that relied on it",Always,Links,HH-423
+REC-12.09,Match,undone_at,"When it was taken apart, and why",When undone,Date and text,HH-423
+REC-13.01,Protection,protection_id,One identity across versions,Always,Text,HH-483
+REC-13.02,Protection,version,"Which edition, and what changed from the last one",Always,Number and link,HH-490
+REC-13.03,Protection,protects_against,"The danger, in one sentence",Always,Text,HH-485
+REC-13.04,Protection,comes_from,"Law, governing body, standard, evidence, duty, right or Vitalnote safety",Always,"One or more, with sources",HH-483
+REC-13.05,Protection,applies_when,"Setting, state, payer, service and kind of person",Always,Conditions software can check,HH-483 HH-017
+REC-13.06,Protection,duties,"Which of the six it carries, with an owner and a clock for each",Always,Up to six,HH-486
+REC-13.07,Protection,set_off_by,What makes it apply to somebody,Always,"Conditions, with examples on both sides",HH-519
+REC-13.08,Protection,find_out_first,The questions FAITH answers before it asks a person,Always,List,HH-480
+REC-13.09,Protection,already_handled_when,What evidence shows it's been dealt with,Always,"Conditions, on top of the six answers",HH-478 HH-519
+REC-13.10,Protection,handled_no_longer_when,What undoes that,Always,Conditions,HH-482
+REC-13.11,Protection,who_hears,"Who has to know and how, and who may never be told",Always,Seats and ways,HH-519
+REC-13.12,Protection,owed_even_if_fixed,Notice that still goes out once it's solved,Always,"Who, or nobody",HH-487
+REC-13.13,Protection,deadline,What sets the clock for this one,Always,"A rule, or how to work it out",HH-494
+REC-13.14,Protection,goes_next,"The route, and who it goes around",Always,Seats in order,HH-508 HH-509
+REC-13.15,Protection,proof,"What shows it worked, and who says so",Always,"Text a check can read, and a seat",HH-505
+REC-13.16,Protection,agency_version,Anything stricter this agency added,When there is one,"Text, who set it and when it's looked at again",HH-484
+REC-13.17,Protection,approved_by,"The clinician, counsel and founder who said yes",Before it governs anything,Three names and dates,HH-519
+REC-13.18,Protection,track_record,"How often it fired, what it caught, what got past it and what it cost people",Once in use,Four counts,HH-490
+REC-14.01,Earlier work,work_id,One identity,Always,Text,HH-478
+REC-14.02,Earlier work,for_problem,The finding it may have dealt with,Always,Link,HH-478
+REC-14.03,Earlier work,what_was_done,"The act itself, in the words of whoever did it",Always,Text with proof,HH-478
+REC-14.04,Earlier work,by_whom,The person and what they're qualified and authorized to do,When known. Otherwise marked unknown,"Person, seat and license",HH-478 HH-498
+REC-14.05,Earlier work,happened_at,When it was done,When known. Otherwise marked unknown,Date and time,HH-481
+REC-14.06,Earlier work,learned_at,When FAITH heard about it,Always,Date and time,HH-481
+REC-14.07,Earlier work,same_risk,Whether what they dealt with is this risk,Always,"Yes, no or can't tell, with why",HH-478
+REC-14.08,Earlier work,after_it_began,Whether it came after the risk began,Always,"Yes, no or can't tell",HH-478 HH-481
+REC-14.09,Earlier work,covers_all_of_it,Whether anything was left out,Always,"Yes, part, no or can't tell",HH-478
+REC-14.10,Earlier work,qualified,Whether that person could settle it,Always,"Yes, no or can't tell",HH-478
+REC-14.11,Earlier work,seen_or_said,"Whether someone saw it or said so, or FAITH only worked it out",Always,"Seen, said or worked out",HH-478 HH-426
+REC-14.12,Earlier work,still_true,Whether anything since then could undo it,Always,"Yes, no or can't tell, and when to ask again",HH-482
+REC-14.13,Earlier work,verdict,Whether the problem counts as handled,Always,"Reaches it, reaches part, doesn't, or can't tell",HH-478
+REC-15.01,Window,window_id,One identity for one problem,Always,Text,HH-494
+REC-15.02,Window,for_problem,The finding it belongs to,Always,Link,HH-494
+REC-15.03,Window,result_wanted,What has to be true at the end,Always,Text a check can read,HH-494
+REC-15.04,Window,needed_by,The last moment that result still counts,Always,"Date, time and what sets it",HH-494
+REC-15.05,Window,find_someone,Time to reach a person who can act,Always,Range,HH-494
+REC-15.06,Window,tell_them,Time to explain it and get a yes,Always,Range,HH-494
+REC-15.07,Window,look_into_it,Time to find out what's going on,Always,Range,HH-494
+REC-15.08,Window,orders,Time to get an order or approval,Always,"Range, or not needed",HH-494
+REC-15.09,Window,travel,Time to get there,Always,"Range, or not needed",HH-494
+REC-15.10,Window,supplies,Time to get what it takes,Always,"Range, or not needed",HH-494
+REC-15.11,Window,do_it,Time to carry it out,Always,Range,HH-494
+REC-15.12,Window,second_try,Time for something else if the first try fails,Always,Range,HH-494
+REC-15.13,Window,latest_useful_start,"Needed by, less all eight",Always,"Date and time, using the slow end of each range",HH-494 HH-496
+REC-15.14,Window,lost_by_waiting,What's lost at each step of waiting,Always,List with times,HH-495
+REC-15.15,Window,moved_by,What last changed it,When known. Otherwise marked unknown,Link to a fact,HH-495
+REC-15.16,Window,based_on,"This agency's own history, or a guess",Always,"One of two, with the count",HH-494
+REC-16.01,Cause,cause_id,One identity,Always,Text,HH-502
+REC-16.02,Cause,problems,"Every problem it seems to explain, and the ones like them it doesn't",Always,Two lists of links,HH-502
+REC-16.03,Cause,what_they_share,The cause in one sentence,Always,Text,HH-502
+REC-16.04,Cause,evidence,What points to it and what doesn't,Always,Links,HH-502 HH-055
+REC-16.05,Cause,harm,What it did to patients,Always,Text and counts,HH-502
+REC-16.06,Cause,cost,"Work, money and time it eats",Always,"Hours and dollars, with a range",HH-502
+REC-16.07,Cause,fed_by,"The steps, forms, rules or shortages behind it",Always,Links,HH-502
+REC-16.08,Cause,changes_that_would_help,"Each one, and how strong a fix it is",Always,"List: removes it, makes it hard to do wrong, or relies on memory",HH-502 HH-507
+REC-16.09,Cause,tested,What happened when one was tried,When known. Otherwise marked unknown,Link to a result,HH-502 HH-350
+REC-16.10,Cause,came_back,Whether it returned,Once fixed,Dates,HH-507 HH-520
+REC-17.01,Contact,contact_id,One identity for one way to reach one person,Always,Text,HH-524
+REC-17.02,Contact,reaches,"Who picks up: the patient, a helper or whoever legally decides for her",Always,"Person, and their tie to the patient",HH-525 HH-535
+REC-17.03,Contact,number,"The number, and what kind of line it is",Always,"Cell, landline, internet or not known",HH-524
+REC-17.04,Contact,came_from,"Where FAITH got it: registration, the referral, the patient or a clinician",Always,Source and date,HH-191 HH-524
+REC-17.05,Contact,confirmed_at,When the person said it's theirs,When known. Otherwise marked unknown,"Date, time and how",HH-525
+REC-17.06,Contact,checked_at,When FAITH last checked that it hasn't changed hands,Always,Date and answer,HH-191
+REC-17.07,Contact,agreed_to,Which kinds of text they said yes to,Always,List of kinds with dates,HH-191 HH-527
+REC-17.08,Contact,how_they_agreed,"What they were told, word for word, and how they said yes",Always,"Text, way and who asked",HH-191
+REC-17.09,Contact,stopped,"What they stopped, when and in what words",When they stop,"Date, words and kinds",HH-218 HH-147
+REC-17.10,Contact,hours,When it's all right to reach them,Always,Days and times where they live,HH-527
+REC-17.11,Contact,language_and_form,"Language, text or voice, and whatever makes it usable",Always,Text,HH-187 HH-535
+REC-17.12,Contact,may_hear_about,What a helper is allowed to know,Always,"List of kinds, or everything",HH-193 HH-535
+REC-17.13,Contact,state,Where this contact stands,Always,"One of seven: not asked, asked, on, paused, stopped, wrong number or ended",HH-524 HH-525
+REC-18.01,Conversation,entry_id,"One identity for one text, call or picture",Always,Text,HH-529
+REC-18.02,Conversation,patient,Whose thread it's in,Always,Link,HH-529
+REC-18.03,Conversation,from_whom,"Who sent it: FAITH by itself, a named clinician, the patient or a helper",Always,Seat and name,HH-528 HH-529
+REC-18.04,Conversation,words,"What it said, and the picture if there was one",Always,"As sent, in the language it was sent",HH-529
+REC-18.05,Conversation,translated,"The same words in the other language, and who checked them",When it was translated,"Text, machine or person",HH-192
+REC-18.06,Conversation,about,"The visit, order, supply, medicine or problem it belongs to",When known. Otherwise marked unknown,Link,HH-533 HH-534
+REC-18.07,Conversation,sent_at,When it went out or came in,Always,Date and time,HH-529
+REC-18.08,Conversation,reached_phone_at,When the phone company says it got there,When known. Otherwise marked unknown,"Date and time, or not known",HH-506
+REC-18.09,Conversation,read_as,"What FAITH took a reply to mean, and how sure it was",For every reply,One or more of ten,HH-533
+REC-18.10,Conversation,danger_checked,"Whether danger was looked for first, and what turned up",For every reply,"Yes, with what turned up",HH-533
+REC-18.11,Conversation,handled_by,"Who or what took it, and when",Always,"Seat, name and time",HH-533 HH-505
+REC-18.12,Conversation,off_the_clock,Whether a clinician read or wrote it outside paid time,When known. Otherwise marked unknown,"Yes or no, with minutes",HH-131 HH-154
+REC-18.13,Conversation,belongs_in_chart,Whether the clinician said it should go in the note,When a clinician took part,"Yes, no or not asked yet",HH-142 HH-529
+REC-19.01,Visit time,visit,The ordered visit it's for,Always,Link,HH-530
+REC-19.02,Visit time,offered,"The times offered, and why each one works",When known. Otherwise marked unknown,List of windows,HH-219 HH-530
+REC-19.03,Visit time,held_until,How long a time is held so nobody else can take it,While an offer is out,Date and time,HH-530
+REC-19.04,Visit time,patient_says,Her answer,When known. Otherwise marked unknown,"Yes, another time, can't or no answer, with her words",HH-530 HH-532
+REC-19.05,Visit time,clinician_says,The clinician's answer,When known. Otherwise marked unknown,"Yes, no or no answer",HH-531 HH-532
+REC-19.06,Visit time,chart_says,What the chart's schedule shows when it's read back,When known. Otherwise marked unknown,"Date and time, or not there yet",HH-532
+REC-19.07,Visit time,order_still_met,Whether the week's ordered visits still add up,Always,"Yes or no, with the count",HH-105 HH-219
+REC-19.08,Visit time,state,Where this time stands,Always,"One of seven: asked, offered, held, agreed, written, confirmed or needs a person",HH-532
+REC-19.09,Visit time,moved_by,"Who asked for the change, and who approved it",When it moved,"Names, or the standing approval",HH-219 HH-531
+REC-19.10,Visit time,last_told,"What the patient was last told about it, and when",Always,Text and time,HH-532
+REC-20.01,Confirmation,visit,The visit this yes is about,Always,Link,HH-550
+REC-20.02,Confirmation,version,"Which version of it: clinician, day, window, place and what it's for",Always,Version number and the five facts,HH-552 HH-228
+REC-20.03,Confirmation,side,Whose yes it is,Always,"Patient, representative, clinician or schedule",HH-551
+REC-20.04,Confirmation,who_said_it,The person who really answered,Always,"Name, and their tie to the patient",HH-552
+REC-20.05,Confirmation,may_they_speak_for_her,Whether that person is allowed to say yes for her,When known. Otherwise marked unknown,"Yes, no or not known, with where it says so",HH-551
+REC-20.06,Confirmation,what_they_agreed_to,"Their words, or what they pressed",Always,"Text, as given",HH-552
+REC-20.07,Confirmation,said_at,When they said it,Always,Date and time,HH-552
+REC-20.08,Confirmation,how,"By text, phone, in person, through a caregiver or on another system",Always,One way,HH-552 HH-555
+REC-20.09,Confirmation,heard_by,"Who took it down, when a person did",When a person took it,Name and seat,HH-555
+REC-20.10,Confirmation,carried_to,"Every place this yes has been written, and where it still hasn't",Always,List of systems with dates,HH-555
+REC-20.11,Confirmation,still_good,Whether it still counts,Always,"Yes, ask again or no",HH-552 HH-553
+REC-20.12,Confirmation,what_undid_it,The change that ended it,When it stopped counting,One of ten kinds of change,HH-228 HH-598
+REC-21.01,Communication event,event_id,One identity for one thing that happened,Always,Text,HH-610
+REC-21.02,Communication event,thread,The conversation it belongs to,Always,Link,HH-595 HH-610
+REC-21.03,Communication event,stage,Which of the eleven stages or five side roads it is,Always,One of sixteen (registers/COMM-STAGES.csv),HH-596
+REC-21.04,Communication event,from_whom,"The person, partner or part of FAITH that did it",Always,Seat and name,HH-595
+REC-21.05,Communication event,to_whom,Who it was for,Always,"Person, group or partner",HH-595
+REC-21.06,Communication event,channel,The way it went,Always,One of the channels in registers/COMM-CHANNELS.csv,HH-608
+REC-21.07,Communication event,carried_by,The company that carried it,When known. Otherwise marked unknown,"Name, and that company's own number for it",HH-609
+REC-21.08,Communication event,happened_at,When it happened,Always,Date and time,HH-595
+REC-21.09,Communication event,heard_at,When FAITH found out,Always,Date and time,HH-434 HH-595
+REC-21.10,Communication event,proof,What shows it really happened,Always,"Receipt, open, voice, result or none",HH-596
+REC-21.11,Communication event,ties,"What it's about: patient, organization, visit, episode, employee, outside party, workflow, responsibility, permission, deadline and outcome",Always,"Every link that applies, with not tied yet allowed",HH-610
+REC-21.12,Communication event,copy_of,The event this one repeats,When it's a repeat,Link,HH-612
+REC-21.13,Communication event,good_until,When it stops being worth sending,For anything waiting to go,"Date, time and what would make it untrue",HH-613
+REC-21.14,Communication event,kind_of_record,"Message, office information, clinical documentation or needs a signature",Always,One of four,HH-616
+REC-22.01,Promise,promise_id,One identity for one thing somebody said they'd do,Always,Text,HH-541 HH-571
+REC-22.02,Promise,what,"What was asked for or promised, in plain words",Always,One line,HH-578
+REC-22.03,Promise,came_from,The words it came out of,Always,"Link to the message, and which part of it",HH-571 HH-578
+REC-22.04,Promise,problem,The patient or problem behind it,Always,Link,HH-571
+REC-22.05,Promise,owed_to,Who's waiting for it,Always,Person or partner,HH-541
+REC-22.06,Promise,has_it,"Who said it's theirs, and when",Always,"Name, or nobody yet",HH-226 HH-596
+REC-22.07,Promise,their_words,What they said they'd do,When known. Otherwise marked unknown,"Text, with a time",HH-226
+REC-22.08,Promise,due,"When it's needed, and the latest useful start",Always,Two times,HH-494 HH-541
+REC-22.09,Promise,what_done_looks_like,What would show it's finished,Always,"Evidence, named ahead of time",HH-541 HH-596
+REC-22.10,Promise,tied_to,Other promises this one affects or waits for,When known. Otherwise marked unknown,"Links, with how",HH-578 HH-579
+REC-22.11,Promise,what_waiting_costs,"What happens to the patient, the rules and the money if it sits",When known. Otherwise marked unknown,Three short answers. Dollars kept apart,HH-575 HH-602
+REC-22.12,Promise,handed_over,"Everyone who's had it, and why it moved",When it moves,"Names, times and reasons",HH-572
+REC-22.13,Promise,state,Where it stands,Always,"One of seven: open, accepted, doing, done, proved, reopened or let go with a reason",HH-596 HH-598
+REC-23.01,Coverage,way_in,"The phone line, text line, inbox or alarm this is about",Always,"One channel, for one purpose",HH-594
+REC-23.02,Coverage,branch_and_hours,Where and when,Always,"Branch, days and times",HH-594
+REC-23.03,Coverage,who,"Who's watching it, and who's behind them",Always,Names in order,HH-591 HH-594
+REC-23.04,Coverage,able_to,What each of them is allowed and able to do,Always,"License, states, chart access, prescriber access",HH-591 HH-498
+REC-23.05,Coverage,at_once,How many calls or conversations they can really handle together,Always,"Number, and what's waiting now",HH-591
+REC-23.06,Coverage,languages,"Which languages, and the way in for deaf and hard of hearing callers",Always,List,HH-187 HH-902
+REC-23.07,Coverage,last_test,The last test nobody was warned about,Always,"Date, time, who answered, how fast and whether they could act",HH-225
+REC-23.08,Coverage,whats_told,"What patients and staff are told about this way in, at this hour",Always,Exact words,HH-183 HH-594
+REC-23.09,Coverage,depends_on_it,Everything that goes off or gets limited without it,Always,"Capabilities, actions and protections",HH-592
+REC-23.10,Coverage,if_it_fails,What happens in the first ten minutes,Always,"Steps, with names",HH-593
+REC-23.11,Coverage,state,Where it stands,Always,"One of four: covered, covered by backup, limited or not covered",HH-591 HH-592
+REC-24.01,Emergency,what_she_said,"Her words, or the words of whoever wrote or called",Always,Exactly as sent,HH-584
+REC-24.02,Emergency,recognized_at,"When it came in, and when FAITH saw what it could mean",Always,Two times,HH-584
+REC-24.03,Emergency,words_sent,"Which approved message went back, in which language, and how",Always,"Version, language, channels and times",HH-585 HH-224
+REC-24.04,Emergency,her_answer,What she did or said next,When known. Otherwise marked unknown,"Text, or nothing yet",HH-585
+REC-24.05,Emergency,called,"Everyone FAITH called, side by side or in turn",Always,"Names, times and what each one said",HH-586 HH-227
+REC-24.06,Emergency,has_her,The clinician who accepted,When known. Otherwise marked unknown,"Name, time and what they're doing",HH-226 HH-586
+REC-24.07,Emergency,help_established,Whether help really reached her,Always,"Yes, no or not known",HH-587
+REC-24.08,Emergency,how_we_know,What proves it,When known. Otherwise marked unknown,One of the four proofs in specs/19,HH-587
+REC-24.09,Emergency,dispatch_number,"The direct number for dispatch where she is, and when it was tested",Always,Ten digits and a date,HH-230
+REC-24.10,Emergency,tried_and_left,"What's been tried, and what authorized steps are still left",Always,Two lists,HH-536 HH-588
+REC-24.11,Emergency,ended,"How it ended, who said so, and what's owed afterward",When known. Otherwise marked unknown,"Outcome, name, and notices still due",HH-586 HH-598
+REC-25.01,Outside request,what,"What was asked for, and which version",Always,"Order, signature, record, supply, authorization, payment or answer",HH-574 HH-575
+REC-25.02,Outside request,asked_of,"Who was asked: the office, and the person when there is one",Always,Partner and name,HH-575
+REC-25.03,Outside request,ways_tried,Every way and time it was sent,Always,"Channel, number or address, date and proof",HH-575 HH-596
+REC-25.04,Outside request,who_got_it,Who really has it,When known. Otherwise marked unknown,"Name, or not known",HH-575
+REC-25.05,Outside request,still_owed,What's still missing,Always,One line,HH-575
+REC-25.06,Outside request,our_owner,Who here has it,Always,Name and seat,HH-575
+REC-25.07,Outside request,clock,"The rule, contract or need that sets the date, and the latest useful start",Always,Source and two dates,HH-494 HH-575
+REC-25.08,Outside request,next_try,"The next try, and the way it'll go",Always,Date and channel,HH-575
+REC-25.09,Outside request,waiting_costs,"What waiting does to the patient, the rules and the money",Always,Three short answers. Dollars kept apart,HH-575 HH-602
+REC-25.10,Outside request,which_system_owns_it,The one system that sends about this,Always,"System, and which others are kept quiet",HH-577
+REC-25.11,Outside request,closed_by,"What came back, and what it proved",When known. Otherwise marked unknown,Evidence and date,HH-596 HH-597
+REC-26.01,Visit entry,entry_id,One identity for life,Always,Text,HH-627
+REC-26.02,Visit entry,visit,The visit it was entered in,Always,Link to one visit,HH-627
+REC-26.03,Visit entry,patient,The patient on that visit,Always,Link to one patient,HH-627
+REC-26.04,Visit entry,entered_by,Who entered it,Always,Person and license,HH-627 HH-648
+REC-26.05,Visit entry,entered_at,The device time it was entered,Always,Date and time,HH-627 HH-642
+REC-26.06,Visit entry,how,"Tapped, typed or dictated",Always,"tap, type or dictate",HH-627 HH-644
+REC-26.07,Visit entry,words,"Exactly what was tapped, typed or said",Always,"Text, never changed",HH-627 HH-646
+REC-26.08,Visit entry,replaced_by,The later entry that corrects this one,When there is one,Link to one entry,HH-645
+REC-26.09,Visit entry,on_device_only,Whether it has left the device yet,Always,Yes or no,HH-642
+REC-27.01,Note section,section_id,One identity for life,Always,Text,HH-639
+REC-27.02,Note section,visit,The visit it belongs to,Always,Link to one visit,HH-639
+REC-27.03,Note section,area,Which of the fifteen areas,Always,One area from registers/CHART-SECTIONS.csv,HH-639 HH-640
+REC-27.04,Note section,needed_because,Why this visit needs it,Always,"Visit type, discipline and rule version",HH-630 HH-640
+REC-27.05,Note section,state,Where it stands,Always,"Empty, asked, drafted, opened, or not done with a reason",HH-628 HH-635
+REC-27.06,Note section,question,The one question open on it,When something is missing,One plain question and its rule,HH-628 HH-632
+REC-27.07,Note section,answer,What the clinician answered,When asked,"Entry, or not done with the reason",HH-628
+REC-27.08,Note section,opened_at,When the clinician opened it to review,Before signing,Date and time,HH-635
+REC-28.01,Note line,line_id,One identity for life,Always,Text,HH-629
+REC-28.02,Note line,section,The section it sits in,Always,Link to one section,HH-627
+REC-28.03,Note line,sentence,The sentence as it will read in the chart,Always,Text,HH-646
+REC-28.04,Note line,came_from,The entries under it,Always,Links to one or more entries. Never empty,HH-646
+REC-28.05,Note line,origin,How it is known,Always,"Seen, measured, done, told by the patient or helper, or carried forward",HH-629
+REC-28.06,Note line,first_dated,The date it was first true,When carried forward,Date,HH-629
+REC-28.07,Note line,written_by,What wrote the sentence,Always,"Clinician, or model and version",HH-646
+REC-28.08,Note line,checked_by,What checked it against its entries,Always,"Checker and version, never the writer",HH-646
+REC-28.09,Note line,check_result,What the check found,Always,"Supported, blocked, or moved by the clinician",HH-646
+REC-29.01,Note version,version_id,One identity for life,Always,Text,HH-636
+REC-29.02,Note version,visit,The visit it documents,Always,Link to one visit,HH-636
+REC-29.03,Note version,lines,"Every line, in order",Always,Links and one checksum,HH-636
+REC-29.04,Note version,signed_by,Whose name is on it,When signed,"Person, license and method",HH-636
+REC-29.05,Note version,signed_at,When it was signed,When signed,Date and time,HH-636
+REC-29.06,Note version,changes_from,"The version before, and what changed",After the first,Link and list of lines,HH-636 HH-643
+REC-29.07,Note version,route,How it goes to the chart,When signed,"Approved connection, side by side, or files after the sync",HH-637
+REC-29.08,Note version,chart_state,Where it is on the way,Always,"Draft, waiting, sent, arrived or stuck",HH-637
+REC-29.09,Note version,proof_of_arrival,What proves the chart has it,When known. Otherwise marked unknown,Chart identity and time,HH-637
+REC-29.10,Note version,picked_by,Who chose it when two versions existed,When there were two,Clinician and time,HH-643
+REC-30.01,Function comparison,comparison_id,One identity for life,Always,Text,HH-668
+REC-30.02,Function comparison,assessment,The assessment it sits on,Always,Link to one assessment,HH-668
+REC-30.03,Function comparison,ten_items,The ten function items as scored,Always,"Ten numbers from 1 to 6, or the code for not attempted",HH-668
+REC-30.04,Function comparison,total,Their total,Always,10 to 60,HH-668
+REC-30.05,Function comparison,expected,The score the published formula expects at discharge,When the formula is loaded,"Number, and the formula version",HH-668
+REC-30.06,Function comparison,left_out,Whether Medicare leaves this patient out of the measure,Always,"Yes or no, with the reason",HH-668
+REC-30.07,Function comparison,scored_at,When the clinician entered the scores,Always,Date and time,HH-633
+REC-30.08,Function comparison,shown_at,When the comparison was first shown,Always,Date and time. Never earlier than scored_at,HH-633
+REC-30.09,Function comparison,official,What Medicare later reported,When known. Otherwise marked unknown,"Met or not, with the report date",HH-669
+REC-31.01,Skilled need on a patient,need_id,One identity for life,Always,Text,HH-659
+REC-31.02,Skilled need on a patient,patient,Whose it is,Always,Link to one patient,HH-659
+REC-31.03,Skilled need on a patient,kind,Which kind,Always,One need from registers/SKILLED-NEEDS.csv,HH-658 HH-661
+REC-31.04,Skilled need on a patient,discipline,Who gives the care,Always,Nurse or which therapist,HH-658
+REC-31.05,Skilled need on a patient,state,Where it stands,Always,"True, ending, ended, or fits nothing and waiting for a reviewer",HH-659 HH-661
+REC-31.06,Skilled need on a patient,findings,What the record shows for it,Always,Links to facts,HH-659
+REC-31.07,Skilled need on a patient,last_shown,The last visit that showed it,Always,Link to one visit,HH-659
+REC-31.08,Skilled need on a patient,ends_when,What would end it,Always,One line,HH-659 HH-660
+REC-31.09,Skilled need on a patient,decided_by,Who confirmed the last change,Always,Person and date,HH-659 HH-661
+REC-32.01,Need line,line_id,One identity for life,Always,Text,HH-662
+REC-32.02,Need line,patient,Whose list it is on,Always,Link to one patient,HH-662
+REC-32.03,Need line,what,What is needed,Always,One line,HH-662
+REC-32.04,Need line,why,"The rule, order, goal or finding behind it",Always,Link and rule version,HH-662
+REC-32.05,Need line,by_when,"When it is due, and how that was worked out",Always,"Date, with the day it is counted from",HH-662
+REC-32.06,Need line,from_whom,Who has it now,Always,Person or office,HH-662 HH-666
+REC-32.07,Need line,whats_in_the_way,What is holding it up,When something is,One line,HH-662 HH-664
+REC-32.08,Need line,closed_by,"What will close it, and what did",Always,"Evidence, then its link and date",HH-662
+REC-32.09,Need line,step,Which step of the episode it belongs to,Always,"Referral, start, visits, orders, claim, discharge or after",HH-664
+REC-32.10,Need line,started_at,"Where the problem began, apart from who has it now",When known. Otherwise marked unknown,"Step, and office or payer",HH-664
+REC-32.11,Need line,source_checked,When each source it depends on was last checked,Always,"Date and time for each, or can't tell",HH-663
+REC-33.01,Referral,referral_id,One identity for life,Always,Text,HH-695
+REC-33.02,Referral,patient,The record it started,Always,Link to one patient,HH-695
+REC-33.03,Referral,came_from,"Hospital, referring doctor and the doctor who will sign, kept apart",Always,Three links,HH-704
+REC-33.04,Referral,arrived,"When the first page arrived, and how",Always,"Date, time and route",HH-695 HH-698
+REC-33.05,Referral,pages,"Every page, with what it is and when it came",Always,Links to documents,HH-696
+REC-33.06,Referral,promised,"What business development promised, and on what openings",When something was promised,"Date, disciplines and openings seen",HH-706 HH-707
+REC-33.07,Referral,decision,"Accepted, declined or waiting",Always,"One state, who and when",HH-700 HH-701
+REC-33.08,Referral,reason,Why it was declined or is waiting,When declined or waiting,Reason from the written policy,HH-701
+REC-33.09,Referral,office_told,When the office was told,When decided,"Date, time and proof",HH-701
+REC-33.10,Referral,first_visit_due,"The end of the 48 hours, or the ordered date",Always,"Date and time, and which rule set it",HH-698
+REC-33.11,Referral,ours_or_theirs,Which side caused each gap,Always,"Agency, partner or neither, for each gap",HH-704 HH-706
+REC-34.01,Referral check,check_id,One identity for life,Always,Text,HH-696
+REC-34.02,Referral check,referral,The referral it reads,Always,Link to one referral,HH-696
+REC-34.03,Referral check,question,Which of the ten checks,Always,"Face-to-face visit, skilled need, homebound, the order, diagnoses, medicines, who will sign, payer, getting there safely, or other care",HH-696
+REC-34.04,Referral check,result,What the check found,Always,"Met, not met or can't tell",HH-696
+REC-34.05,Referral check,page,The page and words behind it,Always,Link and exact words,HH-696
+REC-34.06,Referral check,four_voices,What each voice says about it,Always,"Four lines, any of them blank with a reason",HH-651
+REC-34.07,Referral check,goes_to,Who can settle it,When not met or can't tell,"Nurse, office, or the first visit's brief",HH-653 HH-698
+REC-34.08,Referral check,question_sent,The question that went out,When one was sent,Exact words and time,HH-699
+REC-34.09,Referral check,closed_by,What settled it,When closed,Link and date,HH-698
+REC-35.01,AI call,call_id,One identity for life,Always,Text,HH-719
+REC-35.02,AI call,what_for,"Which part of FAITH asked, and which visit or item",Always,Capability and link,HH-719
+REC-35.03,AI call,model,Which model and version,Always,Text,HH-719
+REC-35.04,AI call,read_and_written,How much was read and written,Always,Two numbers,HH-719
+REC-35.05,AI call,cost,What it cost at the price that day,Always,Dollars,HH-719
+REC-35.06,AI call,month_so_far,The month's total after it,Always,Dollars,HH-719
+REC-35.07,AI call,result,"Used, blocked, retried or failed",Always,One state,HH-646 HH-719

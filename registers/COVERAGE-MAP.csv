@@ -1,0 +1,400 @@
+map_id,source,historical_id,title,disposition,scope_ids,living_spec,capability_ids,reason_or_note
+MAP-001,v0.4 requirements,REQ-001 / ENG-001,"Inventory sources by SHA256, origin, owner and access status",Carry forward,F12,specs/07-engineering-and-testing.md,CAP-61,The GitHub repository and filings were not in the package (FND-25)
+MAP-002,v0.4 requirements,REQ-002 / ENG-002,Map each original mechanism to exact specification passages and proposed extensions,Carry forward,F05 F06,specs/08-commercial-and-pilot.md,CAP-61,"Needs filing records (O19, O27)"
+MAP-003,v0.4 requirements,REQ-003 / ENG-003,Define sector capability matrix and exclusions,Reconcile with your decision,F01,specs/01-product-and-shp-replacement.md,CAP-61,D01 puts home health first. Other sectors stay in the architecture
+MAP-004,v0.4 requirements,REQ-004 / ENG-004,Register administrative versus clinical decision-support boundaries,Carry forward,F05 F10,specs/06-integrations-and-actions.md,CAP-28 CAP-53,"Clinical limits and permissions are open (O08, O11)"
+MAP-005,v0.4 requirements,REQ-005 / ENG-005,"Record architecture decisions with alternatives, cost and rollback",Carry forward,F12,specs/07-engineering-and-testing.md,CAP-61,This repository keeps the decision record
+MAP-006,v0.4 requirements,REQ-006 / ENG-006,"Create monorepo with kernel, adapters, domain packs, UI and tests",Carry forward,F12,specs/07-engineering-and-testing.md,CAP-61 CAP-62,Waits for engineering authorization
+MAP-007,v0.4 requirements,REQ-007 / ENG-007,Generate locked dependency manifest and SBOM,Carry forward,F12,specs/07-engineering-and-testing.md,CAP-61,Waits for engineering authorization
+MAP-008,v0.4 requirements,REQ-008 / ENG-008,Provide local Docker Compose with synthetic fixtures,Carry forward,F12,specs/07-engineering-and-testing.md,CAP-60,Waits for engineering authorization
+MAP-009,v0.4 requirements,REQ-009 / ENG-009,"Run lint, schema, unit, integration and security checks",Carry forward,F12,specs/07-engineering-and-testing.md,CAP-61,Waits for engineering authorization
+MAP-010,v0.4 requirements,REQ-010 / ENG-010,Require signed baseline decision and source reconciliation,Carry forward,F12,specs/08-commercial-and-pilot.md,CAP-61,Matches your approval authority
+MAP-011,v0.4 requirements,REQ-011 / ENG-011,"Define typed event envelope with tenant, subject, source, valid time and sequence",Carry forward,F03,specs/06-integrations-and-actions.md,CAP-01 CAP-66,Its valid time grows into eleven times (HH-431)
+MAP-012,v0.4 requirements,REQ-012 / ENG-012,Hash original bytes before extraction and retain algorithm identifier,Carry forward,F03,specs/06-integrations-and-actions.md,CAP-01,
+MAP-013,v0.4 requirements,REQ-013 / ENG-013,Store encrypted immutable source versions with retention policy,Carry forward,F03,specs/06-integrations-and-actions.md,CAP-03,"Extended by HH-421, which keeps the original beside every translation"
+MAP-014,v0.4 requirements,REQ-014 / ENG-014,Match identifiers within tenant using explicit authority and confidence,Carry forward,F03,specs/14-the-data-model.md,CAP-02,"Now HH-161. Extended to staff, organizations and places (HH-423)"
+MAP-015,v0.4 requirements,REQ-015 / ENG-015,Quarantine ambiguous matches and require reviewed resolution,Carry forward,F03,specs/14-the-data-model.md,CAP-02,"Now HH-161. Extended to staff, organizations and places (HH-423)"
+MAP-016,v0.4 requirements,REQ-016 / ENG-016,Map codes with terminology version and preserve original code,Carry forward,F03,specs/14-the-data-model.md,CAP-02 CAP-63,"Now HH-422, with 30 code sets in registers/TERMINOLOGY.csv"
+MAP-017,v0.4 requirements,REQ-017 / ENG-017,Persist valid-time and transaction-time intervals,Carry forward,F03,specs/14-the-data-model.md,CAP-03 CAP-66 CAP-71,"Now HH-431, with eleven times"
+MAP-018,v0.4 requirements,REQ-018 / ENG-018,Retain incompatible assertions and their source IDs,Carry forward,F03,specs/14-the-data-model.md,CAP-03,"Now HH-426, with five kinds of statement"
+MAP-019,v0.4 requirements,REQ-019 / ENG-019,Return source fragments and transformation lineage for every assertion,Carry forward,F03,specs/14-the-data-model.md,CAP-03,Now HH-421
+MAP-020,v0.4 requirements,REQ-020 / ENG-020,Replay ordered event log with pinned versions,Carry forward,F03,specs/14-the-data-model.md,CAP-03,"Used when late information arrives (HH-433, HH-435)"
+MAP-021,v0.4 requirements,REQ-021 / ENG-021,Define reality twin types and typed state transitions,Reconcile with your decision,F08,specs/04-twins-matrix-and-gaps.md,CAP-11,Q05 and Q06 call for several comparing twins. These three definitions need fitting to that (O06)
+MAP-022,v0.4 requirements,REQ-022 / ENG-022,"Define evaluator identity, authority, manifest and uncertainty",Reconcile with your decision,F08,specs/04-twins-matrix-and-gaps.md,CAP-11,Q05 and Q06 call for several comparing twins. These three definitions need fitting to that (O06)
+MAP-023,v0.4 requirements,REQ-023 / ENG-023,Define projection with assumptions and snapshot references,Reconcile with your decision,F08,specs/04-twins-matrix-and-gaps.md,CAP-11,Q05 and Q06 call for several comparing twins. These three definitions need fitting to that (O06)
+MAP-024,v0.4 requirements,REQ-024 / ENG-024,"Persist snapshot version, event watermark and digest atomically",Carry forward,F08,specs/04-twins-matrix-and-gaps.md,CAP-03,
+MAP-025,v0.4 requirements,REQ-025 / ENG-025,Index rule and twin dependencies by typed entity and predicate,Carry forward,F08,specs/04-twins-matrix-and-gaps.md,CAP-08,
+MAP-026,v0.4 requirements,REQ-026 / ENG-026,Recompute affected nodes idempotently,Carry forward,F08,specs/04-twins-matrix-and-gaps.md,CAP-08,
+MAP-027,v0.4 requirements,REQ-027 / ENG-027,Detect strongly connected components and bound fixed-point iterations,Carry forward,F08,specs/04-twins-matrix-and-gaps.md,CAP-13,
+MAP-028,v0.4 requirements,REQ-028 / ENG-028,"Track source watermark, freshness policy and missing feed",Carry forward,F08,specs/04-twins-matrix-and-gaps.md,CAP-04 CAP-64,
+MAP-029,v0.4 requirements,REQ-029 / ENG-029,Reconstruct twin at valid and transaction time,Carry forward,F08,specs/04-twins-matrix-and-gaps.md,CAP-03,
+MAP-030,v0.4 requirements,REQ-030 / ENG-030,"Qualify replay, duplicate, disorder and concurrency behavior",Carry forward,F08,specs/04-twins-matrix-and-gaps.md,CAP-03,
+MAP-031,v0.4 requirements,REQ-031 / ENG-031,"Define manifest schema with authority, dates, applicability and predicates","Carry forward, add home health detail",F04,specs/03-governing-rules.md,CAP-07,Needs the home health rule list in specs/03
+MAP-032,v0.4 requirements,REQ-032 / ENG-032,Require qualified review and source digest before activation,"Carry forward, add home health detail",F04,specs/03-governing-rules.md,CAP-07 CAP-49,Needs the home health rule list in specs/03
+MAP-033,v0.4 requirements,REQ-033 / ENG-033,Select rule version by service date and jurisdiction,"Carry forward, add home health detail",F04,specs/03-governing-rules.md,CAP-07,Needs the home health rule list in specs/03
+MAP-034,v0.4 requirements,REQ-034 / ENG-034,Compile applicability into typed expression tree,"Carry forward, add home health detail",F04,specs/03-governing-rules.md,CAP-07,Needs the home health rule list in specs/03
+MAP-035,v0.4 requirements,REQ-035 / ENG-035,Execute predicates with explicit unknown and not-applicable semantics,"Carry forward, add home health detail",F04,specs/03-governing-rules.md,CAP-07,Needs the home health rule list in specs/03
+MAP-036,v0.4 requirements,REQ-036 / ENG-036,Represent exceptions as reviewed scoped predicates,"Carry forward, add home health detail",F04,specs/03-governing-rules.md,CAP-07,Needs the home health rule list in specs/03
+MAP-037,v0.4 requirements,REQ-037 / ENG-037,Detect conflicting applicable authorities and escalate,"Carry forward, add home health detail",F04,specs/03-governing-rules.md,CAP-04 CAP-07,Needs the home health rule list in specs/03
+MAP-038,v0.4 requirements,REQ-038 / ENG-038,Build projected artifact from snapshot and explicit assumptions,Carry forward,F06,specs/04-twins-matrix-and-gaps.md,CAP-17,
+MAP-039,v0.4 requirements,REQ-039 / ENG-039,Simulate evaluator outcomes with rule trace and uncertainty,Carry forward,F06,specs/04-twins-matrix-and-gaps.md,CAP-17,
+MAP-040,v0.4 requirements,REQ-040 / ENG-040,Run golden rule fixtures and historical version tests,Carry forward,F04 F12,specs/07-engineering-and-testing.md,CAP-60,
+MAP-041,v0.4 requirements,REQ-041 / ENG-041,Create isolated scenario branch with immutable base snapshot,Carry forward,F11,specs/04-twins-matrix-and-gaps.md,CAP-17,
+MAP-042,v0.4 requirements,REQ-042 / ENG-042,Generate permissible variations with explicit assumptions,Carry forward,F11,specs/04-twins-matrix-and-gaps.md,CAP-16,
+MAP-043,v0.4 requirements,REQ-043 / ENG-043,Enumerate legitimate evidence retrieval and clarification candidates,Carry forward,F05,specs/04-twins-matrix-and-gaps.md,CAP-14,Minimum Evidentiary Closure
+MAP-044,v0.4 requirements,REQ-044 / ENG-044,"Define cost vector for time, burden and uncertainty",Carry forward,F05,specs/04-twins-matrix-and-gaps.md,CAP-14 CAP-16,Minimum Evidentiary Closure
+MAP-045,v0.4 requirements,REQ-045 / ENG-045,Implement exact subset optimization with proof of optimality,Carry forward,F05,specs/04-twins-matrix-and-gaps.md,CAP-14,Minimum Evidentiary Closure
+MAP-046,v0.4 requirements,REQ-046 / ENG-046,"Implement bounded solver with incumbent, lower bound and timeout",Carry forward,F05,specs/04-twins-matrix-and-gaps.md,CAP-14,Minimum Evidentiary Closure
+MAP-047,v0.4 requirements,REQ-047 / ENG-047,Return unsatisfied constraints and infeasibility explanation,Carry forward,F05,specs/04-twins-matrix-and-gaps.md,CAP-14,Minimum Evidentiary Closure
+MAP-048,v0.4 requirements,REQ-048 / ENG-048,Enumerate authorized non-documentary corrective actions,Carry forward,F05 F06,specs/04-twins-matrix-and-gaps.md,CAP-14,Minimum State Closure and clinical independence
+MAP-049,v0.4 requirements,REQ-049 / ENG-049,Enforce clinical authority independently of financial optimizer,Carry forward,F05 F06,specs/04-twins-matrix-and-gaps.md,CAP-14,Minimum State Closure and clinical independence
+MAP-050,v0.4 requirements,REQ-050 / ENG-050,Compare closure solutions with expert and exhaustive baselines,Carry forward,F05 F06,specs/04-twins-matrix-and-gaps.md,CAP-14,Minimum State Closure and clinical independence
+MAP-051,v0.4 requirements,REQ-051 / ENG-051,Implement finding states and transition permissions,Carry forward,F10,specs/02-lifecycle-and-roles.md,CAP-19,
+MAP-052,v0.4 requirements,REQ-052 / ENG-052,"Route tasks by role, tenant, severity and deadline",Carry forward,F10,specs/02-lifecycle-and-roles.md,CAP-19,
+MAP-053,v0.4 requirements,REQ-053 / ENG-053,"Require approval scope, identity and expiry",Carry forward,F03 F10,specs/06-integrations-and-actions.md,CAP-28,Which writes are allowed is open (O11)
+MAP-054,v0.4 requirements,REQ-054 / ENG-054,Use optimistic concurrency against source and twin versions,Carry forward,F03 F10,specs/06-integrations-and-actions.md,CAP-29,Which writes are allowed is open (O11)
+MAP-055,v0.4 requirements,REQ-055 / ENG-055,Persist prepare and commit intent with idempotency key,Carry forward,F03 F10,specs/06-integrations-and-actions.md,CAP-29,Which writes are allowed is open (O11)
+MAP-056,v0.4 requirements,REQ-056 / ENG-056,Reconcile external receipt and uncertain outcomes,Carry forward,F03 F10,specs/06-integrations-and-actions.md,CAP-29,Which writes are allowed is open (O11)
+MAP-057,v0.4 requirements,REQ-057 / ENG-057,Re-evaluate affected constraints after actual change,Carry forward,F03 F05,specs/04-twins-matrix-and-gaps.md,CAP-14,
+MAP-058,v0.4 requirements,REQ-058 / ENG-058,Link actual adjudication or audit outcome to projection version,Carry forward,F06 F09,specs/04-twins-matrix-and-gaps.md,CAP-15,
+MAP-059,v0.4 requirements,REQ-059 / ENG-059,Train candidate evaluator updates offline with frozen test split,Carry forward,F09,specs/05-metrics.md,CAP-17 CAP-43,
+MAP-060,v0.4 requirements,REQ-060 / ENG-060,Restore previous manifest and model versions with audit record,Carry forward,F09,specs/05-metrics.md,CAP-43,
+MAP-061,v0.4 requirements,REQ-061 / ENG-061,"Implement acute admission, utilization and diagnosis evidence pack",Keep for later settings,F01,specs/07-engineering-and-testing.md,,
+MAP-062,v0.4 requirements,REQ-062 / ENG-062,"Implement ED encounter, procedure and disposition evidence pack",Keep for later settings,F01,specs/07-engineering-and-testing.md,,
+MAP-063,v0.4 requirements,REQ-063 / ENG-063,"Implement surgery consent, authorization and operative evidence pack",Keep for later settings,F01,specs/07-engineering-and-testing.md,,
+MAP-064,v0.4 requirements,REQ-064 / ENG-064,Implement ambulatory preventive and chronic care evidence pack,Keep for later settings,F01,specs/07-engineering-and-testing.md,,
+MAP-065,v0.4 requirements,REQ-065 / ENG-065,"Implement separate home health, hospice, SNF and rehab manifests","Carry forward, add home health detail",F01 F04,specs/03-governing-rules.md,CAP-07,"One line covers home health, hospice, skilled nursing and rehab. Home health needs its own full rule set (FND-22)"
+MAP-066,v0.4 requirements,REQ-066 / ENG-066,"Implement behavioral health consent, authorization and service evidence",Keep for later settings,F01,specs/07-engineering-and-testing.md,,
+MAP-067,v0.4 requirements,REQ-067 / ENG-067,Implement pharmacy coverage and monitoring evidence pack,Keep for later settings,F01,specs/07-engineering-and-testing.md,,
+MAP-068,v0.4 requirements,REQ-068 / ENG-068,"Implement diagnostic order, result and authorization evidence pack",Keep for later settings,F01,specs/07-engineering-and-testing.md,,
+MAP-069,v0.4 requirements,REQ-069 / ENG-069,Implement payer evaluation with provider evidence boundaries,Keep for later settings,F01,specs/07-engineering-and-testing.md,,
+MAP-070,v0.4 requirements,REQ-070 / ENG-070,Reuse identical kernel across qualified domain packs,Carry forward,F01,specs/07-engineering-and-testing.md,CAP-61,Supports HH-034
+MAP-071,v0.4 requirements,REQ-071 / ENG-071,Implement FHIR resource mapping and incremental synchronization,"Carry forward, add home health detail",F03,specs/06-integrations-and-actions.md,CAP-01 CAP-62,"Designed for any source that offers it. Permission decides when each one goes live (HH-412, HH-415)"
+MAP-072,v0.4 requirements,REQ-072 / ENG-072,Implement HL7 message parsing and acknowledgment handling,"Carry forward, add home health detail",F03,specs/06-integrations-and-actions.md,CAP-01 CAP-62,"Designed for any source that offers it. Permission decides when each one goes live (HH-412, HH-415)"
+MAP-073,v0.4 requirements,REQ-073 / ENG-073,Implement X12 claim and remittance mapping with licensed specifications,Carry forward,F03 F06,specs/06-integrations-and-actions.md,CAP-01 CAP-62,The licenses are in DEP16
+MAP-074,v0.4 requirements,REQ-074 / ENG-074,Extract document spans with page offsets and confidence,Carry forward,F03 F06,specs/06-integrations-and-actions.md,CAP-05,
+MAP-075,v0.4 requirements,REQ-075 / ENG-075,"Build patient timeline, evidence drilldown and neutral clarification",Carry forward,F10,specs/02-lifecycle-and-roles.md,CAP-21,
+MAP-076,v0.4 requirements,REQ-076 / ENG-076,"Build review queue, dispute and approval workflows",Carry forward,F10,specs/02-lifecycle-and-roles.md,CAP-21,
+MAP-077,v0.4 requirements,REQ-077 / ENG-077,Build executive metrics with explicit denominators and freshness,Carry forward,F07,specs/05-metrics.md,CAP-22,
+MAP-078,v0.4 requirements,REQ-078 / ENG-078,Export authorized evidence bundle with manifest and digests,"Carry forward, add home health detail",F06,specs/06-integrations-and-actions.md,CAP-03 CAP-58,Add pre-claim and postpayment review packets (HH-114)
+MAP-079,v0.4 requirements,REQ-079 / ENG-079,Provision isolated tenant with role defaults and deletion workflow,Carry forward,F12,specs/07-engineering-and-testing.md,CAP-53,
+MAP-080,v0.4 requirements,REQ-080 / ENG-080,"Test keyboard, screen reader, focus and responsive workflows",Carry forward,F10,specs/02-lifecycle-and-roles.md,CAP-22,
+MAP-081,v0.4 requirements,REQ-081 / ENG-081,"Threat model assets, boundaries, abuse cases and controls",Carry forward,F12,specs/07-engineering-and-testing.md,CAP-53,
+MAP-082,v0.4 requirements,REQ-082 / ENG-082,"Test API, database, storage, queue and cache isolation",Carry forward,F12,specs/07-engineering-and-testing.md,CAP-53,
+MAP-083,v0.4 requirements,REQ-083 / ENG-083,Run independent penetration and dependency review,Carry forward,F12,specs/07-engineering-and-testing.md,CAP-53,
+MAP-084,v0.4 requirements,REQ-084 / ENG-084,Restore encrypted backup and replay event log,Carry forward,F12,specs/07-engineering-and-testing.md,CAP-51,
+MAP-085,v0.4 requirements,REQ-085 / ENG-085,Run realistic ingestion and evaluation load profiles,Carry forward,F12,specs/07-engineering-and-testing.md,CAP-60,
+MAP-086,v0.4 requirements,REQ-086 / ENG-086,"Preregister benchmark endpoints, splits and adjudication protocol",Carry forward,F12,specs/07-engineering-and-testing.md,CAP-43,
+MAP-087,v0.4 requirements,REQ-087 / ENG-087,Evaluate frozen system on held-out organizations and cases,Carry forward,F12,specs/07-engineering-and-testing.md,CAP-44 CAP-60,
+MAP-088,v0.4 requirements,REQ-088 / ENG-088,Remove each proposed mechanism under matched budget,Carry forward,F12,specs/07-engineering-and-testing.md,CAP-60,
+MAP-089,v0.4 requirements,REQ-089 / ENG-089,Obtain blinded qualified clinical adjudication,Carry forward,F12,specs/07-engineering-and-testing.md,CAP-60,
+MAP-090,v0.4 requirements,REQ-090 / ENG-090,Obtain regulatory and coding specialist review of manifest scope,Carry forward,F04,specs/03-governing-rules.md,CAP-07,
+MAP-091,v0.4 requirements,REQ-091 / ENG-091,"Execute pilot agreements, BAAs and permitted-use schedule",Carry forward,F12,specs/08-commercial-and-pilot.md,CAP-61,HH-033 governs all live access
+MAP-092,v0.4 requirements,REQ-092 / ENG-092,"Measure baseline review time, error rate and financial outcomes",Carry forward,F12,specs/08-commercial-and-pilot.md,CAP-54,HH-033 governs all live access
+MAP-093,v0.4 requirements,REQ-093 / ENG-093,Run read-only shadow evaluation with no care or claim changes,Carry forward,F12,specs/08-commercial-and-pilot.md,CAP-61,HH-033 governs all live access
+MAP-094,v0.4 requirements,REQ-094 / ENG-094,Enable supervised workflow only after safety gate,Carry forward,F12,specs/08-commercial-and-pilot.md,CAP-61,HH-033 governs all live access
+MAP-095,v0.4 requirements,REQ-095 / ENG-095,Calculate incremental benefits net of implementation and review cost,Carry forward,F02 F12,specs/08-commercial-and-pilot.md,CAP-54,
+MAP-096,v0.4 requirements,REQ-096 / ENG-096,Test willingness to pay and unit economics by segment,Carry forward,F12,specs/08-commercial-and-pilot.md,CAP-54,Older price ranges are not binding (O16)
+MAP-097,v0.4 requirements,REQ-097 / ENG-097,"Implement tenant onboarding, integration checks and training",Carry forward,F12,specs/15-getting-an-agency-connected.md,CAP-56 CAP-65,registers/ACTIVATION.csv has 33 steps to going live
+MAP-098,v0.4 requirements,REQ-098 / ENG-098,"Create incident, support, escalation and recovery runbooks",Carry forward,F12,specs/08-commercial-and-pilot.md,CAP-61,
+MAP-099,v0.4 requirements,REQ-099 / ENG-099,"Assemble release evidence, residual risks and scope restrictions",Carry forward,F12,specs/08-commercial-and-pilot.md,CAP-61,
+MAP-100,v0.4 requirements,REQ-100 / ENG-100,Record explicit founder release approval for named version and scope,Carry forward,F12,specs/08-commercial-and-pilot.md,CAP-61,
+MAP-101,v0.4 requirements,REQ-101 / ENG-101,Register intended use and forbidden actions per workflow,Carry forward,F11,specs/02-lifecycle-and-roles.md,CAP-26 CAP-49,
+MAP-102,v0.4 requirements,REQ-102 / ENG-102,"Define typed entities, events, assertions, actors and objectives",Carry forward,F11,specs/02-lifecycle-and-roles.md,CAP-11 CAP-26,
+MAP-103,v0.4 requirements,REQ-103 / ENG-103,Implement valid and transaction time for workflow events,Carry forward,F11,specs/02-lifecycle-and-roles.md,CAP-26,
+MAP-104,v0.4 requirements,REQ-104 / ENG-104,Map codes and units with versioned provenance,Carry forward,F11,specs/02-lifecycle-and-roles.md,CAP-26 CAP-42 CAP-63,
+MAP-105,v0.4 requirements,REQ-105 / ENG-105,"Record source jurisdiction, dates and reviewer",Carry forward,F11,specs/02-lifecycle-and-roles.md,CAP-26,
+MAP-106,v0.4 requirements,REQ-106 / ENG-106,Normalize authorized process traces with source IDs,Carry forward,F11,specs/02-lifecycle-and-roles.md,CAP-26,
+MAP-107,v0.4 requirements,REQ-107 / ENG-107,Infer candidate branches and loops from traces,Carry forward,F11,specs/02-lifecycle-and-roles.md,CAP-26,
+MAP-108,v0.4 requirements,REQ-108 / ENG-108,Extract candidate predicates with source spans,Carry forward,F11,specs/02-lifecycle-and-roles.md,CAP-26,
+MAP-109,v0.4 requirements,REQ-109 / ENG-109,"Detect unresolved actors, branches and predicates",Carry forward,F11,specs/02-lifecycle-and-roles.md,CAP-26,
+MAP-110,v0.4 requirements,REQ-110 / ENG-110,Implement typed schema and semantic validation,Carry forward,F11,specs/02-lifecycle-and-roles.md,CAP-26,
+MAP-111,v0.4 requirements,REQ-111 / ENG-111,Resolve pinned dependencies and terminology,Carry forward,F11,specs/02-lifecycle-and-roles.md,CAP-26 CAP-63,
+MAP-112,v0.4 requirements,REQ-112 / ENG-112,"Check reachability, terminal paths and cycle bounds",Carry forward,F11,specs/02-lifecycle-and-roles.md,CAP-26,
+MAP-113,v0.4 requirements,REQ-113 / ENG-113,Lower reviewed predicates into typed DAG,Carry forward,F11,specs/02-lifecycle-and-roles.md,CAP-26,
+MAP-114,v0.4 requirements,REQ-114 / ENG-114,Bind actions to role and approval constraints,Carry forward,F11,specs/02-lifecycle-and-roles.md,CAP-26,
+MAP-115,v0.4 requirements,REQ-115 / ENG-115,Canonicalize package and bind approval digest,Carry forward,F11,specs/02-lifecycle-and-roles.md,CAP-27,
+MAP-116,v0.4 requirements,REQ-116 / ENG-116,Implement guarded instance state transitions,Carry forward,F11,specs/02-lifecycle-and-roles.md,CAP-27,
+MAP-117,v0.4 requirements,REQ-117 / ENG-117,Recompute affected dependency nodes only,Carry forward,F11,specs/02-lifecycle-and-roles.md,CAP-13,
+MAP-118,v0.4 requirements,REQ-118 / ENG-118,Fork immutable snapshots for scenarios,Carry forward,F11,specs/02-lifecycle-and-roles.md,CAP-17,
+MAP-119,v0.4 requirements,REQ-119 / ENG-119,Resolve applicable evaluator manifests by scope and time,Carry forward,F04,specs/03-governing-rules.md,CAP-07,
+MAP-120,v0.4 requirements,REQ-120 / ENG-120,Rank legitimate evidence/action candidates under hard constraints,Carry forward,F05,specs/04-twins-matrix-and-gaps.md,CAP-14,
+MAP-121,v0.4 requirements,REQ-121 / ENG-121,Implement durable saga and receipt reconciliation,Carry forward,F03,specs/06-integrations-and-actions.md,CAP-29,
+MAP-122,v0.4 requirements,REQ-122 / ENG-122,Publish versioned operators with invariants,Carry forward,F11,specs/07-engineering-and-testing.md,CAP-27,
+MAP-123,v0.4 requirements,REQ-123 / ENG-123,Bind reusable operators by typed structural pattern,Carry forward,F11,specs/07-engineering-and-testing.md,CAP-27,
+MAP-124,v0.4 requirements,REQ-124 / ENG-124,Hold out entire workflow families,Keep for later settings,F01 F11,specs/07-engineering-and-testing.md,,Tests transfer to other settings
+MAP-125,v0.4 requirements,REQ-125 / ENG-125,Freeze labels and blind reviewers,Carry forward,F12,specs/07-engineering-and-testing.md,CAP-43 CAP-50,
+MAP-126,v0.4 requirements,REQ-126 / ENG-126,Compare live read-only results with reviewers,Carry forward,F12,specs/07-engineering-and-testing.md,CAP-50,
+MAP-127,v0.4 requirements,REQ-127 / ENG-127,Detect policy expiry and input distribution changes,Carry forward,F04 F09,specs/03-governing-rules.md,CAP-08,
+MAP-128,v0.4 requirements,REQ-128 / ENG-128,Restore previous compatible package and replay,Carry forward,F12,specs/07-engineering-and-testing.md,CAP-51,
+MAP-129,v0.4 requirements,REQ-129 / ENG-129,"Standardize mapping, qualification and scoped approval",Carry forward,F12,specs/08-commercial-and-pilot.md,CAP-56,
+MAP-130,v0.4 requirements,REQ-130 / ENG-130,"Measure onboarding effort, cost and customer outcomes",Carry forward,F12,specs/08-commercial-and-pilot.md,CAP-54 CAP-56,
+MAP-131,v0.4 requirements,REQ-131 / ENG-131,"Separate observed, asserted and inferred facts",Carry forward,F05,specs/04-twins-matrix-and-gaps.md,CAP-03,
+MAP-132,v0.4 requirements,REQ-132 / ENG-132,"Represent alternatives, conditional predicates and authority",Carry forward,F05,specs/04-twins-matrix-and-gaps.md,CAP-11,
+MAP-133,v0.4 requirements,REQ-133 / ENG-133,Implement valid windows and recurrence,Carry forward,F05,specs/04-twins-matrix-and-gaps.md,CAP-11,
+MAP-134,v0.4 requirements,REQ-134 / ENG-134,Represent consent and patient preferences,Carry forward,F05,specs/04-twins-matrix-and-gaps.md,CAP-11,
+MAP-135,v0.4 requirements,REQ-135 / ENG-135,Pin qualified rules by setting and intended use,Carry forward,F05,specs/04-twins-matrix-and-gaps.md,CAP-07,
+MAP-136,v0.4 requirements,REQ-136 / ENG-136,Instantiate typed targets and dependency closure,Carry forward,F05,specs/04-twins-matrix-and-gaps.md,CAP-11,
+MAP-137,v0.4 requirements,REQ-137 / ENG-137,Preserve disjunctive acceptable trajectories,Carry forward,F05,specs/04-twins-matrix-and-gaps.md,CAP-11,
+MAP-138,v0.4 requirements,REQ-138 / ENG-138,Detect incompatible target requirements,Carry forward,F05,specs/04-twins-matrix-and-gaps.md,CAP-11,
+MAP-139,v0.4 requirements,REQ-139 / ENG-139,Generate missing binding and coverage requests,Carry forward,F05,specs/04-twins-matrix-and-gaps.md,CAP-11,
+MAP-140,v0.4 requirements,REQ-140 / ENG-140,Invalidate affected graph descendants,Carry forward,F05,specs/04-twins-matrix-and-gaps.md,CAP-08,
+MAP-141,v0.4 requirements,REQ-141 / ENG-141,"Separate evidence, state, authority and resource gaps",Carry forward,F05,specs/04-twins-matrix-and-gaps.md,CAP-14,
+MAP-142,v0.4 requirements,REQ-142 / ENG-142,Evaluate windows and deadlines,Carry forward,F05,specs/04-twins-matrix-and-gaps.md,CAP-14,
+MAP-143,v0.4 requirements,REQ-143 / ENG-143,Label associations and qualified causal estimates,Carry forward,F09,specs/05-metrics.md,CAP-17 CAP-43,
+MAP-144,v0.4 requirements,REQ-144 / ENG-144,Propagate dependencies with cycle limits,Carry forward,F08 F11,specs/04-twins-matrix-and-gaps.md,CAP-13 CAP-30,
+MAP-145,v0.4 requirements,REQ-145 / ENG-145,Isolate alternative future trajectories,Carry forward,F08 F11,specs/04-twins-matrix-and-gaps.md,CAP-17,
+MAP-146,v0.4 requirements,REQ-146 / ENG-146,Optimize legitimate evidence acquisition,Carry forward,F05 F06,specs/04-twins-matrix-and-gaps.md,CAP-14,
+MAP-147,v0.4 requirements,REQ-147 / ENG-147,Optimize authorized state changes,Carry forward,F05 F06,specs/04-twins-matrix-and-gaps.md,CAP-14,
+MAP-148,v0.4 requirements,REQ-148 / ENG-148,Enforce hard safety and consent constraints,Carry forward,F05 F06,specs/04-twins-matrix-and-gaps.md,CAP-14,
+MAP-149,v0.4 requirements,REQ-149 / ENG-149,Reevaluate actual evidence after intervention,Carry forward,F05 F06,specs/04-twins-matrix-and-gaps.md,CAP-14,
+MAP-150,v0.4 requirements,REQ-150 / ENG-150,Invalidate closure when support changes,Carry forward,F05 F06,specs/04-twins-matrix-and-gaps.md,CAP-14,
+MAP-151,v0.4 requirements,REQ-151 / ENG-151,"Bind patient, encounter, setting and scope",Carry forward,F11,specs/02-lifecycle-and-roles.md,CAP-02,
+MAP-152,v0.4 requirements,REQ-152 / ENG-152,Filter qualified packages by applicability,Keep for later settings,F01 F11,specs/07-engineering-and-testing.md,,Emergency and home care routing test
+MAP-153,v0.4 requirements,REQ-153 / ENG-153,Hold uncertain and unsupported bindings,Carry forward,F10 F11,specs/02-lifecycle-and-roles.md,CAP-02,
+MAP-154,v0.4 requirements,REQ-154 / ENG-154,Deduplicate and detect conflicting tasks,Carry forward,F10 F11,specs/02-lifecycle-and-roles.md,CAP-19,
+MAP-155,v0.4 requirements,REQ-155 / ENG-155,Suspend stale bindings and preserve needs,Carry forward,F10 F11,specs/02-lifecycle-and-roles.md,CAP-19,
+MAP-156,v0.4 requirements,REQ-156 / ENG-156,Recheck versions and permissions before write,Carry forward,F03 F10,specs/06-integrations-and-actions.md,CAP-29,Which writes are allowed is open (O11)
+MAP-157,v0.4 requirements,REQ-157 / ENG-157,Persist outbox and reconcile ambiguous writes,Carry forward,F03 F10,specs/06-integrations-and-actions.md,CAP-29,Which writes are allowed is open (O11)
+MAP-158,v0.4 requirements,REQ-158 / ENG-158,Evaluate held-out settings and ablations,Keep for later settings,F01 F12,specs/07-engineering-and-testing.md,,
+MAP-159,v0.4 requirements,REQ-159 / ENG-159,Run authorized shadow and supervised pilots,Carry forward,F12,specs/08-commercial-and-pilot.md,CAP-61,Matches HH-033
+MAP-160,v0.4 requirements,REQ-160 / ENG-160,Collect independent evidence and founder approval,Carry forward,F12,specs/08-commercial-and-pilot.md,CAP-61,Matches HH-033
+MAP-161,v0.4 documents,DOC-01,Product definition,Reconcile with your decision,F01,specs/01-product-and-shp-replacement.md,CAP-61,D01 puts home health first
+MAP-162,v0.4 documents,DOC-02,System architecture,Carry forward,F08 F12,specs/07-engineering-and-testing.md,CAP-61,
+MAP-163,v0.4 documents,DOC-03,Computational kernel specification,Carry forward,F05 F08,specs/04-twins-matrix-and-gaps.md,CAP-11,
+MAP-164,v0.4 documents,DOC-04,Data and evidence contract,Carry forward,F03,specs/14-the-data-model.md,CAP-01 CAP-63,registers/DATA-CONTRACTS.csv drafts the twelve shared records
+MAP-165,v0.4 documents,DOC-05,Interoperability,Carry forward,F03,specs/06-integrations-and-actions.md,CAP-01 CAP-62 CAP-65,"Now a layer of its own (HH-413), with a framework for every connector (HH-417)"
+MAP-166,v0.4 documents,DOC-06,Evaluation manifests and domain packs,"Carry forward, add home health detail",F04,specs/03-governing-rules.md,CAP-07,Home health appears as one phrase
+MAP-167,v0.4 documents,DOC-07,Workflow and user experience,Carry forward,F10,specs/02-lifecycle-and-roles.md,CAP-21,
+MAP-168,v0.4 documents,DOC-08,"Security, privacy and governance",Carry forward,F04 F12,specs/07-engineering-and-testing.md,CAP-46,
+MAP-169,v0.4 documents,DOC-09,Verification and scientific qualification,Carry forward,F12,specs/07-engineering-and-testing.md,CAP-50,Targets are proposals
+MAP-170,v0.4 documents,DOC-10,Reliability and deployment,Carry forward,F12,specs/07-engineering-and-testing.md,CAP-51,Service levels are proposals
+MAP-171,v0.4 documents,DOC-11,Commercial strategy,Reconcile with your decision,F01 F12,specs/08-commercial-and-pilot.md,CAP-55,Starts across several settings and lists price tests. D01 and O16 govern. Price is O41
+MAP-172,v0.4 documents,DOC-12,Intellectual property and source preservation,Carry forward,F05 F06,specs/08-commercial-and-pilot.md,CAP-61,Filing dates missing (O27). registers/INVENTIONS.csv starts the list. MECH entries still have to be matched to it (DEP13)
+MAP-173,v0.4 documents,DOC-13,Engineering governance,Carry forward,F12,specs/07-engineering-and-testing.md,CAP-61,
+MAP-174,v0.4 documents,DOC-14,Pilot protocol,Reconcile with your decision,F12,specs/08-commercial-and-pilot.md,CAP-61,Recruits across settings. D01 puts home health first
+MAP-175,v0.4 documents,DOC-15,Launch and release controls,Carry forward,F12,specs/08-commercial-and-pilot.md,CAP-51 CAP-68,Calendar is not a commitment
+MAP-176,v0.4 documents,DOC-16,Acceptance register usage,Carry forward,F12,specs/07-engineering-and-testing.md,CAP-61,Admits the backlog order is serial
+MAP-177,v0.4 documents,DOC-17,Normative execution contracts (proposed),Carry forward,F03 F12,specs/06-integrations-and-actions.md,CAP-03,
+MAP-178,v0.4 documents,DOC-18,Formal computational specification,Carry forward,F05 F08,specs/04-twins-matrix-and-gaps.md,CAP-11,
+MAP-179,v0.4 documents,DOC-19,Independent qualification protocol,Carry forward,F12,specs/07-engineering-and-testing.md,CAP-49,
+MAP-180,v0.4 documents,DOC-20,Universal healthcare domain packs,"Carry forward, add home health detail",F04,specs/03-governing-rules.md,CAP-07,Home health is one table row
+MAP-181,v0.4 documents,DOC-21,Universal Healthcare Workflow Intelligence (UHWI),Carry forward,F11,specs/02-lifecycle-and-roles.md,CAP-26,Permission rules follow specs/12
+MAP-182,v0.4 documents,DOC-22,Compiler and runtime specification,Carry forward,F11,specs/07-engineering-and-testing.md,CAP-27,Its approval and commit states follow the nine stages in specs/12
+MAP-183,v0.4 documents,DOC-23,"Workflow discovery, transfer and independent qualification",Carry forward,F09 F11,specs/07-engineering-and-testing.md,CAP-26,Its drift and requalification rules are extended in specs/13
+MAP-184,v0.4 documents,DOC-24,Production control plane and commercialization,Carry forward,F12,specs/07-engineering-and-testing.md,CAP-61,Its rule against self-acceptance holds in specs/13
+MAP-185,v0.4 documents,DOC-25,Patient-centered prospective architecture,Reconcile with your decision,F05 F08,specs/04-twins-matrix-and-gaps.md,CAP-11,Reserves the name Digital Twin for one model. Q05 calls for several
+MAP-186,v0.4 documents,DOC-26,Necessity construction and ontology,Carry forward,F05,specs/04-twins-matrix-and-gaps.md,CAP-11,
+MAP-187,v0.4 documents,DOC-27,Formal gap and closure model,Carry forward,F05 F06,specs/04-twins-matrix-and-gaps.md,CAP-14,
+MAP-188,v0.4 documents,DOC-28,Contextual workflow interface (CWI),Carry forward,F11,specs/02-lifecycle-and-roles.md,CAP-23,Its rule that a match isn't permission holds in specs/12
+MAP-189,v0.4 documents,DOC-29,Runtime data and API contracts,Carry forward,F03,specs/06-integrations-and-actions.md,CAP-01 CAP-67,registers/DATA-CONTRACTS.csv drafts the twelve shared records
+MAP-190,v0.4 documents,DOC-30,Scientific and clinical qualification,Keep for later settings,F01 F12,specs/07-engineering-and-testing.md,CAP-52,Test matrix spans other settings
+MAP-191,v0.4 documents,DOC-31,Executive production and commercialization,Reconcile with your decision,F01 F12,specs/08-commercial-and-pilot.md,CAP-41,Says no single setting leads. D01 governs
+MAP-192,v0.4 documents,DOC-32,Migration and execution precedence,Reference only,F12,specs/07-engineering-and-testing.md,,Migration notes
+MAP-193,Edition 4 sections,Ed4-01,The patient is the starting point (p3),Reconcile with your decision,F01,specs/01-product-and-shp-replacement.md,CAP-61,Calls home health an initial commercial opportunity. D01 makes it the first complete product
+MAP-194,Edition 4 sections,Ed4-F01,What FAITH can safely promise (p4),Carry forward,F05 F12,specs/07-engineering-and-testing.md,CAP-49,Its site record becomes part of FAITH's own twin (specs/13)
+MAP-195,Edition 4 sections,Ed4-MAP,How a new fact reaches the right person (p5),Carry forward,F08,specs/04-twins-matrix-and-gaps.md,CAP-11,
+MAP-196,Edition 4 sections,Ed4-F02,How FAITH checks its own conclusions (p6),Carry forward,F09,specs/05-metrics.md,CAP-04 CAP-24 CAP-44 CAP-50 CAP-94,Its separate monitor is the base for specs/13. Eight independent checks fill it in (HH-370)
+MAP-197,Edition 4 sections,Ed4-P07,Make each decision reproducible (p7),Carry forward,F12,specs/07-engineering-and-testing.md,CAP-03 CAP-45,
+MAP-198,Edition 4 sections,Ed4-02,Continuous documentation integrity (p8),Carry forward,F05,specs/04-twins-matrix-and-gaps.md,CAP-14 CAP-34 CAP-71,
+MAP-199,Edition 4 sections,Ed4-03,What surrounds each clinical statement (p9),Carry forward,F05,specs/04-twins-matrix-and-gaps.md,CAP-34,
+MAP-200,Edition 4 sections,Ed4-E01,Detect patients and visits missing from a feed (p10),Carry forward,F03,specs/06-integrations-and-actions.md,CAP-01 CAP-64,"Grows into a twin of what each agency's systems can show (HH-428, HH-429)"
+MAP-201,Edition 4 sections,Ed4-E06,Find duties the Digital Twin missed (p11),Carry forward,F05,specs/04-twins-matrix-and-gaps.md,CAP-14 CAP-69,
+MAP-202,Edition 4 sections,Ed4-E02,Trace each statement to its original evidence (p12),Carry forward,F05,specs/04-twins-matrix-and-gaps.md,CAP-04,Its rule on counting common origins once now covers every source (HH-371)
+MAP-203,Edition 4 sections,Ed4-E03,Decide what this patient needs next (p13),Carry forward,F05,specs/04-twins-matrix-and-gaps.md,CAP-11,
+MAP-204,Edition 4 sections,Ed4-04,What the clinician sees while writing (p14),Carry forward,F05 F06,specs/04-twins-matrix-and-gaps.md,CAP-21 CAP-34,Keep Case 014 as the standard test case
+MAP-205,Edition 4 sections,Ed4-E04,Case 014 throughout the encounter (p15),Carry forward,F05 F06,specs/04-twins-matrix-and-gaps.md,CAP-34,Keep Case 014 as the standard test case
+MAP-206,Edition 4 sections,Ed4-E05,Measure the opportunity to intervene (p16),Carry forward,F03 F05,specs/06-integrations-and-actions.md,CAP-18 CAP-66,Depends on seeing charts before signature (ASM-04). Late information now gets its own answer (HH-433)
+MAP-207,Edition 4 sections,Ed4-05,The digital tactical display (p17),Carry forward,F10,specs/02-lifecycle-and-roles.md,CAP-22,
+MAP-208,Edition 4 sections,Ed4-06,Every authorized metric within reach (p18),Carry forward,F10,specs/02-lifecycle-and-roles.md,CAP-22,
+MAP-209,Edition 4 sections,Ed4-07,What opens when you select a gauge (p19),Carry forward,F10,specs/02-lifecycle-and-roles.md,CAP-22,
+MAP-210,Edition 4 sections,Ed4-H01,When the schedule looks complete (p20),Carry forward,F10,specs/02-lifecycle-and-roles.md,CAP-18,
+MAP-211,Edition 4 sections,Ed4-08,Designed around a real shift (p21),Carry forward,F10,specs/02-lifecycle-and-roles.md,CAP-20 CAP-31 CAP-85,
+MAP-212,Edition 4 sections,Ed4-H02,Make shift coverage enforceable (p22),Carry forward,F10,specs/02-lifecycle-and-roles.md,CAP-31 CAP-88 CAP-91 CAP-93,
+MAP-213,Edition 4 sections,Ed4-H06,Reopen review when a result changes (p23),Carry forward,F10,specs/02-lifecycle-and-roles.md,CAP-21 CAP-46 CAP-71,Extended in specs/10 for findings about people. Its check of a backup's workload grows into twelve things about a person's real capacity (HH-357)
+MAP-214,Edition 4 sections,Ed4-09,Prove the product is easier to use (p24),Carry forward,F10,specs/02-lifecycle-and-roles.md,CAP-22,
+MAP-215,Edition 4 sections,Ed4-H03,Prove the display helps people decide (p25),Carry forward,F10,specs/02-lifecycle-and-roles.md,CAP-22,Its rule against discipline by score holds in specs/10
+MAP-216,Edition 4 sections,Ed4-10,How a gauge earns trust (p26),Carry forward,F07,specs/05-metrics.md,CAP-22,Asks for attribution and uncertainty that the registry cannot store (FND-20)
+MAP-217,Edition 4 sections,Ed4-H04,Publish reproducible measures (p27),Carry forward,F07,specs/05-metrics.md,CAP-42 CAP-68,Asks for attribution and uncertainty that the registry cannot store (FND-20)
+MAP-218,Edition 4 sections,Ed4-11,The care team’s instrument clusters (p28),"Carry forward, add home health detail",F07,specs/05-metrics.md,CAP-42,Add the program measures by name (FND-16)
+MAP-219,Edition 4 sections,Ed4-12,The organization’s instrument clusters (p29),"Carry forward, add home health detail",F07,specs/05-metrics.md,CAP-42,Add the program measures by name (FND-16). The money side continues in specs/11
+MAP-220,Edition 4 sections,Ed4-13,"One event, different responsibilities (p30)","Carry forward, add home health detail",F10,specs/02-lifecycle-and-roles.md,CAP-19 CAP-82,"Add physicians and allowed practitioners, licensed practical nurses, therapists, therapy assistants, aides and social workers (FND-07). Triage now decides first whether anyone needs to hear (specs/04, HH-351)"
+MAP-221,Edition 4 sections,Ed4-14,What FAITH should take beyond SHP (p31),"Carry forward, add home health detail",F02,specs/01-product-and-shp-replacement.md,CAP-22,Replaced by the line-by-line SHP matrix
+MAP-222,Edition 4 sections,Ed4-H05,Qualify each setting independently (p32),Carry forward,F01,specs/07-engineering-and-testing.md,CAP-50,Governs how later settings qualify
+MAP-223,Edition 4 sections,Ed4-15,How FAITH reconstructs reality (p33),Reconcile with your decision,F05 F08,specs/04-twins-matrix-and-gaps.md,CAP-11,Written around one Digital Twin. Q05 calls for several
+MAP-224,Edition 4 sections,Ed4-T01,Run the comparison after every change (p34),Reconcile with your decision,F05 F08,specs/04-twins-matrix-and-gaps.md,CAP-13,Written around one Digital Twin. Q05 calls for several
+MAP-225,Edition 4 sections,Ed4-16,Finding the remaining time to act (p35),Carry forward,F08 F10,specs/04-twins-matrix-and-gaps.md,CAP-18,Close to the Q08 staffing example
+MAP-226,Edition 4 sections,Ed4-T02,Reserve time and people without double booking (p36),Carry forward,F08 F10,specs/04-twins-matrix-and-gaps.md,CAP-18,Close to the Q08 staffing example
+MAP-227,Edition 4 sections,Ed4-T03,Keep payer delays out of clinical ranking (p37),Carry forward,F08 F10,specs/04-twins-matrix-and-gaps.md,CAP-18,Close to the Q08 staffing example
+MAP-228,Edition 4 sections,Ed4-WLAY,How an agency teaches FAITH its work (p38),Carry forward,F11,specs/02-lifecycle-and-roles.md,CAP-26,
+MAP-229,Edition 4 sections,Ed4-WVIEW,Resolve a conflict before publishing (p39),Carry forward,F11,specs/02-lifecycle-and-roles.md,CAP-26,
+MAP-230,Edition 4 sections,Ed4-WF01,Define a reusable framework (p40),Carry forward,F11,specs/02-lifecycle-and-roles.md,CAP-26,
+MAP-231,Edition 4 sections,Ed4-WF02,Compile an uploaded flowchart into a draft (p41),Carry forward,F11,specs/02-lifecycle-and-roles.md,CAP-26,
+MAP-232,Edition 4 sections,Ed4-WF03,Isolate imports and recordings (p42),Carry forward,F11,specs/02-lifecycle-and-roles.md,CAP-05 CAP-26,
+MAP-233,Edition 4 sections,Ed4-WF04,Record a demonstration with permission (p43),Carry forward,F11,specs/02-lifecycle-and-roles.md,CAP-26,
+MAP-234,Edition 4 sections,Ed4-WF05,Learn actions and exceptions from examples (p44),Carry forward,F11,specs/02-lifecycle-and-roles.md,CAP-26,
+MAP-235,Edition 4 sections,Ed4-WF06,Compile the reviewed workflow (p45),Carry forward,F11,specs/02-lifecycle-and-roles.md,CAP-27,
+MAP-236,Edition 4 sections,Ed4-WF07,"Simulate, approve and change a release (p46)",Carry forward,F11,specs/02-lifecycle-and-roles.md,CAP-27,Its release steps apply to protocols in specs/12
+MAP-237,Edition 4 sections,Ed4-WF08,Run the case as durable work (p47),Carry forward,F11,specs/02-lifecycle-and-roles.md,CAP-27,Extended in specs/10 for findings about people
+MAP-238,Edition 4 sections,Ed4-WCASE,Teach the handoff. Reject copied completion. (p48),Carry forward,F05 F06,specs/04-twins-matrix-and-gaps.md,CAP-26 CAP-88,Keep Case 014 as the standard test case
+MAP-239,Edition 4 sections,Ed4-WF09,Grant a different operating mode to each step (p49),Carry forward,F11,specs/02-lifecycle-and-roles.md,CAP-28,Widened in specs/12. Its one low-risk effect is a starting point and no longer the limit. Its modes describe one step in one set of circumstances. Nobody climbs them (HH-367)
+MAP-240,Edition 4 sections,Ed4-WF10,Improve a workflow without hiding new work (p50),Carry forward,F11,specs/02-lifecycle-and-roles.md,CAP-40,Extended in specs/12 to work that shouldn't exist
+MAP-241,Edition 4 sections,Ed4-WF11,Define the workflow records and commands (p51),Carry forward,F11,specs/02-lifecycle-and-roles.md,CAP-26,
+MAP-242,Edition 4 sections,Ed4-WF12,Qualify the importer and the demonstration (p52),Carry forward,F11,specs/02-lifecycle-and-roles.md,CAP-26,
+MAP-243,Edition 4 sections,Ed4-17,Live Reimbursement Gap Detection (p53),Carry forward,F06,specs/04-twins-matrix-and-gaps.md,CAP-15,"Compares twelve things and finds eleven kinds of result (specs/04, specs/11)"
+MAP-244,Edition 4 sections,Ed4-R01,Which evidence can support payment? (p54),"Carry forward, add home health detail",F04 F06,specs/03-governing-rules.md,CAP-10,"Add homebound, skilled need and face-to-face as named elements (HH-104)"
+MAP-245,Edition 4 sections,Ed4-R08,Track admission notices and patient liability (p55),Carry forward,F04 F06,specs/03-governing-rules.md,CAP-36,Notice of Admission rule confirmed against the regulation (S10)
+MAP-246,Edition 4 sections,Ed4-R02,One obligation can have several gaps (p56),Carry forward,F06,specs/04-twins-matrix-and-gaps.md,CAP-14,
+MAP-247,Edition 4 sections,Ed4-R06,Price shared limits across patients (p57),Carry forward,F06,specs/04-twins-matrix-and-gaps.md,CAP-15,
+MAP-248,Edition 4 sections,Ed4-18,Where the money stands (p58),Carry forward,F06,specs/04-twins-matrix-and-gaps.md,CAP-15,
+MAP-249,Edition 4 sections,Ed4-R03,Reconcile every cent to its source (p59),Carry forward,F06,specs/04-twins-matrix-and-gaps.md,CAP-15,
+MAP-250,Edition 4 sections,Ed4-R07,Reconcile settlements without a deposit (p60),Carry forward,F06,specs/04-twins-matrix-and-gaps.md,CAP-15,
+MAP-251,Edition 4 sections,Ed4-19,How the evaluator must behave (p61),Carry forward,F06,specs/04-twins-matrix-and-gaps.md,CAP-09,
+MAP-252,Edition 4 sections,Ed4-20,From clinical evidence to settled payment (p62),Carry forward,F06,specs/04-twins-matrix-and-gaps.md,CAP-15,
+MAP-253,Edition 4 sections,Ed4-R04,Correct the entire affected population (p63),Carry forward,F06,specs/04-twins-matrix-and-gaps.md,CAP-15 CAP-36,
+MAP-254,Edition 4 sections,Ed4-R09,Find claims a rule never evaluated (p64),Carry forward,F06,specs/04-twins-matrix-and-gaps.md,CAP-15,
+MAP-255,Edition 4 sections,Ed4-R05,Follow an authorization through appeal (p65),Carry forward,F06,specs/04-twins-matrix-and-gaps.md,CAP-32 CAP-36 CAP-37,Extended with nine events after a claim is authorized (specs/11)
+MAP-256,Edition 4 sections,Ed4-21,How FAITH connects to the enterprise (p66),"Carry forward, add home health detail",F03,specs/06-integrations-and-actions.md,CAP-01 CAP-64 CAP-65 CAP-67,"Partner facts changed. SHP is tied to Homecare Homebase, and Forcura is now Mosai (FND-02). Its connection plan is now registers/INTERFACES.csv, with 66 rows"
+MAP-257,Edition 4 sections,Ed4-I01,Earn each EHR integration claim (p67),"Carry forward, add home health detail",F03,specs/06-integrations-and-actions.md,CAP-01 CAP-62 CAP-64 CAP-65,"Partner facts changed. SHP is tied to Homecare Homebase, and Forcura is now Mosai (FND-02). Its proof for each claim becomes twelve states, tracked for each ability (HH-463)"
+MAP-258,Edition 4 sections,Ed4-I02,Specify every connection in both directions (p68),Carry forward,F03,specs/06-integrations-and-actions.md,CAP-01 CAP-62,"Now thirty facts for each connector and twelve controls before one may write (HH-418, HH-436)"
+MAP-259,Edition 4 sections,Ed4-I03,Work safely through a disconnected shift (p69),Carry forward,F03,specs/06-integrations-and-actions.md,CAP-23 CAP-66,Manual and offline work is covered again in registers/ACTION-TROUBLE.csv. Now HH-435
+MAP-260,Edition 4 sections,Ed4-22,How the software fits together (p70),Carry forward,F03 F12,specs/07-engineering-and-testing.md,CAP-61,
+MAP-261,Edition 4 sections,Ed4-P01,Define the event boundary (p71),Carry forward,F03 F12,specs/07-engineering-and-testing.md,CAP-01,
+MAP-262,Edition 4 sections,Ed4-P02,Give every record a stable identity (p72),Carry forward,F03 F12,specs/14-the-data-model.md,CAP-02 CAP-63,Now HH-423
+MAP-263,Edition 4 sections,Ed4-P03,Coordinate concurrent changes (p73),Carry forward,F03 F12,specs/07-engineering-and-testing.md,CAP-03,
+MAP-264,Edition 4 sections,Ed4-P08,Detect new records before acting (p74),Carry forward,F03 F12,specs/07-engineering-and-testing.md,CAP-29,"Its check before sending now covers permissions, patient condition and rules (specs/12)"
+MAP-265,Edition 4 sections,Ed4-P04,Send an action once or reconcile it (p75),Carry forward,F03 F12,specs/07-engineering-and-testing.md,CAP-29,Its action states become nine stages in specs/12
+MAP-266,Edition 4 sections,Ed4-P09,Prevent a second external effect (p76),Carry forward,F03 F12,specs/07-engineering-and-testing.md,CAP-29,Carried into registers/ACTION-TROUBLE.csv
+MAP-267,Edition 4 sections,Ed4-P05,Recover from a wrong-patient decision (p77),Carry forward,F03 F12,specs/07-engineering-and-testing.md,CAP-02 CAP-51,Carried into registers/ACTION-TROUBLE.csv
+MAP-268,Edition 4 sections,Ed4-23,How intelligence becomes an action (p78),Carry forward,F09,specs/05-metrics.md,CAP-28,Extended in specs/11 for growth and strategy
+MAP-269,Edition 4 sections,Ed4-P06,Control model use and preserve its output (p79),Carry forward,F09,specs/05-metrics.md,CAP-17 CAP-50,Its rule that a document can't cause an action is HH-342
+MAP-270,Edition 4 sections,Ed4-24,Protected through the full lifecycle (p80),Carry forward,F04 F12,specs/07-engineering-and-testing.md,CAP-53,
+MAP-271,Edition 4 sections,Ed4-G01,Enforce access on every path (p81),Carry forward,F04 F12,specs/07-engineering-and-testing.md,CAP-53,
+MAP-272,Edition 4 sections,Ed4-G06,Require evidence before granting clearance (p82),Carry forward,F04 F12,specs/07-engineering-and-testing.md,CAP-28,Used in specs/10 to protect sources. Its one-action permission is the model for every automatic action (specs/12)
+MAP-273,Edition 4 sections,Ed4-G02,Operate patient rights and disclosure duties (p83),Carry forward,F04 F12,specs/07-engineering-and-testing.md,CAP-53,
+MAP-274,Edition 4 sections,Ed4-G03,Turn safeguards into operating evidence (p84),Carry forward,F04 F12,specs/07-engineering-and-testing.md,CAP-53,"Extended in specs/10 to settings, calculations and data feeds"
+MAP-275,Edition 4 sections,Ed4-25,Rules that change with the environment (p85),"Carry forward, add home health detail",F04,specs/03-governing-rules.md,CAP-08,Add the home health rule list and dates
+MAP-276,Edition 4 sections,Ed4-G04,Bind each authority to a release (p86),"Carry forward, add home health detail",F04,specs/03-governing-rules.md,CAP-07,Add the home health rule list and dates
+MAP-277,Edition 4 sections,Ed4-G05,Decide which functions a site may enable (p87),"Carry forward, add home health detail",F04,specs/03-governing-rules.md,CAP-07,Add the home health rule list and dates. What a site may turn on now takes two keys (HH-212)
+MAP-278,Edition 4 sections,Ed4-26,Engineering and evidence standards (p88),Carry forward,F12,specs/07-engineering-and-testing.md,CAP-61,
+MAP-279,Edition 4 sections,Ed4-V01,Recover clinical work as well as systems (p89),Carry forward,F12,specs/07-engineering-and-testing.md,CAP-51,"Extended in specs/13 to work that depends on FAITH. Practice is now required, with an honest count of who could do the work by hand (HH-388, HH-391)"
+MAP-280,Edition 4 sections,Ed4-V08,Stop the former sender during recovery (p90),Carry forward,F12,specs/07-engineering-and-testing.md,CAP-51,Carried into registers/ACTION-TROUBLE.csv
+MAP-281,Edition 4 sections,Ed4-V02,Start with the obligations already open (p91),Carry forward,F12,specs/07-engineering-and-testing.md,CAP-49,
+MAP-282,Edition 4 sections,Ed4-V03,Measure missed cases independently (p92),Carry forward,F12,specs/07-engineering-and-testing.md,CAP-25 CAP-44 CAP-60 CAP-74,Joined by a look back at what FAITH kept quiet (HH-365)
+MAP-283,Edition 4 sections,Ed4-V09,Measure time the clinician could use (p93),Carry forward,F12,specs/07-engineering-and-testing.md,CAP-25,
+MAP-284,Edition 4 sections,Ed4-V10,Limit clinical claims to observed evidence (p94),Carry forward,F12,specs/07-engineering-and-testing.md,CAP-61,
+MAP-285,Edition 4 sections,Ed4-V04,Know exactly what the research established (p95),Reference only,F12,specs/07-engineering-and-testing.md,,Status of earlier research as of 2026-12-23
+MAP-286,Edition 4 sections,Ed4-27,What a customer buys (p96),Carry forward,F02 F12,specs/08-commercial-and-pilot.md,CAP-61,Price and packaging are open (O16). Value proof is in specs/08. The price question is O41
+MAP-287,Edition 4 sections,Ed4-B01,Make the sale repeatable (p97),Carry forward,F02 F12,specs/08-commercial-and-pilot.md,CAP-56,Price and packaging are open (O16). Buyer and reviewer roles meet HH-208 and HH-210
+MAP-288,Edition 4 sections,Ed4-B02,Measure value for both businesses (p98),Carry forward,F02 F12,specs/08-commercial-and-pilot.md,CAP-54,Price and packaging are open (O16). Extended in specs/08 with nine kinds of value. Nine costs come off before any value counts (HH-402)
+MAP-289,Edition 4 sections,Ed4-B03,Prove what work the customer can retire (p99),Carry forward,F02 F12,specs/08-commercial-and-pilot.md,CAP-40,Price and packaging are open (O16). Extended in specs/08
+MAP-290,Edition 4 sections,Ed4-V07,Build in dependency order (p100),Carry forward,F12,specs/08-commercial-and-pilot.md,CAP-61,Useful build order. It does not narrow the product
+MAP-291,Edition 4 sections,Ed4-V05,Prove one case across the entire product (p101),Carry forward,F12,specs/08-commercial-and-pilot.md,CAP-60,
+MAP-292,Edition 4 sections,Ed4-V11,Qualify the workflow from source to outcome (p102),Carry forward,F12,specs/08-commercial-and-pilot.md,CAP-49,Useful build order. It does not narrow the product
+MAP-293,Edition 4 sections,Ed4-V06,Decide what can go live (p103),Carry forward,F12,specs/08-commercial-and-pilot.md,CAP-61,
+MAP-294,Edition 4 sections,Ed4-REV1,First CTO review and release evidence (p104),Reference only,F12,specs/07-engineering-and-testing.md,,
+MAP-295,Edition 4 sections,Ed4-REV2,Where the second review changed the design (p105),Reference only,F12,specs/07-engineering-and-testing.md,,
+MAP-296,Edition 4 sections,Ed4-CHK,"Synthetic scenario index, pages 106 to 108 (p106)",Reference only,F12,specs/07-engineering-and-testing.md,,
+MAP-297,Edition 4 sections,Ed4-REG,"What FAITH measures, registry introduction (p109)",Carry forward,F07,specs/05-metrics.md,CAP-42,
+MAP-298,Edition 4 sections,Ed4-H07,Account for decisions the catalog misses (p110),Carry forward,F07,specs/05-metrics.md,CAP-42,
+MAP-299,Edition 4 sections,Ed4-H08,Turn a catalog entry into a tested measure (p111),Carry forward,F07,specs/05-metrics.md,CAP-42,
+MAP-300,Edition 4 sections,Ed4-H09,Control who can see and act on a gauge (p112),Carry forward,F07,specs/05-metrics.md,CAP-22,
+MAP-301,Edition 4 sections,Ed4-H10,Reconcile the tactical display to real work (p113),Carry forward,F07,specs/05-metrics.md,CAP-22,Every piece of work now ends in one of eight places (HH-373)
+MAP-302,Edition 4 sections,Ed4-H11,Qualify each clinical setting independently (p114),Carry forward,F01,specs/07-engineering-and-testing.md,CAP-49 CAP-52,Governs how later settings qualify
+MAP-303,Edition 4 sections,Ed4-CALC,Common calculation rules (p116),Carry forward,F07,specs/05-metrics.md,CAP-42,
+MAP-304,Edition 4 sections,Ed4-DIR,"Metric family directory, pages 117 to 119 (p117)",Reference only,F12,specs/07-engineering-and-testing.md,,
+MAP-305,Metric families,M01,Patient condition (15 measures),Carry forward,F07,specs/05-metrics.md,CAP-11,
+MAP-306,Metric families,M02,Care delivery (15 measures),"Carry forward, add home health detail",F07,specs/05-metrics.md,CAP-33,Add first-visit timing and aide supervision
+MAP-307,Metric families,M03,Outcomes and safety (14 measures),"Carry forward, add home health detail",F07,specs/05-metrics.md,CAP-42 CAP-74,Add the official outcome measures by name
+MAP-308,Metric families,M04,Documentation integrity (17 measures),Carry forward,F07,specs/05-metrics.md,CAP-34,
+MAP-309,Metric families,M05,Patient experience and access (14 measures),"Carry forward, add home health detail",F07,specs/05-metrics.md,CAP-38,Add patient survey measures by name and version
+MAP-310,Metric families,M06,Quality improvement (12 measures),"Carry forward, add home health detail",F07,specs/05-metrics.md,CAP-42 CAP-72,Tie to the quality program duties in 42 CFR 484.65
+MAP-311,Metric families,M07,"Demand, intake and admissions (15 measures)","Carry forward, add home health detail",F07,specs/05-metrics.md,CAP-35,Add acceptance-to-service decisions
+MAP-312,Metric families,M08,Workforce and capacity (16 measures),"Carry forward, add home health detail",F07,specs/05-metrics.md,CAP-33,Add strain measures that work for per-visit pay (ASM-01)
+MAP-313,Metric families,M09,Revenue cycle (16 measures),"Carry forward, add home health detail",F07,specs/05-metrics.md,CAP-36,Add pre-claim and postpayment review
+MAP-314,Metric families,M10,Enterprise economics (16 measures),Carry forward,F07,specs/05-metrics.md,CAP-42 CAP-48 CAP-54,Used across registers/FINANCIAL-AREAS.csv
+MAP-315,Metric families,M11,Compliance and audit (15 measures),"Carry forward, add home health detail",F07,specs/05-metrics.md,CAP-46 CAP-59,Add state survey and accreditation readiness (O31)
+MAP-316,Metric families,M12,Technology and resilience (18 measures),Carry forward,F07,specs/05-metrics.md,CAP-12 CAP-51,Feeds FAITH's own twin (registers/FAITH-TWIN.csv)
+MAP-317,Metric families,M13,Live Reimbursement Gap Detection (17 measures),Carry forward,F07,specs/05-metrics.md,CAP-15,Used across registers/FINANCIAL-AREAS.csv
+MAP-318,Metric families,M14,Digital Twin evidence quality (15 measures),Carry forward,F07,specs/05-metrics.md,CAP-11,Feeds FAITH's own twin (registers/FAITH-TWIN.csv)
+MAP-319,Metric families,M15,Risk of deterioration (14 measures),Carry forward,F07,specs/05-metrics.md,CAP-17,
+MAP-320,Metric families,M16,OASIS and assessments (15 measures),"Carry forward, add home health detail",F07,specs/05-metrics.md,CAP-09,Add all-payer OASIS and edition by date. M16.13 and M16.14 belong to later settings
+MAP-321,Metric families,M17,Medicare and payer performance (17 measures),"Carry forward, add home health detail",F07,specs/05-metrics.md,CAP-10 CAP-37,Add low-utilization risk on open periods and review program status
+MAP-322,Metric families,M18,Value-based purchasing and star ratings (11 measures),"Carry forward, add home health detail",F07,specs/05-metrics.md,CAP-57,Add the eleven value-based purchasing measures
+MAP-323,Metric families,M19,Workflow and handoffs (18 measures),Carry forward,F07,specs/05-metrics.md,CAP-31,Used with the stages in specs/12
+MAP-324,Metric families,M20,Individual performance and workload (15 measures),Reconcile with your decision,F07 F10,specs/05-metrics.md,CAP-47,"Use of individual comparisons is open (O12, O25)"
+MAP-325,Metric families,M21,Geography and routing (11 measures),Carry forward,F07,specs/05-metrics.md,CAP-33,
+MAP-326,Metric families,M22,Referral relationships (10 measures),Carry forward,F07,specs/05-metrics.md,CAP-35 CAP-48,Used across registers/FINANCIAL-AREAS.csv
+MAP-327,Metric families,M23,Competitive and market intelligence (11 measures),Carry forward,F07,specs/05-metrics.md,CAP-06,Used across registers/FINANCIAL-AREAS.csv
+MAP-328,Metric families,M24,Organizational risk and forecasting (8 measures),Carry forward,F07,specs/05-metrics.md,CAP-41,
+MAP-329,Metric families,M25,Patient-specific care opportunities (9 measures),Carry forward,F07,specs/05-metrics.md,CAP-14 CAP-43,
+MAP-330,Metric families,M26,AI quality and decision performance (20 measures),Carry forward,F07,specs/05-metrics.md,CAP-12,Feeds FAITH's own twin (registers/FAITH-TWIN.csv)
+MAP-331,Metric families,M27,Strategic planning and growth (13 measures),Carry forward,F07,specs/05-metrics.md,CAP-17 CAP-48,Used across registers/FINANCIAL-AREAS.csv
+MAP-332,Metric families,M28,Resource utilization and waste (13 measures),Carry forward,F07,specs/05-metrics.md,CAP-48,M28.08 belongs to later settings
+MAP-333,Metric families,M29,"Emergency, EMS and urgent transport (8 measures)",Keep for later settings,F01 F07,specs/05-metrics.md,,
+MAP-334,Metric families,M30,Inpatient and critical care (8 measures),Keep for later settings,F01 F07,specs/05-metrics.md,,
+MAP-335,Metric families,M31,"Surgery, procedures and anesthesia (8 measures)",Keep for later settings,F01 F07,specs/05-metrics.md,,
+MAP-336,Metric families,M32,"Primary, outpatient and virtual care (8 measures)",Keep for later settings,F01 F07,specs/05-metrics.md,,
+MAP-337,Metric families,M33,Medication and pharmacy (8 measures),"Carry forward, add home health detail",F07,specs/05-metrics.md,CAP-73,"Four of the eight fit home health now: list conflicts, nonfills, suspected drug harm and recalls. Question 14 put medicines first"
+MAP-338,Metric families,M34,Laboratory and pathology (8 measures),Keep for later settings,F01 F07,specs/05-metrics.md,,"M34.02 and M34.04 are needed now, for critical results (PRO-15)"
+MAP-339,Metric families,M35,Imaging and diagnostic services (8 measures),Keep for later settings,F01 F07,specs/05-metrics.md,,
+MAP-340,Metric families,M36,"Maternity, newborn and reproductive care (8 measures)",Keep for later settings,F01 F07,specs/05-metrics.md,,
+MAP-341,Metric families,M37,Pediatrics and youth transitions (7 measures),Keep for later settings,F01 F07,specs/05-metrics.md,,
+MAP-342,Metric families,M38,Behavioral health and substance use (7 measures),Keep for later settings,F01 F07,specs/05-metrics.md,,"M38.01 and M38.03 are needed now, for a patient in crisis (PRO-16)"
+MAP-343,Metric families,M39,"Chronic, specialty and complex care (8 measures)",Keep for later settings,F01 F07,specs/05-metrics.md,,
+MAP-344,Metric families,M40,Home health and remote monitoring (9 measures),"Carry forward, add home health detail",F07,specs/05-metrics.md,CAP-39,"Merge with families 02, 16 and 17 so one fact has one measure"
+MAP-345,Metric families,M41,Skilled nursing and rehabilitation (7 measures),Keep for later settings,F01 F07,specs/05-metrics.md,,
+MAP-346,Metric families,M42,"Hospice, palliative and bereavement care (7 measures)",Keep for later settings,F01 F07,specs/05-metrics.md,,
+MAP-347,Metric families,M43,Long-term and community supports (7 measures),Keep for later settings,F01 F07,specs/05-metrics.md,,"M43.06 and M43.07 are needed now, for caregivers and safeguarding (PRO-02, PRO-30)"
+MAP-348,Metric families,M44,"Oral, vision and hearing services (6 measures)",Keep for later settings,F01 F07,specs/05-metrics.md,,
+MAP-349,Metric families,M45,Public health and infection prevention (7 measures),"Carry forward, add home health detail",F07,specs/05-metrics.md,CAP-59,Infection control is a Condition of Participation (42 CFR 484.70)
+MAP-350,Metric families,M46,"Equity, social needs and access (7 measures)",Carry forward,F07,specs/05-metrics.md,CAP-35 CAP-42,
+MAP-351,Metric families,M47,"Facilities, devices and preparedness (8 measures)","Carry forward, add home health detail",F07,specs/05-metrics.md,CAP-51 CAP-59,Emergency preparedness is a Condition of Participation (42 CFR 484.102)
+MAP-352,Metric families,M48,"Patient rights, privacy and records (8 measures)",Carry forward,F07,specs/05-metrics.md,CAP-38 CAP-53 CAP-59,
+MAP-353,Metric families,M49,"Research, education and ethics (7 measures)",Keep for later settings,F01 F07,specs/05-metrics.md,,
+MAP-354,Metric families,M50,Health plan and network operations (8 measures),Keep for later settings,F01 F07,specs/05-metrics.md,,"M50.05 is needed now, for notice before care ends (PRO-22)"
+MAP-355,Metric families,M51,Worker health and safety (7 measures),Carry forward,F07,specs/05-metrics.md,CAP-47 CAP-59,
+MAP-356,Metric families,M52,"Blood, tissue and sterile processing (6 measures)",Keep for later settings,F01 F07,specs/05-metrics.md,,
+MAP-357,Metric families,M53,Patient financial protection (7 measures),Carry forward,F07,specs/05-metrics.md,CAP-38,
+MAP-358,Role layouts,HUD-01,Patient or proxy,"Carry forward, add home health detail",F10,specs/02-lifecycle-and-roles.md,CAP-22 CAP-38,Example layout. Content needs testing with that role
+MAP-359,Role layouts,HUD-02,Field clinician,"Carry forward, add home health detail",F10,specs/02-lifecycle-and-roles.md,CAP-22,Example layout. Content needs testing with that role
+MAP-360,Role layouts,HUD-03,Patient care manager,"Carry forward, add home health detail",F10,specs/02-lifecycle-and-roles.md,CAP-22,Example layout. Content needs testing with that role
+MAP-361,Role layouts,HUD-04,Intake and scheduling,"Carry forward, add home health detail",F10,specs/02-lifecycle-and-roles.md,CAP-22 CAP-85,Example layout. Content needs testing with that role
+MAP-362,Role layouts,HUD-05,Quality director,"Carry forward, add home health detail",F10,specs/02-lifecycle-and-roles.md,CAP-22,Example layout. Content needs testing with that role
+MAP-363,Role layouts,HUD-06,Revenue integrity,"Carry forward, add home health detail",F10,specs/02-lifecycle-and-roles.md,CAP-22 CAP-48,Example layout. Content needs testing with that role
+MAP-364,Role layouts,HUD-07,Finance director,"Carry forward, add home health detail",F10,specs/02-lifecycle-and-roles.md,CAP-22 CAP-48,Example layout. Content needs testing with that role
+MAP-365,Role layouts,HUD-08,Privacy and compliance,"Carry forward, add home health detail",F10,specs/02-lifecycle-and-roles.md,CAP-22 CAP-46,Example layout. Content needs testing with that role
+MAP-366,Role layouts,HUD-09,Workflow designer,"Carry forward, add home health detail",F10,specs/02-lifecycle-and-roles.md,CAP-22 CAP-56,Example layout. Content needs testing with that role
+MAP-367,Role layouts,HUD-10,Technical operations,"Carry forward, add home health detail",F10,specs/02-lifecycle-and-roles.md,CAP-22 CAP-53,Example layout. Content needs testing with that role
+MAP-368,Role layouts,HUD-11,Clinical safety lead,"Carry forward, add home health detail",F10,specs/02-lifecycle-and-roles.md,CAP-22,Example layout. Content needs testing with that role
+MAP-369,Role layouts,HUD-12,Plan operations,Keep for later settings,F10,specs/02-lifecycle-and-roles.md,CAP-22,Payer role
+MAP-370,CTO review tests,CTO-01,Change payer response from 3 to 5 hours,Reference only,F12,specs/07-engineering-and-testing.md,,Keep as a design test. It was run as a synthetic example only
+MAP-371,CTO review tests,CTO-02,Alert arrives 0.1 s before lock,Reference only,F12,specs/07-engineering-and-testing.md,,Keep as a design test. It was run as a synthetic example only
+MAP-372,CTO review tests,CTO-03,Concurrent visits exceed travel capacity,Reference only,F12,specs/07-engineering-and-testing.md,,Keep as a design test. It was run as a synthetic example only
+MAP-373,CTO review tests,CTO-04,Twelve simultaneous three-minute tasks due in fifteen minutes,Reference only,F12,specs/07-engineering-and-testing.md,,Keep as a design test. It was run as a synthetic example only
+MAP-374,CTO review tests,CTO-05,New conflicting order under another key,Reference only,F12,specs/07-engineering-and-testing.md,,Keep as a design test. It was run as a synthetic example only
+MAP-375,CTO review tests,CTO-06,Original arrives after a negative status lookup,Reference only,F12,specs/07-engineering-and-testing.md,,Keep as a design test. It was run as a synthetic example only
+MAP-376,CTO review tests,CTO-07,Critical revision after accepted routine result,Reference only,F12,specs/07-engineering-and-testing.md,,Keep as a design test. It was run as a synthetic example only
+MAP-377,CTO review tests,CTO-08,Crash after 40 and 42 succeed and 41 fails,Reference only,F12,specs/07-engineering-and-testing.md,,Keep as a design test. It was run as a synthetic example only
+MAP-378,CTO review tests,CTO-09,Former primary resumes sending,Reference only,F12,specs/07-engineering-and-testing.md,,Keep as a design test. It was run as a synthetic example only
+MAP-379,CTO review tests,CTO-10,Two incremental amounts share an agency limit,Reference only,F12,specs/07-engineering-and-testing.md,,Keep as a design test. It was run as a synthetic example only
+MAP-380,CTO review tests,CTO-11,Matched remittance with no money transferred,Reference only,F12,specs/07-engineering-and-testing.md,,Keep as a design test. It was run as a synthetic example only
+MAP-381,CTO review tests,CTO-12,Allocation changes without a net gain,Reference only,F12,specs/07-engineering-and-testing.md,,Keep as a design test. It was run as a synthetic example only
+MAP-382,CTO review tests,CTO-13,Refund and withholding for one debt,Reference only,F12,specs/07-engineering-and-testing.md,,Keep as a design test. It was run as a synthetic example only
+MAP-383,CTO review tests,CTO-14,Notice of Admission boundary,Reference only,F12,specs/07-engineering-and-testing.md,,Keep as a design test. It was run as a synthetic example only
+MAP-384,CTO review tests,CTO-15,Legacy closed claim and skipped rule,Reference only,F12,specs/07-engineering-and-testing.md,,Keep as a design test. It was run as a synthetic example only
+MAP-385,CTO review tests,CTO-16,Restricted evidence hides conflict,Reference only,F12,specs/07-engineering-and-testing.md,,Keep as a design test. It was run as a synthetic example only
+MAP-386,CTO review tests,CTO-17,Correction removes a discrepancy from the final chart,Reference only,F12,specs/07-engineering-and-testing.md,,Keep as a design test. It was run as a synthetic example only
+MAP-387,CTO review tests,CTO-18,Ten unknown charts with multiple possible gaps,Reference only,F12,specs/07-engineering-and-testing.md,,Keep as a design test. It was run as a synthetic example only
+MAP-388,CTO review tests,CTO-19,Only 12 eligible exposures among 300 visits,Reference only,F12,specs/07-engineering-and-testing.md,,Keep as a design test. It was run as a synthetic example only
+MAP-389,CTO review tests,CTO-20,Two roster mirrors share one missing record,Reference only,F12,specs/07-engineering-and-testing.md,,Keep as a design test. It was run as a synthetic example only
+MAP-390,CTO review tests,CTO-W01,Incomplete uploaded map,Reference only,F12,specs/07-engineering-and-testing.md,,Keep as a design test. It was run as a synthetic example only
+MAP-391,CTO review tests,CTO-W02,Demonstrated shortcut,Reference only,F12,specs/07-engineering-and-testing.md,,Keep as a design test. It was run as a synthetic example only
+MAP-392,CTO review tests,CTO-W03,Two charts appear in one demonstration,Reference only,F12,specs/07-engineering-and-testing.md,,Keep as a design test. It was run as a synthetic example only
+MAP-393,CTO review tests,CTO-W04,Meaning of a control changes,Reference only,F12,specs/07-engineering-and-testing.md,,Keep as a design test. It was run as a synthetic example only
+MAP-394,CTO review tests,CTO-W05,Clarification without new evidence,Reference only,F12,specs/07-engineering-and-testing.md,,Keep as a design test. It was run as a synthetic example only
+MAP-395,CTO review tests,CTO-W06,Confirmed second attempt,Reference only,F12,specs/07-engineering-and-testing.md,,Keep as a design test. It was run as a synthetic example only
+MAP-396,CTO review tests,CTO-W07,Correct patient and wrong wound site,Reference only,F12,specs/07-engineering-and-testing.md,,Keep as a design test. It was run as a synthetic example only
+MAP-397,CTO review tests,CTO-W08,Interrupted handoff,Reference only,F12,specs/07-engineering-and-testing.md,CAP-88,Keep as a design test. It was run as a synthetic example only
+MAP-398,CTO review tests,CTO-W09,Order revised while work is pending,Reference only,F12,specs/07-engineering-and-testing.md,,Keep as a design test. It was run as a synthetic example only
+MAP-399,CTO review tests,CTO-W10,Branch attempts to remove a required review,Reference only,F12,specs/07-engineering-and-testing.md,,Keep as a design test. It was run as a synthetic example only

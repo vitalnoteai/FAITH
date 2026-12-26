@@ -1,0 +1,1 @@
+Yes when it’s finished I mean how else would I test it, it needs to be running on all the data for our moch agency and then I keep adding data to it and processes to test it

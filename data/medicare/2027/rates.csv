@@ -1,0 +1,26 @@
+what,which_agencies,amount,unit
+30-day period,Quality data sent,2092.69,dollars
+30-day period,Quality data not sent,2051.70,dollars
+30-day period without the 3 percent cut,Quality data sent,2157.41,dollars
+30-day period without the 3 percent cut,Quality data not sent,2115.15,dollars
+Aide visit,Quality data sent,81.79,dollars
+Aide visit,Quality data not sent,80.19,dollars
+Social work visit,Quality data sent,289.57,dollars
+Social work visit,Quality data not sent,283.90,dollars
+OT visit,Quality data sent,198.81,dollars
+OT visit,Quality data not sent,194.92,dollars
+PT visit,Quality data sent,197.46,dollars
+PT visit,Quality data not sent,193.59,dollars
+Nursing visit,Quality data sent,180.66,dollars
+Nursing visit,Quality data not sent,177.12,dollars
+Speech therapy visit,Quality data sent,214.64,dollars
+Speech therapy visit,Quality data not sent,210.44,dollars
+First nursing visit in a low-visit period,All,1.7200,multiplier or share
+First PT visit in a low-visit period,All,1.6225,multiplier or share
+First speech therapy visit in a low-visit period,All,1.6696,multiplier or share
+First OT visit in a low-visit period,All,1.7238,multiplier or share
+Labor share,All,0.749,multiplier or share
+Outlier fixed-dollar loss ratio,All,0.29,multiplier or share
+Outlier loss-sharing ratio,All,0.80,multiplier or share
+"Cut for 2027, already in the first two rows",All,0.9700,multiplier or share
+Disposable wound vacuum device,All,289.15,dollars

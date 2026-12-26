@@ -1,0 +1,135 @@
+staff_id,first,last,role,kind,branch,hired,employment,languages,territory,skills,phone,made_up
+EMP-001,Dana,Greyling,RN,Field,North,2017-01-23,Full time,English,Cold Fork,central lines; ostomy; wound care,555-0100,True
+EMP-002,Lena,Rainsford,RN,Field,North,2024-02-12,Full time,English,Upper Marlow,psychiatric nursing; airway tubes; diabetes teaching; heart failure,555-0101,True
+EMP-003,Ramona,Nightingrove,RN,Field,North,2021-06-28,Full time,English,Cold Fork,psychiatric nursing; airway tubes; central lines; ostomy,555-0102,True
+EMP-004,Alma,Nightingrove,RN,Field,North,2021-10-04,Full time,English,Cold Fork,psychiatric nursing; airway tubes; heart failure; ostomy,555-0103,True
+EMP-005,Milton,Saltmarsh,RN,Field,North,2021-11-21,Part time,English,Upper Marlow,feeding tubes; heart failure; ostomy,555-0104,True
+EMP-006,Pearl,Juniperson,RN,Field,South,2023-04-14,Full time,English,Sandy Ford,airway tubes; central lines; ostomy,555-0105,True
+EMP-007,Selma,Kettleby,RN,Field,South,2022-06-25,Part time,English,Bellweather,psychiatric nursing; diabetes teaching; feeding tubes; ostomy,555-0106,True
+EMP-008,Thelma,Elderkin,RN,Field,South,2017-10-09,Part time,English,Bellweather,psychiatric nursing; central lines; diabetes teaching; feeding tubes,555-0107,True
+EMP-009,Rufus,Merriwold,RN,Field,South,2025-05-12,Full time,English,Lower Marlow,psychiatric nursing; central lines; feeding tubes; heart failure,555-0108,True
+EMP-010,Dorsey,Thornebury,RN,Field,South,2019-02-13,Full time,English,Sandy Ford,central lines; diabetes teaching; wound care,555-0109,True
+EMP-011,Homer,Violette,RN,Field,South,2022-12-21,Full time,English,Bellweather,airway tubes; central lines; heart failure,555-0110,True
+EMP-012,Sylvia,Dunmarsh,RN,Field,South,2018-06-22,Full time,English,Sandy Ford,central lines; diabetes teaching; feeding tubes,555-0111,True
+EMP-013,Buford,Pennavale,RN,Field,East,2015-07-11,Part time,English,Mill Junction,airway tubes; central lines; heart failure,555-0112,True
+EMP-014,Geneva,Netherby,RN,Field,East,2015-05-23,Full time,English,Eastlake Cross,psychiatric nursing; airway tubes; central lines; diabetes teaching,555-0113,True
+EMP-015,Vera,Mossgrove,RN,Field,East,2023-12-18,Full time,English,Harlan Point,psychiatric nursing; airway tubes; ostomy; wound care,555-0114,True
+EMP-016,Hector,Abernott,RN,Field,East,2016-10-29,Part time,English,Eastlake Cross,psychiatric nursing; feeding tubes; heart failure; wound care,555-0115,True
+EMP-017,Otis,Harrowgate,RN,Field,East,2016-01-30,Part time,English,Harlan Point,airway tubes; feeding tubes; ostomy,555-0116,True
+EMP-018,Annette,Kestrelman,RN,Field,East,2014-08-25,Full time,"English, Spanish",Eastlake Cross,airway tubes; diabetes teaching; heart failure,555-0117,True
+EMP-019,Thelma,Willowmere,RN,Field,West,2017-04-12,Part time,English,Quail Ridge,diabetes teaching; ostomy; wound care,555-0118,True
+EMP-020,Harriet,Garrivan,RN,Field,West,2023-08-02,Full time,English,Westering,psychiatric nursing; heart failure; ostomy; wound care,555-0119,True
+EMP-021,Franklin,Tidewell,RN,Field,West,2016-11-29,Full time,English,Westering,psychiatric nursing; central lines; heart failure; ostomy,555-0120,True
+EMP-022,Dewey,Coldwater,RN,Field,West,2020-09-06,Full time,English,Quail Ridge,psychiatric nursing; central lines; feeding tubes; heart failure,555-0121,True
+EMP-023,Ursula,Coldwater,RN,Field,West,2017-01-07,Full time,English,Red Clay,airway tubes; feeding tubes; heart failure,555-0122,True
+EMP-024,Yolanda,Larkspurry,RN,Field,West,2014-11-04,Part time,English,Red Clay,central lines; heart failure; ostomy,555-0123,True
+EMP-025,Norma,Brackenby,LPN,Field,North,2019-05-27,Full time,English,Pinfield,,555-0124,True
+EMP-026,Quentin,Kestrelman,LPN,Field,North,2018-06-13,Part time,English,Cold Fork,,555-0125,True
+EMP-027,Norma,Willowmere,LPN,Field,South,2024-01-15,Part time,English,Bellweather,,555-0126,True
+EMP-028,Thelma,Rostwick,LPN,Field,South,2019-02-14,Part time,English,Lower Marlow,,555-0127,True
+EMP-029,Virgil,Coldwater,LPN,Field,East,2015-02-14,Full time,English,Harlan Point,,555-0128,True
+EMP-030,Carmen,Lorrimore,LPN,Field,East,2019-12-21,Full time,English,Eastlake Cross,,555-0129,True
+EMP-031,Selma,Ashgrove,LPN,Field,West,2016-02-29,Full time,English,Westering,,555-0130,True
+EMP-032,Floyd,Juniperson,LPN,Field,West,2018-11-04,Part time,English,Westering,,555-0131,True
+EMP-033,Buford,Ballinore,PT,Field,North,2016-09-21,Full time,English,Pinfield,,555-0132,True
+EMP-034,Annette,Jessamy,PT,Field,South,2017-11-10,Full time,English,Bellweather,,555-0133,True
+EMP-035,Mavis,Pebblebrook,PT,Field,South,2021-04-22,Part time,English,Sandy Ford,,555-0134,True
+EMP-036,Dorsey,Kettleby,PT,Field,East,2022-10-09,Full time,English,Harlan Point,,555-0135,True
+EMP-037,Della,Dunmarsh,PT,Field,East,2018-12-06,Full time,English,Eastlake Cross,,555-0136,True
+EMP-038,Irma,Umberland,PT,Field,West,2015-03-25,Full time,English,Quail Ridge,,555-0137,True
+EMP-039,Vernon,Kestrelman,PT,Field,West,2014-10-02,Full time,"English, Spanish",Westering,,555-0138,True
+EMP-040,Harriet,Ballinore,PTA,Field,North,2025-02-05,Full time,English,Pinfield,,555-0139,True
+EMP-041,Bettie,Ingleside,PTA,Field,North,2020-11-21,Full time,English,Pinfield,,555-0140,True
+EMP-042,Sherman,Nightingrove,PTA,Field,South,2022-01-04,Full time,English,Lower Marlow,,555-0141,True
+EMP-043,Ellis,Fennimore,PTA,Field,South,2016-11-09,Full time,English,Lower Marlow,,555-0142,True
+EMP-044,Annette,Violette,PTA,Field,South,2023-05-31,Full time,English,Sandy Ford,,555-0143,True
+EMP-045,Jewel,Jessamy,PTA,Field,East,2025-03-23,Part time,English,Eastlake Cross,,555-0144,True
+EMP-046,Grady,Jessamy,PTA,Field,East,2016-10-16,Full time,English,Eastlake Cross,,555-0145,True
+EMP-047,Marisol,Ashgrove,PTA,Field,East,2015-02-05,Full time,English,Harlan Point,,555-0146,True
+EMP-048,Bettie,Saltmarsh,PTA,Field,West,2020-10-16,Full time,English,Westering,,555-0147,True
+EMP-049,Imogene,Mossgrove,PTA,Field,West,2016-01-31,Full time,"English, Spanish",Westering,,555-0148,True
+EMP-050,Beulah,Ivorson,OT,Field,North,2022-02-24,Full time,English,Upper Marlow,,555-0149,True
+EMP-051,Leland,Greyling,OT,Field,South,2017-05-22,Part time,English,Sandy Ford,,555-0150,True
+EMP-052,Frances,Amberline,OT,Field,East,2015-06-24,Full time,English,Harlan Point,,555-0151,True
+EMP-053,Jewel,Abernott,OT,Field,West,2022-02-04,Full time,English,Quail Ridge,,555-0152,True
+EMP-054,Sherman,Ashgrove,COTA,Field,North,2020-04-12,Full time,English,Upper Marlow,,555-0153,True
+EMP-055,Marisol,Amberline,COTA,Field,South,2021-02-28,Full time,English,Bellweather,,555-0154,True
+EMP-056,Barry,Underhay,COTA,Field,East,2023-01-11,Full time,English,Harlan Point,,555-0155,True
+EMP-057,Beulah,Rainsford,COTA,Field,West,2024-08-16,Part time,English,Red Clay,,555-0156,True
+EMP-058,Nelson,Mossgrove,ST,Field,North,2025-07-08,Full time,English,Pinfield,,555-0157,True
+EMP-059,Harriet,Eversole,ST,Field,South,2019-10-23,Full time,English,Lower Marlow,,555-0158,True
+EMP-060,Leona,Ingleside,ST,Field,East,2016-07-12,Full time,English,Harlan Point,,555-0159,True
+EMP-061,Nolan,Harrowgate,ST,Field,West,2019-03-21,Part time,"English, Spanish",Red Clay,,555-0160,True
+EMP-062,Mavis,Ashgrove,MSW,Field,North,2017-08-11,Full time,English,Pinfield,,555-0161,True
+EMP-063,Gloria,Ashgrove,MSW,Field,South,2019-09-03,Full time,English,Lower Marlow,,555-0162,True
+EMP-064,Faye,Larkspurry,MSW,Field,East,2018-09-29,Full time,English,Eastlake Cross,,555-0163,True
+EMP-065,Dewey,Hathermoor,MSW,Field,West,2019-01-11,Part time,English,Red Clay,,555-0164,True
+EMP-066,Hattie,Elderkin,AIDE,Field,North,2017-08-26,Full time,"English, Spanish",Cold Fork,,555-0165,True
+EMP-067,Barry,Silverthorn,AIDE,Field,North,2017-10-27,Full time,"English, Spanish",Upper Marlow,,555-0166,True
+EMP-068,Rosalind,Ivorson,AIDE,Field,North,2024-12-22,Part time,English,Cold Fork,,555-0167,True
+EMP-069,Sylvia,Coldwater,AIDE,Field,South,2020-01-15,Full time,"English, Spanish",Lower Marlow,,555-0168,True
+EMP-070,Otis,Juniperson,AIDE,Field,South,2021-02-28,Full time,English,Lower Marlow,,555-0169,True
+EMP-071,Gloria,Greyling,AIDE,Field,South,2019-07-12,Part time,English,Sandy Ford,,555-0170,True
+EMP-072,Lena,Zellerby,AIDE,Field,East,2025-05-27,Full time,English,Harlan Point,,555-0171,True
+EMP-073,Carmen,Yarborne,AIDE,Field,East,2025-02-13,Full time,English,Eastlake Cross,,555-0172,True
+EMP-074,Garland,Ivorson,AIDE,Field,East,2016-01-13,Full time,English,Eastlake Cross,,555-0173,True
+EMP-075,Josefina,Dunmarsh,AIDE,Field,East,2018-01-15,Part time,English,Harlan Point,,555-0174,True
+EMP-076,Cecil,Juniperson,AIDE,Field,West,2021-03-03,Full time,"English, Spanish",Westering,,555-0175,True
+EMP-077,Alonzo,Brackenby,AIDE,Field,West,2020-11-24,Full time,English,Red Clay,,555-0176,True
+EMP-078,Rosalind,Larkspurry,AIDE,Field,West,2021-10-14,Full time,English,Red Clay,,555-0177,True
+EMP-079,Tomas,Coldwater,AIDE,Field,West,2015-02-07,Full time,English,Red Clay,,555-0178,True
+EMP-080,Marisol,Greyling,Administrator,Office,All,2025-03-26,Full time,"English, Spanish",All,,555-0179,True
+EMP-081,Lucille,Ingleside,Director of nursing,Office,All,2025-10-28,Full time,English,All,,555-0180,True
+EMP-082,Grady,Wexcombe,Compliance lead,Office,All,2023-11-17,Full time,English,All,,555-0181,True
+EMP-083,Leona,Fallowell,Quality lead,Office,All,2016-11-07,Full time,English,All,,555-0182,True
+EMP-084,Ursula,Rainsford,Billing lead,Office,All,2016-11-22,Full time,English,All,,555-0183,True
+EMP-085,Annette,Abernott,Finance lead,Office,All,2015-04-30,Full time,English,All,,555-0184,True
+EMP-086,Sylvia,Netherby,Privacy officer,Office,All,2015-03-12,Full time,English,All,,555-0185,True
+EMP-087,Marvin,Larkspurry,Human resources lead,Office,All,2024-03-23,Full time,English,All,,555-0186,True
+EMP-088,Alonzo,Netherby,Information systems lead,Office,All,2016-02-29,Full time,English,All,,555-0187,True
+EMP-089,Marvin,Dunmarsh,Supply clerk,Office,All,2020-11-26,Full time,English,All,,555-0188,True
+EMP-090,Lena,Netherby,Branch manager,Office,North,2022-12-12,Full time,English,Upper Marlow,,555-0189,True
+EMP-091,Orville,Pebblebrook,Patient care manager,Office,North,2016-05-21,Full time,English,Upper Marlow,,555-0190,True
+EMP-092,Jewel,Garrivan,Patient care manager,Office,North,2019-08-04,Full time,English,Cold Fork,,555-0191,True
+EMP-093,Samuel,Birchwater,Intake nurse,Office,North,2022-03-26,Full time,English,Cold Fork,,555-0192,True
+EMP-094,Pearl,Saltmarsh,Intake coordinator,Office,North,2015-04-25,Full time,English,Cold Fork,,555-0193,True
+EMP-095,Sylvia,Tidewell,Scheduler,Office,North,2020-07-04,Full time,English,Cold Fork,,555-0194,True
+EMP-096,Vera,Tidewell,Orders clerk,Office,North,2018-10-21,Full time,English,Upper Marlow,,555-0195,True
+EMP-097,Jewel,Brackenby,Authorization clerk,Office,North,2018-12-01,Full time,English,Pinfield,,555-0196,True
+EMP-098,Estelle,Oakhollow,Branch manager,Office,South,2019-06-05,Full time,English,Bellweather,,555-0197,True
+EMP-099,Emmett,Garrivan,Patient care manager,Office,South,2024-08-20,Full time,"English, Spanish",Bellweather,,555-0198,True
+EMP-100,Jerome,Nightingrove,Patient care manager,Office,South,2020-06-28,Full time,English,Sandy Ford,,555-0199,True
+EMP-101,Dorothy,Tidewell,Intake nurse,Office,South,2023-08-19,Full time,"English, Spanish",Lower Marlow,,555-0100,True
+EMP-102,Vera,Juniperson,Intake coordinator,Office,South,2022-07-06,Full time,"English, Spanish",Bellweather,,555-0101,True
+EMP-103,Ursula,Cloverfield,Scheduler,Office,South,2016-06-22,Full time,English,Bellweather,,555-0102,True
+EMP-104,Ursula,Vantrell,Orders clerk,Office,South,2015-07-08,Full time,English,Bellweather,,555-0103,True
+EMP-105,Carmen,Pennavale,Authorization clerk,Office,South,2024-10-18,Full time,English,Lower Marlow,,555-0104,True
+EMP-106,Bettie,Dunmarsh,Branch manager,Office,East,2018-12-30,Full time,English,Mill Junction,,555-0105,True
+EMP-107,Frances,Quillfeather,Patient care manager,Office,East,2016-04-19,Full time,English,Mill Junction,,555-0106,True
+EMP-108,Ellis,Pennavale,Patient care manager,Office,East,2015-04-16,Full time,English,Harlan Point,,555-0107,True
+EMP-109,Nadine,Merriwold,Intake nurse,Office,East,2017-12-09,Full time,English,Harlan Point,,555-0108,True
+EMP-110,Lamar,Saltmarsh,Intake coordinator,Office,East,2020-09-13,Full time,English,Mill Junction,,555-0109,True
+EMP-111,Leona,Oakhollow,Scheduler,Office,East,2024-12-14,Full time,English,Harlan Point,,555-0110,True
+EMP-112,Clara,Merriwold,Orders clerk,Office,East,2014-08-18,Full time,English,Eastlake Cross,,555-0111,True
+EMP-113,Yolanda,Cloverfield,Authorization clerk,Office,East,2015-02-05,Full time,English,Mill Junction,,555-0112,True
+EMP-114,Theo,Merriwold,Branch manager,Office,West,2021-10-07,Full time,English,Quail Ridge,,555-0113,True
+EMP-115,Garland,Ballinore,Patient care manager,Office,West,2024-04-08,Full time,"English, Spanish",Quail Ridge,,555-0114,True
+EMP-116,Harriet,Vantrell,Patient care manager,Office,West,2017-03-27,Full time,"English, Spanish",Quail Ridge,,555-0115,True
+EMP-117,Ursula,Kettleby,Intake nurse,Office,West,2022-10-09,Full time,English,Quail Ridge,,555-0116,True
+EMP-118,Rosalind,Violette,Intake coordinator,Office,West,2018-03-20,Full time,English,Red Clay,,555-0117,True
+EMP-119,Gloria,Fallowell,Scheduler,Office,West,2015-09-02,Full time,English,Red Clay,,555-0118,True
+EMP-120,Hattie,Tidewell,Orders clerk,Office,West,2023-04-16,Full time,English,Red Clay,,555-0119,True
+EMP-121,Gloria,Rostwick,Authorization clerk,Office,West,2024-07-16,Full time,English,Red Clay,,555-0120,True
+EMP-122,Ursula,Larkspurry,Biller,Office,All,2019-07-31,Full time,English,All,,555-0121,True
+EMP-123,Nolan,Lorrimore,Biller,Office,All,2016-12-22,Full time,English,All,,555-0122,True
+EMP-124,Bettie,Pennavale,Biller,Office,All,2022-12-09,Full time,English,All,,555-0123,True
+EMP-125,Norma,Rostwick,Biller,Office,All,2014-10-01,Full time,English,All,,555-0124,True
+EMP-126,Priscilla,Tidewell,Coder,Office,All,2022-03-09,Full time,English,All,,555-0125,True
+EMP-127,Dewey,Eversole,Coder,Office,All,2024-03-15,Full time,English,All,,555-0126,True
+EMP-128,Mavis,Greyling,Coder,Office,All,2016-12-16,Full time,English,All,,555-0127,True
+EMP-129,Jerome,Harrowgate,Business development,Office,North,2025-11-04,Full time,English,Upper Marlow,,555-0128,True
+EMP-130,Vera,Underhay,Business development,Office,North,2023-03-10,Full time,English,Cold Fork,,555-0129,True
+EMP-131,Leona,Lorrimore,Business development,Office,South,2016-05-26,Full time,English,Lower Marlow,,555-0130,True
+EMP-132,Tomasa,Amberline,Business development,Office,South,2025-08-31,Full time,English,Bellweather,,555-0131,True
+EMP-133,Harriet,Silverthorn,Business development,Office,East,2019-09-29,Full time,English,Harlan Point,,555-0132,True
+EMP-134,Jewel,Greyling,Business development,Office,West,2015-08-28,Full time,"English, Spanish",Quail Ridge,,555-0133,True

@@ -1,0 +1,60 @@
+data_id,source_data,juniper_shoals,tables,what_to_know,our_made_up_agency
+DAT-01,"OASIS assessments, as the file sent to CMS",Has it,oasis_records assessment_items,"The full assessment, on both versions of the form. Ours has only the ten function items",Filled
+DAT-02,"CMS replies to assessment files: accepted, warning or fatal error",Has it,submissions,"Accepted or rejected, with a code",Filled
+DAT-03,"Official quality, value-based purchasing and star reports",Has part of it,quality_projects,Internal review projects only. No published scores,Filled
+DAT-04,Claims as sent (837),Has it,claims claim_lines,374 lines bill a visit that was never completed. Its notes say that is on purpose,Filled
+DAT-05,"Claim replies: file accepted, claim accepted, status",Has part of it,billing_events,"Holds, notices and appeals. No file replies",Filled
+DAT-06,Payments and remittances (835),Has it,transactions,"Payments, denials, adjustments and write-offs",Filled
+DAT-07,Medicare eligibility and home health periods (270 and 271),Has part of it,coverage,Active or pending by payer. No earlier home health periods,Filled
+DAT-08,Bank deposits,Does not have it,,Nothing more,Filled
+DAT-09,"Ledger, bills owed and budget",Does not have it,,Nothing more,Filled
+DAT-10,"Payroll, time and employee records",Has part of it,staff shifts,"Pay rates, shifts and absences. No pay weeks",Filled
+DAT-11,Schedule and completed visits,Has it,schedule visits,"Every booking, with changes and cancellations",Filled
+DAT-12,Visit notes and clinical narrative,Has it,notes observations interventions,"Finished notes. Nothing on what a clinician tapped or said, so it can't score ADAPT's sorting",Filled
+DAT-13,"Orders, plans of care, certifications and signatures",Has it,orders order_actions plans certifications,Nothing more,Filled
+DAT-14,"Medicines, allergies and diagnoses",Has it,medications med_events diagnoses history,Nothing more,Filled
+DAT-15,Referral packets and outside records,Has it,referrals documents,Includes the same referral sent twice,Filled
+DAT-16,"Hospital admission, discharge and transfer notices",Has it,outcomes episode_events documents,Nothing more,Filled
+DAT-17,The agency's own copy of its chart database,Has it,all 69 tables,It restores to one database,Filled
+DAT-18,"Live chart connection, read and write",Does not have it,,A live connection is behavior and not records,Not in it
+DAT-19,Chart activity logs,Has part of it,changes,"Edits, reschedules and views of notes",Filled
+DAT-20,Electronic visit verification records,Has it,visits,Times and made-up positions,Filled
+DAT-21,"Fax, phone and text delivery records",Has part of it,messages confirmations,No failed faxes or texts,Filled
+DAT-22,Prior authorizations and payer decisions,Has it,authorizations,Nothing more,Filled
+DAT-23,"Payer contracts, rates and rules",Has it,contracts fee_schedule,Five made-up plans,Filled
+DAT-24,"Medicare rates, payment grouper and value-based purchasing files",Has part of it,cms_weights pricing,Case-mix weights and low-visit thresholds for 2025 and 2026. It says they're Medicare's final ones. Nobody here has checked them against Medicare's file,"Real public file, not loaded yet"
+DAT-25,OASIS specifications and the CMS validation tool,Has part of it,oasis_index,Item names and when each applies,"Real public file, not loaded yet"
+DAT-26,"Rule text: federal law, CMS guidance, state law",Does not have it,,Nothing more,"Real public file, not loaded yet"
+DAT-27,Accreditation and professional standards,Does not have it,,Nothing more,"Real public file, not loaded yet"
+DAT-28,"Public quality, patient survey, use, cost, ownership and county files",Does not have it,,Nothing more,"Real public file, not loaded yet"
+DAT-29,Patient survey results and comments,Has it,surveys,Simulated answers and comments,Filled
+DAT-30,Federal exclusion list,Does not have it,,Nothing more,Filled
+DAT-31,State license and registry look-ups,Has part of it,staff,License dates only,Filled
+DAT-32,"Policies, organization chart, delegated authority and ownership",Has part of it,staff,Who reports to whom. No policies,Filled
+DAT-33,"Coverage, on-call and contact lists",Has it,shifts,On call and backup,Filled
+DAT-34,"Workflow recordings, diagrams and demonstrations",Does not have it,,Nothing more,Not in it
+DAT-35,"What staff, patients and families report to FAITH",Has it,messages incidents followup,Nothing more,Filled
+DAT-36,"Location, signal and hours from a work phone",Has part of it,visits notes,When a note was written and when it reached the office,Filled
+DAT-37,"Supplies, equipment and pharmacy records",Has it,supplies fulfillment refill_log,Nothing more,Filled
+DAT-38,"FAITH's own findings, permissions, actions, messages and predictions",Does not have it,,FAITH's own. It fills when FAITH runs,FAITH's own. It fills when FAITH runs
+DAT-39,"Vitalnote's costs, time and invoices",Does not have it,,Vitalnote's own costs,FAITH's own. It fills when FAITH runs
+DAT-40,Insurance policies and contracts,Does not have it,,Nothing more,Not in it
+DAT-41,The simulated agency,Has it,all 69 tables,"A second one, made by someone else",Filled
+DAT-42,"Records from hospitals and other providers, found through national networks",Has part of it,documents,Hospital papers. Nothing arrives through a network,Filled
+DAT-43,A patient's Medicare claims history from every provider,Does not have it,,Nothing more,Not in it
+DAT-44,Readings from home monitors and connected devices,Does not have it,,Readings taken at visits only,Filled
+DAT-45,"Training, skill check and credential records",Has part of it,staff,Skills in one line for each person,Filled
+DAT-46,Sign-in and access records,Has part of it,changes,Views of notes. No sign-ins,Filled
+DAT-47,"Status pages, change notices and outage updates from connected systems",Has part of it,operations,"Outages, weather and vendor delays, with no notices",Filled
+DAT-48,"The agency's contracts with its vendors, and interface terms",Does not have it,,Nothing more,Filled
+DAT-49,Referral and discharge platform activity,Has part of it,referrals declined_intakes,Nothing more,Filled
+DAT-50,"Lab, imaging and diagnostic results",Has it,labs documents,Nothing more,Filled
+DAT-51,What other AI tools wrote or predicted inside the chart,Does not have it,,Nothing more,Not in it
+DAT-52,Ambulance runs and lift assists,Does not have it,,Nothing more,Filled
+DAT-53,"National home health periods joined with assessment items, for research",Does not have it,,Nothing more,"Real public file, not loaded yet"
+DAT-54,"Patient registration: name, birth date, phones, address, language and contacts",Has it,patients contacts consents home_context,"Emails, ZIP codes and phone numbers that can't reach anyone",Filled
+DAT-55,"Phone number checks: what kind of line it is, and whether it changed hands",Does not have it,,Nothing more,Filled
+DAT-56,"Phone records: who called, when, how long, and what went unanswered",Has part of it,messages,Calls as lines of text,Filled
+DAT-57,"What was left for the agency out loud: voicemails, and what callers tell the automated line",Has part of it,documents,205 short sound clips with no words written down,Filled
+DAT-58,"Staff messages in other tools, such as Teams or a messaging app",Has part of it,messages,Team conferences and an inbox,Filled
+DAT-59,"Coverage: who can really answer right now, and the last test that proved it",Has part of it,shifts,On call and backup. Nothing that proves someone answered,Filled

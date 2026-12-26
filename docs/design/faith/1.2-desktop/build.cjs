@@ -1,0 +1,7 @@
+const fs=require('fs'),read=f=>fs.readFileSync(f,'utf8'),uri=(f,m)=>'data:'+m+';base64,'+fs.readFileSync(f).toString('base64')
+let fontStyle=fs.readdirSync('assets/fonts').filter(f=>f.endsWith('.ttf')).map(f=>'@font-face{font-family:'+f.split('_')[0]+';font-weight:'+(f.includes('Bold')?700:400)+';src:url("'+uri('assets/fonts/'+f,'font/ttf')+'")}').join('')
+let images={}; for(let i of ['Symbol','Horizontal','Endorsed','Horizontal-White','Horizontal-Navy'])images[i]=uri('assets/logo/FAITH-01-'+i+'.svg','image/svg+xml')
+const js=['engine','operations','care','fieldplus','business','platform','states','shared','home','schedule','encounter','augment','app'].map(f=>read(f+'.js')).join('\n;\n')
+const css=['design','desktop','home','schedule','encounter','fix'].map(f=>read(f+'.css')).join('\n')
+let html='<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FAITH · Desktop</title><style>'+fontStyle+css+'.hero{background-image:linear-gradient(90deg,#060e1b,transparent 32%),linear-gradient(0deg,#060e1b,transparent 28%),url('+uri('assets/reference.png','image/png')+');background-size:100% 100%,100% 100%,225% auto;background-position:right top;background-repeat:no-repeat}</style><body><div id="root"></div><div id="snack" role="status"></div><dialog id="modalbox" aria-labelledby="mTitle"></dialog><script>const images='+JSON.stringify(images)+',metrics='+read('measures.json')+';\n'+js+'</script></body></html>'
+fs.writeFileSync('FAITH-Desktop.html',html)

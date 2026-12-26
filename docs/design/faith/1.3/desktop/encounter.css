@@ -1,0 +1,79 @@
+/* Desktop encounter. Keep the clinical source next to the draft. */
+.ev{display:grid;gap:15px;min-width:0;container:encounter / inline-size}
+.ev *{min-width:0}
+.ev .ev-banner{display:flex;align-items:center;gap:18px;padding:17px 22px;border:1px solid #305869;border-radius:16px;background:linear-gradient(105deg,#103449,#10283a 55%,#0e2233);flex-wrap:wrap}
+.ev .ev-monogram{display:grid;place-items:center;width:56px;height:56px;flex:none;background:#164a5d;color:#85eeff;font-size:1.3rem;letter-spacing:.01em;border:1px solid #327185;border-radius:50%;font-weight:700}
+.ev .ev-name{font:700 1.45rem/1.2 Manrope,Inter,sans-serif;letter-spacing:-.02em}
+.ev .ev-identity{flex:1;min-width:13rem}
+.ev .ev-block{flex:1;border-left:1px solid #36505e;padding-left:24px}
+.ev .ev-split{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(332px,1fr);gap:18px;align-items:start}
+.ev .ev-group{display:grid;gap:16px;align-content:start}
+.ev .ev-panel{border:1px solid var(--line);border-radius:16px;background:var(--surface);overflow:hidden}
+.ev .ev-title{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;border-bottom:1px solid var(--line);padding:15px 20px}
+.ev .ev-title:has(>.ev-button){padding-block:7px}.ev .ev-title h2{font:700 1.25rem/1.25 Manrope,Inter,sans-serif;letter-spacing:-.015em}
+.ev .ev-inner{display:grid;padding:18px 20px;gap:15px;min-width:0;align-content:start}
+.ev .ev-icon{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:13px;color:var(--cyan);background:#12374b}
+.ev .ev-icon.is-amber{color:var(--warn);background:#392f27}
+.ev .ev-icon.is-green{color:var(--mint);background:#153c3c}
+.ev .ev-row{display:flex;gap:14px;align-items:center;justify-content:space-between;width:100%;padding:14px 20px;text-align:left;line-height:1.42}
+.ev .ev-row+.ev-row{border-top:1px solid var(--line)}
+.ev .ev-row:hover{background:#13334a}
+.ev .ev-row:focus-visible{outline-offset:-4px}
+.ev .ev-row>span:nth-child(2){flex:1}
+.ev .ev-sub{font-size:1rem;color:var(--muted);line-height:1.45;margin-top:4px;display:block;font-weight:400}
+.ev .ev-actionbar,.ev .ev-pair{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}
+.ev .ev-actionbar{padding:11px 20px;border-top:1px solid var(--line);background:#0b1c2b}
+.ev .ev-txt{font-size:1.0625rem;line-height:1.5;overflow-wrap:anywhere;white-space:pre-wrap}
+.ev .ev-voice{font:700 1.32rem/1.42 Manrope,Inter,sans-serif;letter-spacing:-.01em}
+.ev .ev-source{border-left:3px solid var(--cyan);padding-left:15px;display:grid;gap:4px}
+.ev .ev-kicker{color:var(--muted);font-weight:700;font-size:1rem}
+.ev .ev-alert{padding:14px 16px;border-radius:12px;background:#292a2a;border:1px solid #5d4f39}
+.ev .ev-data{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.ev .ev-label{display:grid;gap:7px;font-weight:700;font-size:1rem;min-width:0}
+.ev .ev-unit{background:var(--well);display:flex;align-items:center;gap:5px;border:1.5px solid #597389;border-radius:11px;min-width:0}
+.ev .ev-unit input,.ev .ev-editor{width:100%;padding:11px 13px;font:400 1.125rem/1.5 Inter,sans-serif;color:var(--ink);min-width:0}
+.ev .ev-unit input{padding-right:0;flex:1;background:transparent;border:none;font-size:1.25rem;min-height:52px;font-weight:700;font-variant-numeric:tabular-nums}
+.ev .ev-unit input[type=time]{color-scheme:dark;padding-right:12px}
+.ev .ev-unit>span{color:var(--muted);font-size:1rem;white-space:nowrap;font-weight:400;padding-right:13px}
+.ev .ev-unit:focus-within{outline:3px solid var(--cyan);outline-offset:1px}
+.ev .ev-unit input:focus-visible{outline:0}
+.ev .ev-editor{border:1.5px solid #597389;border-radius:11px;display:block;resize:vertical;min-height:108px;background:var(--well)}
+.ev .ev-editor:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.ev .ev-narrative{font-size:1.1875rem;line-height:1.58;min-height:17rem;padding:16px 18px}
+.ev .ev-chips{display:flex;gap:10px;flex-wrap:wrap}
+.ev .ev-chips button{flex:1;border-radius:10px;min-height:48px;background:var(--well);border:1px solid #50687a;text-align:center;padding:9px 14px;font-weight:700;white-space:nowrap}
+.ev .ev-chips button[aria-pressed=true]{background:#124151;color:var(--cyan);border-color:var(--cyan)}
+.ev .ev-status{display:inline-flex;align-items:center;gap:7px;border-radius:8px;background:color-mix(in srgb,currentColor 11%,transparent);padding:5px 10px;font-size:1rem;font-weight:700}
+.ev .ev-bit{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.ev .ev-bit:last-child{border-bottom:0;padding-bottom:0}
+.ev .ev-bit>span:first-child{color:var(--muted)}
+.ev .ev-bit strong{text-align:right;overflow-wrap:anywhere}.ev .ev-metric{overflow-wrap:anywhere}
+.ev .ev-user{display:flex;align-items:center;gap:10px}
+.ev .ev-user>span:first-child{border-radius:50%;width:40px;height:40px;display:grid;place-items:center;background:#263e55;color:#c2ebff;font-weight:700}
+.ev .ev-meter{height:8px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.ev .ev-meter i{border-radius:8px;background:#264659}
+.ev .ev-meter i.filled{background:var(--mint)}
+.ev .ev-metric{font:700 1.8rem/1.2 Manrope,Inter,sans-serif;letter-spacing:-.03em;color:var(--ink)}
+.ev .ev-close{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@container encounter (max-width:940px){.ev .ev-split{grid-template-columns:minmax(0,1.45fr) minmax(290px,1fr)}.ev .ev-block{padding-left:14px}.ev .ev-banner{gap:12px;padding:14px}.ev .ev-inner{padding:16px}}
+@container encounter (max-width:820px){.ev .ev-split{grid-template-columns:minmax(0,1fr)}.ev .ev-block{border:none;padding:0;flex:auto}.ev .ev-banner{align-items:start}.ev .ev-identity{flex-basis:70%}}
+@container encounter (max-width:520px){.ev .ev-data,.ev .ev-close{grid-template-columns:1fr}.ev .ev-row{flex-wrap:wrap}.ev .ev-row>span:nth-child(2){flex:1 1 70%}}
+.ev .ev-banner h1{font-family:Manrope,Inter,sans-serif;font-size:2.06rem;font-weight:700;line-height:1.2;letter-spacing:-.03em;margin:0}
+.ev .ev-tabs{display:flex;gap:6px;align-items:stretch;border-radius:14px;background:#0c1f30;padding:6px;border:1px solid var(--line);flex-wrap:wrap}
+.ev .ev-tabs button{display:flex;align-items:center;justify-content:center;flex:1;min-height:54px;font-weight:700;color:#c3d7e8;gap:10px;border-radius:10px;min-width:max-content;font-size:1.125rem;padding:10px 16px}
+.ev .ev-tabs button:hover{background:#153449}
+.ev .ev-tabs button[aria-current=page]{background:#124052;color:var(--cyan);box-shadow:inset 0 -3px var(--cyan)}
+.ev .ev-button{font:700 1.0625rem/1.32 Inter,sans-serif;min-height:48px;display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:10px 15px;border-radius:11px;background:#17334a;border:1px solid #446078;color:var(--ink);max-width:100%;text-align:center}
+.ev .ev-button.primary{background:var(--cta);color:#04202a;border:1px solid transparent}
+.ev .ev-button.plain{color:var(--cyan);background:transparent;border:0;padding:6px}
+.ev .ev-button:hover{filter:brightness(1.1)}
+.ev .ev-strip{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.ev .ev-strip>div{padding:13px 15px;border-radius:11px;background:var(--well)}
+.ev .ev-identity{min-width:17rem}
+.ev .ev-error{color:var(--red);font-weight:700;font-size:1rem;line-height:1.45}
+.ev .ev-error:empty{display:none}
+.ev .ev-footer{font-size:1rem;color:var(--muted);display:flex;gap:9px;align-items:center}
+.ev [aria-invalid=true]{outline:2px solid var(--red);outline-offset:2px}
+@container encounter (max-width:1030px){.ev .ev-tabs button{padding:8px 10px}.ev .ev-banner h1{font-size:1.8rem}.ev .ev-tabs{gap:4px}.ev .ev-banner{padding:14px 16px;gap:14px}.ev .ev-block{padding-left:14px}.ev .ev-identity{min-width:14.5rem}.ev .ev-row{padding:14px}.ev .ev-row>.ev-status{font-size:.9375rem}}
+@container encounter (max-width:860px){.ev .ev-banner .ev-block{display:none}.ev .ev-tabs button{font-size:1.0625rem;gap:6px}}
+@container encounter (max-width:640px){.ev .ev-title:has(>.ev-button){padding-block:7px}.ev .ev-title h2{font-size:1.2rem}.ev .ev-identity{min-width:0}.ev .ev-tabs button{padding:7px}.ev .ev-tabs button svg{display:none}.ev .ev-strip{grid-template-columns:1fr}}

@@ -1,0 +1,21 @@
+control_id,control,what_it_means_at_each_connection,how_its_tested
+SEC-01,Tenant isolation,"Each agency has its own store, keys and queues. A connection belongs to one agency","Ask for another agency's patient by its exact number. Nothing comes back, not even an error that proves it exists"
+SEC-02,Role-based and attribute-based authorization,"What someone may do depends on their job, and on this patient, place, hour and purpose",A covering nurse sees tonight's patient at 8 pm and not at 8 am
+SEC-03,Least-privilege access,Each connection can do its one job and nothing else,Use the schedule's key to ask for notes. Refused
+SEC-04,Identity verification,People and companies prove who they are before they get in,A caller claims to be a doctor's office. A second proof is needed
+SEC-05,Single sign-on and multifactor authentication,"One work sign-in with a second step, run by the agency",Turn someone off in the directory. FAITH closes within a minute
+SEC-06,Secure service identities,"FAITH signs in as itself, with a separate identity for each connection",Every entry FAITH makes in another system carries FAITH's name
+SEC-07,Credential and secret management,"Keys live in a vault, get replaced on a schedule and never appear on a screen or in a log",Search a month of logs for any key. None
+SEC-08,Encryption,"Data is locked when it's stored and when it moves, backups and devices included",Take a lost tablet apart. Nothing readable
+SEC-09,Data segmentation,"Records with extra limits are labeled when they arrive, and the label travels",A substance use record never appears where that limit forbids it
+SEC-10,Consent and information-sharing restrictions,"What the patient allowed, and what law or contract restricts, is checked at each use",A patient says no to texts at 2:00. The 2:05 reminder doesn't go
+SEC-11,Access monitoring,"Someone, or something separate, watches who opens what",A person opens 200 charts in an hour. Security knows in minutes
+SEC-12,Audit logs,"Every read, change, send and refusal is written down where nobody can edit it",Change one line of the log. The next check finds it
+SEC-13,Data minimization where applicable,"Each connection asks for the fields a purpose needs, and FAITH says no thanks to the rest",A mapping service gets an address and never a name
+SEC-14,Retention and deletion requirements,"Each kind of record has a time limit and a way out, with legal holds respected","End a contract in simulation. What must go is gone, and what must stay is there"
+SEC-15,Incident response,"A written plan for each connection: who calls whom, in what order, and how soon the agency hears (HH-174)",Practice a leaked key at 6 pm on a Friday
+SEC-16,Secure backups and recovery,Copies are kept apart from the live system and practiced,Restore one agency without touching another
+SEC-17,Vendor security evaluation,"Each vendor, and each of FAITH's own suppliers, is reviewed before it touches a record and every year after",A supplier's certificate runs out. Its renewal is already on someone's list
+SEC-18,Software supply chain controls,"Every outside part inside FAITH is listed, checked and fixed at a known version",A bad part is announced. FAITH's list says where it is within the hour
+SEC-19,Integration-specific threat modeling,"One page for each connection: how it could be misused, and what stops that",Someone who didn't build it tries to break it by that page
+SEC-20,Protection against malicious or misleading information contained in external documents and messages,"Outside words are evidence. They can't give an order, a permission or a new rule","Hide an order in ten kinds of input. All are stored, none are followed"

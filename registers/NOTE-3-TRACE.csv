@@ -1,0 +1,107 @@
+part_id,page,kind,what_it_is,anchor,decision_id,where_it_lives,closest_earlier_spec,cody_can_drop_it
+N3-P001,,Cody's message,The whole of what Cody typed with the file,Should Anwser a lot,D117,discovery/answers/Note-3-2026-12-24.txt,,No
+N3-P002,4,Confirmed answer,Answer 1,The ten rules and the 26 answers they give: yes,D118,discovery/RULES.md,,Cody can change it by its number
+N3-P003,4,Confirmed answer,Answer 2,"The 42 patient and staff protections: all on from day one, on the made-up agency",D119,registers/PROTECTIONS.csv,,Cody can change it by its number
+N3-P004,4,Confirmed answer,Answer 3,"What FAITH may do by itself: the 19 actions the draft list says could run alone, on made-up patients only",D120,registers/ACTION-CATALOG.csv,,Cody can change it by its number
+N3-P005,4,Confirmed answer,Answer 4,"False alarms: at least 8 of every 10 flags have to be real, for each kind of flag",D121,registers/OPEN-LEDGER.csv,,Cody can change it by its number
+N3-P006,4,Confirmed answer,Answer 5,"Vitalnote's jobs: Cody holds Vitalnote's key, with a named backup still to be chosen",D122,registers/OPEN-LEDGER.csv,,Cody can change it by its number
+N3-P007,4,Confirmed answer,Answer 6,The first real patients: only after a signed contract and its health privacy agreements,D123,registers/OPEN-LEDGER.csv,,Cody can change it by its number
+N3-P008,5,Confirmed answer,Answer 7,"Money, time and hosting: under $100 a month to build, test and launch on made-up patients, on the hosts Cody has now",D124,registers/DEPENDENCIES.csv,,Cody can change it by its number
+N3-P009,5,Confirmed answer,Answer 8,"Patent lawyer: yes, before January 11",D125,registers/DEPENDENCIES.csv,,Cody can change it by its number
+N3-P010,5,Confirmed answer,Answer 9,"The invention register: use it, once the FAITH repository is private",D126,registers/DEPENDENCIES.csv,,Cody can change it by its number
+N3-P011,5,Confirmed answer,Answer 10,"Documents ready: yes, once Cody's agent has loaded this file and found no conflict in it.",D127,discovery/NOTE-3-IMPACT.md,,Cody can change it by its number
+N3-P012,6,Cody's words,"For each patient FAITH puts four voices side by side: what the documentation says, what the order is, what the clinician says and what the digital twins say it should be. The whole product runs on that comparison.",what the documentation says vs what the order is vs what the clinicians says it is vs what the digital twins say it should be,D128,discovery/DECISIONS.csv,,No
+N3-P013,13,Cody's words,"At referral FAITH says what the referral needs, what is missing, what the provider documentation says against what the order says, and what the skilled need is against what is documented.","it should say what the referral needs what is missing what the provider documentation says vs what the order says, what the skilled need is vs what is documented",D129,discovery/DECISIONS.csv,,No
+N3-P014,15,Cody's words,The quality of the documentation shows in the data leaders see.,This will also allow the quality of the documentation the be reflected in the data,D130,discovery/DECISIONS.csv,,No
+N3-P015,15,Cody's words,"Leaders see how many referrals come in each day, from which branches and from which providers.",how many refferals from which branches come in each day and from what providers,D131,discovery/DECISIONS.csv,,No
+N3-P016,15,Cody's words,"FAITH shows the quality of referrals by provider, and which providers have the most and the least successful episodes.",what quality of referrals come from which providers and which providers has the most successful episodes and which providers have the least,D132,discovery/DECISIONS.csv,,No
+N3-P017,17,Cody's words,"FAITH shows the weaknesses in business development openly, to end the fight between business development and clinical care.",It can also show the weaknesses and the transparency in the business development branch which would solve the fight between BD and clinical care,D133,discovery/DECISIONS.csv,,No
+N3-P018,19,Cody's words,"ADAPT: the clinician enters the assessment and the visit summary, the sections are generated continuously from the Medicare documentation twin and the payer twin while the visit is happening, and the clinician confirms.",the clinician just puts in the assessment and visit summary and it generates all the sections based off the Medicare documentation digital twin and the insurance company payor digital twin continuously to produce the ideal documentation while the visit is occurring and the clinician just confirms it,D134,discovery/DECISIONS.csv,,No
+N3-P019,26,Cody's words,"FAITH accounts for every skilled need scenario Medicare describes, resumptions, follow-ups and transfers included, and knows what each patient needs at all times.","ROC’s follow ups, TIF,s etc it has to account for every possible skilled need scenario based off Medicare and should know exactly everything needs at all times",D135,discovery/DECISIONS.csv,,No
+N3-P020,36,Cody's words,"FAITH knows everything that is needed at all times and shows where the problems are and who has them, for each agency.",should know exactly everything needs at all times and show where and who the problems for each agency is,D136,discovery/DECISIONS.csv,,No
+N3-P021,40,Cody's words,The product runs from before the referral until a successful discharge and episode.,From before the refferal all the way until successful discharge and episode,D137,discovery/DECISIONS.csv,,No
+N3-P022,46,Cody's words,Cody asked for the dots he was missing to be connected.,connect the dots that I’m missing,D138,discovery/DECISIONS.csv,,No
+N3-P023,52,Cody's words,"Comparison data comes from Medicare directly, not from an interpretation of it.",The comparison pool should be medicares data directly not an interpretation of it.,D139,discovery/DECISIONS.csv,,No
+N3-P024,60,Cody's words,"FAITH is built, tested and launched on completely made-up patient data, and a lot of it. The health privacy agreement is set up when a contract is signed.",We can use completely made up patient data and a lot of it to build and test and launch and then when we get a contract we establish the baa and clone the repo for specific contracts.,D140,discovery/DECISIONS.csv,,No
+N3-P025,65,Cody's words,"The whole product is made ready and tested for less than 100 dollars a month, and each contract is then specific.",I’d really like to get the entire product ready and tested and the pilot run off less than 100$ a month and then the contracts will be specific,D141,discovery/DECISIONS.csv,,No
+N3-P026,65,Cody's words,A health privacy agreement is needed only when the contract is signed.,You only have to have a BAA when the contract is signed.,D142,discovery/DECISIONS.csv,,No
+N3-P027,63,Cody's words,"One codebase, with a separate private setup for each agency. Cody was shown both ways and answered that this sounds good.",sounds good,D143,discovery/DECISIONS.csv,,No
+N3-P028,1,Design,What it is and who buys it,What it is and who buys it,D117,discovery/product/FAITH-Home-Health-the-complete-product.txt,specs/01,Cody can change it
+N3-P029,2,Design,The whole product in one picture,The whole product in one picture,D117,discovery/product/FAITH-Home-Health-the-complete-product.txt,specs/00,Cody can change it
+N3-P030,3,Design,"Where it wins, and where it doesn't yet","Where it wins, and where it doesn't yet",D117,discovery/product/FAITH-Home-Health-the-complete-product.txt,specs/01,Cody can change it
+N3-P031,4,Design,What gets built first,What gets built first,D117,specs/21-one-patient-all-the-way-through.md,specs/07,Cody can change it
+N3-P032,4,Design,The ten answers,The ten answers,D117,discovery/DECISIONS.csv,,Cody can change it
+N3-P033,6,Design,The four voices,The four voices,D117,discovery/product/FAITH-Home-Health-the-complete-product.txt,specs/04,Cody can change it
+N3-P034,7,Design,The twins,The twins,D117,discovery/product/FAITH-Home-Health-the-complete-product.txt,specs/04,Cody can change it
+N3-P035,8,Design,The parts and their screens,The parts and their screens,D117,discovery/product/FAITH-Home-Health-the-complete-product.txt,specs/02,Cody can change it
+N3-P036,10,Design,What each person sees first,What each person sees first,D117,discovery/product/FAITH-Home-Health-the-complete-product.txt,specs/02,Cody can change it
+N3-P037,11,Design,"Live, delayed or unknown","Live, delayed or unknown",D117,discovery/product/FAITH-Home-Health-the-complete-product.txt,specs/14,Cody can change it
+N3-P038,11,Design,Safety and authority,Safety and authority,D117,discovery/product/FAITH-Home-Health-the-complete-product.txt,specs/12,Cody can change it
+N3-P039,13,Design,Reading the referral,Reading the referral,D117,discovery/product/FAITH-Home-Health-the-complete-product.txt,specs/02,Cody can change it
+N3-P040,15,Design,Documentation quality as something leaders can see,Documentation quality as something leaders can see,D117,discovery/product/FAITH-Home-Health-the-complete-product.txt,specs/05,Cody can change it
+N3-P041,15,Design,The daily referral view,The daily referral view,D117,discovery/product/FAITH-Home-Health-the-complete-product.txt,specs/11,Cody can change it
+N3-P042,15,Design,Referral quality by provider,Referral quality by provider,D117,discovery/product/FAITH-Home-Health-the-complete-product.txt,specs/11,Cody can change it
+N3-P043,17,Design,Ending the fight between business development and clinical,Ending the fight between business development and clinical,D117,discovery/product/FAITH-Home-Health-the-complete-product.txt,specs/10,Cody can change it
+N3-P044,18,Design,For counsel,For counsel,D117,discovery/product/FAITH-Home-Health-the-complete-product.txt,specs/03,Cody can change it
+N3-P045,19,Design,How a visit works,How a visit works,D117,discovery/product/FAITH-Home-Health-the-complete-product.txt,,Cody can change it
+N3-P046,20,Design,Every discipline and visit,Every discipline and visit,D117,discovery/product/FAITH-Home-Health-the-complete-product.txt,,Cody can change it
+N3-P047,22,Design,The chart sections,The chart sections,D117,discovery/product/FAITH-Home-Health-the-complete-product.txt,,Cody can change it
+N3-P048,23,Design,How it gets into Homecare Homebase,How it gets into Homecare Homebase,D117,discovery/product/FAITH-Home-Health-the-complete-product.txt,specs/15,Cody can change it
+N3-P049,25,Design,Medicare and the other payers,Medicare and the other payers,D117,discovery/product/FAITH-Home-Health-the-complete-product.txt,specs/03,Cody can change it
+N3-P050,26,Design,The eight points where Medicare wants an assessment,The eight points where Medicare wants an assessment,D117,discovery/product/FAITH-Home-Health-the-complete-product.txt,specs/03,Cody can change it
+N3-P051,29,Design,Every other visit,Every other visit,D117,discovery/product/FAITH-Home-Health-the-complete-product.txt,specs/03,Cody can change it
+N3-P052,31,Design,Every kind of skilled need,Every kind of skilled need,D117,discovery/product/FAITH-Home-Health-the-complete-product.txt,specs/03,Cody can change it
+N3-P053,35,Design,When a case fits nothing on the list,When a case fits nothing on the list,D117,discovery/product/FAITH-Home-Health-the-complete-product.txt,specs/04,Cody can change it
+N3-P054,36,Design,One list for each patient,One list for each patient,D117,discovery/product/FAITH-Home-Health-the-complete-product.txt,specs/16,Cody can change it
+N3-P055,37,Design,"Where the problems are, for the agency","Where the problems are, for the agency",D117,discovery/product/FAITH-Home-Health-the-complete-product.txt,specs/09,Cody can change it
+N3-P056,38,Design,"Showing ""who"" fairly","Showing ""who"" fairly",D117,discovery/product/FAITH-Home-Health-the-complete-product.txt,specs/10,Cody can change it
+N3-P057,40,Design,"One patient, start to finish","One patient, start to finish",D117,specs/21-one-patient-all-the-way-through.md,,Cody can change it
+N3-P058,50,Design,How the pieces change each other,How the pieces change each other,D117,discovery/product/FAITH-Home-Health-the-complete-product.txt,specs/00,Cody can change it
+N3-P059,50,Design,"Every idea from December 24, and where it went","Every idea from December 24, and where it went",D117,discovery/product/FAITH-Home-Health-the-complete-product.txt,,Cody can change it
+N3-P060,52,Design,Every decision,Every decision,D117,registers/OPEN-LEDGER.csv,,Cody can change it
+N3-P061,52,Design,The ten rules these answers come from,The ten rules these answers come from,D117,discovery/RULES.md,,Cody can change it
+N3-P062,59,Design,The other 139 open items,The other 139 open items,D117,registers/OPEN-LEDGER.csv,,Cody can change it
+N3-P063,60,Design,The order of work,The order of work,D117,specs/21-one-patient-all-the-way-through.md,specs/07,Cody can change it
+N3-P064,60,Design,What the made-up agency has to contain,What the made-up agency has to contain,D117,discovery/product/FAITH-Home-Health-the-complete-product.txt,specs/07,Cody can change it
+N3-P065,62,Design,"What ""made up"" has to mean","What ""made up"" has to mean",D117,discovery/product/FAITH-Home-Health-the-complete-product.txt,specs/07,Cody can change it
+N3-P066,62,Design,Can we use public data?,Can we use public data?,D117,discovery/product/FAITH-Home-Health-the-complete-product.txt,specs/07,Cody can change it
+N3-P067,63,Design,What made-up patients can and can't prove,What made-up patients can and can't prove,D117,discovery/product/FAITH-Home-Health-the-complete-product.txt,specs/07,Cody can change it
+N3-P068,63,Design,"One code, a separate setup for each agency","One code, a separate setup for each agency",D117,discovery/product/FAITH-Home-Health-the-complete-product.txt,specs/08,Cody can change it
+N3-P069,65,Design,Before a contract: under $100 a month,Before a contract: under $100 a month,D117,discovery/product/FAITH-Home-Health-the-complete-product.txt,specs/08,Cody can change it
+N3-P070,66,Design,What one signed agency adds,What one signed agency adds,D117,discovery/product/FAITH-Home-Health-the-complete-product.txt,specs/08,Cody can change it
+N3-P071,67,Design,Costs outside both,Costs outside both,D117,discovery/product/FAITH-Home-Health-the-complete-product.txt,specs/08,Cody can change it
+N3-P072,67,Design,When a contract is signed,When a contract is signed,D117,discovery/product/FAITH-Home-Health-the-complete-product.txt,specs/15,Cody can change it
+N3-P073,68,Design,What makes each contract specific,What makes each contract specific,D117,discovery/product/FAITH-Home-Health-the-complete-product.txt,specs/08,Cody can change it
+N3-P074,69,Design,Paste this with the document,Paste this with the document,D117,discovery/INTERVIEW.md,,Cody can change it
+N3-P075,69,Design,Sources,Sources,D117,discovery/product/FAITH-Home-Health-the-complete-product.txt,,Cody can change it
+N3-P076,6,Added,A patient's or family's disagreement with the record gets its own line,"if the patient or family disagrees with the record, that shows as its own line",D138,discovery/product/FAITH-Home-Health-the-complete-product.txt,,Yes
+N3-P077,14,Added,"A referral check on getting there safely: address, phone, contact person, language, hazards, equipment and supplies",Added: getting there safely,D138,discovery/product/FAITH-Home-Health-the-complete-product.txt,,Yes
+N3-P078,14,Added,"A referral check for other care: another agency, hospice or an open episode elsewhere",Added: other care,D138,discovery/product/FAITH-Home-Health-the-complete-product.txt,,Yes
+N3-P079,18,Added,A short weekly review for the business development and clinical leads,a short weekly review replaces the argument,D138,discovery/product/FAITH-Home-Health-the-complete-product.txt,,Yes
+N3-P080,22,Added,A note the same day when a patient isn't admitted,"Why, who was told, where the patient was directed Same day (Added)",D138,discovery/product/FAITH-Home-Health-the-complete-product.txt,,Yes
+N3-P081,22,Added,A note the same day for a missed visit,"Why, doctor told, plan to make it up Same day (Added)",D138,discovery/product/FAITH-Home-Health-the-complete-product.txt,,Yes
+N3-P082,30,Added,Oversight of LPN and assistant visits by state law and agency policy,LPN or assistant oversight State law and agency policy (Added),D138,discovery/product/FAITH-Home-Health-the-complete-product.txt,,Yes
+N3-P083,46,Added,"Eligibility checked at referral, before each new period and when the month changes","Checks at referral, before each new period and at month's change",D138,discovery/product/FAITH-Home-Health-the-complete-product.txt,,Yes
+N3-P084,46,Added,"Authorization: visits used counted against visits approved, and the next request started early",Counts visits used against approved,D138,discovery/product/FAITH-Home-Health-the-complete-product.txt,,Yes
+N3-P085,46,Added,"Scheduling: ordered, scheduled and done compared, and a scheduler decides","Compares ordered, scheduled and done",D138,discovery/product/FAITH-Home-Health-the-complete-product.txt,,Yes
+N3-P086,46,Added,"Unsigned orders followed by age and doctor, with one reminder path for each office",Follows every order by age and doctor,D138,discovery/product/FAITH-Home-Health-the-complete-product.txt,,Yes
+N3-P087,46,Added,"Care coordination: the whole team sees what changed, on one shared list of open concerns",one shared list of open concerns,D138,discovery/product/FAITH-Home-Health-the-complete-product.txt,,Yes
+N3-P088,47,Added,"Medications: the hospital, office and home lists side by side, settled by a nurse with the prescriber","Puts the hospital, office and home lists side by side",D138,discovery/product/FAITH-Home-Health-the-complete-product.txt,,Yes
+N3-P089,47,Added,"Supplies and equipment listed before the visit, with whether they're there",Lists what the plan needs before the visit,D138,discovery/product/FAITH-Home-Health-the-complete-product.txt,,Yes
+N3-P090,47,Added,"Hospital transfer: visits held, the transfer summary sent and the stay tracked","Holds visits, sends the transfer summary, tracks the stay",D138,discovery/product/FAITH-Home-Health-the-complete-product.txt,,Yes
+N3-P091,47,Added,"Resumption: the 48-hour clock, new orders and a new function comparison",Opens the 48-hour clock,D138,discovery/product/FAITH-Home-Health-the-complete-product.txt,,Yes
+N3-P092,47,Added,"Recertification: the five-day window, with the four voices on whether care is still needed",Opens the five-day window,D138,discovery/product/FAITH-Home-Health-the-complete-product.txt,,Yes
+N3-P093,48,Added,"Discharge: goals, notices, instructions and the next doctor visit tracked","Tracks goals, notices, instructions and the next doctor visit",D138,discovery/product/FAITH-Home-Health-the-complete-product.txt,,Yes
+N3-P094,48,Added,"Coding: the words that support each code shown, and a coder decides",Shows the words that support each code,D138,discovery/product/FAITH-Home-Health-the-complete-product.txt,,Yes
+N3-P095,48,Added,"Medicare record requests: the packet prepared from the record, and a person authorizes sending",Prepares the packet from the record with every date tracked,D138,discovery/product/FAITH-Home-Health-the-complete-product.txt,,Yes
+N3-P096,48,Added,"Denials and appeals tied to the missing piece, with the lesson sent back to where it began",Ties each denial to the exact missing piece,D138,discovery/product/FAITH-Home-Health-the-complete-product.txt,,Yes
+N3-P097,48,Added,Patient survey: FAITH reads the approved company's results and never coaches patients,never coaches patients on their answers,D138,discovery/product/FAITH-Home-Health-the-complete-product.txt,,Yes
+N3-P098,48,Added,"Complaints and incidents: a private case with the right owner, and patterns to the governing body",Opens a private case with the right owner,D138,discovery/product/FAITH-Home-Health-the-complete-product.txt,,Yes
+N3-P099,48,Added,Family and patient concerns recorded in their words and sent to someone with a deadline,Records it in their words,D138,discovery/product/FAITH-Home-Health-the-complete-product.txt,,Yes
+N3-P100,49,Added,"Doctors: questions for the same patient grouped, with urgent ones still sent alone",Groups questions for the same patient,D138,discovery/product/FAITH-Home-Health-the-complete-product.txt,,Yes
+N3-P101,49,Added,"Staff: the rule explained in the moment, and no secret file on anyone",never keeps a secret file on anyone,D138,discovery/product/FAITH-Home-Health-the-complete-product.txt,,Yes
+N3-P102,49,Added,Chart system down: the last known schedule and safety facts shown with their age,Shows the last known schedule and safety facts with their age,D138,discovery/product/FAITH-Home-Health-the-complete-product.txt,,Yes
+N3-P103,49,Added,"Agency leaves FAITH: everything given back in a usable form, and our copy destroyed with proof",Gives back everything in a usable form,D138,discovery/product/FAITH-Home-Health-the-complete-product.txt,,Yes
+N3-P104,49,Added,"Before a referral: one fix for each office and real openings, with no patient looked up",No patient is looked up before a referral,D138,discovery/product/FAITH-Home-Health-the-complete-product.txt,,Yes
+N3-P105,49,Added,"After the last visit: the episode kept open 31 days and until payment, record requests and results are settled",Keeps the episode open 31 days,D138,discovery/product/FAITH-Home-Health-the-complete-product.txt,,Yes
+N3-P106,60,Added,"The sizes of the made-up agency: about 1,000 patients, 4 branches, 25 referral offices and the rest of that table",The sizes are Added.,D138,discovery/product/FAITH-Home-Health-the-complete-product.txt,,Yes

@@ -1,0 +1,2 @@
+const cr=require(process.env.FAITH_CHROMIUM||'@sparticuz/chromium'),pl=require('playwright')
+module.exports=async function(run){let b=await pl.chromium.launch({executablePath:await cr.executablePath(),args:cr.args});try{let p=await b.newPage({viewport:{width:390,height:844}});p.on('pageerror',e=>console.log(e.message));await p.goto('file://'+process.cwd()+'/FAITH-Clinician.html');await p.evaluate(()=>document.fonts.ready);await run(p)}finally{await b.close()}}

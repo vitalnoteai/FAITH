@@ -1,0 +1,25 @@
+.screenHTML .look{font-size:1rem;max-width:100%;min-height:48px;cursor:pointer}
+#ST08 .cyan[style*="monospace"],#ST02 kbd{font-size:.9375rem!important}
+.mast .iconbox[aria-pressed=true]{background:#16465c;color:#89fcff}
+.screenHTML .personSearch{width:min(365px,100%);display:flex;align-items:center;gap:10px;color:var(--muted);background:var(--well);border:1px solid #46607b;border-radius:9px;padding-inline:13px}
+.personSearch input{width:100%;min-width:0;height:46px;font-size:1rem;background:none;border:none}
+.personSearch input::placeholder{color:var(--muted)}
+.screenHTML .tbl tbody tr[tabindex]{cursor:pointer}
+.screenHTML .tbl tbody tr[tabindex]:focus-visible{outline-offset:-4px}
+.screenHTML .between:has(.personSearch){flex-wrap:wrap}
+.screenHTML .between:has(.look){gap:10px;flex-wrap:wrap}
+.screenHTML .routeSteps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.routeStep{border-top:4px solid #385976;padding:11px 9px 13px;background:var(--well);border-radius:5px}
+.routeStep span{display:block;margin-bottom:7px;font-size:1rem;line-height:1.45}
+.routeStep em{display:block;color:var(--muted);font-style:normal;font-size:var(--sub);margin-top:3px}
+@container (max-width:1060px){.screenHTML .routeSteps{grid-template-columns:1fr 1fr}}
+@media (max-width:1399px){.workRail{overflow-x:hidden}.navlink:focus-visible{outline-offset:-2px}}
+.authPage .fullInner>div:first-child{padding-bottom:46px!important}
+.authPage .fullInner>div:last-child{padding-top:84px!important}
+@media(max-width:1230px){.authPage .fullInner>div:first-child>div:last-child{margin-top:-38px!important}}
+.sheetButton:hover{border-color:#64c9e6}
+.guidebox p{overflow-wrap:anywhere}
+button.legacyAction[disabled]{opacity:.56}
+@media(max-width:1180px){.workRail .bottomNav {padding-top:10px}}
+@container(max-width:1090px){.screenHTML:has(svg[aria-label^="Two visits overlap"]) .cardpair,.screenHTML:has(svg[aria-label^="Length in"]) .cardpair{grid-template-columns:1fr!important}}
+#CL16 svg[role=img],#IN03 svg[role=img]{max-width:860px;margin-inline:auto}

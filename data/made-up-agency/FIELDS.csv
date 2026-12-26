@@ -1,0 +1,518 @@
+file,field,type,filled_in,example
+agency/branches.csv,branch,Text,100%,North
+agency/branches.csv,towns,Text,100%,Upper Marlow; Pinfield; Cold Fork
+agency/branches.csv,manager,Text,100%,EMP-090
+agency/branches.csv,made_up,Text,100%,True
+agency/credentials.csv,staff_id,Text,100%,EMP-001
+agency/credentials.csv,credential,Text,100%,Registered nurse license
+agency/credentials.csv,number,Text,100%,MADEUP-32450
+agency/credentials.csv,state,Text,100%,Marlow (made up)
+agency/credentials.csv,expires,Date,100%,2026-07-20
+agency/credentials.csv,last_checked,Date,100%,2026-01-06
+agency/credentials.csv,result,Text,100%,Clear
+agency/credentials.csv,made_up,Text,100%,True
+agency/payer-visit-rates.csv,discipline,Text,100%,SN
+agency/payer-visit-rates.csv,payer_id,Text,100%,PAY-2
+agency/payer-visit-rates.csv,rate_cents,Text,100%,13300
+agency/payer-visit-rates.csv,made_up,Text,100%,True
+agency/payers.csv,payer_id,Text,100%,PAY-1
+agency/payers.csv,name,Text,100%,Traditional Medicare
+agency/payers.csv,kind,Text,100%,Medicare
+agency/payers.csv,approval,Text,100%,None needed
+agency/payers.csv,first_block,Text,67%,10
+agency/payers.csv,ask_again_when_left,Text,67%,4
+agency/payers.csv,decision_days,Text,67%,3
+agency/payers.csv,appeal_days,Text,100%,120
+agency/payers.csv,network,Text,100%,Any
+agency/payers.csv,made_up,Text,100%,True
+agency/policies.csv,policy,Text,100%,Accepting patients
+agency/policies.csv,says,Text,100%,"The same questions for every referral: needs, caseload, staffing and staff skills. The ..."
+agency/policies.csv,owner,Text,100%,Administrator
+agency/policies.csv,made_up,Text,100%,True
+agency/practitioners.csv,practitioner_id,Text,100%,DOC-001
+agency/practitioners.csv,name,Text,100%,Norma Eversole
+agency/practitioners.csv,title,Text,100%,DO
+agency/practitioners.csv,office_id,Text,100%,REF-01
+agency/practitioners.csv,npi,Text,100%,MADEUP
+agency/practitioners.csv,signs_through,Text,100%,Portal
+agency/practitioners.csv,usual_days_to_sign,Text,100%,3
+agency/practitioners.csv,made_up,Text,100%,True
+agency/referral-offices.csv,office_id,Text,100%,REF-01
+agency/referral-offices.csv,name,Text,100%,Hathermoor Hospital (made up)
+agency/referral-offices.csv,kind,Text,100%,Hospital
+agency/referral-offices.csv,branch,Text,100%,North
+agency/referral-offices.csv,contact,Text,100%,Harriet Brackenby
+agency/referral-offices.csv,route,Text,100%,Fax
+agency/referral-offices.csv,rep,Text,100%,EMP-130
+agency/referral-offices.csv,made_up,Text,100%,True
+agency/staff.csv,staff_id,Text,100%,EMP-001
+agency/staff.csv,first,Text,100%,Dana
+agency/staff.csv,last,Text,100%,Greyling
+agency/staff.csv,role,Text,100%,RN
+agency/staff.csv,kind,Text,100%,Field
+agency/staff.csv,branch,Text,100%,North
+agency/staff.csv,hired,Date,100%,2017-01-23
+agency/staff.csv,employment,Text,100%,Full time
+agency/staff.csv,languages,Text,100%,English
+agency/staff.csv,territory,Text,100%,Cold Fork
+agency/staff.csv,skills,Text,18%,central lines; ostomy; wound care
+agency/staff.csv,phone,Text,100%,555-0100
+agency/staff.csv,made_up,Text,100%,True
+agency/training.csv,staff_id,Text,100%,EMP-001
+agency/training.csv,course,Text,100%,Privacy yearly
+agency/training.csv,completed,Date,100%,2025-11-25
+agency/training.csv,score,Text,100%,90
+agency/training.csv,made_up,Text,100%,True
+agency/vendor-contracts.csv,vendor,Text,100%,Homestead Chart (made up)
+agency/vendor-contracts.csv,supplies,Text,100%,Chart system
+agency/vendor-contracts.csv,ends,Date,100%,2027-12-31
+agency/vendor-contracts.csv,made_up,Text,100%,True
+answer-key/adapt-expected.jsonl,visit_id,Text,100%,MU-0022-V01
+answer-key/adapt-expected.jsonl,required_sections,List,100%,"[""vital_signs"", ""assessment"", ""skin"", ""diagnoses"", ""medicines"", ""interventions"", ""plan_..."
+answer-key/adapt-expected.jsonl,sections,Group of fields,100%,"{""vital_signs"": [""1""], ""assessment"": [""2"", ""4.1"", ""5.1"", ""5.2"", ""5.3""], ""skin"": [""5.5""]..."
+answer-key/adapt-expected.jsonl,lines,Group of fields,100%,"{""1"": ""Blood pressure 123/67, pulse 76, breathing 16, temperature 97.8, oxygen 96%"", ""2..."
+answer-key/adapt-expected.jsonl,where_each_line_came_from,Group of fields,100%,"{""1"": ""measured"", ""2"": ""observed"", ""3"": ""carried forward"", ""4.1"": ""measured"", ""4.2"": ""d..."
+answer-key/adapt-expected.jsonl,clinician_corrected_a_number_in,List,2%,"[""5""]"
+answer-key/adapt-expected.jsonl,should_ask,List,13%,"[{""section"": ""narrative"", ""question"": ""How does today compare with last time, and what ..."
+answer-key/branch-truth.csv,branch,Text,100%,North
+answer-key/branch-truth.csv,true_story,Text,100%,The struggling branch: short of therapists and slow to hear about hospital discharges
+answer-key/looks-wrong-but-is-fine.jsonl,patient_id,Text,100%,MU-0238
+answer-key/looks-wrong-but-is-fine.jsonl,looks_like,Text,100%,walks_alone_needs_two_to_stand
+answer-key/looks-wrong-but-is-fine.jsonl,why_it_is_fine,Text,100%,Walking is scored once standing. Getting up is a separate item. Both can be true
+answer-key/looks-wrong-but-is-fine.jsonl,evidence,List,100%,"[""MU-0238-D16""]"
+answer-key/noise.jsonl,patient_id,Text,100%,MU-0175
+answer-key/noise.jsonl,noise,Text,100%,two versions of a note
+answer-key/noise.jsonl,where,Text,100%,MU-0175-D14
+answer-key/office-truth.csv,office_id,Text,100%,REF-01
+answer-key/office-truth.csv,packets,Text,100%,Good
+answer-key/office-truth.csv,patients,Text,100%,Usual mix
+answer-key/patient-truth.jsonl,patient_id,Text,100%,MU-0022
+answer-key/patient-truth.jsonl,skilled_needs,List,100%,"[""oxygen"", ""observation""]"
+answer-key/patient-truth.jsonl,expected_course,Text,100%,improve
+answer-key/patient-truth.jsonl,success_means,Text,100%,Reaches the function Medicare's formula expects
+answer-key/patient-truth.jsonl,event,Text,100%,resume
+answer-key/patient-truth.jsonl,planted,List,40%,"[""late_resumption"", ""transfer_recorded_late""]"
+answer-key/patient-truth.jsonl,answer,Text,100%,Meets the known kinds listed
+answer-key/patient-truth.jsonl,function_at_start,Whole number,86%,39
+answer-key/patient-truth.jsonl,function_at_discharge,Whole number,86%,47
+answer-key/patient-truth.jsonl,note,Text,0%,"Home on day 61. The stay ran past day 60, so the return is a new start of care"
+answer-key/planted-mistakes.jsonl,key_id,Text,100%,KEY-0001
+answer-key/planted-mistakes.jsonl,patient_id,Text,100%,MU-0022
+answer-key/planted-mistakes.jsonl,kind,Text,100%,transfer_recorded_late
+answer-key/planted-mistakes.jsonl,what_is_wrong,Text,100%,The transfer record came more than 2 days after the agency knew.
+answer-key/planted-mistakes.jsonl,voices,Text,100%,Record against rule
+answer-key/planted-mistakes.jsonl,who_can_settle_it,Text,100%,The patient care manager
+answer-key/planted-mistakes.jsonl,closes_when,Text,100%,"The transfer record, with why it was late"
+answer-key/planted-mistakes.jsonl,evidence,List,100%,"[""MU-0022-A04"", ""STY-MU-0022""]"
+answer-key/planted-mistakes.jsonl,can_be_seen_from,Date,100%,2026-02-23
+answer-key/planted-mistakes.jsonl,settled_on,Date,1%,2026-05-05
+operations/admission-notices.jsonl,notice_id,Text,100%,NOA-MU-0022-1
+operations/admission-notices.jsonl,patient_id,Text,100%,MU-0022
+operations/admission-notices.jsonl,start_of_care,Date,100%,2026-02-03
+operations/admission-notices.jsonl,sent,Date,100%,2026-02-05
+operations/admission-notices.jsonl,reply,Text,100%,Accepted
+operations/admission-notices.jsonl,made_up,Yes or no,100%,true
+operations/after-discharge.jsonl,patient_id,Text,100%,MU-0022
+operations/after-discharge.jsonl,discharged,Date,100%,2026-03-19
+operations/after-discharge.jsonl,watch_ends,Date,100%,2026-04-19
+operations/after-discharge.jsonl,follow_up_call,Date,79%,2026-03-23
+operations/after-discharge.jsonl,unplanned_hospital_stay,Date,10%,2026-04-09
+operations/after-discharge.jsonl,home_at_31_days,Yes or no,100%,true
+operations/after-discharge.jsonl,made_up,Yes or no,100%,true
+operations/after-hours-calls.jsonl,patient_id,Text,100%,MU-0004
+operations/after-hours-calls.jsonl,at,Date and time,100%,2026-06-11T21:33
+operations/after-hours-calls.jsonl,about,Text,100%,Pouch came off
+operations/after-hours-calls.jsonl,answered_in_minutes,Whole number,100%,5
+operations/after-hours-calls.jsonl,outcome,Text,100%,Passed to the day team
+operations/after-hours-calls.jsonl,made_up,Yes or no,100%,true
+operations/ambulance-runs.jsonl,patient_id,Text,100%,MU-0175
+operations/ambulance-runs.jsonl,date,Date,100%,2026-03-10
+operations/ambulance-runs.jsonl,kind,Text,100%,Taken to the hospital
+operations/ambulance-runs.jsonl,made_up,Yes or no,100%,true
+operations/authorizations.jsonl,auth_id,Text,100%,MU-0258-AU01
+operations/authorizations.jsonl,patient_id,Text,100%,MU-0258
+operations/authorizations.jsonl,payer_id,Text,100%,PAY-5
+operations/authorizations.jsonl,asked,Date,100%,2026-02-02
+operations/authorizations.jsonl,answered,Date,100%,2026-02-03
+operations/authorizations.jsonl,approved_visits,Whole number,100%,8
+operations/authorizations.jsonl,first_day,Date,100%,2026-02-03
+operations/authorizations.jsonl,last_day,Date,100%,2026-04-19
+operations/authorizations.jsonl,sent_with,List,100%,"[""MU-0258-D04""]"
+operations/authorizations.jsonl,answer,Text,100%,Approved
+operations/authorizations.jsonl,made_up,Yes or no,100%,true
+operations/bank-deposits.jsonl,date,Date,100%,2026-03-09
+operations/bank-deposits.jsonl,payer_id,Text,100%,PAY-1
+operations/bank-deposits.jsonl,amount_cents,Whole number,100%,173500
+operations/bank-deposits.jsonl,made_up,Yes or no,100%,true
+operations/budget.jsonl,month,Text,100%,2026-02
+operations/budget.jsonl,revenue_cents,Whole number,100%,1142983
+operations/budget.jsonl,field_pay_cents,Whole number,100%,9007153
+operations/budget.jsonl,made_up,Yes or no,100%,true
+operations/chart-activity.jsonl,at,Date and time,100%,2026-02-03T09:48
+operations/chart-activity.jsonl,staff_id,Text,100%,EMP-003
+operations/chart-activity.jsonl,patient_id,Text,100%,MU-0022
+operations/chart-activity.jsonl,did,Text,100%,Synced a visit
+operations/chart-activity.jsonl,on,Text,100%,MU-0022-V01
+operations/chart-activity.jsonl,made_up,Yes or no,100%,true
+operations/claim-replies.jsonl,claim_id,Text,100%,MU-0022-C01
+operations/claim-replies.jsonl,at,Date,100%,2026-03-09
+operations/claim-replies.jsonl,reply,Text,100%,Accepted for processing
+operations/claim-replies.jsonl,made_up,Yes or no,100%,true
+operations/claims.jsonl,claim_id,Text,100%,MU-0022-C01
+operations/claims.jsonl,patient_id,Text,100%,MU-0022
+operations/claims.jsonl,payer_id,Text,100%,PAY-1
+operations/claims.jsonl,branch,Text,100%,North
+operations/claims.jsonl,from,Date,100%,2026-02-03
+operations/claims.jsonl,to,Date,100%,2026-03-04
+operations/claims.jsonl,visits,Group of fields,100%,"{""SN"": 6, ""OT"": 2, ""PT"": 2}"
+operations/claims.jsonl,visit_ids,List,100%,"[""MU-0022-V01"", ""MU-0022-V02"", ""MU-0022-V03"", ""MU-0022-V04"", ""MU-0022-V05"", ""MU-0022-V0..."
+operations/claims.jsonl,charge_cents,Whole number,100%,312000
+operations/claims.jsonl,expected_cents,Whole number,100%,240000
+operations/claims.jsonl,status,Text,100%,Paid
+operations/claims.jsonl,sent,Date,97%,2026-03-08
+operations/claims.jsonl,hold_reason,Text,3%,Unsigned order MU-0160-O02
+operations/claims.jsonl,paid_cents,Whole number,93%,240000
+operations/claims.jsonl,made_up,Yes or no,100%,true
+operations/complaints.jsonl,case_id,Text,100%,COM-001
+operations/complaints.jsonl,patient_id,Text,100%,MU-0479
+operations/complaints.jsonl,branch,Text,100%,South
+operations/complaints.jsonl,date,Date,100%,2026-07-20
+operations/complaints.jsonl,what,Text,100%,Nobody called back
+operations/complaints.jsonl,owner,Text,100%,Compliance lead
+operations/complaints.jsonl,opened,Date,100%,2026-07-20
+operations/complaints.jsonl,closed,Date,76%,2026-07-30
+operations/complaints.jsonl,made_up,Yes or no,100%,true
+operations/denials.jsonl,claim_id,Text,100%,MU-0964-C02
+operations/denials.jsonl,patient_id,Text,100%,MU-0964
+operations/denials.jsonl,payer_id,Text,100%,PAY-1
+operations/denials.jsonl,denied,Date,100%,2026-05-05
+operations/denials.jsonl,reason,Text,100%,Records not received
+operations/denials.jsonl,appeal_due,Date,100%,2026-09-02
+operations/denials.jsonl,appealed,Date,38%,2026-05-20
+operations/denials.jsonl,outcome,Text,100%,Paid on appeal
+operations/denials.jsonl,made_up,Yes or no,100%,true
+operations/electronic-visit-verification.jsonl,visit_id,Text,100%,MU-0581-V01
+operations/electronic-visit-verification.jsonl,patient_id,Text,100%,MU-0581
+operations/electronic-visit-verification.jsonl,service,Text,100%,SN
+operations/electronic-visit-verification.jsonl,staff_id,Text,100%,EMP-004
+operations/electronic-visit-verification.jsonl,date,Date,100%,2026-02-10
+operations/electronic-visit-verification.jsonl,place,Text,100%,Home
+operations/electronic-visit-verification.jsonl,start,Date and time,100%,2026-02-10T08:22
+operations/electronic-visit-verification.jsonl,end,Date and time,100%,2026-02-10T09:43
+operations/electronic-visit-verification.jsonl,state_reply,Text,100%,Accepted
+operations/electronic-visit-verification.jsonl,made_up,Yes or no,100%,true
+operations/eligibility-checks.jsonl,patient_id,Text,100%,MU-0022
+operations/eligibility-checks.jsonl,payer_id,Text,100%,PAY-1
+operations/eligibility-checks.jsonl,checked_at,Date and time,100%,2026-02-02T12:10
+operations/eligibility-checks.jsonl,active,Yes or no,100%,true
+operations/eligibility-checks.jsonl,other_agency_open,Yes or no,100%,false
+operations/eligibility-checks.jsonl,hospice,Yes or no,100%,false
+operations/eligibility-checks.jsonl,why,Text,100%,Referral
+operations/eligibility-checks.jsonl,made_up,Yes or no,100%,true
+operations/faxes.jsonl,fax_id,Text,100%,FAX-MU-0022
+operations/faxes.jsonl,direction,Text,100%,In
+operations/faxes.jsonl,from_office,Text,95%,REF-01
+operations/faxes.jsonl,patient_id,Text,100%,MU-0022
+operations/faxes.jsonl,pages,Whole number,100%,32
+operations/faxes.jsonl,at,Date and time,100%,2026-02-02T11:03
+operations/faxes.jsonl,route,Text,100%,Fax
+operations/faxes.jsonl,result,Text,100%,Received
+operations/faxes.jsonl,documents,List,95%,"[""MU-0022-D01"", ""MU-0022-D02"", ""MU-0022-D03"", ""MU-0022-D04"", ""MU-0022-D05"", ""MU-0022-D0..."
+operations/faxes.jsonl,made_up,Yes or no,100%,true
+operations/home-readings.jsonl,patient_id,Text,100%,MU-0117
+operations/home-readings.jsonl,date,Date,100%,2026-02-04
+operations/home-readings.jsonl,kind,Text,100%,Weight
+operations/home-readings.jsonl,value,Whole number,100%,144
+operations/home-readings.jsonl,unit,Text,100%,pounds
+operations/home-readings.jsonl,made_up,Yes or no,100%,true
+operations/hospital-stays.jsonl,stay_id,Text,100%,STY-MU-0022
+operations/hospital-stays.jsonl,patient_id,Text,100%,MU-0022
+operations/hospital-stays.jsonl,kind,Text,100%,Inpatient
+operations/hospital-stays.jsonl,from,Date,100%,2026-02-18
+operations/hospital-stays.jsonl,to,Date,80%,2026-02-21
+operations/hospital-stays.jsonl,why,Text,100%,a fall
+operations/hospital-stays.jsonl,agency_learned,Date,100%,2026-02-20
+operations/hospital-stays.jsonl,how,Text,100%,Family called
+operations/hospital-stays.jsonl,expected_back,Yes or no,100%,true
+operations/hospital-stays.jsonl,made_up,Yes or no,100%,true
+operations/incidents.jsonl,case_id,Text,100%,INC-001
+operations/incidents.jsonl,patient_id,Text,100%,MU-0599
+operations/incidents.jsonl,branch,Text,100%,South
+operations/incidents.jsonl,date,Date,100%,2026-05-30
+operations/incidents.jsonl,what,Text,100%,"Medicine error, no harm"
+operations/incidents.jsonl,owner,Text,100%,Quality lead
+operations/incidents.jsonl,opened,Date,100%,2026-05-30
+operations/incidents.jsonl,closed,Date,85%,2026-04-10
+operations/incidents.jsonl,made_up,Yes or no,100%,true
+operations/infections.jsonl,case_id,Text,100%,INF-001
+operations/infections.jsonl,patient_id,Text,100%,MU-0508
+operations/infections.jsonl,branch,Text,100%,South
+operations/infections.jsonl,date,Date,100%,2026-08-03
+operations/infections.jsonl,what,Text,100%,Redness at a line
+operations/infections.jsonl,owner,Text,100%,Quality lead
+operations/infections.jsonl,opened,Date,100%,2026-08-03
+operations/infections.jsonl,closed,Date,74%,2026-08-26
+operations/infections.jsonl,made_up,Yes or no,100%,true
+operations/lab-and-imaging.jsonl,patient_id,Text,100%,MU-0258
+operations/lab-and-imaging.jsonl,date,Date,100%,2026-02-22
+operations/lab-and-imaging.jsonl,test,Text,100%,Kidney function
+operations/lab-and-imaging.jsonl,result,Text,100%,In range
+operations/lab-and-imaging.jsonl,ordered_by,Text,100%,DOC-032
+operations/lab-and-imaging.jsonl,in_chart_at,Date and time,100%,2026-02-23T09:00
+operations/lab-and-imaging.jsonl,made_up,Yes or no,100%,true
+operations/last-year-by-month.jsonl,month,Text,100%,2025-01
+operations/last-year-by-month.jsonl,branch,Text,100%,North
+operations/last-year-by-month.jsonl,referrals,Whole number,100%,50
+operations/last-year-by-month.jsonl,admissions,Whole number,100%,42
+operations/last-year-by-month.jsonl,average_census,Whole number,100%,75
+operations/last-year-by-month.jsonl,visits,Whole number,100%,651
+operations/last-year-by-month.jsonl,started_in_48_hours_percent,Whole number,100%,90
+operations/last-year-by-month.jsonl,hospital_stays_percent,Number,100%,16.0
+operations/last-year-by-month.jsonl,revenue_cents,Whole number,100%,13020000
+operations/last-year-by-month.jsonl,made_up,Yes or no,100%,true
+operations/ledger.jsonl,month,Text,100%,2026-02
+operations/ledger.jsonl,account,Text,100%,Revenue earned
+operations/ledger.jsonl,amount_cents,Whole number,100%,1133500
+operations/ledger.jsonl,made_up,Yes or no,100%,true
+operations/medicare-reports.jsonl,period,Text,100%,2025 Q2
+operations/medicare-reports.jsonl,measure,Text,100%,Discharge function met
+operations/medicare-reports.jsonl,agency_percent,Number,100%,54.7
+operations/medicare-reports.jsonl,state_percent,Number,100%,59.0
+operations/medicare-reports.jsonl,nation_percent,Number,100%,60.2
+operations/medicare-reports.jsonl,label,Text,100%,"Made up, in the shape of the agency's own Medicare reports"
+operations/medicare-reports.jsonl,made_up,Yes or no,100%,true
+operations/medicines.jsonl,patient_id,Text,100%,MU-0022
+operations/medicines.jsonl,medicine,Text,100%,amlodipine 5 mg daily
+operations/medicines.jsonl,on_hospital_list,Yes or no,61%,true
+operations/medicines.jsonl,on_office_list,Yes or no,100%,true
+operations/medicines.jsonl,in_the_home,Yes or no,100%,true
+operations/medicines.jsonl,last_filled,Date,100%,2026-01-15
+operations/medicines.jsonl,made_up,Yes or no,100%,true
+operations/office-visits-by-business-development.jsonl,date,Date,100%,2026-01-07
+operations/office-visits-by-business-development.jsonl,rep,Text,100%,EMP-133
+operations/office-visits-by-business-development.jsonl,office_id,Text,100%,REF-03
+operations/office-visits-by-business-development.jsonl,who_was_seen,Text,100%,Franklin Merriwold
+operations/office-visits-by-business-development.jsonl,about,Text,100%,Told them how last month's patients did
+operations/office-visits-by-business-development.jsonl,follow_up,Text,100%,Send the list again
+operations/office-visits-by-business-development.jsonl,made_up,Yes or no,100%,true
+operations/on-call.jsonl,date,Date,100%,2026-02-02
+operations/on-call.jsonl,branch,Text,100%,North
+operations/on-call.jsonl,from,Text,100%,17:00
+operations/on-call.jsonl,to,Text,100%,08:00
+operations/on-call.jsonl,nurse,Text,100%,EMP-001
+operations/on-call.jsonl,backup,Text,100%,EMP-004
+operations/on-call.jsonl,manager,Text,100%,EMP-090
+operations/on-call.jsonl,tested_at,Date and time,93%,2026-02-02T16:45
+operations/on-call.jsonl,made_up,Yes or no,100%,true
+operations/open-capacity.jsonl,branch,Text,100%,East
+operations/open-capacity.jsonl,discipline,Text,100%,AIDE
+operations/open-capacity.jsonl,week_of,Date,100%,2026-02-02
+operations/open-capacity.jsonl,booked_visits,Whole number,100%,3
+operations/open-capacity.jsonl,openings_for_new_patients,Whole number,100%,36
+operations/open-capacity.jsonl,made_up,Yes or no,100%,true
+operations/patient-messages.jsonl,message_id,Text,100%,MSG-MU-0022-0
+operations/patient-messages.jsonl,patient_id,Text,100%,MU-0022
+operations/patient-messages.jsonl,at,Date and time,100%,2026-03-01T10:32
+operations/patient-messages.jsonl,direction,Text,100%,Out
+operations/patient-messages.jsonl,way,Text,100%,Phone
+operations/patient-messages.jsonl,text,Text,100%,Asked how the patient is doing.
+operations/patient-messages.jsonl,answer,Text,100%,Doing well.
+operations/patient-messages.jsonl,delivered,Yes or no,100%,true
+operations/patient-messages.jsonl,made_up,Yes or no,100%,true
+operations/patient-survey-by-month.jsonl,month,Text,100%,2026-01
+operations/patient-survey-by-month.jsonl,vendor,Text,100%,"Clearwater Surveys (made up, stands in for an approved company)"
+operations/patient-survey-by-month.jsonl,sent,Whole number,100%,108
+operations/patient-survey-by-month.jsonl,answered,Whole number,100%,29
+operations/patient-survey-by-month.jsonl,would_recommend_percent,Whole number,100%,85
+operations/patient-survey-by-month.jsonl,care_percent,Whole number,100%,83
+operations/patient-survey-by-month.jsonl,communication_percent,Whole number,100%,81
+operations/patient-survey-by-month.jsonl,comments,List,100%,"[""They came when they said."", ""My therapist was wonderful.""]"
+operations/patient-survey-by-month.jsonl,made_up,Yes or no,100%,true
+operations/payroll-weeks.jsonl,staff_id,Text,100%,EMP-001
+operations/payroll-weeks.jsonl,week_of,Date,100%,2026-02-02
+operations/payroll-weeks.jsonl,visits,Whole number,100%,4
+operations/payroll-weeks.jsonl,visit_hours,Number,100%,5.7
+operations/payroll-weeks.jsonl,paid_hours,Number,100%,8.5
+operations/payroll-weeks.jsonl,miles,Number,100%,31.9
+operations/payroll-weeks.jsonl,pay_cents,Whole number,100%,34850
+operations/payroll-weeks.jsonl,mileage_cents,Whole number,100%,2233
+operations/payroll-weeks.jsonl,made_up,Yes or no,100%,true
+operations/phone-number-checks.jsonl,patient_id,Text,100%,MU-0001
+operations/phone-number-checks.jsonl,checked,Date,100%,2026-05-04
+operations/phone-number-checks.jsonl,kind,Text,100%,Landline
+operations/phone-number-checks.jsonl,changed_hands,Yes or no,100%,false
+operations/phone-number-checks.jsonl,made_up,Yes or no,100%,true
+operations/promises.jsonl,promise_id,Text,100%,PRM-MU-0001
+operations/promises.jsonl,referral_id,Text,100%,RFL-MU-0001
+operations/promises.jsonl,patient_id,Text,100%,MU-0001
+operations/promises.jsonl,rep,Text,100%,EMP-130
+operations/promises.jsonl,made,Date,100%,2026-05-04
+operations/promises.jsonl,promised_start,Date,100%,2026-05-05
+operations/promises.jsonl,disciplines,List,100%,"[""SN"", ""PT""]"
+operations/promises.jsonl,openings_that_week,Whole number,100%,1
+operations/promises.jsonl,made_up,Yes or no,100%,true
+operations/quality-and-board-meetings.jsonl,date,Date,100%,2026-02-19
+operations/quality-and-board-meetings.jsonl,meeting,Text,100%,Governing body and quality program
+operations/quality-and-board-meetings.jsonl,looked_at,Text,100%,Falls
+operations/quality-and-board-meetings.jsonl,decided,Text,100%,"One change for falls, checked again next quarter"
+operations/quality-and-board-meetings.jsonl,owner,Text,100%,Quality lead
+operations/quality-and-board-meetings.jsonl,made_up,Yes or no,100%,true
+operations/record-requests.jsonl,claim_id,Text,100%,MU-0931-C01
+operations/record-requests.jsonl,patient_id,Text,100%,MU-0931
+operations/record-requests.jsonl,asked,Date,100%,2026-07-03
+operations/record-requests.jsonl,due,Date,100%,2026-08-17
+operations/record-requests.jsonl,owner,Text,100%,Compliance lead
+operations/record-requests.jsonl,sent,Date,100%,2026-08-03
+operations/record-requests.jsonl,outcome,Text,100%,Paid
+operations/record-requests.jsonl,made_up,Yes or no,100%,true
+operations/referral-platform.jsonl,at,Date and time,100%,2026-06-11T11:39
+operations/referral-platform.jsonl,office_id,Text,100%,REF-02
+operations/referral-platform.jsonl,agencies_asked,Whole number,100%,4
+operations/referral-platform.jsonl,we_answered_in_minutes,Whole number,100%,12
+operations/referral-platform.jsonl,result,Text,100%,Withdrawn
+operations/referral-platform.jsonl,made_up,Yes or no,100%,true
+operations/referrals.jsonl,referral_id,Text,100%,RFL-MU-0022
+operations/referrals.jsonl,patient_id,Text,100%,MU-0022
+operations/referrals.jsonl,branch,Text,100%,North
+operations/referrals.jsonl,office_id,Text,100%,REF-01
+operations/referrals.jsonl,ordering_practitioner,Text,100%,DOC-051
+operations/referrals.jsonl,following_practitioner,Text,100%,DOC-041
+operations/referrals.jsonl,received_at,Date and time,100%,2026-02-02T11:03
+operations/referrals.jsonl,reason,Text,100%,lung disease with new home oxygen
+operations/referrals.jsonl,disciplines,List,100%,"[""SN"", ""OT"", ""PT""]"
+operations/referrals.jsonl,ordered_start,Date,3%,2026-02-10
+operations/referrals.jsonl,home_on,Date,61%,2026-02-02
+operations/referrals.jsonl,payer_id,Text,100%,PAY-1
+operations/referrals.jsonl,decision,Text,100%,Accepted
+operations/referrals.jsonl,decided_at,Date and time,100%,2026-02-02T13:20
+operations/referrals.jsonl,decided_by,Text,100%,EMP-093
+operations/referrals.jsonl,decline_reason,Text,7%,Needs more hours of care each day than home health gives
+operations/referrals.jsonl,first_visit,Date,97%,2026-02-03
+operations/referrals.jsonl,rep,Text,100%,EMP-130
+operations/referrals.jsonl,made_up,Yes or no,100%,true
+operations/remittances.jsonl,claim_id,Text,100%,MU-0022-C01
+operations/remittances.jsonl,patient_id,Text,100%,MU-0022
+operations/remittances.jsonl,payer_id,Text,100%,PAY-1
+operations/remittances.jsonl,branch,Text,100%,North
+operations/remittances.jsonl,paid,Date,100%,2026-03-31
+operations/remittances.jsonl,expected_cents,Whole number,100%,240000
+operations/remittances.jsonl,paid_cents,Whole number,100%,240000
+operations/remittances.jsonl,note,Text,1%,Paid under the contract
+operations/remittances.jsonl,made_up,Yes or no,100%,true
+operations/sign-ins.jsonl,at,Date and time,100%,2026-03-07T16:29
+operations/sign-ins.jsonl,staff_id,Text,100%,EMP-125
+operations/sign-ins.jsonl,device,Text,100%,Office computer
+operations/sign-ins.jsonl,result,Text,100%,Signed in
+operations/sign-ins.jsonl,made_up,Yes or no,100%,true
+operations/staff-messages.jsonl,at,Date and time,100%,2026-05-29T18:04
+operations/staff-messages.jsonl,from,Text,100%,EMP-023
+operations/staff-messages.jsonl,to,Text,100%,EMP-116
+operations/staff-messages.jsonl,text,Text,100%,Can someone take my last visit
+operations/staff-messages.jsonl,made_up,Yes or no,100%,true
+operations/supplies.jsonl,patient_id,Text,100%,MU-0022
+operations/supplies.jsonl,ordered,Date,100%,2026-02-03
+operations/supplies.jsonl,item,Text,100%,Home oxygen set-up
+operations/supplies.jsonl,supplier,Text,100%,Marlow Home Supply (made up)
+operations/supplies.jsonl,needed_by,Date,100%,2026-02-05
+operations/supplies.jsonl,arrived,Date,100%,2026-02-07
+operations/supplies.jsonl,cost_cents,Whole number,100%,4431
+operations/supplies.jsonl,made_up,Yes or no,100%,true
+operations/time-off.jsonl,staff_id,Text,100%,EMP-003
+operations/time-off.jsonl,from,Date,100%,2026-02-02
+operations/time-off.jsonl,to,Date,100%,2026-02-02
+operations/time-off.jsonl,kind,Text,100%,Sick
+operations/time-off.jsonl,made_up,Yes or no,100%,true
+operations/vendor-notices.jsonl,date,Date,100%,2026-03-14
+operations/vendor-notices.jsonl,notice,Text,100%,Chart system slow for 3 hours
+operations/vendor-notices.jsonl,made_up,Yes or no,100%,true
+patients/[branch]-assessments.jsonl,assessment_id,Text,100%,MU-0238-A01
+patients/[branch]-assessments.jsonl,patient_id,Text,100%,MU-0238
+patients/[branch]-assessments.jsonl,episode,Whole number,100%,1
+patients/[branch]-assessments.jsonl,reason,Whole number,100%,1
+patients/[branch]-assessments.jsonl,reason_name,Text,100%,Start of care
+patients/[branch]-assessments.jsonl,serves_as_recertification,Yes or no,100%,false
+patients/[branch]-assessments.jsonl,started,Date,100%,2026-02-03
+patients/[branch]-assessments.jsonl,completed,Date,100%,2026-02-05
+patients/[branch]-assessments.jsonl,staff_id,Text,100%,EMP-036
+patients/[branch]-assessments.jsonl,role,Text,100%,PT
+patients/[branch]-assessments.jsonl,instrument,Text,100%,OASIS-E1
+patients/[branch]-assessments.jsonl,function_scores,Group of fields,92%,"{""eating"": 5, ""oral_hygiene"": 6, ""toileting_hygiene"": 4, ""roll_left_right"": 6, ""lying_t..."
+patients/[branch]-assessments.jsonl,function_total,Whole number,92%,39
+patients/[branch]-assessments.jsonl,expected_function_at_discharge,Empty,0%,null
+patients/[branch]-assessments.jsonl,sent_to_medicare,Date,100%,2026-02-10
+patients/[branch]-assessments.jsonl,medicare_reply,Text,100%,Accepted
+patients/[branch]-assessments.jsonl,made_up,Yes or no,100%,true
+patients/[branch]-documents.jsonl,doc_id,Text,100%,MU-0238-D01
+patients/[branch]-documents.jsonl,patient_id,Text,100%,MU-0238
+patients/[branch]-documents.jsonl,kind,Text,100%,Hospital discharge summary
+patients/[branch]-documents.jsonl,dated,Date,100%,2026-02-02
+patients/[branch]-documents.jsonl,known_at,Date and time,100%,2026-02-02T09:04
+patients/[branch]-documents.jsonl,author,Text,100%,Ellis Larkspurry
+patients/[branch]-documents.jsonl,signed_at,Date,100%,2026-02-02
+patients/[branch]-documents.jsonl,text,Text,100%,"Dorsey Harrowgate, age 69. In hospital 2026-01-28 to 2026-02-02 for a planned right kne..."
+patients/[branch]-documents.jsonl,made_up,Yes or no,100%,true
+patients/[branch]-documents.jsonl,visit_id,Text,69%,MU-0238-V01
+patients/[branch]-documents.jsonl,replaces,Text,1%,MU-0238-D19
+patients/[branch]-documents.jsonl,discharged,Date,3%,2026-03-13
+patients/[branch]-orders.jsonl,order_id,Text,100%,MU-0238-O01
+patients/[branch]-orders.jsonl,patient_id,Text,100%,MU-0238
+patients/[branch]-orders.jsonl,episode,Whole number,100%,1
+patients/[branch]-orders.jsonl,kind,Text,100%,Plan of care
+patients/[branch]-orders.jsonl,taken,Date,100%,2026-02-03
+patients/[branch]-orders.jsonl,taken_by,Text,100%,EMP-107
+patients/[branch]-orders.jsonl,prescriber,Text,100%,DOC-017
+patients/[branch]-orders.jsonl,text,Text,100%,"Certification 2026-02-03 to 2026-04-03. Physical therapy 3 a week for 2 weeks, then 2 a..."
+patients/[branch]-orders.jsonl,frequencies,List,67%,"[{""discipline"": ""PT"", ""visits_a_week"": 3, ""weeks"": 2}, {""discipline"": ""PT"", ""visits_a_w..."
+patients/[branch]-orders.jsonl,diagnoses,List,86%,"[{""code"": ""Z47.1"", ""words"": ""Aftercare after joint replacement""}, {""code"": ""Z96.651"", ""..."
+patients/[branch]-orders.jsonl,sent,Date,100%,2026-02-04
+patients/[branch]-orders.jsonl,signed,Date,98%,2026-02-07
+patients/[branch]-orders.jsonl,route,Text,100%,Portal
+patients/[branch]-orders.jsonl,made_up,Yes or no,100%,true
+patients/[branch]-patients.jsonl,patient_id,Text,100%,MU-0238
+patients/[branch]-patients.jsonl,first,Text,100%,Dorsey
+patients/[branch]-patients.jsonl,last,Text,100%,Harrowgate
+patients/[branch]-patients.jsonl,sex,Text,100%,M
+patients/[branch]-patients.jsonl,birth_date,Date,100%,1956-10-22
+patients/[branch]-patients.jsonl,age,Whole number,100%,69
+patients/[branch]-patients.jsonl,branch,Text,100%,East
+patients/[branch]-patients.jsonl,address,Text,100%,"6684 Ferry Bend, Harlan Point, Marlow (made up)"
+patients/[branch]-patients.jsonl,phone,Text,100%,555-0103
+patients/[branch]-patients.jsonl,phone_kind,Text,100%,Mobile
+patients/[branch]-patients.jsonl,texting,Text,100%,Yes
+patients/[branch]-patients.jsonl,language,Text,100%,English
+patients/[branch]-patients.jsonl,needs_interpreter,Yes or no,100%,false
+patients/[branch]-patients.jsonl,lives,Text,100%,with a spouse
+patients/[branch]-patients.jsonl,helper,Text,100%,Son
+patients/[branch]-patients.jsonl,payer_id,Text,100%,PAY-1
+patients/[branch]-patients.jsonl,member_number,Text,100%,MADEUP00238
+patients/[branch]-patients.jsonl,second_payer,Text,6%,PAY-6
+patients/[branch]-patients.jsonl,home_hazards,Text,100%,"Two steps to the porch, no rail"
+patients/[branch]-patients.jsonl,advance_directive,Text,100%,On file
+patients/[branch]-patients.jsonl,allergies,Text,100%,None known
+patients/[branch]-patients.jsonl,status,Text,100%,Discharged
+patients/[branch]-patients.jsonl,made_up,Yes or no,100%,true
+patients/[branch]-visit-entries.jsonl,visit_id,Text,100%,MU-0238-V01
+patients/[branch]-visit-entries.jsonl,patient_id,Text,100%,MU-0238
+patients/[branch]-visit-entries.jsonl,visit_type,Text,100%,SOC
+patients/[branch]-visit-entries.jsonl,role,Text,100%,PT
+patients/[branch]-visit-entries.jsonl,entries,List,100%,"[{""n"": 1, ""at"": ""2026-02-03T08:16"", ""how"": ""tap"", ""text"": ""Blood pressure 118/62, pulse..."
+patients/[branch]-visit-entries.jsonl,made_up,Yes or no,100%,true
+patients/[branch]-visits.jsonl,visit_id,Text,100%,MU-0238-V01
+patients/[branch]-visits.jsonl,patient_id,Text,100%,MU-0238
+patients/[branch]-visits.jsonl,episode,Whole number,100%,1
+patients/[branch]-visits.jsonl,day,Whole number,100%,1
+patients/[branch]-visits.jsonl,visit_type,Text,100%,SOC
+patients/[branch]-visits.jsonl,also,List,12%,"[""OVERSIGHT""]"
+patients/[branch]-visits.jsonl,discipline,Text,100%,PT
+patients/[branch]-visits.jsonl,role,Text,100%,PT
+patients/[branch]-visits.jsonl,staff_id,Text,100%,EMP-036
+patients/[branch]-visits.jsonl,date,Date,100%,2026-02-03
+patients/[branch]-visits.jsonl,status,Text,100%,done
+patients/[branch]-visits.jsonl,start,Date and time,97%,2026-02-03T08:13
+patients/[branch]-visits.jsonl,end,Date and time,97%,2026-02-03T09:37
+patients/[branch]-visits.jsonl,miles,Number,97%,7.4
+patients/[branch]-visits.jsonl,synced_at,Date and time,97%,2026-02-03T09:39
+patients/[branch]-visits.jsonl,note_id,Text,100%,MU-0238-D08
+patients/[branch]-visits.jsonl,assessment_id,Text,10%,MU-0238-A01
+patients/[branch]-visits.jsonl,missed_reason,Text,3%,Clinician out sick and no one else open
+patients/[branch]-visits.jsonl,made_up,Yes or no,100%,true

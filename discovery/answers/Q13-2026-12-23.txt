@@ -1,0 +1,565 @@
+My decision is that FAITH will be architected from day one as a vendor-independent, universally extensible healthcare intelligence and interoperability platform capable of operating across the entire healthcare technology ecosystem.
+
+I do not want to choose a single vendor, data source, integration method or initial interface that determines the architectural capabilities of FAITH. We need to distinguish between engineering the capability to connect, obtaining permission to connect, validating the actual connection and activating that connection for an individual organization.
+
+Those are separate considerations.
+
+Build the entire interoperability architecture into the master product definition and engineering specifications from the beginning. External permissions should determine when individual connections become operational, while the architecture must anticipate every applicable connection pathway.
+
+This decision applies throughout everything we have previously established for FAITH. Preserve the complete product scope, including the first standalone Home Health implementation and the broader healthcare ecosystem FAITH is ultimately intended to serve.
+
+1. UNIVERSAL HEALTHCARE INTEROPERABILITY ARCHITECTURE
+
+FAITH must be engineered with a dedicated, independent interoperability layer capable of connecting to existing, legacy, emerging and future healthcare technologies without requiring fundamental changes to FAITH's underlying intelligence, Digital Twins, business logic or user experience.
+
+Identify and account for every applicable category of external system, including:
+
+• Home health electronic health records.
+• Hospital and ambulatory electronic health records.
+• Hospice, rehabilitation, skilled nursing and long-term care platforms.
+• Physician practice management systems.
+• Clinical documentation platforms.
+• Referral and intake management systems.
+• Care coordination and discharge planning platforms.
+• Physician order and signature management.
+• Health information exchanges.
+• Government and regulatory platforms.
+• Medicare, Medicaid and commercial payer systems.
+• Medicare Administrative Contractors.
+• Claims processing and clearinghouses.
+• Eligibility and authorization platforms.
+• Billing, collections and revenue cycle management.
+• Accounting, financial and enterprise resource planning systems.
+• Banking and payment reconciliation.
+• Workforce management, payroll and human resources.
+• Credentialing, education and competency management.
+• Scheduling, routing and electronic visit verification.
+• Electronic prescribing and pharmacy platforms.
+• Laboratory, imaging and diagnostic systems.
+• Medical equipment and supply management.
+• Remote patient monitoring and connected medical devices.
+• Patient portals and caregiver communication platforms.
+• Secure communications, telephony, messaging, email and fax.
+• Document management, electronic signatures and cloud storage.
+• Quality reporting, benchmarking, accreditation and compliance platforms.
+• Business intelligence and data warehouses.
+• Identity management and enterprise security.
+• Contract management and organizational policy systems.
+• Existing artificial intelligence and clinical decision-support platforms.
+• Any additional technology, information source, service or infrastructure that can materially contribute to FAITH's capabilities.
+
+Include Homecare Homebase, Forcura, WellSky, Axxess, MatrixCare, Epic, Oracle Health, MEDITECH, CarePort, Waystar, Availity and other relevant vendors as specific integration targets.
+
+These examples are illustrative. Independently investigate the complete vendor landscape and continuously maintain an expandable inventory of relevant systems, interfaces, capabilities and requirements.
+
+2. ENGINEER EVERY APPLICABLE CONNECTION METHOD
+
+Design the interoperability architecture to support every legitimate and applicable method of healthcare information exchange, including:
+
+• FHIR and applicable implementation guides.
+• SMART on FHIR.
+• HL7 v2 and other applicable HL7 standards.
+• CDA and C-CDA.
+• X12 healthcare transactions.
+• DICOM and applicable imaging interfaces.
+• Direct secure messaging.
+• REST, SOAP, GraphQL and vendor-specific APIs.
+• Webhooks and event subscriptions.
+• Streaming and message-based architectures.
+• Secure database connectivity.
+• Read-only reporting databases.
+• Authorized database replication and log shipping.
+• Change data capture.
+• Data warehouses and cloud data platforms.
+• SFTP and secure file transfers.
+• Automated scheduled exports.
+• CSV, XML, JSON, spreadsheets and other structured formats.
+• PDF, scanned records and unstructured clinical documentation.
+• OCR, handwriting recognition and document intelligence.
+• Authorized electronic fax and email ingestion.
+• Vendor-specific software development kits.
+• Embedded application interfaces.
+• Authorized local, mobile, offline and edge processing.
+• Secure manual uploads and structured data entry.
+• Authorized legacy application automation where appropriate.
+• Emerging interoperability standards and future custom connection methods.
+
+For each method, define its actual technical capabilities, security requirements, operational constraints, latency, reliability, implementation complexity, maintenance burden and potential limitations.
+
+Do not assume a particular standard guarantees access to every data element or workflow.
+
+3. CREATE A STANDARDIZED CONNECTOR ENGINEERING FRAMEWORK
+
+Every integration must be developed through a standardized, modular connector architecture.
+
+Engineer a connector development framework that allows new integrations to be implemented, tested, certified, deployed, monitored, updated, isolated, replaced and retired independently.
+
+Every connector should have a machine-readable capability definition identifying:
+
+• Vendor and product.
+• Supported versions.
+• Supported connection methods.
+• Authentication and authorization methods.
+• Required credentials and permissions.
+• Supported clinical and administrative resources.
+• Available data elements.
+• Read, write, update and subscription capabilities.
+• Supported workflows.
+• Historical data availability.
+• Synchronization frequency and latency.
+• Applicable rate limits.
+• Data transformation requirements.
+• Identity matching requirements.
+• Validation rules.
+• Error handling.
+• Known limitations.
+• Contractual restrictions.
+• Licensing and implementation costs.
+• Required certification or approval.
+• Testing and verification status.
+• Compatibility and dependency requirements.
+
+Maintain connector versioning, automated regression testing, interface contract testing, schema change detection, backward compatibility, controlled deployment and rollback capabilities.
+
+A vendor changing its interface must not require redesigning the entire FAITH platform.
+
+4. ESTABLISH FAITH'S UNIVERSAL HEALTHCARE DATA MODEL
+
+FAITH must maintain its own comprehensive, longitudinal, vendor-independent representation of healthcare reality.
+
+Information from every external source must be capable of being translated into this internal model while preserving the original source information, clinical meaning, context and limitations.
+
+The model must represent the relationships among patients, clinicians, caregivers, encounters, assessments, diagnoses, medications, orders, interventions, observations, documentation, outcomes, referrals, authorizations, coverage, claims, payments, employees, organizational structures, resources, workflows, regulations and all other applicable healthcare entities.
+
+Incorporate applicable standardized terminologies, coding systems, identifiers, units of measurement and semantic relationships while supporting proprietary vendor fields and information that cannot be fully represented by existing standards.
+
+Engineer:
+
+• A master patient identity framework.
+• Provider and employee identity resolution.
+• Organizational and location identity resolution.
+• Encounter and episode reconciliation.
+• Duplicate detection.
+• Temporal relationships.
+• Semantic mapping.
+• Terminology and code-set versioning.
+• Source provenance.
+• Confidence and uncertainty representation.
+• Conflict detection and resolution.
+• Historical reconstruction.
+• Correction and amendment handling.
+• Data lineage and transformation tracking.
+
+Never discard clinically or operationally meaningful information simply because it does not fit a standardized resource.
+
+The underlying vendor must not determine how FAITH understands healthcare.
+
+5. MULTIPLE SIMULTANEOUS SOURCES OF TRUTH
+
+FAITH must never assume that one system contains the complete or universally authoritative representation of reality.
+
+The EHR may contain one representation of the patient, the hospital discharge summary another, the clinician's narrative another, the caregiver another, the payer another and the actual clinical situation another.
+
+FAITH must continuously reconcile these sources through the Digital Twin comparison matrix.
+
+Determine which source is authoritative for each specific purpose, what evidence supports that authority, when the information was originally established, whether it remains applicable and whether conflicting evidence requires investigation.
+
+Preserve conflicting observations and distinguish observed facts, documented assertions, inferred conditions, predicted conditions and verified outcomes.
+
+A discrepancy should initiate intelligent evaluation rather than automatically being treated as an error.
+
+For example, a patient requiring two-person assistance transferring may still demonstrate independent ambulation once standing. FAITH must understand the applicable clinical definitions, circumstances, assessment criteria and patient-specific evidence before determining whether a true discrepancy exists.
+
+6. CREATE A DIGITAL TWIN OF THE INFORMATION AND INTEGRATION ENVIRONMENT
+
+In addition to FAITH's own Digital Twin and the existing Digital Twin comparison matrix, represent the continuously changing condition of FAITH's information environment.
+
+Determine whether this should be implemented as a dedicated Digital Twin or as an interconnected component of existing twins based on the most appropriate architecture.
+
+Continuously evaluate:
+
+• Which systems are connected.
+• Which information each system can provide.
+• Which information is missing.
+• Which capabilities depend on that information.
+• Data freshness.
+• Completeness.
+• Reliability.
+• Accuracy.
+• Synchronization status.
+• Information conflicts.
+• Interface health.
+• Access restrictions.
+• Processing delays.
+• Source dependencies.
+• Information redundancy.
+• Known blind spots.
+• Consequences of information loss.
+• Alternative evidence sources.
+• Opportunities to obtain better information.
+
+FAITH must understand the difference between something not happening and FAITH being unable to observe whether it happened.
+
+Missing information, unavailable integrations and disconnected systems must never silently become negative clinical or operational findings.
+
+7. REAL-TIME, DELAYED AND OFFLINE OPERATION
+
+Engineer FAITH around the actual conditions in which healthcare is delivered.
+
+A clinician may be working in a rural location without cellular service, documenting after leaving the patient's home, completing an unsigned assessment, correcting an existing record or synchronizing information several hours after an encounter.
+
+For every applicable event, distinguish:
+
+• When the actual event occurred.
+• When it was observed.
+• When it was documented.
+• When it was authenticated.
+• When it was synchronized.
+• When FAITH received it.
+• When FAITH evaluated it.
+• When intervention became possible.
+• When intervention was required.
+• When the intervention occurred.
+• When the outcome was verified.
+
+Engineer event-driven processing, scheduled reconciliation, historical reprocessing, late-arriving information handling, offline queues and authorized local processing capabilities.
+
+Where direct point-of-care integration is available, FAITH should evaluate information during the documentation process.
+
+Where information becomes available after synchronization, FAITH should evaluate it immediately upon availability.
+
+Where delayed information reveals a missed opportunity, FAITH should determine the remaining corrective actions, consequences and opportunities for prevention.
+
+Never represent delayed information as live information.
+
+8. BIDIRECTIONAL INTEROPERABILITY AND EXTERNAL EXECUTION
+
+FAITH must be capable of receiving information, reasoning across that information and performing appropriately authorized actions in external systems.
+
+Build for reading, writing, updating, requesting, transmitting, acknowledging, reconciling and verifying external actions wherever technically and legally permitted.
+
+Preserve everything previously established regarding dynamic autonomy, authorization, governance and human oversight.
+
+A human authorizes a claim, and FAITH may transmit the authorized claim. FAITH must verify that the submitted version matches the authorized version and obtain renewed authorization when material changes occur.
+
+Apply comparable action-specific controls throughout every workflow.
+
+Engineer:
+
+• Permission checks immediately before execution.
+• Transaction identifiers.
+• Duplicate prevention.
+• Idempotent processing where supported.
+• External acknowledgment tracking.
+• Uncertain transaction reconciliation.
+• Retry and timeout management.
+• Conflict detection.
+• Compensating actions where possible.
+• Auditability.
+• Verified outcome tracking.
+• Safe interruption and recovery.
+
+FAITH must recognize the difference between successfully sending a request, the receiving system accepting it, someone acting on it and the intended real-world outcome actually occurring.
+
+9. BUILD FAITH'S INTERFACE ECOSYSTEM FROM DAY ONE
+
+In addition to external information exchange, account for every applicable way users and systems may interact with FAITH.
+
+Include:
+
+• Standalone desktop and web applications.
+• Mobile applications.
+• Tablets and field clinician interfaces.
+• Embedded EHR functionality.
+• Point-of-care interfaces.
+• Administrative workstations.
+• Executive command centers.
+• Role-specific tactical HUDs.
+• Dynamic gauge clusters.
+• Configurable dashboards.
+• Secure notifications.
+• Voice and conversational interaction.
+• Document and image interaction.
+• Workflow design and visualization.
+• Flowchart ingestion.
+• Framework and protocol ingestion.
+• Authorized video-based workflow observation and reconstruction.
+• Accessibility features.
+• Offline functionality.
+• Patient and caregiver interfaces where applicable.
+• External developer APIs.
+• Enterprise management interfaces.
+• Integration configuration and administration.
+
+The interface must be capable of adapting to the user's role, authority, location, device, current activity, workload and actual decision-making needs.
+
+Users should be able to interact with FAITH through their existing work environment whenever appropriate without maintaining multiple unnecessary workflows.
+
+10. PRESERVE INTELLIGENT INFORMATION AND ALERT TRIAGE
+
+Apply our previous decisions concerning intelligent triage throughout the entire integration architecture.
+
+FAITH may receive millions of information events. Only the information requiring meaningful human involvement or necessary communication should reach the appropriate individual.
+
+Everything else should be appropriately retained, correlated, monitored, reconciled or used as contextual evidence for future reasoning, investigations, decisions and interventions.
+
+Automatically consolidate related findings across systems.
+
+Recognize when an issue has already been addressed through another platform.
+
+Identify when multiple seemingly insignificant observations collectively indicate deterioration, operational failure, financial exposure or an opportunity for improvement.
+
+Continuously evaluate the effect of interruptions, notifications, suppressed information, escalation decisions and human attention requirements.
+
+Preserve mandatory communications and safety obligations.
+
+11. INTEGRATE LIVE REIMBURSEMENT GAP DETECTION THROUGHOUT
+
+Every information pathway must be evaluated for its potential contribution to my Live Reimbursement Gap Detection and continuous documentation integrity evaluation.
+
+Connect actual patient circumstances, assessments, hospital information, clinical documentation, physician orders, medical necessity, services rendered, authorization requirements, payer contracts, reimbursement methodologies, claims, payments, denials and financial outcomes.
+
+Continuously identify discrepancies between actual clinical reality, documented reality, regulatory requirements, supported reimbursement and realized reimbursement.
+
+Determine what information is missing, where it might exist, whether it can be obtained through another authorized connection and what actions remain available.
+
+Account for both legitimate financial opportunities and unsupported reimbursement exposure.
+
+FAITH must identify the financial and clinical consequences of incomplete integrations and determine the potential organizational value of obtaining additional information.
+
+12. DYNAMIC CAPABILITY AND INTEGRATION MANAGEMENT
+
+Build a comprehensive integration management interface into FAITH.
+
+When an organization implements FAITH, it should be able to identify its existing technology environment and establish a complete representation of its available integration pathways.
+
+FAITH should determine and display:
+
+• Available vendor connections.
+• Existing information access.
+• Required permissions.
+• Connection health.
+• Missing information.
+• Supported workflows.
+• Read and write capabilities.
+• Data freshness.
+• Implementation requirements.
+• Licensing and operating costs.
+• Alternative information pathways.
+• Additional capabilities unlocked by each connection.
+• Risks created by missing information.
+• Potential operational and financial benefits.
+• Prioritized integration recommendations.
+
+For every product capability, identify the minimum information requirements, preferred information, alternative evidence sources, acceptable latency and verification requirements.
+
+FAITH should continuously determine which capabilities are fully supported, partially supported, degraded, unavailable or awaiting authorization.
+
+The organization should be able to expand its capabilities as new connections become available without rebuilding its FAITH implementation.
+
+13. HOMECARE HOMEBASE AND INITIAL IMPLEMENTATION STRATEGY
+
+Investigate all legitimate Homecare Homebase integration pathways, including its partner program, documented APIs, embedded PointCare capabilities, reporting databases, HCHB Log Shipping, existing data warehouses, automated exports and other approved integration methods.
+
+HCHB Log Shipping is a documented capability used in some environments. Establish what is currently available, who qualifies, what information is included, how frequently it updates, whether clinical narratives are accessible and what contractual restrictions apply.
+
+Do the same for Forcura and every relevant vendor.
+
+When preparing for the first live implementation, prioritize the richest authorized information source already available to the implementing organization.
+
+An existing approved reporting database may establish substantial functionality before a direct partnership becomes available.
+
+Automated exports, authorized document ingestion and secure file transfers should provide additional pathways.
+
+Manual uploads should remain available for historical information, onboarding, validation, exceptions and limited-infrastructure environments.
+
+Do not make daily manual exporting a permanent operational requirement of FAITH.
+
+14. SECURITY, PRIVACY AND ENTERPRISE GOVERNANCE
+
+Engineer healthcare-grade security and privacy into every layer of interoperability.
+
+Account for applicable HIPAA requirements, state privacy laws, sensitive information restrictions, contractual obligations, business associate agreements, organizational policies and other applicable requirements.
+
+Include:
+
+• Tenant isolation.
+• Role-based and attribute-based authorization.
+• Least-privilege access.
+• Identity verification.
+• Single sign-on and multifactor authentication.
+• Secure service identities.
+• Credential and secret management.
+• Encryption.
+• Data segmentation.
+• Consent and information-sharing restrictions.
+• Access monitoring.
+• Audit logs.
+• Data minimization where applicable.
+• Retention and deletion requirements.
+• Incident response.
+• Secure backups and recovery.
+• Vendor security evaluation.
+• Software supply chain controls.
+• Integration-specific threat modeling.
+• Protection against malicious or misleading information contained in external documents and messages.
+
+External information must be treated as data requiring validation. Documents, messages and imported content cannot independently change FAITH's governing instructions, grant permissions or authorize external actions.
+
+Never assume that an organization's possession of information automatically permits unrestricted access, processing, redistribution or use by FAITH.
+
+15. ENGINEER FOR FAILURE AND CONTINUITY
+
+Account for every integration becoming unavailable, incomplete, delayed, corrupted, inconsistent, outdated or otherwise unreliable.
+
+Engineer isolated failure containment, redundant pathways, safe degradation, durable queues, duplicate prevention, data reconciliation, recovery verification and controlled restoration.
+
+Continuously evaluate how each failure affects dependent patients, workflows, employees, financial obligations, clinical decisions and organizational responsibilities.
+
+FAITH must understand its own dependency on external systems and the organization's dependency on FAITH.
+
+Establish realistic contingency capabilities that reflect actual staffing, available time, retained competencies, workload and deadlines.
+
+A connection failure should not automatically disable unrelated functionality. Continued operation must remain within safe and demonstrable boundaries.
+
+16. DEVELOPMENT, SIMULATION AND TESTING FROM DAY ONE
+
+During development, create a comprehensive simulated healthcare ecosystem that exercises the same architecture intended for production.
+
+Use public regulatory specifications, publicly available data, synthetic patients, realistic clinical narratives, simulated assessments, claims, payments, referrals, hospital records, scheduling information, organizational structures and representative vendor environments.
+
+Build a reusable integration testing environment capable of simulating:
+
+• Real-time information exchange.
+• Delayed synchronization.
+• Incomplete documentation.
+• Conflicting records.
+• Duplicate transactions.
+• Patient identity discrepancies.
+• Missing information.
+• Incorrect data.
+• Regulatory changes.
+• Vendor interface changes.
+• Revoked permissions.
+• Connection failures.
+• Incorrect acknowledgments.
+• Partial transaction completion.
+• Unexpected workload increases.
+• Simultaneous system failures.
+• Recovery and reconciliation.
+
+Develop actual connectors against available and permitted technical specifications.
+
+Where proprietary information or access is unavailable, implement clearly identified simulated adapters and defined interface contracts that can subsequently be replaced or completed using authorized vendor documentation and environments.
+
+Do not fabricate proprietary endpoints, credentials, schemas, capabilities or successful integrations.
+
+Use a formal integration status framework distinguishing:
+
+• Identified.
+• Architecturally supported.
+• Technically specified.
+• Simulated.
+• Implemented.
+• Sandbox verified.
+• Vendor validated or certified where applicable.
+• Production verified.
+• Customer activated.
+• Degraded.
+• Suspended.
+• Retired.
+
+Track these states at the individual capability and interface level. A successful connection to a vendor does not establish that every desired capability is available.
+
+17. COMMERCIAL SCALABILITY AND COMPETITIVE ADVANTAGE
+
+The interoperability architecture must support small independent agencies, multi-branch organizations, large enterprises and future expansion throughout healthcare.
+
+Account for connector development costs, implementation timelines, certification requirements, maintenance, vendor pricing, API usage costs, infrastructure utilization, customer support, contractual restrictions and the economics of onboarding each additional customer.
+
+Design for repeatable implementation, reusable connector configurations, automated mapping assistance, scalable processing, customer-specific configuration and controlled migration between vendors.
+
+An organization changing its EHR should be able to retain its FAITH intelligence, longitudinal history, established workflows, organizational knowledge, performance evaluations and Digital Twins to the extent the underlying information is transferable and authorized.
+
+FAITH should become increasingly valuable as additional information pathways become available without becoming dependent on any particular vendor.
+
+18. SHP REPLACEMENT AND FULL PRODUCT READINESS
+
+Reevaluate the complete SHP capability inventory using this interoperability strategy.
+
+For every identified SHP capability, determine:
+
+• Required information.
+• Required access.
+• Available integration pathways.
+• Required timing.
+• Required functionality.
+• Alternative implementation methods.
+• Current limitations.
+• How FAITH will match it.
+• How FAITH will improve upon it.
+• How superiority will be demonstrated.
+
+Do not accept the current estimate of 45 fully supported and 14 partially supported capabilities as a permanent architectural limitation.
+
+Investigate whether additional legitimate information sources, integrations, document intelligence, derived information and alternative workflows can close those gaps.
+
+Maintain the objective of completely replacing SHP while substantially exceeding its clinical, financial, operational, regulatory, analytical and organizational capabilities.
+
+19. WHAT WES SHOULD RECEIVE
+
+When FAITH is completed and presented to Wes, he should be able to operate the complete Home Health product through a realistic simulated organization.
+
+He should be able to experience the organization from the perspective of every applicable user, observe how FAITH ingests information from multiple systems, interact with its Digital Twins, examine its clinical reasoning, evaluate its Live Reimbursement Gap Detection, experience its workflows, observe intelligent triage and measure organizational outcomes.
+
+He should be able to see the same organization operating under different integration conditions, including complete information availability, limited access, delayed synchronization, automated database feeds, direct vendor connections and operational disruptions.
+
+He should be able to identify his organization's existing technology environment and understand precisely what would be required to transition FAITH into a live pilot.
+
+Provide a transparent distinction between demonstrated product functionality, simulated integrations, implemented connectors, verified vendor access, remaining contractual requirements, implementation costs and outstanding dependencies.
+
+The objective is a pilot-ready product with a credible, actionable implementation pathway.
+
+20. INCORPORATE THIS THROUGHOUT THE MASTER ENGINEERING REPOSITORY
+
+Do not treat interoperability as an isolated feature or supplemental document.
+
+Propagate these requirements throughout:
+
+• The complete product definition.
+• Enterprise architecture.
+• System architecture.
+• Data architecture.
+• Integration architecture.
+• Digital Twin architecture.
+• Matrix comparison logic.
+• Clinical intelligence.
+• Financial intelligence.
+• Regulatory intelligence.
+• Live Reimbursement Gap Detection.
+• Documentation integrity evaluation.
+• Workflow architecture.
+• Intelligent triage.
+• User interfaces.
+• Security and privacy.
+• Governance and autonomy.
+• Infrastructure.
+• Testing and validation.
+• Deployment.
+• Implementation.
+• Commercial scalability.
+• Maintenance and future expansion.
+
+Include a continuously expandable vendor registry, interface specifications, connector development framework, canonical data model, terminology mappings, data dependency matrix, integration capability matrix, failure-mode analysis, simulation specifications, acceptance tests, production activation requirements and implementation documentation.
+
+Independently investigate additional requirements, dependencies, technologies, engineering considerations and real-world complications that have not been explicitly mentioned.
+
+Do not limit discovery or engineering to the examples I have provided. Do not discard previously established capabilities. Do not assume external access. Do not represent simulated functionality as verified production interoperability.
+
+The ultimate objective is for FAITH to understand and improve the complete healthcare organization regardless of which combination of technologies that organization currently uses.
+
+We are engineering FAITH to remain technologically independent, clinically grounded, financially intelligent, continuously adaptive, operationally resilient and capable of integrating throughout the entire healthcare ecosystem.
+
+This establishes my architectural direction. It does not authorize external contact, vendor applications, live access, contractual commitments or the beginning of product engineering.
+
+Continue updating the existing master repository documentation, maintain complete traceability, identify resulting contradictions and unresolved dependencies, and continue the discovery process by asking me the next consequential question one at a time until I determine that the complete product definition is ready for engineering.

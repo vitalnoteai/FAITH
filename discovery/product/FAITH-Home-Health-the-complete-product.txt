@@ -1,0 +1,5199 @@
+=====[page 1]=====
+FAITH Home Health: the complete product
+Dec 24, 2026 · Cody Burgamy
+FAITH Home Health helps a clinician finish correct documentation while they’re still with the
+patient, then uses that same visit to show everyone else in the agency what needs doing
+today.
+
+What it is and who buys it
+Today the referral, the visit, the chart, the payer and leadership each work from a separate
+piece of the same patient. The nurse finds out on Thursday what was wrong with Monday’s
+assessment. The biller finds the unsigned order when the claim is due. Leadership sees a
+score months after the patients in it went home. FAITH Home Health keeps one live picture,
+from before the referral until the episode is truly over, and everyone works from it.
+The whole product runs on one comparison. For each patient it puts four voices side by side:
+what the documentation says, what the order says, what the clinician says, and what the
+digital twins say the rules and the evidence support. When they agree, nobody is
+interrupted. When they don’t, the right person gets one clear question and it’s followed until
+the record is right. The clinician always decides what’s true about the patient.
+The buyer is the owner or administrator of a Medicare-certified home health agency, small
+or large. The people who use it are clinicians, patient care managers, intake, schedulers,
+business development, coders, billers and leaders. The agency keeps the chart it already
+has, such as Homecare Homebase. FAITH works with that chart and doesn’t replace it.
+They’d choose it over what they have because one product covers the whole chain. It
+checks the referral at the door, helps the clinician finish the visit correctly in the home,
+follows the patient against Medicare’s own rules, and gives leadership a short list of things to
+fix, with an owner on each. Today an agency needs an intake tool, a note writer, a chart
+checker, a scorecard and a sales tool to get part of that, and none of them explain each
+other.
+How to read this document. There are four kinds of statement in it. Quotation marks with
+Cody’s name are Cody’s own words. “Confirmed by Cody on December 24” covers the ten
+answers below and the decisions that follow from them. Anything marked Added is ours, put
+in because the product can’t work without it, and Cody can still drop it. The rest is the
+
+1 / 71
+
+=====[page 2]=====
+design that carries all of that out, apart from cited rules and facts. What belongs to counsel,
+an outside person or the first contract is still open and marked that way. The patient in the
+walk-through is made up.
+
+The whole product in one picture
+
+ADAPT and FAITH are one product with one login, one patient record and one price. ADAPT
+is the part that writes. The tracking is the part that watches every number and deadline.
+FAITH is the part that compares what’s happening with what should be happening and says
+it in words each person can use.
+
+2 / 71
+
+=====[page 3]=====
+Where it wins, and where it doesn’t yet
+This comes from the companies’ own public pages in December 2026. A page that doesn’t
+mention something isn’t proof the company lacks it.
+Compared with
+
+What they already do
+
+What FAITH adds
+
+SHP
+
+Scoring, benchmarks, an approved
+patient survey, and scorecards by
+clinician, doctor and referral
+source. It checks the assessment
+once it’s written.
+
+Help writing the visit, the referral
+itself checked and tied to how the
+patient did, the reason behind a
+score, and an owner for the fix
+
+Lime, Enzo,
+WellSky Scribe
+
+Notes written from the visit, with
+missing items flagged while the
+clinician is still in the home
+
+Every discipline checked against
+the others, the payer’s rules
+beside Medicare’s, and the same
+facts carried up to leadership
+
+Homecare
+Homebase
+
+The chart itself, a referral screener,
+and its own note writer now being
+piloted
+
+One product that isn’t limited to
+one chart company
+
+Trella
+
+Market data and a sales tool for
+business development
+
+What happened to the patient
+after the referral, and real
+capacity before a start is
+promised
+
+Two things we’ve been saying need correcting. SHP announced alerts inside some chart
+software back in 2012, so “all of SHP’s alerts are after the visit” isn’t accurate. SHP also
+already reports outcomes by referral source and by doctor. What we didn’t find anywhere is
+a grade of the referral packet itself, a check of the order against the provider’s note, or a link
+from what was missing at referral to how the episode went. That’s the difference to claim.
+FAITH is behind in three places today. Nothing is built or proven, while several competitors
+are selling now. Writing straight into Homecare Homebase takes that company’s approval.
+And Medicare’s patient survey has to come from an approved survey company, so FAITH
+reads those results and doesn’t run the survey.
+
+3 / 71
+
+=====[page 4]=====
+What gets built first
+The whole product is designed now. One made-up patient goes all the way through first,
+from before the referral to the action a manager takes. Then a whole made-up agency of
+about 1,000 patients is used to build, test and launch. Real patients come only with a signed
+contract, once the health privacy agreements are in place and that agency has its own
+setup. No engineering starts until Cody says “start engineering”.
+
+The ten answers
+All ten were put to Cody in short form, and Cody answered “Yes”. They’re confirmed by
+Cody on December 24. The wording and the added detail here are ours. Cody can change
+any of them by its number, and the change wins.
+1. The ten rules and the 26 answers they give: yes. Rule 7 means one made-up patient all
+the way through first. Under rule 6, everyone sees who has each piece of work. A
+pattern about one person goes to that person first, then to their manager 2 business
+days later, or immediately if a patient could be harmed.
+2. The 42 patient and staff protections: all on from day one, on the made-up agency.
+Each stays listed by itself so Cody can change any one. A nurse, pharmacist or lawyer
+signs each one before it’s used with a real patient.
+3. What FAITH may do by itself: the 19 actions the draft list says could run alone, on
+made-up patients only. Each stays listed by itself. With real patients, a person approves
+every action until that agency turns one on. The other 69 wait for a person or never run.
+The draft night list is used the same way. Patients ask to move a visit and a scheduler
+confirms, and FAITH doesn’t hold open conversations with patients in the first version.
+4. False alarms: at least 8 of every 10 flags have to be real, for each kind of flag. A kind
+that falls below that stops interrupting people until it’s fixed. Missed problems are
+counted too, and safety flags are judged first by what they miss.
+5. Vitalnote’s jobs: Cody holds Vitalnote’s key, with a named backup still to be chosen.
+Someone who didn’t build a piece signs off on it: a nurse for clinical content, and
+someone outside the build for security, privacy and release.
+6. The first real patients: only after a signed contract and its health privacy agreements.
+The first agency should be a small Medicare-certified one in one state, starting with 10
+patients at one branch. Cody’s own agency only if its leadership and Cody’s lawyer both
+agree.
+
+4 / 71
+
+=====[page 5]=====
+7. Money, time and hosting: under $100 a month to build, test and launch on made-up
+patients, on the hosts Cody has now. Real agencies run on Amazon’s cloud, with their
+running costs in their contracts. Time is set by finished steps, not dates. Lawyers,
+insurance and the security check are outside the $100.
+8. Patent lawyer: yes, before January 11. Three provisional filings from January 2026 need
+their full applications by January 11 and January 14, 2027. No later filing was found in
+Cody’s mail, and the lawyer should confirm the dates.
+9. The invention register: use it, once the FAITH repository is private. It’s public now.
+Nobody reads the register before that.
+10. Documents ready: yes, once Cody’s agent has loaded this file and found no conflict in
+it.
+Engineering isn’t authorized. Only Cody’s own words, “start engineering”, do that. Nothing
+in this document, and none of these answers, counts as those words.
+Two things are left that only Cody can do: call the patent lawyer, and say when to start
+engineering.
+
+5 / 71
+
+=====[page 6]=====
+How each part works
+Every part does the same thing at a different moment: it puts four voices side by side for
+one patient, finds where they disagree, and sends the disagreement to the one person who
+can settle it.
+
+The four voices
+Cody, December 24: “what the documentation says vs what the order is vs what the
+clinicians says it is vs what the digital twins say it should be”.
+Voice
+
+What it is
+
+What it can settle
+
+The
+documentation
+
+What the record already says: the
+provider’s note, the hospital papers,
+earlier visits
+
+What was written, by whom and
+when
+
+The order
+
+What the doctor or allowed
+practitioner told the agency to do
+
+What care may be given
+
+The clinician
+
+What the person in the home saw,
+did, measured or was told
+
+What is clinically true
+
+The twins
+
+What Medicare’s and the payer’s
+rules need, and what the evidence in
+the record supports, with the source
+shown
+
+What a rule requires. Never what
+is clinically true.
+
+The patient is heard inside the clinician’s voice, in their own words and marked as theirs.
+Added: if the patient or family disagrees with the record, that shows as its own line so it
+can’t get lost.
+When the voices agree, nobody is interrupted. When they don’t, FAITH opens one item that
+shows each voice word for word with its source and date, says in one sentence what doesn’t
+match, and names who can settle it. It goes to:
+
+• the clinician, when the question is what’s true about the patient
+• the provider’s office, when the order or their own note has to change
+• the biller, when it’s a coverage or claim fact
+• the patient care manager, when two clinicians disagree or nobody answers by the
+deadline
+
+6 / 71
+
+=====[page 7]=====
+• the agency’s reviewer, then counsel, when the rule itself is unclear
+An item closes only when the record itself shows the answer: a corrected entry, a new
+signed order, or a clinician’s note on why both are right. Clicking “dismiss” doesn’t close it.
+The old version stays visible. If it can’t be settled, it stays open with an owner, and any claim
+that depends on it waits. This is what Cody named Minimum Evidentiary Closure and
+Minimum State Closure: the smallest piece of proof that would settle this one thing.
+The same comparison runs at each stage:
+Stage
+
+Documentation
+
+Order
+
+Clinician
+
+Twins
+
+What a mismatch
+looks like
+
+Referral
+
+Provider and
+hospital notes
+
+The home
+health order
+
+The intake nurse’s
+reading, then the
+first visit
+
+What an eligible
+referral needs
+
+Order asks for
+therapy only, note
+describes a
+wound
+
+Visit
+
+Earlier visits by
+every discipline
+
+The plan of
+care
+
+What was entered
+today
+
+What this visit
+has to show
+
+Order says twice a
+week, one visit
+was done
+
+Order
+change
+
+The visit that led
+to it
+
+The new or
+verbal order
+
+Who took it and
+read it back
+
+Signature, date,
+plan updated
+
+Care given, order
+still unsigned
+
+Claim
+
+The visits and
+assessments
+
+Signed orders
+and
+certification
+
+Sign-off on each
+visit
+
+Medicare or
+payer payment
+rules
+
+A visit on the
+claim with no
+signed note
+
+Discharge
+
+Start of care
+against now
+
+Discharge
+order
+
+The discharge
+assessment
+
+Medicare’s
+expected
+function score
+
+Goals written as
+met, therapy note
+says not
+
+This works for anything about a patient. It doesn’t fit staffing, open capacity or what
+business development promised, because there’s no order or clinical finding there. Those
+parts compare a promise with what happened. Leadership’s daily counts are both kinds
+added up.
+
+The twins
+A twin here is a live copy of one thing, kept current from the record, that can be compared
+with what should be true. It isn’t a prediction. The list isn’t fixed, and a new one is added
+when a new kind of comparison needs it.
+
+7 / 71
+
+=====[page 8]=====
+Twin
+
+What it holds
+
+What it compares
+
+Patient
+
+Condition, function, medications,
+risks, goals, home and history, with
+a source on each
+
+How they are now with where
+they started and where the plan
+said they’d be
+
+Medicare
+documentation
+
+What Medicare requires for each
+kind of visit, assessment, order
+and claim, with start and end dates
+on each rule
+
+The record with the rule in force
+that day
+
+Payer
+
+This patient’s plan: authorization,
+visits left, forms, how it pays,
+appeal deadlines
+
+What’s been done and written
+with what the plan asked for
+
+Staff
+
+Licenses, skills, languages,
+territory, workload, visits due
+
+Who’s needed with who’s
+available
+
+Agency
+
+Branches, referrals, promises,
+capacity, finances, policies
+
+What was planned with what
+happened
+
+Information
+
+Which systems connect, how fresh
+each piece of data is, what’s
+missing
+
+What FAITH can see with what it
+would need to be sure
+
+Money
+
+Expected payment, cost, bills,
+denials
+
+What was earned with what was
+billed and paid
+
+Compliance
+
+Rules, policies, surveys, open
+findings
+
+What’s required with what’s
+proven
+
+FAITH’s own
+
+Every flag, message and action,
+and whether it was right
+
+What it said with what turned out
+to be true
+
+Communications uses these and has no twin of its own.
+
+The parts and their screens
+Screen names are ours, so a builder has something to point at.
+
+8 / 71
+
+=====[page 9]=====
+Part
+
+What goes in
+
+What it does
+
+What comes out
+
+Main screen
+and user
+
+Intake
+
+Referral packet,
+eligibility,
+insurance, open
+capacity
+
+Reads the
+packet, runs
+the four
+voices, starts
+the patient’s
+record
+
+Accept or
+decline facts,
+missing items
+with owners, a
+first-visit brief
+
+Referral desk,
+intake
+
+ADAPT
+
+The assessment
+and visit
+summary, entered
+once
+
+Sorts it into
+every section
+that visit
+needs and
+asks about
+what’s missing
+
+A finished note
+for review and
+signature, then
+the chart
+
+Visit, every
+clinician
+
+Tracking
+
+Chart, schedule,
+orders, scores,
+deadlines
+
+Watches
+every open
+item, date and
+measure
+
+Changes, due
+dates, trends by
+patient
+
+My patients,
+clinicians and
+managers
+
+FAITH’s
+translation
+
+Everything the
+twins found
+
+Turns one fact
+into the right
+words for
+each job
+
+One next step,
+with why, the
+source, the
+owner and the
+deadline
+
+Shown inside
+every screen
+
+Orders
+
+New, changed
+and unsigned
+orders
+
+Matches each
+to the visit
+behind it and
+follows the
+signature
+
+Signed order, or
+a late one with
+an owner
+
+Orders,
+clinicians and
+office
+
+Communications
+
+Approved
+messages,
+replies, on-call
+schedule
+
+Sends what’s
+been
+approved and
+finds a person
+when
+someone’s
+needed
+
+Messages with
+a delivery
+record
+
+Messages,
+office and oncall
+
+9 / 71
+
+=====[page 10]=====
+Part
+
+What goes in
+
+What it does
+
+What comes out
+
+Main screen
+and user
+
+Reimbursement
+
+Notes, orders,
+authorizations,
+payer rules
+
+Finds what
+would stop a
+claim while it
+can still be
+fixed
+
+Claim ready,
+waiting or not
+supportable,
+with the reason
+
+Claims, billing
+and finance
+
+Business
+development
+
+Referrals,
+promises,
+capacity, episode
+results
+
+Follows each
+referral from
+promise to
+outcome
+
+Real capacity to
+promise, one fix
+for each office
+
+Referral
+partners,
+business
+development
+
+Leadership
+
+All of the above,
+added up
+
+Ranks what
+matters by
+harm, deadline
+and size
+
+A short list of
+actions, and
+later whether
+each worked
+
+Today, leaders
+
+Medicare
+comparison
+
+Medicare’s own
+published files
+and the agency’s
+own Medicare
+reports
+
+Shows them
+exactly as
+published,
+with dates
+
+Medicare’s
+number beside
+our patients’
+real change,
+never blended
+
+Medicare,
+leaders and
+quality
+
+Safety and
+authority
+
+Who holds each
+job and what
+they’ve said yes
+to
+
+Checks every
+action before
+it happens
+
+Done, waiting
+for a person, or
+refused, with
+the reason
+
+Authority,
+administrator
+
+What each person sees first
+A clinician sees today’s patients, one line each on what changed since the last visit and
+what this visit has to cover. During the visit they see only their own sections and any
+question that needs an answer. A score they gave is compared with the rest of the chart
+only after they’ve entered it.
+A patient care manager sees who needs something today, in order of risk, and which
+clinician already knows. They see who has each piece of work by name. A pattern about one
+person reaches that person first, and FAITH doesn’t rank staff.
+
+10 / 71
+
+=====[page 11]=====
+Intake sees each referral, what’s missing and who owes it, and how long is left on the
+48-hour first visit.
+Business development sees which areas and disciplines can take a patient this week before
+promising a start.
+Billing sees which claims are ready and the one missing thing on each that isn’t. Dollar
+figures stay with billing, finance and leaders.
+Leadership sees up to five things to fix, each with an owner, the patients behind it and a
+date to check whether the fix worked. Every number opens to the records that make it.
+A patient sees who’s coming, when, how to ask for a change, and words a clinician has
+approved for them.
+A doctor’s office sees only its own patients, one clear question at a time, through the fax,
+portal or chart it already uses.
+
+Live, delayed or unknown
+Cody: “Never represent delayed information as live information.”
+Every fact shows whether it’s live, how old it is, whether it conflicts with something else, or
+that FAITH can’t tell. The FAITH repository already defines five states for this, and those
+names stand. “Can’t tell” counts as a no whenever FAITH is deciding whether it may act.
+Live help works where FAITH is on the clinician’s device or connected inside the chart.
+Anywhere else, FAITH shows how old its information is.
+
+Safety and authority
+FAITH acts alone only when all five of these are true:
+1. It can be undone, or it does no harm if it’s wrong.
+2. It takes no professional judgment and no signature.
+3. It stays inside limits the agency wrote down.
+4. It has its proof.
+5. A named person signed off on that kind of action.
+Miss one and a person decides. A yes covers the version that person saw. If the patient,
+service, dates, amount, payer, provider or payment-setting code changes, the yes is gone
+and FAITH asks again. Two keys switch on any kind of automatic action: Vitalnote’s, that it’s
+
+11 / 71
+
+=====[page 12]=====
+safe to offer, then the agency’s, that it wants it. FAITH can never give itself authority or
+lower a protection.
+Three lines never move. FAITH doesn’t suggest a score, diagnosis or phrase because it
+would pass or pay. Anything that predicts when a patient will get worse stays switched off
+until device counsel clears it. A possible emergency goes to a person and to 911
+instructions, and never waits for software to decide.
+
+12 / 71
+
+=====[page 13]=====
+Referrals and business development
+The patient’s record starts when the referral arrives, not at the first visit. Whatever intake
+learns goes with the patient into the home, so no one asks for it again.
+
+Reading the referral
+Cody, December 24: “it should say what the referral needs what is missing what the
+provider documentation says vs what the order says, what the skilled need is vs what is
+documented”.
+Medicare says its own improper payments for home health were 6.9% in the 2025 report,
+about $1.1 billion. Nearly half came from insufficient documentation and another 30% from
+medical necessity. A good part of that is decided by what’s in the packet.
+FAITH checks
+
+What the rule needs
+
+A mismatch it would show
+
+The face-to-face
+visit
+
+Within 90 days before or 30 days
+after start of care, about the main
+reason for home health, done by
+an allowed practitioner, with the
+actual note
+
+The visit note is about blood
+pressure and the referral is for a
+hip
+
+Skilled need
+
+Part-time skilled nursing, physical
+therapy or speech therapy, or a
+continuing need for occupational
+therapy, supported by the record
+
+Order says “nursing”, and nothing
+says what a nurse is needed to do
+
+Homebound
+
+Both of Medicare’s tests,
+supported by real detail and not a
+stock phrase
+
+Order says homebound, note says
+driving to work
+
+The order
+
+Disciplines, how often, for how
+long, treatments
+
+Note describes a wound, order is
+for therapy only
+
+Diagnoses
+
+A main reason that fits the care
+and is specific enough to bill
+
+The code on the order isn’t in the
+note
+
+Medications
+
+One complete list
+
+The hospital list has a blood
+thinner that the office list doesn’t
+
+13 / 71
+
+=====[page 14]=====
+FAITH checks
+
+What the rule needs
+
+A mismatch it would show
+
+Who signs
+
+A doctor or allowed practitioner
+who’ll follow the patient and sign
+the plan
+
+The hospital doctor referred, and
+nobody has agreed to follow
+
+Payer
+
+Active coverage, in network,
+authorization and visits approved
+
+Medicare Advantage plan, start
+planned before approval
+
+Added: getting
+there safely
+
+Address, phone, contact person,
+language, hazards, equipment,
+supplies
+
+Oxygen ordered, no supplier
+named
+
+Added: other care
+
+Another agency, hospice, or an
+open episode elsewhere
+
+Patient is still open with another
+agency
+
+Who may do the face-to-face visit was widened for 2026: any doctor may, whether or not
+they certify the care. The Medicare twin has to hold the version that was in force on the
+date of the visit.
+What happens to a gap. It gets an owner, a deadline and a follow-up. Something that makes
+the first visit unsafe goes to a nurse immediately. Something the provider owes goes out as
+one question through the route that office uses. Something that only the home can answer
+goes to the first-visit clinician as a line in their brief. An open gap doesn’t hold up care the
+patient needs. It holds up the claim.
+How FAITH asks a provider. It shows what the two documents say, where each is written,
+and asks which is right. It never writes the answer it hopes to get, never mentions payment,
+and always allows “neither”. For example: “The order dated the 3rd asks for physical
+therapy. The discharge note dated the 2nd describes a surgical incision with drainage. What
+services do you want ordered, if any others?” The office answers in its own words and signs
+its own record. Those limits follow the national practice brief for hospital coding questions.
+Counsel should confirm they fit home health.
+Accepting the patient. Medicare requires a written acceptance policy, applied the same
+way to every referral. It has to look at what the patient needs, the caseload, staffing and
+staff skills. FAITH lays those facts out and a person decides. A referral that’s declined stays
+on record with the reason. A referral partner’s grade or a patient’s likely payment never
+appears on the accept screen.
+
+14 / 71
+
+=====[page 15]=====
+Documentation quality as something leaders can see
+Cody: “This will also allow the quality of the documentation the be reflected in the data”.
+FAITH counts what happened to the paper, the same way for referrals, visits and orders:
+
+• complete when it arrived or was signed
+• number of mismatches among the four voices, and what kind
+• time to fix, and who was waited on
+• changed after signing, and why
+• share of a note carried forward from an earlier one
+• skilled need and progress shown in the clinician’s own findings
+That’s always kept beside how the patient did, never mixed into it. Good paper with a poor
+result is a care question. Poor paper with a good result is a record question. Leaders see
+four groups of patients, so good paperwork can’t pass for good care:
+Patient did as expected or better
+
+Patient did worse than expected
+
+Record complete
+
+Learn from it
+
+Look at the care
+
+Record incomplete
+
+Fix the record
+
+Look at both, care first
+
+The daily referral view
+Cody: “how many refferals from which branches come in each day and from what
+providers”.
+Referrals today opens on one line for each branch: received, accepted, declined, waiting
+and why, started within 48 hours, and started late. Tap a branch to see the providers. Tap a
+provider to see the patients. Tap a patient to see the four voices. The counts are the same
+comparisons added up, so a leader can always get from the number to the reason.
+
+Referral quality by provider
+Cody: “what quality of referrals come from which providers and which providers has the
+most successful episodes and which providers have the least”.
+
+15 / 71
+
+=====[page 16]=====
+SHP’s report catalog already lists outcomes and hospital stays by referral source and by
+physician. FAITH’s part is what comes before and after that number: what the packet was
+missing, how long it took to fix, whether the first visit was late because of it, and how the
+episode went.
+Each referral partner has a page with two halves that are never blended into one grade.
+The packet: share complete on arrival, what’s most often missing, how often the order and
+the note disagree, and days to an answer.
+The episodes: what happened to those patients, compared with what was expected for
+patients like them.
+What a successful episode means. Not everyone is supposed to get better, so success is
+set for each patient at the start of care and then locked. For a patient expected to improve,
+it’s reaching the function Medicare’s own formula expects. For a patient who needs help
+staying stable, it’s staying stable. For a patient who is declining, it’s the comfort, safety and
+support goals they chose. For everyone, it also looks at unplanned hospital stays, whether
+the visits ordered were done, and whether they left with what they needed. An episode isn’t
+called successful until 31 days after discharge, the same period Medicare uses for its
+discharge to community measure. Each shows by itself. Changing the goal later takes a
+clinician’s reason and keeps the old one.
+Making it fair:
+
+• Results are compared with what’s expected for that mix of patients, using Medicare’s
+own adjustment where it publishes one. Where none exists, FAITH shows the difference
+in the patients and doesn’t rank.
+
+• With fewer than 20 finished episodes, it shows the patients and no rate. Twenty is the
+minimum Medicare uses for the same kind of measure in its payment program.
+
+• The hospital, the referring doctor and the doctor who signs the plan are counted
+separately, because they control different things.
+
+• An episode’s result belongs to the agency’s care too, so the page never says a doctor’s
+patients “failed”.
+
+• Gaps the agency caused, such as a late start, are taken out of the partner’s column and
+put in ours.
+What leadership does with it. One fix for one office, such as “This office’s packets are
+missing the visit note 6 times out of 10. Ask if their staff can attach it when they fax the
+order.” A month later the page shows whether it worked. An office only ever sees its own
+patients.
+
+16 / 71
+
+=====[page 17]=====
+Closing the loop. When an episode closes, what it taught goes back to where it started: to
+the referral partner as one change to make, to business development as whether the
+promise held, and to the clinical team as a question to ask the next similar patient. A person
+approves each lesson first, and nothing that identifies the patient goes to an office that
+doesn’t already care for them.
+
+Ending the fight between business development and clinical
+Cody: “It can also show the weaknesses and the transparency in the business development
+branch which would solve the fight between BD and clinical care”.
+The fight exists because the two sides are measured on different things. Business
+development is measured on referrals and admissions. Clinical lives with what happens after.
+FAITH gives them one shared line for each referral:
+What was promised → what arrived → whether we had the staff → when we started →
+how the patient did
+It shows weakness on both sides, or it would just be a weapon.
+On the business development side
+
+On the clinical and office side
+
+Start dates promised with no staff open
+
+Slow answers to a referral
+
+Services promised that we don’t offer
+
+First visits later than 48 hours or the ordered
+date
+
+Packets that keep arriving incomplete from
+the same office
+
+Open capacity nobody told business
+development about
+
+Many referrals that can’t be admitted
+
+Declines with no clear reason
+
+Offices not told when their patient was
+declined
+
+Calls from the office that weren’t returned
+
+Business development also gets something it can use: live openings by area, discipline and
+day before promising a start, a one-page list of what to ask each office for, and a true
+answer when an office asks how its patient is doing, within what privacy rules allow.
+A person hears about a finding on their own work first and can correct it before a manager
+sees a judgment. That goes for business development staff exactly as it does for nurses.
+Work status, like “waiting on a call back”, is open to everyone with a job on that referral.
+
+17 / 71
+
+=====[page 18]=====
+Added: a short weekly review replaces the argument. Both leads see the same five referrals
+where the promise and the result were furthest apart, and agree on one change.
+
+For counsel
+• Kickbacks. Federal law bars giving anything of value to get referrals. FAITH can’t
+connect a partner’s page to gifts, meals, payments, free staff or favors. Counsel should
+confirm how partner pages may be used and shared. In a 2026 opinion the government
+declined to approve an arrangement where home health agencies paid a fee for
+software that connects them to hospital referrals. FAITH must not sell or receive
+placement, and this part’s price can’t rise with referrals.
+
+• Paying business development staff. Federal rules protect pay to an agency’s own true
+employees in a way they don’t for outside contractors paid per referral. If an agency
+wants to use FAITH’s numbers in anyone’s pay, that goes to its own counsel first. We’d
+leave pay out of the first version.
+
+• Choosing patients. Partner results must never be used to turn away sicker patients.
+FAITH watches for it: if acceptance drops for one group, the administrator and
+compliance are told.
+
+• What can be shared with a hospital or an office about results, even for its own patients.
+
+18 / 71
+
+=====[page 19]=====
+ADAPT: every visit, every section, into the
+chart
+The clinician puts in the assessment and the visit summary once. ADAPT writes every
+section the visit needs, checks it against Medicare’s rules and the payer’s while they’re still
+in the home, and sends it to the chart after they review and sign.
+Cody, December 24: “the clinician just puts in the assessment and visit summary and it
+generates all the sections based off the Medicare documentation digital twin and the
+insurance company payor digital twin continuously to produce the ideal documentation
+while the visit is occurring and the clinician just confirms it”.
+
+How a visit works
+1. Before the door. ADAPT opens a short brief: why this patient has home health, what
+changed, what the order says to do today, what the last clinician planned, and any
+question left from intake.
+2. During the visit. The clinician does the assessment and taps, types or dictates what
+they find. ADAPT sorts it into the right sections as they go.
+3. Continuous checking. The Medicare twin checks what this kind of visit has to show.
+The payer twin checks what this patient’s plan asks for. A section with nothing entered
+comes back as a question, such as “How did she do with the walker on the step?” It’s
+never filled in.
+4. Scores. The clinician enters their own scores first. Only then does FAITH show where
+another discipline’s notes say something different, with both sides. They keep the score,
+change it, or say why both are true.
+5. Review. Each section shows where every line came from: seen, measured, done, told by
+the patient, or carried forward from an earlier date. Each section has to be opened.
+There’s no “accept all” button.
+6. Sign. The clinician signs. Their name stands behind every line.
+7. To the chart. The finished note goes to the chart by the route the agency has
+permission for. ADAPT confirms that it arrived.
+An ideal note is one that’s complete, accurate and supported by what happened. It isn’t one
+written to get paid. If a visit didn’t show a skilled need, ADAPT says that’s missing and the
+clinician decides what’s true. If there wasn’t one, the note says so, and the care manager
+hears about it.
+
+19 / 71
+
+=====[page 20]=====
+Medicare’s own manual gives examples of phrases that aren’t enough, such as “Patient
+tolerated treatment well” and “Continue with POC”. ADAPT asks for the real thing: what was
+done, how the patient responded, how that compares with last time, and what comes next.
+Cody’s own estimate is that ADAPT cuts a nurse’s start-of-care documentation from about
+40 minutes to 22. That hasn’t been tested independently, so the first contract has to
+measure it.
+
+Every discipline and visit
+Visit codes such as SN11 are chosen by each agency, so ADAPT matches them during setup.
+What sets each one off, its deadline and what goes wrong when it’s late are on the Every
+visit and skilled need tab.
+Visit
+
+Who may do it
+
+What it has to have,
+beyond the shared
+sections
+
+When
+
+Start of care
+
+RN. PT or speech
+when it’s a therapyonly case, and OT in
+limited cases.
+
+Full assessment with
+the OASIS items,
+eligibility, homebound,
+medication review,
+risks, goals, plan of
+care, patient rights and
+consents
+
+First visit within 48
+hours of referral,
+return home or the
+ordered date.
+Assessment done
+within 5 days.
+
+Therapy
+evaluation
+
+PT, OT, speech
+
+Prior level, objective
+tests, measurable
+goals, treatment plan,
+frequency
+
+As ordered
+
+Routine nursing
+
+RN, LPN
+
+Focused assessment,
+vital signs, skilled care
+given, response,
+teaching and what was
+understood, plan for
+next visit
+
+As ordered
+
+20 / 71
+
+=====[page 21]=====
+Visit
+
+Who may do it
+
+What it has to have,
+beyond the shared
+sections
+
+When
+
+Routine therapy
+
+PT, OT, speech,
+assistants
+
+Treatment and why it
+needed a therapist’s
+skill, objective
+progress, response,
+next step
+
+As ordered
+
+Therapy
+reassessment
+
+The therapist, not an
+assistant, for each
+therapy
+
+Function tested again
+against the goals
+
+At least every 30 days
+
+Aide visit
+
+Home health aide
+
+Each assigned task
+done or not done, and
+changes reported. An
+aide doesn’t write a
+clinical assessment.
+
+As assigned
+
+Aide supervision
+
+RN or therapist
+
+Whether the aide
+follows the plan and it
+still fits
+
+Every 14 days with
+skilled care, every 60
+days for aide-only
+care, with other details
+for a trained reviewer
+to set
+
+Social work
+
+Social worker
+
+Social and emotional
+needs, resources, plan
+and follow-up
+
+As ordered
+
+Resumption after
+hospital
+
+RN or qualified
+therapist
+
+What changed,
+medication review
+again, orders
+confirmed, new
+assessment
+
+Within 48 hours of
+return after a stay of
+24 hours or more, or
+the ordered date
+
+Recertification
+
+RN or qualified
+therapist
+
+Why care is still
+needed, homebound,
+progress, updated plan
+and goals
+
+Last 5 days of each 60
+
+21 / 71
+
+=====[page 22]=====
+Visit
+
+Who may do it
+
+What it has to have,
+beyond the shared
+sections
+
+When
+
+Major change in
+condition
+
+RN or qualified
+therapist
+
+What changed, the
+doctor told, new
+orders, plan updated
+
+Within 2 days of the
+change
+
+Transfer, death at
+home
+
+RN or qualified
+therapist
+
+Reason, date, last
+status, transfer
+summary
+
+Record within 2 days,
+transfer summary
+within 2 business days
+
+Discipline
+discharge
+
+That discipline
+
+Goals met or not,
+instructions, who
+continues
+
+At that discipline’s end
+
+Agency
+discharge
+
+Last qualified
+clinician
+
+Final assessment with
+the OASIS items, goals,
+medications,
+instructions, summary
+to the doctor
+
+Assessment within 2
+days, summary within
+5 business days
+
+Not admitted
+
+The clinician who
+went
+
+Why, who was told,
+where the patient was
+directed
+
+Same day (Added)
+
+Missed visit
+
+Assigned clinician or
+office
+
+Why, doctor told, plan
+to make it up
+
+Same day (Added)
+
+The chart sections
+The names below are plain descriptions of the areas a Homecare Homebase visit covers,
+taken from training material that’s public. The exact questions, answer lists and care
+pathways belong to that company and aren’t public, so they aren’t copied here.
+Section
+
+Where ADAPT gets it
+
+Nursing Therapy
+
+Aide
+
+Social work
+
+Demographics, payer,
+eligibility
+
+Intake
+
+Yes
+
+Yes
+
+View
+
+View
+
+Vital signs, tests and
+measures
+
+Entered in the visit
+
+Yes
+
+Yes
+
+If assigned No
+
+22 / 71
+
+=====[page 23]=====
+Section
+
+Where ADAPT gets it
+
+Nursing Therapy
+
+Aide
+
+Social work
+
+Physical assessment with
+OASIS items
+
+Entered, scored by the
+clinician
+
+Yes
+
+Yes
+
+No
+
+No
+
+Skin and wounds
+
+Entered, measured,
+photo if policy allows
+
+Yes
+
+Observe and
+report
+
+Report
+
+No
+
+Diagnoses
+
+Provider’s record,
+confirmed by a coder
+
+Yes
+
+Yes
+
+No
+
+View
+
+Medications
+
+Intake list, checked
+against the bottles in the
+home
+
+Yes
+
+Observe,
+nurse reviews
+
+No
+
+No
+
+Care pathway, interventions,
+goals
+
+Plan of care and today’s
+visit
+
+Yes
+
+Yes
+
+Task list
+
+Yes
+
+Plan of care details
+
+Intake, assessment and
+orders
+
+Yes
+
+Yes
+
+No
+
+Adds to it
+
+Orders and visit calendar
+
+Order and schedule
+
+Yes
+
+Yes
+
+View
+
+Yes
+
+Supplies and equipment
+
+Entered in the visit
+
+Yes
+
+Yes
+
+Report
+
+No
+
+Aide care plan
+
+Written by the RN or
+therapist
+
+Yes
+
+Yes
+
+Follows it
+
+No
+
+Coordination notes
+
+Suggested from what
+changed, sent by the
+clinician
+
+Yes
+
+Yes
+
+Yes
+
+Yes
+
+Incident, infection,
+medication error, complaint
+
+Entered when it happens
+
+Yes
+
+Yes
+
+Report
+
+Yes
+
+Narrative
+
+Written from today’s own
+entries
+
+Yes
+
+Yes
+
+No
+
+Yes
+
+Patient signature, clinician
+signature, visit times,
+mileage
+
+The people and the
+device
+
+Yes
+
+Yes
+
+Yes
+
+Yes
+
+Cody can fill the gaps without breaking a confidence: list from their own work which
+sections open for each visit type and discipline, in their own words, with no screenshots,
+patient information or copied question text. The agency or Homecare Homebase then
+confirms it.
+
+How it gets into Homecare Homebase
+This is the hardest real-world step, and it’s a matter of permission more than code.
+
+23 / 71
+
+=====[page 24]=====
+Today, the clinician documents on the company’s tablet app. It works with no signal and
+keeps the visit on the device until it syncs. After it syncs, the visit can’t just be reopened, so
+whatever was wrong becomes a correction for someone in the office.
+Route
+
+What the clinician
+does
+
+Whose permission
+
+Honest limit
+
+1. Approved
+connection
+
+Reviews and signs,
+and the note lands in
+the chart
+
+Homecare Homebase
+as an approved partner,
+plus the agency
+
+It has a partner program
+with certified
+connections and lists
+several note writers. The
+company says selfserve access is coming
+in 2027. What a partner
+may write back isn’t
+published.
+
+2. Side by side
+
+Finishes in ADAPT,
+then places each
+section in the chart
+
+The agency, and a
+check of its contract
+with Homecare
+Homebase
+
+More taps. It still helps
+before the visit ends.
+
+3. Files after
+sync
+
+Works in the chart as
+usual
+
+The agency, which can
+ask for its own data
+
+Checks come after the
+visit, and FAITH labels
+them that way
+
+Recommended: apply for route 1 early, once Cody says yes to contacting Homecare
+Homebase, run the made-up patients on route 2, and use route 3 only for leadership’s view.
+An older public Homecare Homebase contract says the agency owns its data, but passing
+the system on to others needs the company’s consent. So each agency’s own contract has
+to be read. ADAPT never logs in with a clinician’s password.
+Signature. The chart should hold the clinician’s own signature. Whether signing in ADAPT
+can stand for signing in the chart is for the chart company, the agency’s policy and counsel.
+Until it’s settled, the clinician signs in the chart.
+No signal. The visit, forms and rules already on the device keep working. Anything that
+needs another person’s note shows how old it is, or says it can’t tell. The finished visit waits
+safely on the device and sends when there’s a connection. If two versions exist, nothing is
+overwritten and the clinician picks.
+
+24 / 71
+
+=====[page 25]=====
+Voice. Dictating a visit summary is fine. Recording the whole conversation is different,
+because consent rules vary by state. It isn’t in this design, and it isn’t assumed.
+
+Medicare and the other payers
+Traditional Medicare
+
+Medicare Advantage and other
+plans
+
+Permission to start
+
+No prior approval in most states.
+Some states have a review
+choice program.
+
+Most need approval, often for a
+set number of visits, then more
+
+How it pays
+
+By 30-day period, adjusted for
+the patient. A period with too
+few visits pays per visit.
+
+Per visit or as the plan’s contract
+says
+
+Paperwork that holds
+up money
+
+Notice within 5 days of start,
+face-to-face visit, signed plan
+and orders
+
+Authorization, notes sent for
+review, the plan’s own forms
+
+Can the plan use its
+own rules?
+
+Not applicable
+
+It has to follow Medicare’s
+coverage rules and may add its
+own only where Medicare’s aren’t
+complete. Counsel should confirm
+how that applies.
+
+What the payer twin
+watches
+
+Notice date, signatures, visits
+against the threshold,
+homebound and skilled need at
+each visit
+
+Visits left, approval end date,
+what was asked for, denial reason,
+appeal deadline
+
+The payer twin tells people what’s missing and by when. It never tells a clinician what to
+write so a plan will pay, and it never shows them the money.
+
+25 / 71
+
+=====[page 26]=====
+Every visit and every skilled need
+Cody, December 24: “ROC’s follow ups, TIF,s etc it has to account for every possible skilled
+need scenario based off Medicare and should know exactly everything needs at all times”.
+In this document ROC means resumption of care, TIF means a transfer to an inpatient
+facility, and follow-ups are the recertification and the assessment after a major change.
+Cody can correct that if the agency uses the letters differently.
+
+The eight points where Medicare wants an assessment, or a
+record of what happened
+Medicare numbers these 1 to 9 and doesn’t use number 2. Only a nurse (RN), PT, OT or
+speech therapist may complete one. LPNs, therapy assistants, aides and social workers
+can’t. All of them need a home visit except a transfer and a death at home, which can be
+done by phone.
+Point
+
+What sets it off,
+and the deadline
+
+What it has to
+have
+
+What it
+changes
+
+If it’s late or
+missing
+
+Start of care (1)
+
+An accepted
+referral. First visit
+within 48 hours
+of referral or
+return home, or
+on the ordered
+date.
+Assessment
+finished within 5
+days after the
+start date.
+
+Start orders,
+eligibility,
+homebound,
+skilled need, full
+assessment,
+medication
+review, plan of
+care. An RN does
+it unless it’s a
+therapy-only
+case.
+
+Everything: the
+plan, the
+payment
+group, the
+expected
+function score
+
+Care starts
+without a plan,
+and the notice
+to Medicare
+and the first
+claim are at
+risk
+
+26 / 71
+
+=====[page 27]=====
+Point
+
+What sets it off,
+and the deadline
+
+What it has to
+have
+
+What it
+changes
+
+If it’s late or
+missing
+
+Resumption of
+care (3)
+
+Home after an
+inpatient stay of
+24 hours or more
+that wasn’t only
+for tests. Within
+2 days of return
+or of learning
+about it, or on
+the ordered date.
+
+What changed,
+medications
+checked again,
+orders to resume
+or change care,
+new assessment
+
+The plan, the
+risks, and a
+new starting
+point for
+Medicare’s
+function
+comparison
+
+The old plan
+carries on for
+a patient who
+isn’t the same
+
+Recertification
+(4)
+
+Care will
+continue past 60
+days. Days 56 to
+60, always
+counted from the
+original start
+date.
+
+Why skilled care
+is still needed,
+homebound,
+progress,
+updated goals
+and orders,
+doctor’s
+recertification
+
+The next 60
+days of plan
+and payment
+
+Do it as soon
+as it’s found,
+write why, and
+ask the
+Medicare
+contractor
+about
+payment.
+Don’t
+discharge and
+readmit to
+reset the
+clock.
+
+Other follow-up
+(5)
+
+A major decline
+or improvement,
+as the agency’s
+own policy
+defines it. Within
+2 days.
+
+What changed,
+who was told,
+new orders,
+updated plan
+
+The plan now. It
+can change the
+payment group
+for a later
+30-day period,
+never the one
+already under
+way.
+
+The plan no
+longer fits the
+patient
+
+27 / 71
+
+=====[page 28]=====
+Point
+
+What sets it off,
+and the deadline
+
+What it has to
+have
+
+What it
+changes
+
+If it’s late or
+missing
+
+Transfer, not
+discharged (6)
+
+Admitted to an
+inpatient facility
+for 24 hours or
+more, not only
+for tests, and
+expected back or
+not sure. Within
+2 days of the
+transfer or of
+learning about it.
+
+Date, reason, and
+a transfer
+summary within 2
+business days
+
+Visits go on
+hold, and this
+stretch of
+Medicare’s
+measures ends
+
+Visits get
+made to an
+empty house,
+and the return
+is missed
+
+Transfer,
+discharged (7)
+
+Same, but not
+expected back
+
+Same. No
+separate
+discharge
+assessment.
+
+The episode
+closes. If they
+come back, it’s
+a new start of
+care.
+
+The patient
+looks active
+when they
+aren’t
+
+Death at home
+(8)
+
+A death at home,
+or in the
+emergency room
+or within 24
+hours of
+admission.
+Within 2 days.
+
+A short record,
+and the family,
+doctor and team
+told
+
+All visits,
+messages and
+reminders stop
+at once
+
+Someone calls
+to confirm
+Thursday’s
+visit
+
+Discharge (9)
+
+Care ends for
+any reason other
+than a transfer or
+death. Within 2
+days.
+
+Final assessment
+in person by the
+last qualified
+clinician, goals,
+instructions,
+medication list,
+summary to the
+doctor within 5
+business days
+
+Final function
+score, the
+31-day watch,
+final claim
+
+Medicare has
+no ending to
+score
+
+The close calls FAITH has to get right:
+
+• A hospital observation stay isn’t an inpatient transfer, however long it lasts. The care
+manager is still told, and a nurse decides if it was a major change.
+
+28 / 71
+
+=====[page 29]=====
+• If a patient returns on days 56 to 60, the resumption can also serve as the
+recertification.
+
+• If the hospital stay runs past day 60, the return is a new start of care.
+• A return doesn’t move the recertification date. It still counts from the original start.
+• FAITH shows which of these fits and the rule behind it. A clinician confirms the choice.
+
+Every other visit
+Visit
+
+What sets it off
+
+What it has to
+have
+
+What it changes
+
+If it’s late or
+missing
+
+Discipline
+evaluation
+
+An order for
+that discipline
+
+Its own
+assessment,
+measurable
+goals, treatment
+plan, frequency
+
+Adds that
+discipline to the
+plan
+
+Ordered care
+hasn’t started
+
+Routine skilled
+visit
+
+The ordered
+frequency
+
+The skilled
+service, why it
+took a nurse or
+therapist,
+response, plan
+for next time
+
+Progress and
+the next visit’s
+brief
+
+A gap against
+the order, and
+the doctor may
+need to be told
+
+As-needed
+(PRN) visit
+
+An order that
+says what it’s
+for and how
+many are
+allowed
+
+The reason
+matching that
+order, what was
+done
+
+Uses up one of
+the allowed
+visits
+
+A visit outside
+the order can’t
+be billed
+
+Therapy
+reassessment
+
+At least every
+30 days, for
+each therapy
+
+Function
+measured again
+by the therapist,
+not an assistant,
+and a decision to
+go on, change or
+stop
+
+Whether that
+therapy
+continues
+
+Later visits by
+that therapy
+aren’t covered
+until it’s done
+
+29 / 71
+
+=====[page 30]=====
+Visit
+
+What sets it off
+
+What it has to
+have
+
+What it changes
+
+If it’s late or
+missing
+
+Aide visit
+
+The aide plan
+
+Each task done
+or not, and any
+change reported
+to the nurse
+
+The team’s
+picture of daily
+function
+
+Personal care
+missed, and an
+early warning
+lost
+
+Aide
+supervision
+
+Every 14 days
+with skilled
+care, every 60
+days without
+
+Whether the aide
+follows the plan
+and the plan still
+fits
+
+The aide plan
+
+A survey finding
+
+LPN or
+assistant
+oversight
+
+State law and
+agency policy
+(Added)
+
+The RN’s or
+therapist’s review
+
+Who may do the
+next visit
+
+Care outside
+someone’s
+license
+
+Social work
+visit
+
+An order, for a
+social or
+emotional
+problem that
+gets in the way
+of recovery
+
+The problem,
+how it affects
+care, what was
+arranged
+
+Barriers to the
+plan
+
+The plan fails
+for a reason
+nobody wrote
+down
+
+Discipline
+discharge
+
+That discipline’s
+goals are met or
+it’s no longer
+needed
+
+Status,
+instructions, who
+carries on, order
+if needed
+
+Whether a
+qualifying skilled
+service is still
+there
+
+Aide or social
+work visits
+continue with
+nothing under
+them
+
+Not admitted
+
+Not eligible,
+unsafe, refused
+or not needed
+
+Why, who was
+told, where the
+patient was
+directed
+
+Closes the
+referral and tells
+the office
+
+The office
+thinks the
+patient has care
+
+Missed or
+refused visit
+
+Patient,
+clinician,
+weather, no
+answer
+
+Why, who was
+told, new plan.
+No answer at the
+door starts a
+safety check
+first.
+
+Frequency, risk,
+and possibly the
+payment
+threshold
+
+Looks like care
+was given
+
+30 / 71
+
+=====[page 31]=====
+Every kind of skilled need
+Someone needs at least one of these to have Medicare home health: part-time nursing,
+physical therapy, speech therapy, or occupational therapy that’s continuing after one of the
+others opened the door. Aide visits, social work, and occupational therapy that comes first
+all depend on that qualifying service.
+Medicare’s regulation says the decision rests on the patient’s own condition and needs,
+whether the illness is short, long or terminal. Improvement isn’t required for skilled nursing
+or for skilled maintenance therapy. Someone else in the home being unable to help doesn’t
+turn an unskilled task into a skilled one.
+Kind
+
+What makes it
+skilled
+
+What the record
+has to show
+
+When it stops
+
+Often confused
+with
+
+Observation
+and
+assessment
+
+A reasonable
+chance of a
+change that a
+nurse has to
+judge
+
+What could go
+wrong, what was
+found, and what
+it would lead to.
+About three
+weeks can be
+covered even if
+nothing goes
+wrong, while the
+risk remains.
+
+Condition or
+treatment is
+stable
+
+Checking vital
+signs that have
+been the same
+for months
+
+Teaching
+
+It takes a nurse
+or therapist to
+teach it, for this
+illness or loss
+
+What was
+taught, to whom,
+what they could
+do back, what’s
+left
+
+They’ve learned
+it, or it’s clear
+after a fair try
+that they won’t
+or can’t, with
+the reason
+
+Repeating the
+same teaching
+with no result
+written
+
+31 / 71
+
+=====[page 32]=====
+Kind
+
+What makes it
+skilled
+
+What the record
+has to show
+
+When it stops
+
+Often confused
+with
+
+Managing the
+plan of care
+
+The patient is so
+complicated that
+only an RN can
+make sure
+unskilled care is
+working
+
+The conditions,
+what could fail,
+what the RN
+changed. The
+doctor’s
+certification
+needs a short
+written reason
+when this is the
+only skilled
+need.
+
+The care runs
+safely without
+the RN
+
+Supervising an
+aide for a stable
+patient
+
+Injections and
+IV therapy
+
+Accepted
+medicine and a
+medical reason it
+can’t be taken by
+mouth
+
+Drug, dose,
+route, reason,
+response
+
+Course ends, or
+they can give it
+themselves
+
+Insulin when the
+patient or a
+willing person
+can give it, or
+filling syringes
+
+Oral medicines
+
+Only when the
+patient, drugs or
+number of them
+need a nurse to
+catch side
+effects
+
+Why this patient
+is at risk
+
+Regimen is
+stable
+
+Setting up a pill
+box
+
+Wound care
+
+The wound
+needs a nurse’s
+skill, such as
+infection,
+drainage, a deep
+ulcer or a
+complicated
+surgical wound
+
+Size, depth,
+drainage, skin
+around it,
+treatment
+ordered, change
+over time
+
+Healing with
+simple
+dressings
+
+A clean surgical
+wound with a
+dry dressing
+
+32 / 71
+
+=====[page 33]=====
+Kind
+
+What makes it
+skilled
+
+What the record
+has to show
+
+When it stops
+
+Often confused
+with
+
+Catheters
+
+Inserting,
+replacing or
+sterile irrigation.
+Usually about
+monthly, or every
+60 to 90 days for
+silicone.
+
+Reason, type,
+size, date,
+complications
+
+Catheter out
+
+Routine
+cleaning and
+emptying the
+bag
+
+Ostomy
+
+New, or with
+complications, or
+teaching
+
+Stoma, skin,
+what they can
+do
+
+They manage it
+
+Routine pouch
+changes
+
+Tube feeding
+and airway
+suctioning
+
+Needed to treat
+the illness
+
+Amount,
+tolerance,
+position, who
+does it between
+visits
+
+Tube or airway
+need ends
+
+Routine care by
+a trained family
+member
+
+New oxygen or
+other gas
+
+The start of
+treatment, while
+the response is
+watched and
+taught
+
+Levels,
+response,
+teaching
+
+Settled on it
+
+Checking
+equipment
+
+Heat treatment
+
+Ordered as real
+treatment that
+needs a nurse to
+judge the
+response
+
+Reason,
+response
+
+Finished
+
+Heat for
+comfort
+
+Rehabilitation
+nursing
+
+Active training,
+such as bowel or
+bladder
+
+Program,
+progress
+
+Program runs
+without a nurse
+
+Routine
+incontinence
+care
+
+Psychiatric
+nursing
+
+Evaluation,
+therapy or
+teaching by a
+nurse with
+psychiatric
+training, under an
+active plan
+
+Symptoms,
+treatment,
+response,
+homebound for a
+psychiatric
+reason if that’s
+the basis
+
+Stable, or no
+longer
+benefiting
+
+A social visit
+
+33 / 71
+
+=====[page 34]=====
+Kind
+
+What makes it
+skilled
+
+What the record
+has to show
+
+When it stops
+
+Often confused
+with
+
+Physical
+therapy
+
+Improvement is
+expected in a
+reasonable time,
+or a therapist’s
+skill is needed to
+restore, set up or
+safely carry out
+care
+
+Objective
+measures, goals,
+why it took a
+therapist
+
+Goals met, no
+progress and
+no maintenance
+need
+
+Walking
+practice an aide
+could do
+
+Speech
+therapy
+
+Speech,
+language,
+swallowing or
+thinking loss that
+needs that
+therapist
+
+Tests, goals,
+response
+
+As above
+
+General
+conversation
+practice
+
+Occupational
+therapy
+
+Daily living,
+safety or thinking
+skills that need
+that therapist
+
+Tests, goals,
+response
+
+As above
+
+Counting it as
+the opening
+service. It
+qualifies only
+once it’s
+continuing.
+
+Maintenance
+therapy
+
+The therapist’s
+skill is needed to
+design the
+program, or to
+carry it out
+safely, to keep
+function or slow
+decline
+
+Why it’s too
+complex or risky
+for anyone else,
+and that it’s
+working
+
+The program is
+safe for others
+to do
+
+“Not
+improving”,
+which isn’t a
+reason by itself
+to stop
+
+A blood draw alone doesn’t qualify someone for home health. Daily nursing visits are limited
+and usually need an expected end date.
+
+34 / 71
+
+=====[page 35]=====
+When a case fits nothing on the list
+Medicare doesn’t publish a closed list, and it judges each patient on their own. So FAITH
+can’t promise it has every scenario. It can promise that nothing gets forced into the wrong
+one.
+1. It says so. “This doesn’t match a known kind of skilled need.” That isn’t the same as “not
+covered”.
+2. It asks Medicare’s own questions: what’s being done, why it’s complicated for this
+patient, what could go wrong if someone unskilled did it, and what the clinician found.
+3. The clinician answers in their own words. FAITH shows the closest rules with links and
+doesn’t suggest what to write.
+4. A named reviewer decides what the agency will do: ask the doctor for more, continue,
+change the plan, or give the patient the required notice and end care. If the rule is
+unclear, it goes to the compliance seat, then counsel.
+5. Care isn’t stopped by FAITH, and the claim waits until a person decides.
+6. It’s learned once. If the same thing comes up again, the reviewer can approve it as a
+new pattern, with the rule and date behind it.
+A patient can also have several skilled needs at once, or move from one to another. FAITH
+tracks each by itself, so the end of wound care doesn’t hide a teaching need, and an old
+need doesn’t keep a case open after it’s gone.
+Other payers can define this differently, so the payer twin keeps its own list for each plan.
+
+35 / 71
+
+=====[page 36]=====
+What’s needed, and who has it
+Cody, December 24: “should know exactly everything needs at all times and show where
+and who the problems for each agency is”.
+There are two views of the same facts. One is about a patient: everything needed, by when,
+from whom. The other adds all the patients up and shows an agency where things get stuck
+and who’s holding them.
+
+One list for each patient
+The Needs list opens on every patient’s page. It’s built by comparing where the patient is
+now with every rule that applies to them: the assessment points, the orders, each skilled
+need, the payer and the goals. It changes when any of those change.
+Each line has the same six things: what’s needed, why (with the rule or order), by when,
+from whom, what’s in the way, and what will close it. Ruth on day 21 looks like this. She’s
+made up.
+Needed
+
+By
+
+From
+
+In the way
+
+Settle how much help she
+needs with the toilet
+
+Before the
+nurse leaves
+today
+
+Today’s nurse
+
+Two notes disagree
+
+Order for more therapy
+visits
+
+Before visit 3
+of 3
+
+Her doctor, asked
+by the therapist
+
+Waiting on a signature
+
+Physical therapy
+reassessment
+
+Day 30 at the
+latest
+
+The therapist
+
+Nothing, it’s scheduled
+
+Aide supervision
+
+Within 14 days
+of the last one
+
+The nurse
+
+Nothing
+
+Is a nurse still needed?
+
+Next nursing
+visit
+
+The nurse
+
+Incision is healed and the
+blood thinner teaching is
+nearly done
+
+Decide on recertification
+or discharge
+
+Before day 56
+
+Nurse, therapist
+and doctor
+
+Not due yet
+
+36 / 71
+
+=====[page 37]=====
+The fifth line matters most and is the one people miss. FAITH asks it at every visit for every
+skilled need: is the reason we’re here still true? If nursing ends, therapy can still qualify Ruth.
+If therapy ends too, the aide visits have to end with it.
+“At all times” has an honest limit. The list is as current as what FAITH can see. If the nurse’s
+last visit hasn’t synced, the line says so. If the hospital admitted Ruth last night and nobody
+told the agency, FAITH doesn’t know yet. It shows the last time each source was checked,
+and it never shows an empty list as “nothing needed” when it really means “can’t tell”.
+
+Where the problems are, for the agency
+Where it’s stuck is a leader’s screen. It takes every open or late line and adds it up five
+ways. Any number opens to the patients behind it.
+Sort by
+
+What it answers
+
+Example, made up
+
+Branch
+
+Where is this happening?
+
+North has 14 late items for 90 patients, South
+has 5 for 110
+
+Step
+
+Which part of the work
+breaks?
+
+9 of the 14 are resumptions after a hospital
+stay
+
+Discipline
+
+Whose kind of work?
+
+Mostly nursing visits
+
+Office or payer
+
+Is someone outside the
+cause?
+
+One hospital doesn’t tell us about discharges
+
+Person holding
+it
+
+Who has it right now?
+
+6 are with the intake desk, 3 with one care
+manager who’s covering two teams
+
+It then says it in one sentence and offers one action: “North learns about hospital discharges
+two days late, mostly from one hospital. Ask that hospital to add us to its discharge notices.
+Intake lead, by Friday.” Two weeks later it shows whether the late resumptions came down.
+Three things keep it honest. It shows late items against the number of patients, so a big
+branch doesn’t look bad for being big. It separates who has it now from where it started
+and what’s in the way, because the person holding a late item is often not the reason it’s
+late. And small numbers show the patients and no rate.
+
+37 / 71
+
+=====[page 38]=====
+Where it can break
+
+Who usually holds it
+
+What a late or wrong one looks
+like
+
+Referral and eligibility
+
+Intake
+
+First visit past 48 hours, visit note
+about the wrong problem
+
+Capacity and schedule
+
+Scheduler, clinical lead
+
+Ordered visits with no one
+assigned
+
+Start of care, resumption,
+recertification
+
+The assigned clinician
+
+Assessment past its window
+
+Hospital transfers
+
+Care manager
+
+Found out late, visits not held
+
+Skilled need
+
+The discipline that owns it
+
+Need ended and visits went on, or
+need is there and nobody ordered
+it
+
+Orders and signatures
+
+Orders staff, then the
+doctor’s office
+
+Unsigned past the agency’s limit
+
+Team agreement
+
+Care manager
+
+Two disciplines describe two
+different patients
+
+Authorization
+
+Authorization staff
+
+Visits run out
+
+Coding and claims
+
+Coder, biller
+
+Waiting for one missing thing
+
+Discharge and after
+
+Last clinician, care
+manager
+
+No summary, no follow-up
+
+Business development
+promises
+
+Business development
+
+Start promised with no one free
+
+Showing “who” fairly
+On December 24 Cody asked for FAITH to show who the problems are. Earlier, in Question
+9 of the FAITH chat, Cody also said “the responsible individual should receive the finding
+first”. Both can hold if two different things are kept apart.
+Who has the work is open. If a recertification is due Friday and it’s Dana’s, everyone on that
+patient’s team sees Dana’s name on it, right away. That’s a fact about the work.
+
+38 / 71
+
+=====[page 39]=====
+A pattern about a person is a judgment. If Dana’s recertifications have been late four times,
+Dana sees that first, with the patients, the caseload and what got in the way, and can answer
+it. Then the manager sees it with Dana’s answer beside it.
+How the two fit together was confirmed by Cody on December 24, as part of answer 1:
+
+• The person has 2 business days before the manager sees the pattern. If a patient could
+be harmed, the manager sees it immediately and the person is told at the same moment.
+
+• Leaders above the manager see the step, the branch and the count. They see a name
+only when the manager raises it, or when the pattern goes on after help was offered.
+
+• It’s the same for managers and leaders. A pattern about a leader goes to that leader
+and to the person or board above them. The leader can’t hide or change it.
+
+39 / 71
+
+=====[page 40]=====
+One patient, start to finish
+Ruth is made up, and so are her numbers. She’s 78, lives with her husband, has traditional
+Medicare, and is going home after a hip fracture repair. She’s the first patient the product
+should be built around.
+
+Before there’s a referral
+Cody, December 24: “From before the refferal all the way until successful discharge and
+episode”.
+Two weeks before Ruth falls, business development visits the hospital’s case managers.
+Referral partners has one thing to bring up: packets from this unit often arrive with an old
+clinic note instead of the hospital doctor’s note. They leave a one-page list of what home
+health needs. There’s no patient record yet, so FAITH holds only the relationship: who was
+seen, what was asked for, what was promised, and how last month’s patients did.
+That week it also shows what the agency can really take, by area and discipline. Nursing has
+room. Therapy is tight in the north branch, and the clinical lead already knows.
+Ruth falls and has surgery. Until a referral arrives, FAITH knows nothing about her and
+doesn’t go looking.
+What SHP would show: past results for this referral source, if the agency’s chart sends
+them.
+
+The referral
+Business development is at the hospital when the case manager asks, “Can you start her
+Tuesday?” The Referral partners screen shows a nurse open Tuesday and the first therapy
+opening on Thursday. So the promise is a nurse Tuesday and therapy Thursday, and it’s
+written down.
+The packet arrives. Referral desk shows the four voices:
+What it says
+Documentation
+
+The hospital’s discharge note describes an incision with a little
+drainage and a new blood thinner. The office visit note attached is
+from 40 days ago and is about blood pressure.
+
+40 / 71
+
+=====[page 41]=====
+What it says
+Order
+
+Physical therapy, 2 times a week. Nothing else.
+
+Clinician
+
+The intake nurse reads it and thinks nursing may be needed, but hasn’t
+seen her.
+
+Twins
+
+The office visit isn’t about the hip, so it doesn’t support this referral.
+The hospital stay may. The blood thinner isn’t on the order’s
+medication list.
+
+Three items open. The hospital is asked for the note from the doctor who cared for her
+there. The doctor who’ll follow her is asked, “The order asks for physical therapy. The
+discharge note describes an incision with drainage and a new blood thinner. What services
+do you want ordered, if any others?” The medication question goes to an intake nurse the
+same hour, because it’s a safety question. The doctor adds nursing. The hospital sends the
+right note.
+What SHP would show: nothing yet. It has no assessment to check.
+
+Day 1: the first visit
+The nurse, Dana, opens the brief: hip repair, incision to look at, blood thinner to confirm, one
+question left from intake about stairs. Dana does the assessment and enters it as they go.
+ADAPT fills the sections. Two come back as questions: “How far did she walk, and what help
+did she need?” and “Who gives her the blood thinner?” Dana answers both, then enters
+their own function scores. They add up to 34 of 60.
+The Medicare twin runs Medicare’s published formula on Ruth’s starting facts. For someone
+like her, it expects 45.2 at discharge. That shows in Dana’s view only after the scores are
+entered, as where the plan is headed.
+Dana reviews each section, signs, and the note goes to the chart. Billing sees the notice to
+Medicare is due by day 6. The care manager sees that Ruth started on time.
+What SHP would show: checks on the finished assessment, such as answers that don’t
+agree. In some chart software those can appear before it’s sent. In others, Dana may already
+have left the house.
+
+41 / 71
+
+=====[page 42]=====
+Days 3 to 9: the team
+The therapist finds Ruth can’t manage the porch step and writes it. The aide helps her with
+toileting by hand on every visit. ADAPT gives each of them only their own sections. The plan
+of care is signed on day 8, and Orders closes that item.
+
+Day 12: something changes
+Ruth’s calf is swollen and sore. The nurse there enters what they see and calls the surgeon
+from the home. FAITH didn’t diagnose it and didn’t decide how urgent it was. The nurse did.
+FAITH had the call summary ready and drafted the surgeon’s new order for a same-day scan
+for the nurse to confirm and sign. It passed the nurse’s message to the therapist, who held
+the next visit, and it kept the item open until the result was in the chart. The scan was clear.
+What SHP would show: a hospital risk level, based on the last assessment.
+
+Day 21: the numbers and the people disagree
+The four voices on toileting:
+What it says
+Documentation
+
+The aide has helped by hand on six visits in a row
+
+Order
+
+Aide twice a week for bathing and toileting
+
+Clinician
+
+Today’s nurse writes that Ruth is safe with no help
+
+Twins
+
+Medicare scores what’s usual, not her best day. These two can’t both
+describe her usual.
+
+The nurse sees it before leaving, asks Ruth to show how she does it, and finds she manages
+in the morning but needs help at night. The note says that. The aide plan changes to evening
+visits, after the doctor agrees.
+Her function by the same ten items is now 41, about four points short of what’s expected,
+mostly from walking and the toilet. The care manager sees one line: “Ruth is behind where
+she should be, mostly walking. Therapy has 3 visits left on the order.” The care manager
+calls the therapist. They decide she needs more visits, and why, and ask for the order. FAITH
+doesn’t recommend a number of visits.
+
+42 / 71
+
+=====[page 43]=====
+What SHP would show: scores from the start assessment. The next full one is weeks away,
+so this gap wouldn’t show there.
+
+Day 30: getting paid correctly
+The first 30-day claim is ready except for one thing: the order for the extra visits isn’t
+signed. Claims names it, the office gets one reminder, and it’s signed that afternoon. A biller
+authorizes the claim and FAITH may send it. If Ruth had a Medicare Advantage plan, the
+payer twin would have started asking for more visits on day 16, when four approved ones
+were left, not after they ran out.
+
+Day 48: discharge
+Ruth gets Medicare’s written notice at least two days before care ends. At the last visit the
+therapist enters the final function scores, which add up to 49. Then FAITH shows the
+comparison: 49 against 45.2 expected. The therapist’s note and the scores agree. The
+summary goes to her doctor within 5 business days, and Ruth gets a page a clinician
+approved, saying what to do next and who to call.
+
+Days 49 to 79: the episode isn’t over yet
+The last visit isn’t the end. Medicare counts a discharge to the community as successful only
+if the patient has no unplanned hospital stay and doesn’t die in the 31 days after discharge.
+A nursing home admission in that time counts against it too, and so does a preventable
+hospital stay during home health. So Ruth’s page stays open to day 79.
+Still open after the
+last visit
+
+What FAITH does
+
+Closes when
+
+The 31 days
+
+Shows a nurse’s follow-up call on
+the list if the agency’s policy has
+one, and records a hospital stay if
+the agency learns of it
+
+Day 79, or later if Medicare’s
+report shows something we didn’t
+know
+
+Final claim
+
+Checks the last orders and notes
+are signed
+
+Paid correctly, or a denial is
+settled
+
+Medicare record
+request
+
+Has the packet ready from the
+record
+
+Answered, or the time to ask has
+passed
+
+43 / 71
+
+=====[page 44]=====
+Still open after the
+last visit
+
+What FAITH does
+
+Closes when
+
+Patient survey
+
+Nothing to Ruth. The approved
+company chooses who is
+surveyed each month and starts
+within about three weeks after
+the month ends.
+
+Results arrive for the agency as a
+whole
+
+Medicare’s official
+result
+
+Waits for it and compares
+
+It’s in, and any difference is
+explained
+
+What Ruth’s episode taught. When the page closes, FAITH writes up to three lessons from
+the record, and a person approves each one. The hospital’s case managers hear that the
+right doctor’s note was in the packet by the next day, and what would make it first time.
+Business development sees that the promised start was kept. The care manager sees that
+night-time help was found on day 21 and could’ve been asked about on day 1, so “Who helps
+at night?” is suggested for the start-of-care visit after a hip repair. The next patient like Ruth
+starts with that question already in the brief.
+
+What Medicare says
+Ruth counts as met on Medicare’s discharge function measure, because 49 is at or above
+45.2. FAITH had worked that out from the published formula the same day. Medicare’s own
+report reaches the agency weeks later, and the public number much later still. The Medicare
+screen puts the official result beside FAITH’s and says so if they differ. If they do, the official
+one stands and FAITH’s formula gets checked.
+What SHP would show: Ruth’s result, and the agency’s average next to other agencies. It
+wouldn’t show that the referral was wrong, the calf, the night-time help or the late order.
+
+If the scan hadn’t been clear
+Say Ruth is admitted on day 12 and comes home on day 17. FAITH shows the choices and
+the rule behind each, and a person confirms every one.
+
+44 / 71
+
+=====[page 45]=====
+Day
+
+What’s needed
+
+What FAITH does
+
+12
+
+It isn’t a transfer until she’s admitted as
+an inpatient for 24 hours or more.
+Observation doesn’t count, however
+long it lasts.
+
+Tells the team, holds visits once the care
+manager confirms, and tracks her status
+
+13 to 14
+
+Transfer record within 2 days, transfer
+summary within 2 business days
+
+Prepares both from the record. She’s
+expected back, so she isn’t discharged.
+
+17 to 19
+
+Resumption visit within 2 days of
+getting home, with new orders
+
+Opens the clock the moment the agency
+learns she’s home, and puts the old and
+new medication lists side by side
+
+After
+
+The plan fits who she is now
+
+Starts a new function comparison from
+the resumption scores. Recertification is
+still days 56 to 60 from her original start.
+
+The agency view then asks the question that matters across patients: did we find out about
+this hospital stay from the hospital, the family, or an unanswered door?
+
+What leadership sees from Ruth
+Leadership doesn’t get a story about Ruth. Today shows what she has in common with
+others:
+
+• “This hospital’s packets had the wrong visit note 6 times out of 10 this month. Business
+development will ask the case managers to attach the hospital note. Check again
+January 30.”
+
+• “Therapy starts run two days behind nursing in the north branch. The clinical lead has it.”
+• “On the business development page, Ruth shows as promised Tuesday and started
+Tuesday.”
+It also shows whether last month’s fix worked.
+
+45 / 71
+
+=====[page 46]=====
+The dots we connected
+Cody, December 24: “connect the dots that I’m missing”. Everything in the first table is
+Added: Cody hasn’t asked for it, and the product doesn’t work without it. Each one is part
+of the design unless Cody changes or drops it.
+Point in the
+episode
+
+What goes
+wrong today
+
+What FAITH does
+
+Who owns it
+
+What it feeds
+
+Eligibility
+
+Coverage
+changes midepisode and
+nobody notices
+
+Checks at referral,
+before each new
+period and at
+month’s change,
+and shows the date
+checked
+
+Intake, then
+billing
+
+Payer twin,
+claims
+
+Authorization
+
+Approved visits
+run out
+
+Counts visits used
+against approved
+and starts the next
+request early, using
+signed notes only
+
+Authorization
+staff
+
+Schedule,
+claims
+
+Scheduling
+
+The order says
+twice a week
+and one visit
+happens
+
+Compares ordered,
+scheduled and
+done, and offers
+who’s able. A
+scheduler decides.
+
+Scheduler
+
+Missed visits,
+function,
+capacity
+
+Unsigned
+orders
+
+Care is given
+and the claim
+waits
+
+Follows every order
+by age and doctor,
+with one reminder
+path for each office
+
+Orders staff
+
+Claims, partner
+page
+
+Care
+coordination
+
+Each discipline
+writes its own
+story
+
+Shows the whole
+team what
+changed, and one
+shared list of open
+concerns
+
+Care manager
+
+Patient twin
+
+46 / 71
+
+=====[page 47]=====
+Point in the
+episode
+
+What goes
+wrong today
+
+What FAITH does
+
+Who owns it
+
+What it feeds
+
+Medications
+
+Three lists that
+don’t match
+
+Puts the hospital,
+office and home
+lists side by side. A
+nurse settles it with
+the prescriber.
+
+Nurse
+
+Safety,
+assessment
+
+Supplies and
+equipment
+
+The visit is done
+without what it
+needed
+
+Lists what the plan
+needs before the
+visit and whether
+it’s there
+
+Clinician,
+supply staff
+
+Visit brief, cost
+
+Hospital
+transfer
+
+The agency
+finds out days
+later
+
+Holds visits, sends
+the transfer
+summary, tracks
+the stay.
+Medicare’s function
+measurement for
+that stretch ends
+here.
+
+Care manager
+
+Schedule,
+claims,
+measures
+
+Resumption
+
+The old plan
+carries on as if
+nothing
+changed
+
+Opens the 48-hour
+clock, compares
+before and after,
+asks for new orders
+and starts a new
+function
+comparison
+
+Clinician
+
+Plan, expected
+score
+
+Recertification
+
+It becomes a
+habit, or it’s
+missed
+
+Opens the five-day
+window with the
+four voices on
+whether care is still
+needed. The
+clinician and doctor
+decide.
+
+Clinician
+
+Plan, claims
+
+47 / 71
+
+=====[page 48]=====
+Point in the
+episode
+
+What goes
+wrong today
+
+What FAITH does
+
+Who owns it
+
+What it feeds
+
+Discharge
+
+It surprises the
+patient
+
+Tracks goals,
+notices,
+instructions and
+the next doctor
+visit
+
+Clinician
+
+Measures,
+survey
+
+Coding
+
+The code isn’t in
+the doctor’s
+record
+
+Shows the words
+that support each
+code, and a coder
+decides
+
+Coder
+
+Claims
+
+Medicare
+record requests
+
+Someone builds
+a packet in a
+panic
+
+Prepares the
+packet from the
+record with every
+date tracked. A
+person authorizes
+sending it.
+
+Compliance
+
+Learning,
+claims
+
+Denials and
+appeals
+
+The same denial
+repeats
+
+Ties each denial to
+the exact missing
+piece and sends
+the lesson back to
+where it began
+
+Billing
+
+Intake, ADAPT,
+leaders
+
+Patient survey
+
+Results come
+late and get
+blamed on one
+nurse
+
+Reads the
+approved survey
+company’s results
+and never coaches
+patients on their
+answers
+
+Quality lead
+
+Leadership
+
+Complaints and
+incidents
+
+They stay in a
+drawer
+
+Opens a private
+case with the right
+owner, and
+patterns go to the
+governing body
+
+Compliance
+
+Safety
+
+Family and
+patient
+
+They tell one
+nurse and it’s
+lost
+
+Records it in their
+words, sends it to
+someone with a
+deadline
+
+Care manager
+
+Visit brief
+
+48 / 71
+
+=====[page 49]=====
+Point in the
+episode
+
+What goes
+wrong today
+
+What FAITH does
+
+Who owns it
+
+What it feeds
+
+Doctors
+
+Ten faxes for
+one patient
+
+Groups questions
+for the same
+patient, with urgent
+ones still sent alone
+
+Office
+
+Orders
+
+Staff
+
+New hires learn
+by being
+corrected
+
+Explains the rule in
+the moment, and
+never keeps a
+secret file on
+anyone
+
+Clinical lead
+
+Quality
+
+Chart system
+down
+
+Everyone goes
+to paper with no
+plan
+
+Shows the last
+known schedule
+and safety facts
+with their age, and
+matches records
+afterward
+
+Administrator
+
+Everything
+
+Agency leaves
+FAITH
+
+It loses its own
+history
+
+Gives back
+everything in a
+usable form, then
+destroys our copy
+with proof
+
+Vitalnote
+
+Trust
+
+Before a referral
+
+Offices are
+visited with
+nothing useful
+to tell them
+
+Shows the one fix
+for that office and
+real openings that
+week. No patient is
+looked up before a
+referral.
+
+Business
+development
+
+Referral
+quality,
+capacity
+
+After the last
+visit
+
+Everyone moves
+on while
+Medicare is still
+counting
+
+Keeps the episode
+open 31 days and
+until payment,
+record requests
+and results are
+settled, then sends
+the lessons back
+
+Care manager,
+billing
+
+Next patient,
+partner page,
+leaders
+
+49 / 71
+
+=====[page 50]=====
+How the pieces change each other
+The referral check feeds the first visit, so the nurse arrives knowing what’s in doubt. The first
+visit sets Medicare’s expected score, so an honest start matters. A start scored too low
+would make the patient look better later, and one scored too high would hide real progress.
+FAITH shows a mismatch in both directions for that reason.
+Each discipline’s visit then tests the last one. The schedule decides whether the plan can
+happen, so a missed visit belongs to the function question and the payment question at
+once. The claim is only as good as the notes and orders under it. A denial goes back to the
+step where it started, which is often the referral.
+Leadership and business development both read from that same chain. That’s why neither of
+them can be looking at a different truth.
+
+Every idea from December 24, and where it went
+Cody’s idea
+
+Where it is
+
+Compare with Medicare’s data directly, not an
+interpretation of it
+
+Medicare comparison, on How each part
+works
+
+The twin shows what the scoring should be,
+from Medicare’s rules and the whole clinical
+picture
+
+Medicare documentation twin, and days 1, 21
+and 48 of the walk-through. The clinician
+scores first.
+
+Everything is live and continuous during the
+visit
+
+ADAPT and the chart
+
+Tailor documentation to the clinical picture
+and Medicare’s rules
+
+ADAPT and the chart
+
+Turn it into what leadership can act on
+
+Leadership, and the last part of the walkthrough
+
+One commercially viable, competitive product
+
+Start here
+
+The documentation generator, the data
+tracking, and FAITH as twin, comparator and
+translator
+
+The parts and their screens
+
+Every discipline, section and visit type in
+Homecare Homebase
+
+ADAPT and the chart
+
+50 / 71
+
+=====[page 51]=====
+Cody’s idea
+
+Where it is
+
+Medicare twin and payer twin, continuously
+
+The twins, and How a visit works
+
+Clinician confirms and it goes straight to the
+chart
+
+How it gets into Homecare Homebase
+
+Connect it with reality
+
+The three routes, no signal, the payers
+
+Referral: what it needs, what’s missing, order
+against documentation, skilled need
+
+Reading the referral
+
+Documentation quality shows in the data
+
+Documentation quality as something leaders
+can see
+
+Referral quality by provider, most and least
+successful episodes
+
+Referral quality by provider
+
+Business development weaknesses and
+transparency
+
+Ending the fight
+
+Daily referrals by branch and provider
+
+The daily referral view
+
+Documentation, order, clinician, twins
+
+The four voices, which the whole product is
+built on
+
+From before the referral until a successful
+discharge and episode
+
+The whole walk-through, which starts before
+the referral and ends 31 days after discharge
+
+Resumptions, follow-ups, transfers and every
+skilled need Medicare describes
+
+Every visit and skilled need
+
+Know everything that’s needed at all times,
+and show where and who the problems are
+for each agency
+
+What’s needed, and who has it
+
+Product ready and tested for under $100 a
+month, then specific contracts
+
+Money and contracts
+
+Made-up patients, a lot of them, to build, test
+and launch. BAA and a separate setup when a
+contract is signed.
+
+The made-up agency, and Money and
+contracts
+
+51 / 71
+
+=====[page 52]=====
+Every decision
+All 56 open decisions have a place here. Two are settled by Cody’s own words. Forty follow
+from the ten answers Cody confirmed on December 24: 26 through the ten rules and 14
+more by name. One is still only Cody’s, which is starting engineering. Six are for counsel, 6
+depend on someone outside, and 1 waits for the first contract. The numbers, such as
+OD-32, are the ones in the FAITH open list.
+Cody can change any answer by its number, and the change wins.
+
+The ten rules these answers come from
+Confirmed by Cody on December 24. They’re answer 1 on the first tab.
+1. The agency owns its record.
+2. FAITH says what the record supports, to the person whose job it is.
+3. One five-part test decides when FAITH may act alone, and a yes covers one version.
+4. A claim never goes further than its proof.
+5. Every job is a seat with a person’s name on it.
+6. Work is open to the team. A judgment about someone goes to that person first.
+7. Design all of it, and build one patient all the way through first.
+8. Protections are easy to raise and hard to lower.
+9. FAITH comes in through the agency’s own door, with its permission.
+10. Price follows the agency’s size, and a cost follows whoever causes it.
+
+Settled by Cody’s words: 2
+Decision
+
+Answer
+
+OD-32, where comparison data comes
+from
+
+“The comparison pool should be medicares data
+directly not an interpretation of it.” (December
+24). Public files and the agency’s own Medicare
+reports come first. Pooling customers’ data isn’t
+needed for this.
+
+52 / 71
+
+=====[page 53]=====
+Decision
+
+Answer
+
+OD-53, where the pilot runs
+
+There’s no pilot before a contract. “We can use
+completely made up patient data and a lot of it to
+build and test and launch and then when we get a
+contract we establish the baa” (December 24).
+Real patients start inside the first contract. Which
+agency signs first isn’t known yet.
+
+Cody also settled three things on December 24 that don’t have a number of their own in the
+open list: building, testing and launching for less than $100 a month, one codebase with a
+separate setup for each agency, and the health privacy agreements going in place at
+contract, before any real record moves.
+
+Answered through the ten rules: 26
+Decision
+
+Answer
+
+Rule
+
+OD-01, a referral that’s never admitted
+
+It’s part of the agency’s intake record and is
+kept as the agency’s policy says
+
+1
+
+OD-26, sources that don’t allow copying
+
+Read them to answer the question, and
+don’t keep a copy
+
+1
+
+OD-46, competing agencies as
+customers
+
+Both can be customers, and nothing
+crosses between them
+
+1
+
+OD-50, when an agency leaves
+
+It gets its records back, and our copy is
+destroyed with proof
+
+1
+
+OD-14, who sees dollars
+
+Billing, finance and leaders only
+
+2
+
+OD-22, what a patient sees
+
+Their own visits, who’s coming, their
+requests, and words a clinician released
+
+2
+
+OD-11, what counts as a material change
+
+Patient, service, dates, amount, paymentsetting code, payer or provider
+
+3
+
+OD-15, Medicare record requests
+
+FAITH always prepares and tracks. A
+person authorizes sending.
+
+3
+
+OD-04, unclear rules
+
+The agency’s reviewer, then Vitalnote’s
+compliance seat, then counsel
+
+5
+
+53 / 71
+
+=====[page 54]=====
+Decision
+
+Answer
+
+Rule
+
+OD-05, changing how a leader’s result is
+judged
+
+The governing body or an independent
+reviewer, never the leader
+
+5
+
+OD-13, disagreement about a nonclinical
+fact
+
+Whoever owns that record settles it, and
+it’s fixed when the record shows it
+
+5
+
+OD-17, urgent and protected findings
+
+Each kind goes to one named seat with a
+backup
+
+5
+
+OD-19, calling and ending an emergency
+mode
+
+One seat calls it and a different one ends it
+
+5
+
+OD-45, going live and cancelling
+
+Every seat is filled and tested first, and an
+independent person hears why before a
+cancellation
+
+5
+
+OD-12, telling staff
+
+Staff are told before FAITH learns from their
+work, and it never names a job to cut
+
+6
+
+OD-16, names on work
+
+Work status shows by name. A pattern
+about a person goes to that person first,
+then the manager after 2 business days, or
+at once if a patient could be harmed.
+Leaders above see the step and the count.
+Business development included. Who has
+the work now is always shown by name.
+
+6
+
+OD-20, hidden work
+
+Shown from the record of work and what
+staff say, not by watching them
+
+6
+
+OD-21, whose work comes first
+
+One made-up patient all the way through,
+with the clinician’s live visit as the first
+working screen. The earlier proposal was
+the care manager’s morning.
+
+7
+
+OD-34, state inspection readiness
+
+In the design now, built in its turn
+
+7
+
+OD-42, the patient phone line
+
+Part of the product, not sold by itself
+
+7
+
+OD-25, reaching doctors
+
+Through the fax, portal or chart they
+already use
+
+9
+
+OD-28, national record networks
+
+Through the agency’s own chart
+connection
+
+9
+
+54 / 71
+
+=====[page 55]=====
+Decision
+
+Answer
+
+Rule
+
+OD-29, a one-off connection
+
+The customer pays what it costs, and
+FAITH’s advice never considers what
+Vitalnote earns
+
+9
+
+OD-41, price
+
+Yearly, by bands of agency size, with each
+agency’s own setup, and a contract page
+for its chart system and running costs. The
+amount waits for real costs. It never rises
+with referrals, claims, findings or scores.
+
+10
+
+OD-43, night coverage
+
+The agency pays its cost and can share
+coverage
+
+10
+
+OD-47, strategy advice
+
+FAITH shows evidence and options, and the
+agency decides
+
+10
+
+Two earlier answers of Cody’s sit behind the price: “Just keep it as a report for now”,
+meaning the record of value doesn’t set what an agency pays, and that FAITH has to be
+“practical for a small independently owned agency, a large multistate organization and
+everything in between.”
+
+Answered one by one: 14
+These follow from the ten answers on the first tab, which Cody confirmed on December 24.
+Decision
+
+Answer
+
+Under answer
+
+OD-03, the 42 protections
+
+All on from day one, on the made-up
+agency. Each stays on its own line so
+Cody can change any one. A nurse,
+pharmacist or lawyer signs each
+before it’s used with a real patient.
+Loosening one takes two people, a
+written reason and a wait.
+
+2
+
+OD-07, the 88 draft actions
+
+The 19 run on made-up patients only,
+each still on its own line. With real
+patients, a person approves until
+that agency turns one on. The other
+69 wait for a person or never run.
+
+3
+
+55 / 71
+
+=====[page 56]=====
+Decision
+
+Answer
+
+Under answer
+
+OD-08, the night list
+
+The draft list, on made-up patients
+only, under the same limits as the 19
+
+3
+
+OD-23, conversations with patients
+
+Approved messages only in the first
+version
+
+3
+
+OD-24, a patient moving a visit
+
+They ask and a scheduler confirms
+
+3
+
+OD-02, how many false alarms
+
+At least 8 of 10 flags real, for each
+kind of flag
+
+4
+
+OD-39, names for security, privacy,
+clinical content and release
+
+Someone who didn’t build the piece
+signs off on it: a nurse for clinical
+content, and someone outside the
+build for security, privacy and
+release
+
+5
+
+OD-40, who holds Vitalnote’s key
+
+Cody, with a named backup still to
+be chosen
+
+5
+
+OD-37, which states first
+
+The state of the first agency that
+signs
+
+6
+
+OD-44, which agencies first
+
+Small Medicare-certified agencies,
+then larger ones. Nobody gets real
+patients on it before signing.
+
+6
+
+OD-38, money, time and hosting
+
+Money is set by Cody’s words on
+December 24: “less than 100$ a
+month”, on made-up patients until a
+contract. The rest is detail under
+answer 7: Amazon’s cloud for real
+agencies, and time by finished steps.
+
+7
+
+OD-51, patent dates
+
+January 11 and January 14, 2027,
+from the filing receipts. The patent
+lawyer confirms them.
+
+8
+
+OD-54, opening the invention
+register
+
+Yes, once the repository is private,
+and not before
+
+9
+
+OD-55, documents ready
+
+Ready once Cody’s agent has loaded
+this file and found no conflict
+
+10
+
+56 / 71
+
+=====[page 57]=====
+Still only Cody’s: 1
+Decision
+
+Where it stands
+
+OD-56, engineering authorized
+
+Not authorized. Only Cody’s own words, “start
+engineering”, do that. When it comes, one made-up
+patient is first.
+
+For counsel: 6
+Decision
+
+What to ask
+
+What the design does
+meanwhile
+
+OD-06, the medical device
+line
+
+Do the four voices, the
+function target and the
+change alerts stay outside
+device rules?
+
+Shows its sources, lets the
+clinician judge, and keeps
+predictions off
+
+OD-18, a serious finding
+nobody acts on
+
+What must Vitalnote do, and
+when?
+
+Goes to the independent seat
+and governing body
+
+OD-27, other software
+connecting to FAITH
+
+What contract and consent
+does it need?
+
+None connects
+
+OD-30, whose name is on
+the phone account
+
+Agency or Vitalnote?
+
+Agency, as a working
+assumption
+
+OD-33, learning from one
+agency to help another
+
+Is it allowed, with what
+consent?
+
+No
+
+OD-49, who carries a loss
+
+Contract terms and
+insurance
+
+No real patients before it’s
+settled
+
+The same meeting should cover what December 24 added: showing a function target to
+clinicians, the agency’s chart contract, signing in ADAPT, kickback limits on partner pages,
+business development pay, provider questions, recording consent, texting, and the patents
+and public repository. It should also ask whether anything Cody has signed with an employer
+affects who owns this work.
+
+57 / 71
+
+=====[page 58]=====
+Someone outside has to answer: 6
+Decision
+
+Who
+
+What the design does
+meanwhile
+
+OD-09, emergency words
+
+Emergency and poison-line
+experts
+
+Gives 911 instructions only,
+and nothing goes to patients
+until reviewed
+
+OD-10, proof needed for
+each action
+
+Safety and domain reviewers
+
+The action waits for a person
+
+OD-31, the patient survey
+
+An approved survey
+company
+
+The agency keeps its own
+company and FAITH reads
+the results. Vitalnote can look
+for a partner to offer.
+
+OD-36, is the made-up
+agency realistic
+
+Home health clinicians and
+billers not on the project
+
+It’s labeled made up, and
+people who didn’t build FAITH
+write at least 100 of the cases
+
+OD-48, proving savings
+
+An outside checker and the
+agency’s finance lead
+
+No savings claims. This is
+measured in the first
+contract.
+
+OD-52, an independent
+check before Wes sees it
+
+A reviewer who didn’t write it
+
+Presented as a design, not a
+proven product
+
+The first contract answers: 1
+Decision
+
+How
+
+OD-35, what “significantly better than SHP”
+means in numbers
+
+Made-up patients can’t answer this. Write the
+test into the first contract before its patients
+start. Measure the same patients both ways
+for corrections after sync, days to a signed
+order, documentation time, real flags against
+false ones, and gaps found while they could
+still be fixed. The numbers to beat come from
+the agency’s own first month.
+
+58 / 71
+
+=====[page 59]=====
+The other 139 open items
+The full list has 195. The other 139 are conflicts (CON), proposals (PRP) and dependencies
+(DEP), and each follows the rule it falls under. With the ten rules answered yes, they stand
+like this, using the FAITH chat’s own sorting: 11 were already settled by Cody’s earlier words,
+47 are answered by the rules, 16 are answered in part and take their detail from the ten
+answers, 18 wait for counsel, 43 for someone outside, and 2 for the first contract. The last 2
+follow answers 8 and 9.
+Falls under
+
+Items
+
+Already settled by Cody: 11
+
+CON-51, 52, 66, 67, 79, 80, 81, 100, 118, 119, 137
+
+Rule 1: 10
+
+CON-04, 07, 18, 60, 70, 88, 138; DEP-05, 10, 52
+
+Rule 2: 11
+
+CON-06, 41, 64, 87, 98, 103, 113, 114; PRP-18, 21;
+DEP-54
+
+Rule 3: 17
+
+CON-27, 50, 85, 102, 104, 105, 109, 112, 116, 129,
+133; PRP-17, 19, 20, 25, 27; DEP-55
+
+Rule 4: 11
+
+CON-08, 34, 35, 48; PRP-09; DEP-11, 17, 24, 25, 30,
+46
+
+Rule 5: 21
+
+CON-16, 17, 47, 93, 121, 122, 124; PRP-16, 22, 23,
+24; DEP-14, 22, 23, 29, 32, 35, 42, 44, 50, 56
+
+Rule 6: 13
+
+CON-05, 14, 15, 24, 49, 110, 128, 146; PRP-06, 28;
+DEP-18, 19, 53
+
+Rule 8: 5
+
+CON-37, 83; PRP-14, 15; DEP-45
+
+Rule 9: 34
+
+CON-61, 63, 65, 139, 140, 142; PRP-13, 26; DEP-01,
+02, 03, 04, 08, 09, 15, 16, 20, 26, 28, 31, 33, 34, 36,
+37, 38, 39, 40, 41, 43, 47, 48, 49, 51, 57
+
+Rule 10: 4
+
+CON-25, 123; PRP-08; DEP-27
+
+No rule fits, tied to answers 8 and 9: 2
+
+DEP-12, 13
+
+Rule 7 has none of these. A yes to a rule doesn’t approve any single action, message or
+protection for use with a real patient. Cody has said that more than once, including “This
+answer does not automatically approve them.”
+
+59 / 71
+
+=====[page 60]=====
+The made-up agency
+Cody, December 24: “We can use completely made up patient data and a lot of it to build
+and test and launch and then when we get a contract we establish the baa and clone the
+repo for specific contracts.”
+So FAITH is built, tested and shown on a made-up home health agency with about 1,000
+made-up patients. No real record comes near it. Real patients start with the first signed
+contract.
+
+The order of work
+1. One made-up patient, all the way through, from before the referral to 31 days after
+discharge.
+2. The whole made-up agency, with mistakes planted in it and the right answers kept in a
+separate file.
+3. An exam on cases written by people who didn’t build FAITH.
+4. Launch. Agencies see it working on the made-up agency. It’s described as tested on
+made-up patients, and as nothing more.
+5. A signed contract. The health privacy agreements (BAAs) go in place, and that agency
+gets its own setup.
+6. A small start with that agency’s first 10 patients at one branch, where the real
+measuring begins. Then it widens.
+The one thing to be careful about. The agreements don’t have to exist while everything is
+made up. They do have to be signed before the first real record moves, and that includes a
+sample file, a screenshot or a “quick look” an agency offers during sales talks. It’s needed
+with the agency, and with every company that would hold or read the record for us: the
+host, the AI and any email or text service. The government’s guidance says that’s true even
+when the record is encrypted.
+
+What the made-up agency has to contain
+The sizes are Added. They’re a starting point, and Cody can change them.
+
+60 / 71
+
+=====[page 61]=====
+Piece
+
+How much
+
+Why
+
+Patients
+
+1,000, about 30 documents
+each
+
+Enough to fill leadership’s
+views and to include rare
+cases
+
+Branches
+
+4, one of them struggling
+
+So “where it’s stuck” has a
+true answer
+
+Referral offices
+
+25, some sending poor
+packets, some sending
+sicker patients
+
+Tests fairness between
+offices, including ones with
+only a few referrals
+
+Business development staff
+
+6, some of whom promise
+more than there’s room for
+
+Tests both sides of that fight
+
+Payers
+
+Traditional Medicare, 4
+Medicare Advantage plans
+with different made-up
+rules, Medicaid
+
+Tests the payer twin
+
+Disciplines
+
+Nursing, PT, OT, speech,
+aide, social work
+
+Tests whether they agree
+about the same patient
+
+All eight assessment points
+and every other visit type
+
+At least 30 of each
+
+Includes returns on days 55
+to 61, observation stays and
+missed windows
+
+Every kind of skilled need
+
+At least 30 of each, plus 30
+that fit nothing
+
+Tests that FAITH says “this
+doesn’t match” and doesn’t
+force it
+
+Patients not expected to
+improve
+
+About 1 in 4
+
+Success has to mean the
+right thing for them
+
+Messy real life
+
+Lost signal, late faxes, two
+versions of a note,
+misspelled names, copiedforward text
+
+Clean data makes software
+look better than it is
+
+Planted mistakes. About 400 of the 1,000 patients carry one to three mistakes with a
+known right answer: an order that doesn’t match the note, a visit note about the wrong
+problem, a late resumption, a skilled need that ended, scores that contradict another
+discipline, a missing signature.
+
+61 / 71
+
+=====[page 62]=====
+Clean cases. The other 600 have nothing wrong, and many look wrong at first glance.
+Without them there’s no way to count false alarms, and nobody could tell whether 8 of 10
+flags are real.
+Cases FAITH’s builders never see. At least 100 are written by nurses, therapists, coders
+and billers who didn’t build it, with their answers locked away. If the same people write the
+rules and the test, FAITH only proves it agrees with itself. A sample is also judged for
+realism, which is OD-36.
+How it’s scored. For each kind of flag: how many real problems it caught, how many it
+missed, and how many alarms were false. Any unsafe miss is looked at one by one. The exam
+set is used only for a release, so nobody tunes FAITH to it.
+
+What “made up” has to mean
+The patients are invented from the rules and from clinical knowledge. A real chart with the
+name changed isn’t made up. Neither is a memory of a real patient close enough that
+someone could recognize them. No employer’s record, form or screen goes in. Each patient
+is marked as made up in the data itself, so the two can never be mixed later.
+
+Can we use public data?
+Partly. It saves some work, but it won’t build the agency.
+Source
+
+What it offers
+
+What it lacks
+
+Medicare’s synthetic
+claims files
+
+8,671 invented people and
+6,215 home health claims,
+released without privacy limits
+
+No OASIS assessments. The guide
+says home health is far
+underrepresented, that payment
+amounts don’t match real life, and
+that it shouldn’t be used to draw
+conclusions.
+
+Synthea, an open
+patient generator
+
+Invented histories: conditions,
+medicines, hospital stays. Its
+page says the data is free to
+use, business included.
+
+We saw no home health in it. A
+published review says its patients
+always take their medicines and
+clinicians never make a mistake.
+
+62 / 71
+
+=====[page 63]=====
+Recommended: use Synthea for the background history, use Medicare’s files to test the
+claim format, and write the home health part ourselves. Confirm the license of the software
+itself before using it, since we read only the data terms.
+
+What made-up patients can and can’t prove
+They can show
+
+They can’t show
+
+Rules are applied correctly, with dates
+
+Patients do better
+
+Planted mistakes are caught, and how often clean
+cases are flagged
+
+How often it’s right on real, messy charts
+
+Nothing is filled in that wasn’t entered
+
+A real clinician saves time
+
+A yes is asked for when it should be
+
+Staff trust it or keep using it
+
+Screens, roles and limits work, at size
+
+It works inside a real agency’s chart
+system
+
+It recovers from a crash or lost signal
+
+It’s better than SHP
+
+So until a contract, nobody should say FAITH improves outcomes, saves time or money, or
+beats SHP. What can be said is: “On 1,000 made-up patients, FAITH caught this many of the
+planted problems and raised this many false alarms.” The real measuring, OD-35 and
+OD-48, moves to the first contract, and that contract should say what gets measured and
+who checks it.
+
+One code, a separate setup for each agency
+This is settled. Cody first said “clone the repo for specific contracts”, was shown both ways,
+and on December 24 answered “sounds good” to keeping one codebase with a separate
+private setup for each agency.
+Each agency gets its own running copy, its own database, its own keys and its own settings.
+No agency can see another’s records. The code behind them is the same, so when Medicare
+changes a rule it’s changed and tested once and sent to everyone. With cloned code, ten
+agencies would mean ten versions and ten chances to miss a safety fix. It’s like one protocol
+book with standing orders for each service, compared with rewriting the book for every
+ambulance.
+
+63 / 71
+
+=====[page 64]=====
+Something only one agency needs is built as a switch or an add-on that’s on for that agency.
+If an agency ever insists on holding its own copy of the code, that’s a contract and invention
+question for counsel.
+
+64 / 71
+
+=====[page 65]=====
+Money and contracts
+Cody, December 24: “I’d really like to get the entire product ready and tested and the pilot
+run off less than 100$ a month and then the contracts will be specific”. Then: “You only have
+to have a BAA when the contract is signed.”
+Put together, there are two separate budgets. Building, testing and launching on made-up
+patients stays under $100 a month. What a real agency costs to run goes into that agency’s
+contract.
+That works, with one condition. Made-up patients are cheap to store and cheap to check
+with plain rules, but expensive to run through the larger AI model. Running all 1,000 of them
+through it would cost more than $1,000 a month. So the rules run on everyone, and the
+larger model runs on a sample.
+This is a target Cody set. It isn’t permission to start engineering. Only Cody’s own words,
+“start engineering”, do that. The prices are published list prices from late 2026. The
+amounts used are our estimates.
+
+Before a contract: under $100 a month
+Each month
+
+How it’s figured
+
+Cost
+
+Database, files and sign-in
+
+Supabase Pro, list price
+
+$25.00
+
+The app
+
+Railway Pro, list price, with $20 of use included
+
+$20.00
+
+Rules run on all 1,000 patients
+
+No AI
+
+$0.00
+
+Practice visits through the full AI
+
+300 a month: 6 live checks on the small model
+and one draft on the larger
+
+$22.89
+
+Daily looks
+
+200 a month on the larger model
+
+$5.20
+
+Retries
+
+25% more
+
+$7.02
+
+An ordinary month
+Writing the made-up notes
+
+A month while they’re being
+written
+
+$80.11
+30,000 short documents on the small model,
+about $20 once, spread over two months
+
+$9.75
+
+$89.86
+
+65 / 71
+
+=====[page 66]=====
+If Cody’s current plans already cover the first two lines, the new spending is only the AI,
+about $35 to $45. We haven’t looked at those bills. The tools Cody uses to write the code
+aren’t counted here.
+What we assumed. A live check reads about 6,000 words and a draft about 15,000. The
+small model costs $0.10 per million units read and $0.50 per million written, and the larger
+one $2 and $10. A unit is about three-quarters of a word.
+What breaks the limit first:
+1. Running the larger model on every made-up patient: about $1,070 a month for drafts
+and $780 for daily looks.
+2. Writing the made-up notes with the larger model: about $390, compared with about
+$20.
+3. Audio. Testing dictation is cheap, and recording whole visits isn’t in the design.
+4. If the small model turns out not to be good enough for live checks, 300 practice visits
+would cost about $63, not $23. That has to be learned early.
+When the limit is near. FAITH counts its own AI use on every call, because a host’s budget
+warning can arrive late. At $75 Cody is told. At $90 practice runs stop until next month, and
+the rules keep running. No patient is involved, so stopping is safe.
+
+What one signed agency adds
+This is that agency’s cost, for its contract price. It’s outside the $100.
+Each month
+
+First 10 patients
+
+50 patients
+
+200 patients
+
+Hosting on Amazon’s cloud
+
+$54
+
+$214
+
+$214
+
+AI
+
+$27
+
+$137
+
+$547
+
+Total
+
+$82
+
+$351
+
+$761
+
+The first column is a small starter setup: one server ($12), its disk and address ($6), a
+database ($23), storage and backups ($4), access records ($5), and keys, files and email
+($3). If its one server fails, FAITH is down until it’s restored, and clinicians work in their usual
+chart. The other two columns use two servers, a standby database and more records, so
+one failure doesn’t stop anyone. Taxes, support and dictation aren’t included. The AI
+assumes 14 visits a month for each patient, one draft a visit and one look a day, and comes
+to about $2.75 a patient.
+
+66 / 71
+
+=====[page 67]=====
+Amazon’s cloud was picked because its health privacy agreement is accepted inside the
+account, its page states no fee, and the list of covered services includes the servers, the
+database and the AI. The hosts used for building would list at about $1,600 a month under
+such an agreement. Fly.io is a simpler choice for hosting, and its page says the agreement
+costs nothing extra, but the AI would still need its own.
+Money never stops care. For a real agency, saving work, signing, the needs list, deadlines
+and urgent messages use no AI and never stop. A visit under way always finishes. If AI
+drafting has to be off, the screen says so before the visit, and the clinician fills in the
+sections with the rule checks still running. The contract sets the monthly amount, who’s
+warned, and who may raise it.
+
+Costs outside both
+None of these has a quote yet:
+
+• the patent lawyer, which can’t wait
+• health care counsel and the contract itself
+• insurance
+• an outside security check
+• the nurses, therapists, coders and billers who write and judge test cases
+• any Homecare Homebase partner or connection fee
+• texting, phone lines and night nurse coverage
+Before a contract, only the patent lawyer and the outside test writers are needed, plus
+counsel to have the contract and agreements ready. Counsel, insurance and the security
+check all have to be done before the first real record. Some of that has to be paid before an
+agency pays anything, so it’s worth getting the quotes early.
+
+When a contract is signed
+1. The contract and the health privacy agreement with the agency are signed.
+2. Our agreements with the host, the AI and any message service are already in place.
+3. The agency gets its own setup: its own database, keys and settings, on Amazon’s cloud.
+4. A backup is restored as a test, the security check passes, and Ruth runs all the way
+through on the new setup as a last test. Then she’s cleared out.
+5. People are named for every job, and the agency switches on what it wants.
+
+67 / 71
+
+=====[page 68]=====
+6. The first 10 real patients start at one branch.
+No made-up data stays in an agency’s setup once real patients start, and no real record ever
+goes back to the building one. To make this easy, FAITH should be built from ordinary parts
+that run anywhere: a standard PostgreSQL database, a packaged app, plain file storage and
+a sign-in that isn’t tied to one host.
+
+What makes each contract specific
+Each agency gets its own contract and its own setup. The agreement stays the same, with a
+page that differs:
+On that page
+
+Why it differs
+
+Size band and yearly price
+
+Sets the base price
+
+Chart system and connection route
+
+Side by side, approved connection or files
+
+Running costs
+
+Its hosting and AI, at cost, reviewed once a
+year
+
+Night coverage, texting, one-off connections
+
+Paid at cost by the agency that wants them
+
+Who holds each job, and which actions are on
+
+From the agency’s own yes
+
+What gets measured in the first months, and
+who checks it
+
+So any claim about results is earned there
+
+Its records
+
+Belong to the agency, returned and
+destroyed when it leaves
+
+The price still can’t rise with referrals, claims, findings or scores. Billing by patient count
+needs counsel’s check, because it can sit close to that line. Counsel writes the contract, and
+Cody signs it.
+
+68 / 71
+
+=====[page 69]=====
+For the FAITH chat, and sources
+Paste this with the document
+I’m attaching one file that defines the whole FAITH Home Health product, and I want you to
+work from it. ADAPT writes the documentation during the visit, the tracking follows
+everything, and FAITH is the digital twin that compares it all and explains it to each person. It
+starts before the referral and runs to 31 days after discharge. It’s all built on comparing what
+the documentation says, what the order says, what the clinician says, and what the twins say
+it should be.
+The questions you had for me are answered in there, so work from the answers and don’t
+ask me those again. Where I’m quoted, those are my words. The ten answers on the first tab
+are mine. I confirmed all ten on December 24, so record them as my answers, but the
+wording isn’t a quote from me. Where it says Added, it’s part of the design but I can still
+drop it. Anything for a lawyer, an outside person or the first contract is still open, so leave it
+open.
+The main things: comparison data comes straight from Medicare. We build, test and launch
+on completely made-up patients for less than $100 a month. When a contract is signed, the
+BAAs go in place before any real record moves, and that agency gets its own separate setup
+from one codebase, so we don’t clone the code. The 42 protections are on and the 19
+actions run on made-up patients only, and I can still change any one of them. Don’t open the
+invention register until the repository is private.
+Read the whole file, then update the decisions, the open list and the walk-through to match,
+without re-scoping what we already settled. If it really conflicts with something I told you
+before, show me both and ask me about just that. If there’s no conflict, the documents are
+ready.
+Don’t start engineering, and don’t contact anyone outside. I’ll say “start engineering” when I
+want that.
+
+Sources
+Read in November and December 2026. Medicare’s rules change, so each one goes into the
+Medicare twin with its dates.
+Medicare and the law
+
+69 / 71
+
+=====[page 70]=====
+• How the discharge function score works and the 2026 adjustment details. Medicare
+plans to update this formula, so the version matters.
+
+• Payment program measures for 2026 and the 20-episode minimum
+• Agency reports and quality measures manual
+• What a visit note has to show, section 40.1.1
+• Improper payment rate and reasons
+• Certification and the face-to-face visit and the 2026 change
+• What a plan of care must hold and therapy reassessment every 30 days. These are older
+printed editions, so check the current text before building.
+
+• Accepting patients by one policy
+• Medicare Advantage and home health
+• The 2026 opinion on paid referral software and a law firm’s summary on paying outside
+marketers
+
+• How to ask a provider without leading them
+• Restoring a late patent filing
+• Assessment points, deadlines and who may do them. This is an earlier edition of
+Medicare’s manual, so check the current one before building. Questions and answers on
+follow-ups, late recertifications and returns.
+
+• Skilled need: what qualifies, nursing and therapy tests, services that depend on them,
+skilled and unskilled examples and Medicare’s manual. We could read only the first part
+of the current manual. The detail on medicines, tubes, catheters, wounds and ostomies
+comes from an older copy, and the psychiatric nursing row is from general knowledge. A
+trained reviewer has to check both.
+
+• What a successful discharge means, and the 31 days
+• Who gets the patient survey, and when
+Companies
+
+• SHP’s report catalog, referral source webinar and brochure
+• Homecare Homebase partnerships
+• Enzo’s comparison of referral intake tools, written by one of the companies in it
+• Trella’s sales tool
+• SHP’s announcement of alerts inside chart software
+• Homecare Homebase’s own note writer
+• WellSky Scribe and Lime Scribe
+
+70 / 71
+
+=====[page 71]=====
+Hosting
+
+• Supabase prices and Railway’s committed spend. Together, $599 plus $1,000 a month,
+with Supabase’s health privacy add-on priced separately. That’s why real agencies go
+somewhere else. [Railway’s ordinary plans](https://docs.railway.com/pricing/plans) are
+what the building stage uses.
+
+• Amazon’s health privacy agreement and the services it covers
+• Prices for the server, database, database storage, disk, address and logs, keys and
+dictation. The load balancer and gateway figures are from general knowledge.
+
+• AI prices on Amazon, December 18. This and several of the price pages above are other
+companies’ summaries, so check Amazon’s own calculator before spending.
+
+• Fly.io prices and health agreement and Google Cloud’s agreement, as described by
+another hosting company
+Made-up data
+
+• Medicare’s guide to its synthetic claims files
+• Synthea’s description and data terms and a published review of its limits
+• When a health privacy agreement is needed with a host
+What we couldn’t see: exactly what Homecare Homebase lets a partner write back, its
+current question lists, competitors’ private prices, and whether any competitor does more
+than its public pages say.
+
+71 / 71
+

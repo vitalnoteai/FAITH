@@ -1,0 +1,252 @@
+[
+  {
+    "id": "RF01",
+    "group": "Referral review",
+    "title": "Referral review",
+    "role": "Intake specialist",
+    "source": "RF-0321 v2 · Proposed checks · North branch",
+    "rule": "Reopen the checks affected by a corrected packet. Separate the three unresolved items from the seven supported ones.",
+    "edge": "The original contact is superseded. Block outreach to the new number until someone verifies it.",
+    "test": "Show only open checks. Assign the contact check. It must stay open until evidence is recorded."
+  },
+  {
+    "id": "RF02",
+    "group": "Referral review",
+    "title": "Four voices",
+    "role": "Intake specialist",
+    "source": "Proposed perspectives · patient, referrer, nurse and scheduler",
+    "rule": "Keep each speaker, timestamp and statement separate. The referring team cannot answer for the patient.",
+    "edge": "A missing reply stays unknown. Show the owner and a way to obtain the answer.",
+    "test": "Open the patient source. The hospital request must not populate Owen’s preferred time."
+  },
+  {
+    "id": "RF03",
+    "group": "Referral review",
+    "title": "Review clock",
+    "role": "Intake specialist",
+    "source": "Sample branch target · original receipt Dec 23, 7:42 AM CT · snapshot Dec 24, 8:42 AM CT",
+    "rule": "Show 25 hours elapsed and 23 hours left against this proposed 48-hour interval. Preserve earlier commitments.",
+    "edge": "Keep the original receipt after an update. If the start time or policy is unavailable, show that the deadline is unknown.",
+    "test": "Replay the 8:02 correction. The target must remain Dec 25 at 7:42 AM. Escalating must not accept a visit."
+  },
+  {
+    "id": "RF04",
+    "group": "Referral review",
+    "title": "Intake decision",
+    "role": "Intake specialist",
+    "source": "Referral packet v2 · three unresolved checks · assignment record",
+    "rule": "Preserve the missing evidence, next owner and deadline when preparing the pending decision.",
+    "edge": "Do not allow an unresolved contact, preference or staffing question to turn into an acceptance.",
+    "test": "Clear the reason and save. Restore the reason and save again. Verify a pending draft, no acceptance and no booking."
+  },
+  {
+    "id": "CN01",
+    "group": "Patient needs",
+    "title": "Needs list",
+    "role": "Care manager",
+    "source": "Plan v4 · Episode 72 · Visit 1046 · Patient priorities",
+    "rule": "Keep an owner, supporting source and next action for every need. Separate reported, observed, proposed and confirmed information.",
+    "edge": "A change to contact permission reopens that need. Clinical details remain outside a scheduling grant.",
+    "test": "Select contact preference, then filter to open needs. The verified row and its details should disappear."
+  },
+  {
+    "id": "CN02",
+    "group": "Patient needs",
+    "title": "Skilled need",
+    "role": "Care manager",
+    "source": "RN draft · active medication list · patient report",
+    "rule": "Review the reason, skilled action and response separately. Keep the question neutral and leave a decision to the clinician.",
+    "edge": "A blank clarification cannot be saved. Missing evidence is not proof that care was omitted.",
+    "test": "Save the question. Verify the question stays a draft and the chart and review status remain unchanged."
+  },
+  {
+    "id": "CN03",
+    "group": "Patient needs",
+    "title": "Function vs. plan",
+    "role": "Care manager",
+    "source": "Plan v4 · matched route and device · three observation dates",
+    "rule": "Compare the same task, conditions and unit against the clinician’s dated target. Keep reported progress distinct.",
+    "edge": "Do not infer an assistance score from the presence of a walker or a missing entry.",
+    "test": "Switch from distance to pauses and assistance. Verify the results show a shortfall, the target met and an unavailable comparison."
+  },
+  {
+    "id": "ADP1",
+    "group": "ADAPT",
+    "title": "ADAPT dictation",
+    "role": "Visiting nurse",
+    "source": "Visit 1046 · J. Kim, RN · 30-second sample transcript",
+    "rule": "Map each timestamp to the corresponding draft section. A replay steps through four fixed passages.",
+    "edge": "Keep text entry available if recording is unavailable. This simulation never requests a microphone.",
+    "test": "Select 00:14 and compare the mobility passage with the proposed wording. Confirm the transcript remains intact."
+  },
+  {
+    "id": "ADP2",
+    "group": "ADAPT",
+    "title": "Visit note sections",
+    "role": "Visiting nurse",
+    "source": "Four phrases from the same dictation · Section revisions",
+    "rule": "Keep patient statements, observations, vital signs and follow-up separate. Show source text alongside each suggested section.",
+    "edge": "Preserve the original source and clear prior review on a changed draft.",
+    "test": "Edit the follow-up. Reopen the source at 00:22 and verify the original speech remains unchanged."
+  },
+  {
+    "id": "ADP3",
+    "group": "ADAPT",
+    "title": "Clarify mobility",
+    "role": "Visiting nurse",
+    "source": "Mobility phrase at 00:14 · Clinician response",
+    "rule": "Ask only for the missing assistance detail. Attribute the answer to the clinician and permit deferral.",
+    "edge": "A walker does not establish independence. Empty answers cannot fill a missing detail.",
+    "test": "Submit a blank answer, then defer. Verify the review shows an open question without an invented value."
+  },
+  {
+    "id": "ADP4",
+    "group": "ADAPT",
+    "title": "Review visit note",
+    "role": "Visiting nurse",
+    "source": "Visit 1046 · Four source links · Optional RN clarification",
+    "rule": "Show linked draft sections and unresolved duties. Saving a local draft is separate from review and signature.",
+    "edge": "Do not acknowledge an unanswered question as reviewed. Chart receipt remains absent in the prototype.",
+    "test": "Add a clarification, mark reviewed, then change a section. Verify review resets and the note remains unsigned."
+  },
+  {
+    "id": "BD01",
+    "group": "Growth & operations",
+    "title": "Referral partner",
+    "role": "Business development",
+    "source": "East Hospital · EH-08 · November close and current partner contact log",
+    "rule": "Separate closed-period referral dispositions from current promises. Link directly to the overdue callback.",
+    "edge": "Missing placement outcomes remain pending. The partner role receives only aggregate dispositions and administrative contacts.",
+    "test": "Open the November breakdown. Confirm 82 unique referrals with 60 admitted, 9 capacity losses, 6 patient choices, 4 outside area and 3 pending."
+  },
+  {
+    "id": "BD02",
+    "group": "Growth & operations",
+    "title": "Partner promises",
+    "role": "Business development",
+    "source": "East Hospital · Dec 21–23 partner ledger · Central time",
+    "rule": "Compare the original promise with verified receipt time. Show unresolved, late and upcoming items separately.",
+    "edge": "A missing receipt cannot be interpreted as a completed contact. Later delivery keeps the original deadline.",
+    "test": "Filter to Exceptions. Only C17 and C16 remain. C18 is upcoming and excluded from the five due commitments."
+  },
+  {
+    "id": "BD03",
+    "group": "Growth & operations",
+    "title": "Overdue partner update",
+    "role": "Business development",
+    "source": "Commitment C17 · Desk request, acceptance and contact receipts",
+    "rule": "Keep the original deadline visible. Save a named callback plan separately from the actual delivery receipt.",
+    "edge": "Check the contact log first to avoid a duplicate call. Never convert a draft or unanswered call into a verified contact.",
+    "test": "Save the callback plan. The updated plan is due at 8:30 AM and the 8:00 AM commitment remains 15 minutes overdue."
+  },
+  {
+    "id": "BD04",
+    "group": "Growth & operations",
+    "title": "Agency bottlenecks",
+    "role": "Branch director",
+    "source": "North branch · Active referrals and next response deadlines at 8:15 AM CT",
+    "rule": "Count each active referral once. Select a stage to inspect the oldest wait, overdue count, action owner and review time.",
+    "edge": "Exclude stale feeds from comparison. Incomplete timestamps require separate reconciliation before ranking.",
+    "test": "Select Outreach. Show 9 waiting, 2 overdue, L. Ortiz and an 8:45 AM review. The branch total stays 41."
+  },
+  {
+    "id": "BD05",
+    "group": "Growth & operations",
+    "title": "Coverage constraints",
+    "role": "Branch director",
+    "source": "North coverage desk · 13 active requests · Assignment and route review",
+    "rule": "Show which decision is blocking each group. Propose a time-bounded local test with an owner, target and side-effect check.",
+    "edge": "A test draft never alters staffing or authorizes a visit. Missing comparison data keeps the effect unknown.",
+    "test": "Draft a test and confirm the staffing decision remains unchanged. Seven overdue tasks persist until new receipts arrive."
+  },
+  {
+    "id": "BD06",
+    "group": "Growth & operations",
+    "title": "Intervention results",
+    "role": "Branch director",
+    "source": "North intake desk · Dec 7–11 and Dec 14–18 · Twenty matched-window referrals in each period",
+    "rule": "Compare the observed change with the target and added workload. Keep the next review open until there is enough evidence to decide.",
+    "edge": "Missing timestamps or burden data leave the result unverified. Do not attribute a change to a trial without causal evidence.",
+    "test": "Verify 15 of 20 versus 18 of 20 on time, a 15 percentage point gain and a 6 minute increase in extra coordination time."
+  },
+  {
+    "id": "PF01",
+    "group": "Patient & family",
+    "title": "My visits",
+    "role": "Patient",
+    "source": "Visit 1045 and visit 1046 v3 · verified account · local schedule · arrival receipt",
+    "rule": "Record the response only for the selected therapy visit. Show who replied and keep the existing time until all three sources agree.",
+    "edge": "If a newer visit window arrives, retire the old request and show the latest offer before accepting a reply.",
+    "test": "Request after 3 PM. Nursing still shows the 11:04 AM arrival. The therapy change remains unconfirmed."
+  },
+  {
+    "id": "PF02",
+    "group": "Patient & family",
+    "title": "Eleanor’s visits",
+    "role": "Family scheduler",
+    "source": "Independent family sign-in · scheduling permission from Eleanor · appointment receipts",
+    "rule": "Show only permitted schedule details and record Mia as the respondent. Keep care notes, private messages and charges outside this view.",
+    "edge": "Revocation closes the current account view and invalidates open scheduling actions and delayed reminders.",
+    "test": "Remove Mia’s grant from Account, then reopen the family view. No upcoming visit or reply control remains."
+  },
+  {
+    "id": "PF03",
+    "group": "Patient & family",
+    "title": "Messages",
+    "role": "Patient",
+    "source": "Team availability · private thread · delivery, read and reply events",
+    "rule": "Recheck the assigned inbox when sending. Keep sent, delivered, read and answered as independent events.",
+    "edge": "A coverage interruption preserves the draft and offers a phone route. Do not suggest that the message went through.",
+    "test": "Type a draft and show the after-hours example. Return to office hours to find the draft intact. Send once and verify the receipt stops at queued."
+  },
+  {
+    "id": "PF04",
+    "group": "Patient & family",
+    "title": "My care plan",
+    "role": "Patient",
+    "source": "Plan v4 · patient priorities · therapist and nursing reports · education checklist",
+    "rule": "Keep updates in the patient’s words, pending review. An update does not replace the current goal.",
+    "edge": "A request for help leaves the education item open until the team checks understanding.",
+    "test": "Send a new goal and request an explanation. The original goal and the unfinished instruction review stay visible."
+  },
+  {
+    "id": "PF05",
+    "group": "Patient & family",
+    "title": "Supplies and refills",
+    "role": "Patient",
+    "source": "Request 128 · patient item list · preferred pharmacy · verified team queues",
+    "rule": "Keep the supply order and refill review separate. Show the last receipt and avoid implying an order or delivery.",
+    "edge": "If a pharmacy or item cannot be matched, keep the request on hold and provide a phone option.",
+    "test": "Submit the refill example twice. Only one receipt exists and the supply delivery date remains unknown."
+  },
+  {
+    "id": "PF06",
+    "group": "Patient & family",
+    "title": "Costs and help",
+    "role": "Patient",
+    "source": "Dec 23 estimate · Dec 12 visit · statement 812 · adjustment and payment history",
+    "rule": "Identify the statement and amount being questioned before requesting help. Keep pending visit estimates separate.",
+    "edge": "When the plan response is unavailable, withhold the estimate and avoid showing a zero balance.",
+    "test": "Question statement 812. The earlier balance remains $20 and today’s visit remains under review."
+  },
+  {
+    "id": "PF07",
+    "group": "Patient & family",
+    "title": "Account and sharing",
+    "role": "Patient",
+    "source": "Patient-granted permissions · language and format preferences · communication consent",
+    "rule": "Let the patient review exactly what Mia can see, withdraw scheduling permission and choose accessible communication.",
+    "edge": "Disabling reminders leaves visits intact. Removing a family grant must suppress future deliveries and terminate access.",
+    "test": "Withdraw the grant and open PF02. No schedule appears. Stop texts and verify the nursing visit is still present in PF01."
+  },
+  {
+    "id": "PF08",
+    "group": "Patient & family",
+    "title": "Sign in",
+    "role": "Visitor",
+    "source": "Agency invitation · optional text opt-in · independent identity check · language support",
+    "rule": "Require verification before opening a private schedule. Text consent controls notifications only.",
+    "edge": "A wrong-number report stops messages to that destination without revealing whose invitation it was.",
+    "test": "Open the public page. No patient name, appointment or account detail is visible. Report a wrong number to suppress the invitation."
+  }
+]

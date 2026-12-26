@@ -1,0 +1,3 @@
+Can we not send automated texts to the patients numbers for little things like that also, like supply orders meds refills schedule changes, visit confirmations, etc.
+
+Your gonna have to account for that as a whole system on itself that runs off the demographics when the patient is registered and all the have to do is confirm and opt in and then it automates all of that and allows the clinicians to text the Patient, they can schedule visits and change times and confirms etc you have to account for a whole system in itself

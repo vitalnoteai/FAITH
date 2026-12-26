@@ -1,0 +1,157 @@
+{"patient_id": "MU-0004", "at": "2026-06-11T21:33", "about": "Pouch came off", "answered_in_minutes": 5, "outcome": "Passed to the day team", "made_up": true}
+{"patient_id": "MU-0005", "at": "2026-07-09T20:21", "about": "A fall with no injury", "answered_in_minutes": 41, "outcome": "Told to call 911, and the nurse stayed on the line", "made_up": true}
+{"patient_id": "MU-0007", "at": "2026-04-01T20:05", "about": "Fever", "answered_in_minutes": 41, "outcome": "Passed to the day team", "made_up": true}
+{"patient_id": "MU-0008", "at": "2026-06-23T20:26", "about": "Fever", "answered_in_minutes": 2, "outcome": "A nurse talked it through", "made_up": true}
+{"patient_id": "MU-0009", "at": "2026-03-10T23:33", "about": "A fall with no injury", "answered_in_minutes": 5, "outcome": "Passed to the day team", "made_up": true}
+{"patient_id": "MU-0017", "at": "2026-05-25T23:03", "about": "Pouch came off", "answered_in_minutes": 3, "outcome": "A nurse talked it through", "made_up": true}
+{"patient_id": "MU-0022", "at": "2026-03-16T18:08", "about": "A fall with no injury", "answered_in_minutes": 14, "outcome": "A nurse talked it through", "made_up": true}
+{"patient_id": "MU-0025", "at": "2026-06-12T18:06", "about": "Which pill to take tonight", "answered_in_minutes": 14, "outcome": "A nurse talked it through", "made_up": true}
+{"patient_id": "MU-0029", "at": "2026-05-31T18:26", "about": "Fever", "answered_in_minutes": 9, "outcome": "A nurse talked it through", "made_up": true}
+{"patient_id": "MU-0035", "at": "2026-07-25T18:32", "about": "Fever", "answered_in_minutes": 3, "outcome": "Passed to the day team", "made_up": true}
+{"patient_id": "MU-0036", "at": "2026-05-11T23:21", "about": "Fever", "answered_in_minutes": 41, "outcome": "Passed to the day team", "made_up": true}
+{"patient_id": "MU-0038", "at": "2026-04-11T18:31", "about": "Which pill to take tonight", "answered_in_minutes": 2, "outcome": "Visit made that night", "made_up": true}
+{"patient_id": "MU-0042", "at": "2026-05-25T23:06", "about": "Fever", "answered_in_minutes": 41, "outcome": "Told to call 911, and the nurse stayed on the line", "made_up": true}
+{"patient_id": "MU-0047", "at": "2026-03-28T23:24", "about": "Which pill to take tonight", "answered_in_minutes": 2, "outcome": "Passed to the day team", "made_up": true}
+{"patient_id": "MU-0058", "at": "2026-07-17T20:44", "about": "Fever", "answered_in_minutes": 3, "outcome": "Visit made that night", "made_up": true}
+{"patient_id": "MU-0061", "at": "2026-04-08T23:18", "about": "A fall with no injury", "answered_in_minutes": 9, "outcome": "Told to call 911, and the nurse stayed on the line", "made_up": true}
+{"patient_id": "MU-0080", "at": "2026-05-04T18:59", "about": "A fall with no injury", "answered_in_minutes": 3, "outcome": "Passed to the day team", "made_up": true}
+{"patient_id": "MU-0084", "at": "2026-03-26T20:35", "about": "Which pill to take tonight", "answered_in_minutes": 41, "outcome": "A nurse talked it through", "made_up": true}
+{"patient_id": "MU-0087", "at": "2026-07-11T18:45", "about": "Wants to move tomorrow", "answered_in_minutes": 41, "outcome": "Visit made that night", "made_up": true}
+{"patient_id": "MU-0093", "at": "2026-04-30T21:32", "about": "Which pill to take tonight", "answered_in_minutes": 9, "outcome": "Told to call 911, and the nurse stayed on the line", "made_up": true}
+{"patient_id": "MU-0097", "at": "2026-03-28T23:41", "about": "Pouch came off", "answered_in_minutes": 9, "outcome": "Visit made that night", "made_up": true}
+{"patient_id": "MU-0120", "at": "2026-07-18T23:53", "about": "Which pill to take tonight", "answered_in_minutes": 41, "outcome": "Visit made that night", "made_up": true}
+{"patient_id": "MU-0121", "at": "2026-03-22T20:44", "about": "Wants to move tomorrow", "answered_in_minutes": 9, "outcome": "Visit made that night", "made_up": true}
+{"patient_id": "MU-0127", "at": "2026-04-30T18:27", "about": "Fever", "answered_in_minutes": 9, "outcome": "Passed to the day team", "made_up": true}
+{"patient_id": "MU-0132", "at": "2026-03-28T18:04", "about": "Fever", "answered_in_minutes": 3, "outcome": "A nurse talked it through", "made_up": true}
+{"patient_id": "MU-0133", "at": "2026-04-18T18:43", "about": "A fall with no injury", "answered_in_minutes": 5, "outcome": "Visit made that night", "made_up": true}
+{"patient_id": "MU-0138", "at": "2026-06-23T21:44", "about": "Pouch came off", "answered_in_minutes": 3, "outcome": "Visit made that night", "made_up": true}
+{"patient_id": "MU-0139", "at": "2026-06-29T21:43", "about": "Pouch came off", "answered_in_minutes": 3, "outcome": "Visit made that night", "made_up": true}
+{"patient_id": "MU-0152", "at": "2026-03-22T20:28", "about": "Pouch came off", "answered_in_minutes": 3, "outcome": "Told to call 911, and the nurse stayed on the line", "made_up": true}
+{"patient_id": "MU-0158", "at": "2026-05-09T20:24", "about": "Wants to move tomorrow", "answered_in_minutes": 41, "outcome": "Told to call 911, and the nurse stayed on the line", "made_up": true}
+{"patient_id": "MU-0163", "at": "2026-04-13T23:57", "about": "Pouch came off", "answered_in_minutes": 3, "outcome": "Told to call 911, and the nurse stayed on the line", "made_up": true}
+{"patient_id": "MU-0167", "at": "2026-04-03T23:39", "about": "Fever", "answered_in_minutes": 2, "outcome": "A nurse talked it through", "made_up": true}
+{"patient_id": "MU-0171", "at": "2026-06-19T23:44", "about": "Pouch came off", "answered_in_minutes": 14, "outcome": "A nurse talked it through", "made_up": true}
+{"patient_id": "MU-0176", "at": "2026-03-15T23:40", "about": "Fever", "answered_in_minutes": 2, "outcome": "Told to call 911, and the nurse stayed on the line", "made_up": true}
+{"patient_id": "MU-0178", "at": "2026-05-12T21:32", "about": "A fall with no injury", "answered_in_minutes": 2, "outcome": "Passed to the day team", "made_up": true}
+{"patient_id": "MU-0179", "at": "2026-07-01T20:07", "about": "Which pill to take tonight", "answered_in_minutes": 5, "outcome": "Told to call 911, and the nurse stayed on the line", "made_up": true}
+{"patient_id": "MU-0185", "at": "2026-06-25T18:52", "about": "A fall with no injury", "answered_in_minutes": 41, "outcome": "A nurse talked it through", "made_up": true}
+{"patient_id": "MU-0201", "at": "2026-03-18T21:09", "about": "Fever", "answered_in_minutes": 2, "outcome": "Passed to the day team", "made_up": true}
+{"patient_id": "MU-0208", "at": "2026-04-16T21:39", "about": "Which pill to take tonight", "answered_in_minutes": 41, "outcome": "A nurse talked it through", "made_up": true}
+{"patient_id": "MU-0209", "at": "2026-08-28T21:44", "about": "Fever", "answered_in_minutes": 2, "outcome": "Passed to the day team", "made_up": true}
+{"patient_id": "MU-0218", "at": "2026-02-25T23:39", "about": "Fever", "answered_in_minutes": 41, "outcome": "A nurse talked it through", "made_up": true}
+{"patient_id": "MU-0220", "at": "2026-04-20T23:15", "about": "A fall with no injury", "answered_in_minutes": 3, "outcome": "Visit made that night", "made_up": true}
+{"patient_id": "MU-0224", "at": "2026-04-04T18:19", "about": "Which pill to take tonight", "answered_in_minutes": 5, "outcome": "Told to call 911, and the nurse stayed on the line", "made_up": true}
+{"patient_id": "MU-0232", "at": "2026-04-13T21:46", "about": "A fall with no injury", "answered_in_minutes": 3, "outcome": "A nurse talked it through", "made_up": true}
+{"patient_id": "MU-0251", "at": "2026-03-21T20:31", "about": "Which pill to take tonight", "answered_in_minutes": 5, "outcome": "Visit made that night", "made_up": true}
+{"patient_id": "MU-0256", "at": "2026-06-29T20:23", "about": "Wants to move tomorrow", "answered_in_minutes": 5, "outcome": "Passed to the day team", "made_up": true}
+{"patient_id": "MU-0268", "at": "2026-04-15T20:09", "about": "Which pill to take tonight", "answered_in_minutes": 5, "outcome": "Passed to the day team", "made_up": true}
+{"patient_id": "MU-0275", "at": "2026-06-17T23:39", "about": "Fever", "answered_in_minutes": 3, "outcome": "Visit made that night", "made_up": true}
+{"patient_id": "MU-0276", "at": "2026-04-14T18:15", "about": "A fall with no injury", "answered_in_minutes": 14, "outcome": "Told to call 911, and the nurse stayed on the line", "made_up": true}
+{"patient_id": "MU-0277", "at": "2026-06-04T23:15", "about": "Which pill to take tonight", "answered_in_minutes": 9, "outcome": "A nurse talked it through", "made_up": true}
+{"patient_id": "MU-0283", "at": "2026-07-25T23:09", "about": "Fever", "answered_in_minutes": 9, "outcome": "Visit made that night", "made_up": true}
+{"patient_id": "MU-0285", "at": "2026-03-17T23:06", "about": "A fall with no injury", "answered_in_minutes": 2, "outcome": "A nurse talked it through", "made_up": true}
+{"patient_id": "MU-0289", "at": "2026-04-22T18:42", "about": "Which pill to take tonight", "answered_in_minutes": 9, "outcome": "Visit made that night", "made_up": true}
+{"patient_id": "MU-0306", "at": "2026-07-19T18:40", "about": "Which pill to take tonight", "answered_in_minutes": 9, "outcome": "Told to call 911, and the nurse stayed on the line", "made_up": true}
+{"patient_id": "MU-0314", "at": "2026-08-16T23:09", "about": "Fever", "answered_in_minutes": 41, "outcome": "Passed to the day team", "made_up": true}
+{"patient_id": "MU-0316", "at": "2026-05-07T21:10", "about": "Which pill to take tonight", "answered_in_minutes": 3, "outcome": "Told to call 911, and the nurse stayed on the line", "made_up": true}
+{"patient_id": "MU-0317", "at": "2026-05-25T21:30", "about": "A fall with no injury", "answered_in_minutes": 5, "outcome": "Told to call 911, and the nurse stayed on the line", "made_up": true}
+{"patient_id": "MU-0332", "at": "2026-07-10T20:43", "about": "Fever", "answered_in_minutes": 2, "outcome": "Visit made that night", "made_up": true}
+{"patient_id": "MU-0334", "at": "2026-04-30T21:18", "about": "A fall with no injury", "answered_in_minutes": 14, "outcome": "Told to call 911, and the nurse stayed on the line", "made_up": true}
+{"patient_id": "MU-0335", "at": "2026-05-15T20:32", "about": "Wants to move tomorrow", "answered_in_minutes": 9, "outcome": "Passed to the day team", "made_up": true}
+{"patient_id": "MU-0343", "at": "2026-07-30T18:26", "about": "Wants to move tomorrow", "answered_in_minutes": 3, "outcome": "Passed to the day team", "made_up": true}
+{"patient_id": "MU-0347", "at": "2026-05-31T23:39", "about": "A fall with no injury", "answered_in_minutes": 5, "outcome": "A nurse talked it through", "made_up": true}
+{"patient_id": "MU-0351", "at": "2026-02-24T18:50", "about": "Pouch came off", "answered_in_minutes": 14, "outcome": "A nurse talked it through", "made_up": true}
+{"patient_id": "MU-0353", "at": "2026-02-04T21:36", "about": "Fever", "answered_in_minutes": 3, "outcome": "Told to call 911, and the nurse stayed on the line", "made_up": true}
+{"patient_id": "MU-0360", "at": "2026-06-10T20:32", "about": "Fever", "answered_in_minutes": 14, "outcome": "Passed to the day team", "made_up": true}
+{"patient_id": "MU-0365", "at": "2026-07-13T23:58", "about": "A fall with no injury", "answered_in_minutes": 41, "outcome": "Told to call 911, and the nurse stayed on the line", "made_up": true}
+{"patient_id": "MU-0386", "at": "2026-02-13T18:08", "about": "Which pill to take tonight", "answered_in_minutes": 5, "outcome": "Visit made that night", "made_up": true}
+{"patient_id": "MU-0388", "at": "2026-04-04T18:53", "about": "Fever", "answered_in_minutes": 9, "outcome": "Told to call 911, and the nurse stayed on the line", "made_up": true}
+{"patient_id": "MU-0406", "at": "2026-04-02T23:30", "about": "Which pill to take tonight", "answered_in_minutes": 9, "outcome": "Visit made that night", "made_up": true}
+{"patient_id": "MU-0429", "at": "2026-03-25T18:02", "about": "Pouch came off", "answered_in_minutes": 14, "outcome": "Passed to the day team", "made_up": true}
+{"patient_id": "MU-0450", "at": "2026-04-25T18:03", "about": "Which pill to take tonight", "answered_in_minutes": 5, "outcome": "Told to call 911, and the nurse stayed on the line", "made_up": true}
+{"patient_id": "MU-0462", "at": "2026-05-11T20:16", "about": "A fall with no injury", "answered_in_minutes": 41, "outcome": "Passed to the day team", "made_up": true}
+{"patient_id": "MU-0464", "at": "2026-04-29T18:29", "about": "A fall with no injury", "answered_in_minutes": 5, "outcome": "Passed to the day team", "made_up": true}
+{"patient_id": "MU-0472", "at": "2026-03-26T20:39", "about": "Which pill to take tonight", "answered_in_minutes": 14, "outcome": "Told to call 911, and the nurse stayed on the line", "made_up": true}
+{"patient_id": "MU-0476", "at": "2026-05-14T18:52", "about": "Pouch came off", "answered_in_minutes": 5, "outcome": "Told to call 911, and the nurse stayed on the line", "made_up": true}
+{"patient_id": "MU-0503", "at": "2026-07-03T20:20", "about": "Fever", "answered_in_minutes": 9, "outcome": "Visit made that night", "made_up": true}
+{"patient_id": "MU-0521", "at": "2026-05-15T23:52", "about": "Which pill to take tonight", "answered_in_minutes": 9, "outcome": "A nurse talked it through", "made_up": true}
+{"patient_id": "MU-0522", "at": "2026-06-09T18:36", "about": "Wants to move tomorrow", "answered_in_minutes": 5, "outcome": "Passed to the day team", "made_up": true}
+{"patient_id": "MU-0527", "at": "2026-06-07T18:15", "about": "A fall with no injury", "answered_in_minutes": 5, "outcome": "Told to call 911, and the nurse stayed on the line", "made_up": true}
+{"patient_id": "MU-0528", "at": "2026-03-06T23:27", "about": "A fall with no injury", "answered_in_minutes": 2, "outcome": "A nurse talked it through", "made_up": true}
+{"patient_id": "MU-0529", "at": "2026-04-09T23:16", "about": "Fever", "answered_in_minutes": 3, "outcome": "Told to call 911, and the nurse stayed on the line", "made_up": true}
+{"patient_id": "MU-0539", "at": "2026-05-14T20:01", "about": "Wants to move tomorrow", "answered_in_minutes": 9, "outcome": "Visit made that night", "made_up": true}
+{"patient_id": "MU-0542", "at": "2026-06-04T21:56", "about": "Pouch came off", "answered_in_minutes": 41, "outcome": "Visit made that night", "made_up": true}
+{"patient_id": "MU-0546", "at": "2026-06-04T18:05", "about": "Wants to move tomorrow", "answered_in_minutes": 14, "outcome": "Visit made that night", "made_up": true}
+{"patient_id": "MU-0561", "at": "2026-03-15T21:11", "about": "Wants to move tomorrow", "answered_in_minutes": 41, "outcome": "Told to call 911, and the nurse stayed on the line", "made_up": true}
+{"patient_id": "MU-0568", "at": "2026-06-01T20:21", "about": "Pouch came off", "answered_in_minutes": 5, "outcome": "Told to call 911, and the nurse stayed on the line", "made_up": true}
+{"patient_id": "MU-0606", "at": "2026-05-04T21:55", "about": "Wants to move tomorrow", "answered_in_minutes": 14, "outcome": "A nurse talked it through", "made_up": true}
+{"patient_id": "MU-0612", "at": "2026-05-05T21:41", "about": "A fall with no injury", "answered_in_minutes": 14, "outcome": "Told to call 911, and the nurse stayed on the line", "made_up": true}
+{"patient_id": "MU-0616", "at": "2026-06-01T23:52", "about": "A fall with no injury", "answered_in_minutes": 9, "outcome": "Passed to the day team", "made_up": true}
+{"patient_id": "MU-0618", "at": "2026-04-09T18:02", "about": "Which pill to take tonight", "answered_in_minutes": 14, "outcome": "Visit made that night", "made_up": true}
+{"patient_id": "MU-0625", "at": "2026-04-09T23:24", "about": "Fever", "answered_in_minutes": 41, "outcome": "Passed to the day team", "made_up": true}
+{"patient_id": "MU-0637", "at": "2026-06-07T21:53", "about": "Fever", "answered_in_minutes": 14, "outcome": "A nurse talked it through", "made_up": true}
+{"patient_id": "MU-0644", "at": "2026-05-07T18:31", "about": "A fall with no injury", "answered_in_minutes": 9, "outcome": "A nurse talked it through", "made_up": true}
+{"patient_id": "MU-0657", "at": "2026-04-25T21:49", "about": "Pouch came off", "answered_in_minutes": 9, "outcome": "Visit made that night", "made_up": true}
+{"patient_id": "MU-0662", "at": "2026-04-03T20:34", "about": "A fall with no injury", "answered_in_minutes": 41, "outcome": "Passed to the day team", "made_up": true}
+{"patient_id": "MU-0663", "at": "2026-02-26T18:06", "about": "A fall with no injury", "answered_in_minutes": 2, "outcome": "A nurse talked it through", "made_up": true}
+{"patient_id": "MU-0667", "at": "2026-06-06T23:52", "about": "Fever", "answered_in_minutes": 41, "outcome": "Told to call 911, and the nurse stayed on the line", "made_up": true}
+{"patient_id": "MU-0668", "at": "2026-04-18T18:06", "about": "Wants to move tomorrow", "answered_in_minutes": 41, "outcome": "Told to call 911, and the nurse stayed on the line", "made_up": true}
+{"patient_id": "MU-0671", "at": "2026-04-17T18:01", "about": "Wants to move tomorrow", "answered_in_minutes": 41, "outcome": "Visit made that night", "made_up": true}
+{"patient_id": "MU-0678", "at": "2026-02-26T23:03", "about": "Pouch came off", "answered_in_minutes": 9, "outcome": "Visit made that night", "made_up": true}
+{"patient_id": "MU-0683", "at": "2026-03-17T21:34", "about": "A fall with no injury", "answered_in_minutes": 3, "outcome": "A nurse talked it through", "made_up": true}
+{"patient_id": "MU-0689", "at": "2026-07-04T23:54", "about": "Which pill to take tonight", "answered_in_minutes": 9, "outcome": "A nurse talked it through", "made_up": true}
+{"patient_id": "MU-0696", "at": "2026-04-19T18:26", "about": "Which pill to take tonight", "answered_in_minutes": 5, "outcome": "Told to call 911, and the nurse stayed on the line", "made_up": true}
+{"patient_id": "MU-0700", "at": "2026-04-01T18:52", "about": "Pouch came off", "answered_in_minutes": 14, "outcome": "Told to call 911, and the nurse stayed on the line", "made_up": true}
+{"patient_id": "MU-0703", "at": "2026-07-15T21:25", "about": "Wants to move tomorrow", "answered_in_minutes": 41, "outcome": "Visit made that night", "made_up": true}
+{"patient_id": "MU-0705", "at": "2026-03-11T20:33", "about": "Fever", "answered_in_minutes": 3, "outcome": "Told to call 911, and the nurse stayed on the line", "made_up": true}
+{"patient_id": "MU-0711", "at": "2026-04-08T20:35", "about": "Wants to move tomorrow", "answered_in_minutes": 2, "outcome": "Told to call 911, and the nurse stayed on the line", "made_up": true}
+{"patient_id": "MU-0721", "at": "2026-04-13T23:25", "about": "Wants to move tomorrow", "answered_in_minutes": 5, "outcome": "A nurse talked it through", "made_up": true}
+{"patient_id": "MU-0724", "at": "2026-06-05T21:02", "about": "Which pill to take tonight", "answered_in_minutes": 14, "outcome": "A nurse talked it through", "made_up": true}
+{"patient_id": "MU-0735", "at": "2026-06-28T21:47", "about": "Wants to move tomorrow", "answered_in_minutes": 3, "outcome": "A nurse talked it through", "made_up": true}
+{"patient_id": "MU-0743", "at": "2026-07-27T21:17", "about": "Which pill to take tonight", "answered_in_minutes": 5, "outcome": "Passed to the day team", "made_up": true}
+{"patient_id": "MU-0754", "at": "2026-06-28T23:42", "about": "Fever", "answered_in_minutes": 2, "outcome": "Visit made that night", "made_up": true}
+{"patient_id": "MU-0757", "at": "2026-05-19T20:06", "about": "Fever", "answered_in_minutes": 3, "outcome": "A nurse talked it through", "made_up": true}
+{"patient_id": "MU-0763", "at": "2026-05-16T21:28", "about": "Pouch came off", "answered_in_minutes": 5, "outcome": "Visit made that night", "made_up": true}
+{"patient_id": "MU-0768", "at": "2026-08-08T20:38", "about": "Which pill to take tonight", "answered_in_minutes": 5, "outcome": "A nurse talked it through", "made_up": true}
+{"patient_id": "MU-0771", "at": "2026-06-21T21:12", "about": "Wants to move tomorrow", "answered_in_minutes": 41, "outcome": "Visit made that night", "made_up": true}
+{"patient_id": "MU-0772", "at": "2026-05-04T23:31", "about": "A fall with no injury", "answered_in_minutes": 9, "outcome": "A nurse talked it through", "made_up": true}
+{"patient_id": "MU-0776", "at": "2026-06-22T20:37", "about": "Pouch came off", "answered_in_minutes": 5, "outcome": "A nurse talked it through", "made_up": true}
+{"patient_id": "MU-0784", "at": "2026-04-21T18:03", "about": "Pouch came off", "answered_in_minutes": 14, "outcome": "Visit made that night", "made_up": true}
+{"patient_id": "MU-0824", "at": "2026-05-01T18:00", "about": "Fever", "answered_in_minutes": 3, "outcome": "Visit made that night", "made_up": true}
+{"patient_id": "MU-0828", "at": "2026-05-10T23:59", "about": "Wants to move tomorrow", "answered_in_minutes": 5, "outcome": "Passed to the day team", "made_up": true}
+{"patient_id": "MU-0831", "at": "2026-05-09T21:38", "about": "Fever", "answered_in_minutes": 2, "outcome": "A nurse talked it through", "made_up": true}
+{"patient_id": "MU-0835", "at": "2026-03-04T21:54", "about": "Pouch came off", "answered_in_minutes": 5, "outcome": "A nurse talked it through", "made_up": true}
+{"patient_id": "MU-0837", "at": "2026-08-09T21:44", "about": "Pouch came off", "answered_in_minutes": 41, "outcome": "Told to call 911, and the nurse stayed on the line", "made_up": true}
+{"patient_id": "MU-0839", "at": "2026-04-15T23:12", "about": "A fall with no injury", "answered_in_minutes": 5, "outcome": "Told to call 911, and the nurse stayed on the line", "made_up": true}
+{"patient_id": "MU-0848", "at": "2026-03-17T23:09", "about": "A fall with no injury", "answered_in_minutes": 5, "outcome": "Told to call 911, and the nurse stayed on the line", "made_up": true}
+{"patient_id": "MU-0849", "at": "2026-03-26T23:10", "about": "Fever", "answered_in_minutes": 3, "outcome": "Told to call 911, and the nurse stayed on the line", "made_up": true}
+{"patient_id": "MU-0859", "at": "2026-03-06T20:48", "about": "Pouch came off", "answered_in_minutes": 41, "outcome": "A nurse talked it through", "made_up": true}
+{"patient_id": "MU-0862", "at": "2026-07-02T23:42", "about": "A fall with no injury", "answered_in_minutes": 5, "outcome": "Told to call 911, and the nurse stayed on the line", "made_up": true}
+{"patient_id": "MU-0882", "at": "2026-07-21T23:05", "about": "Fever", "answered_in_minutes": 3, "outcome": "Visit made that night", "made_up": true}
+{"patient_id": "MU-0894", "at": "2026-04-06T21:21", "about": "Pouch came off", "answered_in_minutes": 41, "outcome": "Visit made that night", "made_up": true}
+{"patient_id": "MU-0895", "at": "2026-04-26T21:06", "about": "Pouch came off", "answered_in_minutes": 5, "outcome": "Told to call 911, and the nurse stayed on the line", "made_up": true}
+{"patient_id": "MU-0898", "at": "2026-05-12T23:28", "about": "A fall with no injury", "answered_in_minutes": 3, "outcome": "A nurse talked it through", "made_up": true}
+{"patient_id": "MU-0903", "at": "2026-04-07T20:28", "about": "Fever", "answered_in_minutes": 41, "outcome": "Passed to the day team", "made_up": true}
+{"patient_id": "MU-0910", "at": "2026-05-10T18:25", "about": "Fever", "answered_in_minutes": 5, "outcome": "Told to call 911, and the nurse stayed on the line", "made_up": true}
+{"patient_id": "MU-0918", "at": "2026-06-13T21:46", "about": "Fever", "answered_in_minutes": 9, "outcome": "Visit made that night", "made_up": true}
+{"patient_id": "MU-0925", "at": "2026-06-03T21:14", "about": "Wants to move tomorrow", "answered_in_minutes": 41, "outcome": "Visit made that night", "made_up": true}
+{"patient_id": "MU-0926", "at": "2026-04-01T20:35", "about": "Wants to move tomorrow", "answered_in_minutes": 9, "outcome": "Told to call 911, and the nurse stayed on the line", "made_up": true}
+{"patient_id": "MU-0928", "at": "2026-03-31T20:01", "about": "Which pill to take tonight", "answered_in_minutes": 2, "outcome": "A nurse talked it through", "made_up": true}
+{"patient_id": "MU-0932", "at": "2026-09-02T21:29", "about": "Wants to move tomorrow", "answered_in_minutes": 2, "outcome": "Told to call 911, and the nurse stayed on the line", "made_up": true}
+{"patient_id": "MU-0933", "at": "2026-06-06T23:11", "about": "Which pill to take tonight", "answered_in_minutes": 9, "outcome": "Passed to the day team", "made_up": true}
+{"patient_id": "MU-0934", "at": "2026-06-05T23:32", "about": "Which pill to take tonight", "answered_in_minutes": 3, "outcome": "Told to call 911, and the nurse stayed on the line", "made_up": true}
+{"patient_id": "MU-0935", "at": "2026-06-04T21:00", "about": "Fever", "answered_in_minutes": 5, "outcome": "A nurse talked it through", "made_up": true}
+{"patient_id": "MU-0937", "at": "2026-03-30T23:46", "about": "Wants to move tomorrow", "answered_in_minutes": 5, "outcome": "Visit made that night", "made_up": true}
+{"patient_id": "MU-0938", "at": "2026-07-03T21:12", "about": "Fever", "answered_in_minutes": 3, "outcome": "A nurse talked it through", "made_up": true}
+{"patient_id": "MU-0942", "at": "2026-06-18T20:45", "about": "Wants to move tomorrow", "answered_in_minutes": 2, "outcome": "Passed to the day team", "made_up": true}
+{"patient_id": "MU-0947", "at": "2026-03-14T23:19", "about": "Pouch came off", "answered_in_minutes": 2, "outcome": "A nurse talked it through", "made_up": true}
+{"patient_id": "MU-0951", "at": "2026-04-09T21:10", "about": "A fall with no injury", "answered_in_minutes": 5, "outcome": "A nurse talked it through", "made_up": true}
+{"patient_id": "MU-0955", "at": "2026-06-18T18:07", "about": "Which pill to take tonight", "answered_in_minutes": 9, "outcome": "Visit made that night", "made_up": true}
+{"patient_id": "MU-0960", "at": "2026-02-22T23:34", "about": "Wants to move tomorrow", "answered_in_minutes": 5, "outcome": "Visit made that night", "made_up": true}
+{"patient_id": "MU-0963", "at": "2026-06-13T23:17", "about": "Which pill to take tonight", "answered_in_minutes": 2, "outcome": "Visit made that night", "made_up": true}
+{"patient_id": "MU-0970", "at": "2026-06-13T20:24", "about": "Wants to move tomorrow", "answered_in_minutes": 41, "outcome": "Passed to the day team", "made_up": true}
+{"patient_id": "MU-0972", "at": "2026-06-01T20:13", "about": "A fall with no injury", "answered_in_minutes": 5, "outcome": "Told to call 911, and the nurse stayed on the line", "made_up": true}
+{"patient_id": "MU-0975", "at": "2026-06-10T21:01", "about": "A fall with no injury", "answered_in_minutes": 14, "outcome": "Told to call 911, and the nurse stayed on the line", "made_up": true}
+{"patient_id": "MU-0982", "at": "2026-02-07T20:11", "about": "A fall with no injury", "answered_in_minutes": 9, "outcome": "Passed to the day team", "made_up": true}
+{"patient_id": "MU-0984", "at": "2026-03-14T23:26", "about": "Which pill to take tonight", "answered_in_minutes": 41, "outcome": "A nurse talked it through", "made_up": true}
+{"patient_id": "MU-0993", "at": "2026-05-12T20:39", "about": "Fever", "answered_in_minutes": 9, "outcome": "Visit made that night", "made_up": true}

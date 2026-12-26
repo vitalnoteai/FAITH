@@ -1,0 +1,13 @@
+clinical_group,code_letter,low,medium,high
+Medicines and teaching: other,A,0 to 30,31 to 42,43 or more
+Neuro rehabilitation,B,0 to 33,34 to 50,51 or more
+Wounds,C,0 to 32,33 to 50,51 or more
+Complex nursing,D,0 to 31,32 to 55,56 or more
+Musculoskeletal rehabilitation,E,0 to 31,32 to 44,45 or more
+Behavioral health,F,0 to 31,32 to 44,45 or more
+Medicines and teaching: after surgery,G,0 to 30,31 to 42,43 or more
+Medicines and teaching: heart and circulation,H,0 to 29,30 to 42,43 or more
+Medicines and teaching: endocrine,I,0 to 27,28 to 42,43 or more
+Medicines and teaching: digestive and urinary,J,0 to 33,34 to 46,47 or more
+"Medicines and teaching: infection, cancer and blood",K,0 to 31,32 to 44,45 or more
+Medicines and teaching: breathing,L,0 to 32,33 to 44,45 or more

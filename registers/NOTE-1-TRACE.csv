@@ -1,0 +1,14 @@
+part_id,answer_lines,codys_words,decision_id,what_it_requires,requirement_ids,where_it_lives,still_open
+N1-P01,1,send automated texts to the patients numbers for little things like that also,D96,Routine texts go out by themselves,HH-526 HH-527 HH-221,specs/17-the-patient-line.md,O11
+N1-P02,1,supply orders,D96,"FAITH asks before she runs low, and her yes comes before anything ships",HH-189 HH-527,specs/17-the-patient-line.md,
+N1-P03,1,meds refills,D96,"A reminder, once the medicine passes a check against her current list",HH-190 HH-222,specs/17-the-patient-line.md,
+N1-P04,1,schedule changes,D96,"She hears about a new time, a late arrival or a different clinician",HH-527 HH-532,specs/17-the-patient-line.md,
+N1-P05,1,visit confirmations,D96,One text she can answer,HH-530 HH-532,specs/17-the-patient-line.md,
+N1-P06,1,etc.,D96,The list stays open,HH-527,specs/17-the-patient-line.md,
+N1-P07,3,account for that as a whole system on itself,D93,One system from registration to the last day of care,HH-523,specs/17-the-patient-line.md,O61
+N1-P08,3,runs off the demographics when the patient is registered,D94,"Registration feeds it, and nobody types it twice",HH-524 HH-191,specs/17-the-patient-line.md,O21
+N1-P09,3,all the have to do is confirm and opt in,D94,One reply does both,HH-525 HH-191,specs/17-the-patient-line.md,
+N1-P10,3,then it automates all of that,D94,Routine texts run by themselves after one approval for each kind,HH-526,specs/17-the-patient-line.md,O11
+N1-P11,3,allows the clinicians to text the Patient,D95,"From inside FAITH, through the agency's number, in one thread",HH-528 HH-529,specs/17-the-patient-line.md,
+N1-P12,3,they can schedule visits and change times and confirms etc,D95,"Clinicians and patients book, move and confirm, and three places have to agree",HH-530 HH-531 HH-532 HH-219,specs/17-the-patient-line.md,O60
+N1-P13,3,you have to account for a whole system in itself,D93,"Replies get read, what she says reaches the rest of FAITH, and people who can't text aren't left out",HH-533 HH-534 HH-535 HH-218 HH-220,specs/17-the-patient-line.md,O57 O59

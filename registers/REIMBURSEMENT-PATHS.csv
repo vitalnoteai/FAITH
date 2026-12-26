@@ -1,0 +1,75 @@
+interface_id,interface,direction,actual_circumstances,clinical_evidence,medical_necessity,services_delivered,documentation,orders,services_authorized,coverage_requirements,reimbursement_eligibility,submitted_claims,payment_received,possible_repayment,how_many_of_the_twelve,checking_the_record,what_it_adds,state_today
+INT-01,Assessment file from the chart,In,Some,Strong,Strong,No,Strong,No,No,No,Some,No,No,No,5,Strong,"Strongest on clinical evidence, medical necessity and documentation",Architecturally supported
+INT-02,Assessment upload to CMS,Out,No,No,No,No,No,No,No,No,No,No,No,No,0,No,It sends work out. All that comes back is a receipt,Architecturally supported
+INT-03,CMS replies and quality reports,In,No,No,No,No,No,No,No,No,Some,No,No,No,1,No,Fills in around the edges,Architecturally supported
+INT-04,Copy of each claim sent,In,No,No,No,Some,No,No,No,No,Some,Strong,No,Strong,4,Some,Strongest on submitted claims and possible repayment,Architecturally supported
+INT-05,Sending an authorized claim,Out,No,No,No,No,No,No,No,No,No,No,No,No,0,No,It sends work out. All that comes back is a receipt,Architecturally supported
+INT-06,Claim replies and status,Both,No,No,No,No,No,No,No,No,Some,Strong,No,Some,3,No,Strongest on submitted claims,Architecturally supported
+INT-07,Payment files,In,No,No,No,No,No,No,No,No,No,No,Strong,Strong,2,No,Strongest on payment received and possible repayment,Architecturally supported
+INT-08,Medicare eligibility check,Both,No,No,No,No,No,No,No,Strong,Strong,No,No,Some,3,No,Strongest on coverage requirements and reimbursement eligibility,Architecturally supported
+INT-09,Coverage checks with other payers,Both,No,No,No,No,No,No,Strong,Strong,Strong,No,No,Some,4,No,"Strongest on services authorized, coverage requirements and reimbursement eligibility",Architecturally supported
+INT-10,Prior authorization,Both,No,No,No,No,No,No,Strong,Strong,No,No,No,No,2,No,Strongest on services authorized and coverage requirements,Architecturally supported
+INT-11,Medicare admission notice,Out,No,No,No,No,No,No,No,No,Strong,Some,No,Some,3,No,Strongest on reimbursement eligibility,Architecturally supported
+INT-12,Records sent to Medicare's reviewers,Both,No,No,No,No,No,No,No,Strong,No,No,No,Strong,2,Strong,Strongest on coverage requirements and possible repayment,Architecturally supported
+INT-13,Records sent with a claim,Out,No,No,No,No,No,No,No,No,No,No,No,No,0,No,It sends work out. All that comes back is a receipt,Architecturally supported
+INT-14,The agency's own copy of its chart database,In,Strong,Strong,Strong,Strong,Strong,Strong,No,Some,No,No,No,Some,8,Strong,"Strongest on the patient's actual circumstances, clinical evidence, medical necessity, services delivered, documentation and orders",Architecturally supported
+INT-15,Reading the chart live,In,Strong,Strong,Strong,Strong,Strong,Strong,No,Some,No,No,No,No,7,Strong,"Strongest on the patient's actual circumstances, clinical evidence, medical necessity, services delivered, documentation and orders",Architecturally supported
+INT-16,Writing back to the chart,Out,No,No,No,No,No,No,No,No,No,No,No,No,0,No,It sends work out. All that comes back is a receipt,Architecturally supported
+INT-17,Changes pushed by the chart,In,Strong,Strong,Strong,Strong,Strong,Strong,No,No,No,No,No,Some,7,Strong,"Strongest on the patient's actual circumstances, clinical evidence, medical necessity, services delivered, documentation and orders",Architecturally supported
+INT-18,FAITH shown inside the chart,Both,Some,No,No,No,Strong,No,No,No,No,No,No,No,2,Strong,Strongest on documentation,Architecturally supported
+INT-19,Schedule and completed visits,In,No,No,No,Strong,No,No,No,No,No,No,No,Some,2,Some,Strongest on services delivered,Architecturally supported
+INT-20,Orders waiting for signature,In,No,No,Strong,No,Some,Strong,No,Some,No,No,No,No,4,Strong,Strongest on medical necessity and orders,Architecturally supported
+INT-21,Requests to doctors' offices,Out,No,No,No,No,No,No,No,No,No,No,No,No,0,No,It sends work out. All that comes back is a receipt,Architecturally supported
+INT-22,Forcura and Mosai: referrals and orders,Both,Some,Strong,Strong,No,Some,Strong,No,Some,No,No,No,No,6,Strong,"Strongest on clinical evidence, medical necessity and orders",Identified
+INT-23,Referral packets by fax,In,Some,Strong,Strong,No,No,Some,No,No,No,No,No,No,4,Strong,Strongest on clinical evidence and medical necessity,Architecturally supported
+INT-24,Referral platforms: offers and answers,Both,Some,Strong,Strong,No,No,Some,No,No,No,No,No,No,4,Strong,Strongest on clinical evidence and medical necessity,Identified
+INT-25,Referrals by secure message,In,Some,Strong,Strong,No,No,Some,No,No,No,No,No,No,4,Strong,Strongest on clinical evidence and medical necessity,Architecturally supported
+INT-26,Hospital admission and discharge notices,In,Strong,Some,No,No,No,No,No,No,Some,No,No,No,3,Some,Strongest on the patient's actual circumstances,Architecturally supported
+INT-27,Reading a hospital's chart,In,Some,Strong,Strong,No,No,Some,No,No,No,No,No,No,4,Strong,Strongest on clinical evidence and medical necessity,Architecturally supported
+INT-28,"Transfers from nursing homes, rehabilitation and hospice",In,Some,Strong,Strong,No,No,Some,No,No,No,No,No,No,4,Strong,Strongest on clinical evidence and medical necessity,Architecturally supported
+INT-29,Doctor visits and practice calendars,In,Some,Strong,Strong,No,Some,Strong,No,Some,No,No,No,No,6,Strong,"Strongest on clinical evidence, medical necessity and orders",Architecturally supported
+INT-30,Ambulance runs and lift assists,In,Strong,Some,No,No,No,No,No,No,No,No,No,No,2,Some,Strongest on the patient's actual circumstances,Identified
+INT-31,Search across national networks,Both,Some,Strong,Strong,No,No,No,No,No,No,No,No,No,3,Strong,Strongest on clinical evidence and medical necessity,Architecturally supported
+INT-32,A patient's Medicare claims history,In,Some,Some,No,No,No,No,No,No,Some,No,No,Some,4,No,Fills in around the edges,Identified
+INT-33,"Electronic visit records, by state",Both,No,No,No,Strong,No,No,No,No,No,No,No,Some,2,Some,Strongest on services delivered,Architecturally supported
+INT-34,Payroll and time records,In,No,No,No,Some,No,No,No,No,No,No,No,No,1,No,Fills in around the edges,Architecturally supported
+INT-35,"Possible unpaid time, sent to payroll",Out,No,No,No,No,No,No,No,No,No,No,No,No,0,No,It sends work out. All that comes back is a receipt,Architecturally supported
+INT-36,"Ledger, bills and budget",In,No,No,No,No,No,No,No,No,No,No,Some,No,1,No,Fills in around the edges,Architecturally supported
+INT-37,Bank statements,In,No,No,No,No,No,No,No,No,No,No,Strong,Some,2,No,Strongest on payment received,Architecturally supported
+INT-38,Monthly patient file to the survey vendor,Out,No,No,No,No,No,No,No,No,No,No,No,No,0,No,It sends work out. All that comes back is a receipt,Architecturally supported
+INT-39,Survey results,In,No,No,No,No,No,No,No,No,No,No,No,No,0,No,Nothing here. It earns its place elsewhere,Identified
+INT-40,Public Medicare files,In,No,No,No,No,No,No,No,No,Strong,No,Some,Some,3,No,Strongest on reimbursement eligibility,Architecturally supported
+INT-41,Rules and payer bulletins,In,No,No,Some,No,No,No,No,Strong,Strong,No,Some,Some,5,No,Strongest on coverage requirements and reimbursement eligibility,Architecturally supported
+INT-42,Exclusion lists,In,No,No,No,No,No,No,No,Some,No,No,No,Strong,2,No,Strongest on possible repayment,Architecturally supported
+INT-43,License status,In,No,No,No,Some,No,No,No,No,No,No,No,Some,2,No,Fills in around the edges,Architecturally supported
+INT-44,Training and skill records,Both,No,No,No,Some,No,No,No,No,No,No,No,No,1,No,Fills in around the edges,Architecturally supported
+INT-45,Sign-in and the staff directory,Both,No,No,No,No,No,No,No,No,No,No,No,No,0,No,Nothing here. It earns its place elsewhere,Architecturally supported
+INT-46,Texts and calls with patients,Both,Strong,No,No,Some,No,Some,No,No,No,No,No,No,3,Some,Strongest on the patient's actual circumstances,Architecturally supported
+INT-47,Messages and calls to staff,Both,No,No,No,No,No,Some,No,No,No,No,No,No,1,Some,Fills in around the edges,Architecturally supported
+INT-48,Email in,In,Some,Strong,Strong,No,No,Some,No,No,No,No,No,No,4,Strong,Strongest on clinical evidence and medical necessity,Architecturally supported
+INT-49,Documents and signatures,Both,No,No,Strong,No,Some,Strong,No,Some,No,No,No,No,4,Strong,Strongest on medical necessity and orders,Architecturally supported
+INT-50,Home monitor readings,In,Strong,Strong,No,No,No,No,No,No,No,No,No,No,2,Some,Strongest on the patient's actual circumstances and clinical evidence,Architecturally supported
+INT-51,Lab and imaging results,In,No,Strong,Some,No,No,No,No,No,No,No,No,No,2,Strong,Strongest on clinical evidence,Architecturally supported
+INT-52,Medicines filled,In,Some,Strong,Strong,Some,No,No,No,No,No,No,No,No,4,Strong,Strongest on clinical evidence and medical necessity,Identified
+INT-53,Supplies and equipment,Both,Some,Some,No,Some,No,No,No,No,No,No,No,No,3,Some,Fills in around the edges,Identified
+INT-54,Maps and drive times,In,No,No,No,Some,No,No,No,No,No,No,No,No,1,No,Fills in around the edges,Architecturally supported
+INT-55,Feeds to an agency's own reporting tools,Out,No,No,No,No,No,No,No,No,No,No,No,No,0,No,It sends work out. All that comes back is a receipt,Architecturally supported
+INT-56,FAITH's own door for other software,Both,No,No,No,No,No,No,No,No,No,No,No,No,0,No,Nothing here. It earns its place elsewhere,Architecturally supported
+INT-57,Other AI tools and agents,Both,No,No,No,No,Some,No,No,No,No,No,No,No,1,Some,Fills in around the edges,Identified
+INT-58,Vendor status and change notices,In,No,No,No,No,No,No,No,No,No,No,No,No,0,No,Nothing here. It earns its place elsewhere,Architecturally supported
+INT-59,An agency's own history from SHP,In,No,No,No,No,No,No,No,No,No,No,No,No,0,No,Nothing here. It earns its place elsewhere,Architecturally supported
+INT-60,History from an old chart,In,Strong,Strong,Strong,Strong,Strong,Strong,No,No,Some,No,No,No,7,Strong,"Strongest on the patient's actual circumstances, clinical evidence, medical necessity, services delivered, documentation and orders",Architecturally supported
+INT-61,Uploads by hand,In,Some,Strong,Strong,No,Strong,No,No,No,Some,No,No,No,5,Strong,"Strongest on clinical evidence, medical necessity and documentation",Architecturally supported
+INT-62,"FAITH's own devices, on and off line",Both,No,No,No,No,No,No,No,No,No,No,No,No,0,No,Nothing here. It earns its place elsewhere,Architecturally supported
+INT-63,"Policies, diagrams and recordings",In,No,No,No,No,No,No,No,No,No,No,No,No,0,No,Nothing here. It earns its place elsewhere,Architecturally supported
+INT-64,Chart activity logs,In,No,No,No,Some,Some,No,No,No,No,No,No,No,2,Some,Fills in around the edges,Identified
+INT-65,Security records to the agency,Out,No,No,No,No,No,No,No,No,No,No,No,No,0,No,It sends work out. All that comes back is a receipt,Architecturally supported
+INT-66,CMS research files,In,No,No,No,No,No,No,No,No,No,No,No,No,0,No,Nothing here. It earns its place elsewhere,Identified
+INT-67,Patient registration,In,No,No,No,No,No,No,No,Some,No,No,No,No,1,No,Fills in around the edges,Architecturally supported
+INT-68,Phone number checks,Both,No,No,No,No,No,No,No,No,No,No,No,No,0,No,Nothing here. It earns its place elsewhere,Architecturally supported
+INT-69,The chart's own texts to patients,In,No,No,No,No,No,Some,No,No,No,No,No,No,1,Some,Fills in around the edges,Identified
+INT-70,The agency's phone system,Both,Some,Some,No,No,No,No,No,No,No,No,No,No,2,Some,Fills in around the edges,Identified
+INT-71,Staff messages in other tools,In,No,No,No,No,No,No,No,No,No,No,No,No,0,No,Nothing here. It earns its place elsewhere,Architecturally supported
+INT-72,A contracted nurse line,Both,Strong,No,No,Some,No,Some,No,No,No,No,No,No,3,Some,Strongest on the patient's actual circumstances,Identified
+INT-73,A second text and phone company,Both,No,No,No,No,No,Some,No,No,No,No,No,No,1,Some,Fills in around the edges,Architecturally supported
+INT-74,Interpreters and relay calls,Both,Strong,Some,No,Some,No,No,No,No,No,No,No,No,3,Some,Strongest on the patient's actual circumstances,Identified

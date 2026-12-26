@@ -1,0 +1,6 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{% block title %}FAITH{% endblock %}</title><link rel="stylesheet" href="/static/style.css"></head><body>
+<div class="made">{{ agency }}. Every person here is made up.</div>
+{% if me %}<header><nav><b>FAITH</b><a href="/">Home</a><a href="/patients">Patients</a>{% if sees_log %}<a href="/log">Log</a>{% endif %}{% if me.role == 'Founder' %}<a href="/ai">AI cost</a>{% endif %}
+<form method="post" action="/sign-out"><input type="hidden" name="csrf" value="{{ me.csrf }}"><button class="link">Sign out</button></form></nav></header>{% endif %}
+<main>{% if me %}<p class="soft">It's <b>{{ clock|nice }}</b> in the agency. You're {{ me.name }}, {{ me.role }}{% if me.branch %}, {{ me.branch }}{% endif %}{% if me.person_id != me.signed_in %} (signed in as {{ me.real_name }}){% endif %}.</p>{% endif %}
+{% block body %}{% endblock %}</main></body></html>

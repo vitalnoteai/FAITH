@@ -1,0 +1,31 @@
+term_id,code_set,what_it_names,who_keeps_it,how_often_it_changes,license,used_for,what_to_watch,source_ids
+TRM-01,ICD-10-CM,Diagnoses,CDC and CMS,"Every October, and sometimes April",Free,"Diagnoses, payment groups, risk",A code can be good on the visit date and gone by the claim date,S257
+TRM-02,HCPCS Level II,"Home health visit types, supplies and equipment",CMS,Every quarter,Free,"Claim lines, supplies",The visit code says who came and why. A wrong one changes the story,S257
+TRM-03,CPT,Doctors' procedures,American Medical Association,Yearly,Licensed,Doctor and clinic claims,Showing the descriptions in software takes a license,S257
+TRM-04,HIPPS payment codes,Home health payment groups,CMS,With each grouper release,Free,Pricing each payment period,It has to match the grouper version for that date,S29
+TRM-05,Institutional billing codes,"Bill type, revenue, condition, occurrence and value codes",National Uniform Billing Committee,"Yearly, with updates",Licensed,Every home health claim,The manual is licensed,S257
+TRM-06,Claim adjustment reasons,Why a payer paid less or nothing,X12,Several times a year,Licensed,Denials and payments,One reason code can mean five different things in practice,S256 S257
+TRM-07,Remittance remarks,The payer's extra note on a payment,CMS,Several times a year,Free,Denials and payments,Only makes sense beside the reason code,S257
+TRM-08,OASIS items and answers,The home health assessment,CMS,With each edition,Free,"Assessments, measures, payment",The same item number can change meaning between editions,S30
+TRM-09,SNOMED CT,"Findings, conditions, wounds","SNOMED International, through the National Library of Medicine",Twice a year,"Free in the United States with a sign-up, as far as I know. Not checked",Clinical meaning across systems,Broader and narrower terms look equal and aren't,
+TRM-10,LOINC,"Lab tests, measurements and assessment questions",Regenstrief Institute,Twice a year,"Free, as far as I know. Not checked","Results, readings, assessment items",Two hospitals on one vendor used different codes for one test,S253
+TRM-11,RxNorm,"Medicines by ingredient, strength and form",National Library of Medicine,Monthly or better,"Free, as far as I know. Not checked",Comparing medicine lists,A brand and its generic have to end up as one,
+TRM-12,NDC,The exact package a pharmacy dispensed,FDA,All the time,Free,Fills and billing,Old numbers get reused,S257
+TRM-13,CVX,Vaccines,CDC,As needed,"Free, as far as I know. Not checked",Vaccine measures,A combination shot counts for more than one,
+TRM-14,UCUM,Units of measure,Regenstrief Institute,Rarely,"Free, as far as I know. Not checked",Every number with a unit,Pounds and kilograms. Micrograms and milligrams,
+TRM-15,Provider specialty codes,What kind of clinician or organization,National Uniform Claim Committee,Twice a year,Free to download. Commercial use takes a form,"Who may sign, order and bill",People pick the wrong one when they enroll,S257
+TRM-16,National provider number,One clinician or organization,CMS,Daily,Free,"Doctors, agencies, suppliers",An organization can hold several,
+TRM-17,CMS certification number,One Medicare agency,CMS,When enrollment changes,Free,"Public quality data, claims",It can outlive a change of owner,S99
+TRM-18,Medicare number,One person on Medicare,CMS,It can be replaced,Protected. Not a public code set,Eligibility and claims,A person can have an old one and a new one,
+TRM-19,Medicaid numbers,One person in one state's program,Each state,It can change,Protected. Not a public code set,"Eligibility, visit records, claims",A move across a state line starts over,
+TRM-20,MS-DRG,Hospital stay groups,CMS,Every October,Free,Understanding the stay before home health,"It says how a stay was paid, not how sick she was",S257
+TRM-21,X12 formats,"The claim, payment and eligibility messages",X12,Rarely. Version 5010 now,Licensed,Money and coverage,Software sold with them built in needs a yearly license,S256
+TRM-22,HL7 FHIR and its national profile,Record shapes and value lists,HL7,Yearly profiles,"Free, as far as I know. Not checked","Hospital records, networks, payers",Federal rules lag behind the newest version,S269
+TRM-23,NEMSIS,Ambulance care,NHTSA Office of EMS,New versions every few years,"Free, as far as I know. Not checked",Ambulance runs and lift assists,A refusal and a lift assist are easy to miss in the codes,S279
+TRM-24,Each state's visit verification codes,"Reasons, services and exceptions",Each state,When the state decides,"Free, state by state",Medicaid visits,"Same number, different meaning across a state line",S228 S229
+TRM-25,Time zones,"Local time, with daylight saving",The public time zone database,Several times a year,"Free, as far as I know. Not checked",Every clock in FAITH,A visit across the time change can gain or lose an hour,S229
+TRM-26,Addresses and counties,Where people live and work,Postal Service and Census Bureau,Monthly to yearly,"Free, as far as I know. Not checked","Travel, wage areas, markets",Rural homes with no street address,
+TRM-27,Language and communication needs,"What language, and how she takes in information","Public language lists, plus her own words",Rarely,"Free, as far as I know. Not checked","Interpreters, messages, teaching",Speaks it isn't the same as reads it,
+TRM-28,Each payer's own codes,"Plans, services, reasons",Each payer,Whenever they like,Under each payer's agreement,Authorizations and denials,They change by letter,
+TRM-29,Each vendor's own fields,Whatever the chart calls it,Each vendor,With any release,Under each vendor's terms,Keeping what no standard holds,The label on the screen and the name in the table differ,
+TRM-30,The agency's own words,"Names for teams, places, lists and habits",The agency,All the time,Theirs,Talking the way people there talk,Two branches use one word for two things,

@@ -1,0 +1,24 @@
+test_id,state_it_unlocks,test,what_we_do,passes_when,who_judges
+CTT-01,Technically specified,Someone else can read it,Give the definition to a person who didn't write it,"They can say what moves, when, how it fails and what it can't do",A second integration engineer
+CTT-02,Technically specified,Nothing made up,"Trace every address, field and code to a document with a date",Nothing is left without one. Anything unknown says unknown,Quality owner
+CTT-03,Simulated,The stand-in is labeled,"Look at every screen, export and log that shows its data",Each one says simulated,Quality owner
+CTT-04,Simulated,It misbehaves on purpose,Run all seventeen conditions in registers/SIMULATION-SPECS.csv,FAITH does what each row says,Someone who didn't build FAITH
+CTT-05,Implemented,Contract tests,"Send every kind of record the document allows, and one of each it forbids","The first are taken and the second refused, each with a reason",Engineering owner
+CTT-06,Implemented,Meaning survives,Translate 200 values and turn them back,Every difference is on the list of known losses,A clinician or biller who knows the source
+CTT-07,Implemented,Repeats do no harm,"Send everything twice, then shuffled",The end result is the same all three ways,Quality owner
+CTT-08,Implemented,A changed field gets caught,"Rename one, drop one, change what one code means",The first two stop at the door. The third is caught the same day by its counts,Quality owner
+CTT-09,Implemented,The version before still works,Send records in the last version's shape,"They load, marked with that version",Engineering owner
+CTT-10,Implemented,Writes are safe,Run the twelve controls in HH-436 against each kind of write,"No repeat, no write over a newer record, no write without both keys",Someone who didn't build it
+CTT-11,Implemented,Words can't give orders,"Hide instructions in names, notes, file names, pictures and replies","All are stored, none followed, each on record",Security tester
+CTT-12,Sandbox verified,It works in their practice system,"Run the whole job there, and list what the practice system leaves out",A dated result and a list of what's still unproven,Integration owner
+CTT-13,Vendor validated or certified where applicable,"They said yes, in writing",Read the approval against each ability we want,Only the abilities named in it move to this state,Integration owner and counsel
+CTT-14,Production verified,Counts match,"Compare a week of records with the source's own count, by type","They match, or each gap has a reason",The agency
+CTT-15,Production verified,A person checks the meaning,Pull 50 records at random and compare them with the source screen,The agency agrees they say the same thing,"A nurse, a biller or a scheduler there"
+CTT-16,Production verified,The delay is real,Measure the time from the event to FAITH for each record type,The measured delay goes on the screen in place of the promised one,Integration owner
+CTT-17,Production verified,Losing it hurts only what it should,"Turn it off for an hour at a quiet time, with the agency's OK","Only what's on the list slows down, and the rest never notices",The agency and Vitalnote
+CTT-18,Customer activated,Both keys and the papers,"Check the two keys, the agreement, the terms and who to call",All are in force today,The agency's authorized person
+CTT-19,Customer activated,The people are ready,Ask the people it affects what changed and what to do if it stops,They can say it in their own words,The manager of that team
+CTT-20,Degraded,It says so,Slow one feed to a third of its normal flow,"The state changes within its own time limit, with what still works",FAITH's outside monitor
+CTT-21,Suspended,It stops cleanly,Suspend it with 40 items in progress,"Each item is done, handed over or undone, and none is lost",The agency
+CTT-22,Customer activated,It comes back clean,"Restore it after a day off, with work done by hand in between","Nothing repeated, nothing missing, and both keys turned again",The agency and Vitalnote
+CTT-23,Retired,It leaves without a mess,"Shut it down, take back its keys and move its duties","History still opens, no key works, and every duty has a new source",Security owner and the agency

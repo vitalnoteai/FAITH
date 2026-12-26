@@ -1,0 +1,5 @@
+Once my answer to Question 16 is recorded, stop asking one question at a time. Take all 56 open decisions in QUESTIONS.md, plus anything still open in CONTRADICTIONS.csv, the proposals and the dependencies, and group them by the one rule that would settle them together. Aim for 8 to 10 rules, but don't force a fit.
+
+For each rule, give me the question in plain words, your recommendation, the real alternatives, and every ID it settles. List separately any decision the rule doesn't fully answer, anything that needs counsel, an outside party or the pilot, and anything my earlier answers already settled, quoting my words.
+
+Then prove nothing got lost: show a table with every ID exactly once and where it went, and make the total match what you started with. If something new comes up, put it under an existing rule and only bring it to me if that rule can't answer it. Mark which rules have to be settled before engineering can start and put those first. Don't drop, narrow or assume anything.

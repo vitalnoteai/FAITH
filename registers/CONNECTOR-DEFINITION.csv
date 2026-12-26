@@ -1,0 +1,31 @@
+fact_id,fact,named_by,what_it_holds,example_made_up,how_its_checked
+CDF-01,Vendor and product,Your answer,"Who makes it, which product and which part of the product","Example Chart, home health module",Against the agency's contract
+CDF-02,Supported versions,Your answer,"Versions it was tested on, and the oldest one that still works",8.2 to 8.4,The connector asks the source its version and refuses one it doesn't know
+CDF-03,Supported connection methods,Your answer,"Every way in, by number, with the best one first","MET-13, then MET-17",Each way is tested by itself
+CDF-04,Authentication and authorization methods,Your answer,"How FAITH proves who it is, and who gave permission","Service account FAITH-EX-01, OAuth 2.0",Sign in with an expired key. It has to fail safely
+CDF-05,Required credentials and permissions,Your answer,"What the agency, the vendor and FAITH each have to hold","Agency letter, vendor agreement, two keys",Take one away. Nothing may flow
+CDF-06,Supported clinical and administrative resources,Your answer,Record types it can reach,"Assessments, visits, orders. Not notes",Ask for each one and compare
+CDF-07,Available data elements,Your answer,"Each field, whether it really arrives, and how often it's blank","118 promised, 109 seen, 9 never filled",Count fields in a real month against the promise
+CDF-08,"Read, write, update and subscription capabilities",Your answer,"Read, be told, draft, add, change, send and undo, each one separate","Read yes. Add no. Told of changes, visits only",Try each one that says no. It has to be refused
+CDF-09,Supported workflows,Your answer,Which jobs it can carry from start to finish,"Order tracking, up to signature received",Walk one job through and find where it stops
+CDF-10,Historical data availability,Your answer,"How far back it goes, and in what detail","24 months, with no earlier versions",Ask for a day before the limit
+CDF-11,Synchronization frequency and latency,Your answer,"How often it updates, and how long each step takes","Every 4 hours. Slowest seen, 9",Compare the clock in the record with the clock here
+CDF-12,Applicable rate limits,Your answer,"Calls, sizes and hours allowed","100 calls a minute, 5 MB a file","Reach the limit in practice. FAITH has to slow down, not fail"
+CDF-13,Data transformation requirements,Your answer,"Every change made on the way in, and what gets lost",Local wound codes to SNOMED. Two have no match,Turn a sample back into the source's own terms
+CDF-14,Identity matching requirements,Your answer,"Which identifiers come with a record, and how good they are",Chart number and birth date. No payer number,"Send twins, a name change and a typing error"
+CDF-15,Validation rules,Your answer,Checks that run before a record is accepted,"Right agency, right format, sensible dates",Send a wrong one of each kind
+CDF-16,Error handling,Your answer,"What each error means, and what FAITH does about it",429 means wait. 401 means stop and tell a person,Cause every error on the list once
+CDF-17,Known limitations,Your answer,"What it can't do, in plain words",Can't see visits until the tablet syncs,A reader who didn't build it finds nothing missing
+CDF-18,Contractual restrictions,Your answer,"What the terms say about use, sharing, copies, AI and competing products",No keeping a copy past 24 hours,"Counsel's note, dated"
+CDF-19,Licensing and implementation costs,Your answer,"Fees to join, by month, by call and to change","2,500 dollars a year in this made-up example",Against the first real invoice
+CDF-20,Required certification or approval,Your answer,"Tests, letters or listings it needs, and when they end","Marketplace test, renewed each year",Against the certificate
+CDF-21,Testing and verification status,Your answer,"Which of the twelve states each ability is in, with proof",Read assessments: sandbox verified. Send orders: simulated,No state without its proof
+CDF-22,Compatibility and dependency requirements,Your answer,"What else has to be there, and what breaks when this does",Needs the patient list first. CAP-09 leans on it,Turn it off and compare the list with what really breaks
+CDF-23,Keeping a copy,Added from vendor terms and failures seen in this research,"Whether FAITH may keep what it reads, and for how long","Yes, while the agreement lasts",Counsel's note
+CDF-24,AI use,Added from vendor terms and failures seen in this research,"Whether software like FAITH may use the data, and for what",Allowed for this agency's own work. No training,Counsel's note
+CDF-25,Notice and end date,Added from vendor terms and failures seen in this research,How much warning comes before it ends,"90 days, either side","A date on the calendar, with an owner"
+CDF-26,Who to call,Added from vendor terms and failures seen in this research,"A named person at the vendor and at the agency, with a backup","Two names, two numbers",Call both before go-live
+CDF-27,Second way in,Added from vendor terms and failures seen in this research,"The next best source if this one stops, or an honest none","Scheduled export, a day behind",Stop the first and use the second
+CDF-28,Where the data goes,Added from vendor terms and failures seen in this research,"Every place it's stored or processed, by company and country",This country only,Against the hosting record
+CDF-29,Sign-in changes,Added from vendor terms and failures seen in this research,"How keys get renewed, and what happens after the vendor resets everyone",New key each 90 days,Reset the key during recovery practice
+CDF-30,Marks it keeps,Added from vendor terms and failures seen in this research,"Whether words written by AI, copied text and late entries still carry their mark",AI mark lost on export,Export a marked note and look

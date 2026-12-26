@@ -1,0 +1,10 @@
+policy,says,owner,made_up
+Accepting patients,"The same questions for every referral: needs, caseload, staffing and staff skills. The reason for any no is written",Administrator,True
+Major change in condition,"A fall with injury, a new pressure injury, a drop or gain of two levels in three daily tasks, or a new high-risk medicine",Director of nursing,True
+Orders,Sent the next day. A reminder on day 7 and day 14. Late after 30 days,Director of nursing,True
+Missed visits,"Written the same day with the reason, and the doctor is told",Branch manager,True
+No answer at the door,"Call, call the helper, then call the manager before leaving",Branch manager,True
+After discharge,A nurse calls within 2 business days,Quality lead,True
+Wound photos,"Weekly, on the work device only",Director of nursing,True
+Texting patients,Only with a yes on file. Stop means stop,Privacy officer,True
+Emergency plan,Patients are sorted into three groups by risk each Friday,Administrator,True

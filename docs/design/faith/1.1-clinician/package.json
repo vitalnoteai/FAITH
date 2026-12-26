@@ -1,0 +1,1 @@
+{"name":"faith-clinician-reference","private":true,"version":"1.1.0","scripts":{"build":"node build.cjs","test":"node check.cjs && node scenarios.cjs","boards":"node publish.cjs && python publish.py && python register.py"},"devDependencies":{"playwright":"1.62.1","@sparticuz/chromium":"131.0.1"}}

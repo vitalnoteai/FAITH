@@ -1,0 +1,433 @@
+payment_code,clinical_group,function_level,timing,came_from,comorbidity,weight,low_visit_threshold
+1AA11,Medicines and teaching: other,Low,First 30 days,Community,None,0.9152,3
+1AA21,Medicines and teaching: other,Low,First 30 days,Community,Low,0.9723,3
+1AA31,Medicines and teaching: other,Low,First 30 days,Community,High,1.1240,3
+1AB11,Medicines and teaching: other,Medium,First 30 days,Community,None,0.9930,4
+1AB21,Medicines and teaching: other,Medium,First 30 days,Community,Low,1.0501,4
+1AB31,Medicines and teaching: other,Medium,First 30 days,Community,High,1.2019,4
+1AC11,Medicines and teaching: other,High,First 30 days,Community,None,1.0870,4
+1AC21,Medicines and teaching: other,High,First 30 days,Community,Low,1.1441,3
+1AC31,Medicines and teaching: other,High,First 30 days,Community,High,1.2958,3
+1BA11,Neuro rehabilitation,Low,First 30 days,Community,None,1.0241,4
+1BA21,Neuro rehabilitation,Low,First 30 days,Community,Low,1.0812,4
+1BA31,Neuro rehabilitation,Low,First 30 days,Community,High,1.2329,4
+1BB11,Neuro rehabilitation,Medium,First 30 days,Community,None,1.1217,4
+1BB21,Neuro rehabilitation,Medium,First 30 days,Community,Low,1.1788,4
+1BB31,Neuro rehabilitation,Medium,First 30 days,Community,High,1.3305,4
+1BC11,Neuro rehabilitation,High,First 30 days,Community,None,1.2639,4
+1BC21,Neuro rehabilitation,High,First 30 days,Community,Low,1.3210,4
+1BC31,Neuro rehabilitation,High,First 30 days,Community,High,1.4728,4
+1CA11,Wounds,Low,First 30 days,Community,None,1.2803,4
+1CA21,Wounds,Low,First 30 days,Community,Low,1.3373,4
+1CA31,Wounds,Low,First 30 days,Community,High,1.4891,4
+1CB11,Wounds,Medium,First 30 days,Community,None,1.3745,4
+1CB21,Wounds,Medium,First 30 days,Community,Low,1.4316,4
+1CB31,Wounds,Medium,First 30 days,Community,High,1.5833,4
+1CC11,Wounds,High,First 30 days,Community,None,1.5010,4
+1CC21,Wounds,High,First 30 days,Community,Low,1.5581,4
+1CC31,Wounds,High,First 30 days,Community,High,1.7098,4
+1DA11,Complex nursing,Low,First 30 days,Community,None,0.8999,2
+1DA21,Complex nursing,Low,First 30 days,Community,Low,0.9570,2
+1DA31,Complex nursing,Low,First 30 days,Community,High,1.1088,2
+1DB11,Complex nursing,Medium,First 30 days,Community,None,1.0102,2
+1DB21,Complex nursing,Medium,First 30 days,Community,Low,1.0673,2
+1DB31,Complex nursing,Medium,First 30 days,Community,High,1.2190,2
+1DC11,Complex nursing,High,First 30 days,Community,None,0.9878,2
+1DC21,Complex nursing,High,First 30 days,Community,Low,1.0449,2
+1DC31,Complex nursing,High,First 30 days,Community,High,1.1966,2
+1EA11,Musculoskeletal rehabilitation,Low,First 30 days,Community,None,0.9432,4
+1EA21,Musculoskeletal rehabilitation,Low,First 30 days,Community,Low,1.0003,4
+1EA31,Musculoskeletal rehabilitation,Low,First 30 days,Community,High,1.1520,4
+1EB11,Musculoskeletal rehabilitation,Medium,First 30 days,Community,None,1.0260,5
+1EB21,Musculoskeletal rehabilitation,Medium,First 30 days,Community,Low,1.0830,4
+1EB31,Musculoskeletal rehabilitation,Medium,First 30 days,Community,High,1.2348,4
+1EC11,Musculoskeletal rehabilitation,High,First 30 days,Community,None,1.1568,5
+1EC21,Musculoskeletal rehabilitation,High,First 30 days,Community,Low,1.2139,4
+1EC31,Musculoskeletal rehabilitation,High,First 30 days,Community,High,1.3656,4
+1FA11,Behavioral health,Low,First 30 days,Community,None,0.8575,3
+1FA21,Behavioral health,Low,First 30 days,Community,Low,0.9146,3
+1FA31,Behavioral health,Low,First 30 days,Community,High,1.0664,3
+1FB11,Behavioral health,Medium,First 30 days,Community,None,0.9859,4
+1FB21,Behavioral health,Medium,First 30 days,Community,Low,1.0429,4
+1FB31,Behavioral health,Medium,First 30 days,Community,High,1.1947,3
+1FC11,Behavioral health,High,First 30 days,Community,None,1.0590,4
+1FC21,Behavioral health,High,First 30 days,Community,Low,1.1161,4
+1FC31,Behavioral health,High,First 30 days,Community,High,1.2679,4
+1GA11,Medicines and teaching: after surgery,Low,First 30 days,Community,None,0.8940,2
+1GA21,Medicines and teaching: after surgery,Low,First 30 days,Community,Low,0.9511,2
+1GA31,Medicines and teaching: after surgery,Low,First 30 days,Community,High,1.1028,2
+1GB11,Medicines and teaching: after surgery,Medium,First 30 days,Community,None,0.9988,3
+1GB21,Medicines and teaching: after surgery,Medium,First 30 days,Community,Low,1.0559,2
+1GB31,Medicines and teaching: after surgery,Medium,First 30 days,Community,High,1.2076,2
+1GC11,Medicines and teaching: after surgery,High,First 30 days,Community,None,1.1227,3
+1GC21,Medicines and teaching: after surgery,High,First 30 days,Community,Low,1.1798,2
+1GC31,Medicines and teaching: after surgery,High,First 30 days,Community,High,1.3315,2
+1HA11,Medicines and teaching: heart and circulation,Low,First 30 days,Community,None,0.9011,4
+1HA21,Medicines and teaching: heart and circulation,Low,First 30 days,Community,Low,0.9582,3
+1HA31,Medicines and teaching: heart and circulation,Low,First 30 days,Community,High,1.1100,4
+1HB11,Medicines and teaching: heart and circulation,Medium,First 30 days,Community,None,0.9903,4
+1HB21,Medicines and teaching: heart and circulation,Medium,First 30 days,Community,Low,1.0474,4
+1HB31,Medicines and teaching: heart and circulation,Medium,First 30 days,Community,High,1.1991,3
+1HC11,Medicines and teaching: heart and circulation,High,First 30 days,Community,None,1.0925,4
+1HC21,Medicines and teaching: heart and circulation,High,First 30 days,Community,Low,1.1496,4
+1HC31,Medicines and teaching: heart and circulation,High,First 30 days,Community,High,1.3013,3
+1IA11,Medicines and teaching: endocrine,Low,First 30 days,Community,None,1.1897,4
+1IA21,Medicines and teaching: endocrine,Low,First 30 days,Community,Low,1.2467,4
+1IA31,Medicines and teaching: endocrine,Low,First 30 days,Community,High,1.3985,4
+1IB11,Medicines and teaching: endocrine,Medium,First 30 days,Community,None,1.2372,5
+1IB21,Medicines and teaching: endocrine,Medium,First 30 days,Community,Low,1.2943,4
+1IB31,Medicines and teaching: endocrine,Medium,First 30 days,Community,High,1.4460,4
+1IC11,Medicines and teaching: endocrine,High,First 30 days,Community,None,1.3258,4
+1IC21,Medicines and teaching: endocrine,High,First 30 days,Community,Low,1.3829,4
+1IC31,Medicines and teaching: endocrine,High,First 30 days,Community,High,1.5347,4
+1JA11,Medicines and teaching: digestive and urinary,Low,First 30 days,Community,None,0.8924,3
+1JA21,Medicines and teaching: digestive and urinary,Low,First 30 days,Community,Low,0.9495,2
+1JA31,Medicines and teaching: digestive and urinary,Low,First 30 days,Community,High,1.1012,2
+1JB11,Medicines and teaching: digestive and urinary,Medium,First 30 days,Community,None,0.9891,3
+1JB21,Medicines and teaching: digestive and urinary,Medium,First 30 days,Community,Low,1.0461,3
+1JB31,Medicines and teaching: digestive and urinary,Medium,First 30 days,Community,High,1.1979,3
+1JC11,Medicines and teaching: digestive and urinary,High,First 30 days,Community,None,1.0883,3
+1JC21,Medicines and teaching: digestive and urinary,High,First 30 days,Community,Low,1.1453,2
+1JC31,Medicines and teaching: digestive and urinary,High,First 30 days,Community,High,1.2971,2
+1KA11,"Medicines and teaching: infection, cancer and blood",Low,First 30 days,Community,None,0.9108,2
+1KA21,"Medicines and teaching: infection, cancer and blood",Low,First 30 days,Community,Low,0.9679,2
+1KA31,"Medicines and teaching: infection, cancer and blood",Low,First 30 days,Community,High,1.1197,2
+1KB11,"Medicines and teaching: infection, cancer and blood",Medium,First 30 days,Community,None,1.0001,3
+1KB21,"Medicines and teaching: infection, cancer and blood",Medium,First 30 days,Community,Low,1.0572,2
+1KB31,"Medicines and teaching: infection, cancer and blood",Medium,First 30 days,Community,High,1.2090,2
+1KC11,"Medicines and teaching: infection, cancer and blood",High,First 30 days,Community,None,1.1296,2
+1KC21,"Medicines and teaching: infection, cancer and blood",High,First 30 days,Community,Low,1.1867,2
+1KC31,"Medicines and teaching: infection, cancer and blood",High,First 30 days,Community,High,1.3384,2
+1LA11,Medicines and teaching: breathing,Low,First 30 days,Community,None,0.9028,3
+1LA21,Medicines and teaching: breathing,Low,First 30 days,Community,Low,0.9599,2
+1LA31,Medicines and teaching: breathing,Low,First 30 days,Community,High,1.1116,2
+1LB11,Medicines and teaching: breathing,Medium,First 30 days,Community,None,1.0015,3
+1LB21,Medicines and teaching: breathing,Medium,First 30 days,Community,Low,1.0586,3
+1LB31,Medicines and teaching: breathing,Medium,First 30 days,Community,High,1.2103,3
+1LC11,Medicines and teaching: breathing,High,First 30 days,Community,None,1.0978,3
+1LC21,Medicines and teaching: breathing,High,First 30 days,Community,Low,1.1549,3
+1LC31,Medicines and teaching: breathing,High,First 30 days,Community,High,1.3067,3
+2AA11,Medicines and teaching: other,Low,First 30 days,Facility,None,1.1274,3
+2AA21,Medicines and teaching: other,Low,First 30 days,Facility,Low,1.1845,3
+2AA31,Medicines and teaching: other,Low,First 30 days,Facility,High,1.3363,4
+2AB11,Medicines and teaching: other,Medium,First 30 days,Facility,None,1.2053,4
+2AB21,Medicines and teaching: other,Medium,First 30 days,Facility,Low,1.2624,4
+2AB31,Medicines and teaching: other,Medium,First 30 days,Facility,High,1.4141,4
+2AC11,Medicines and teaching: other,High,First 30 days,Facility,None,1.2992,4
+2AC21,Medicines and teaching: other,High,First 30 days,Facility,Low,1.3563,4
+2AC31,Medicines and teaching: other,High,First 30 days,Facility,High,1.5081,4
+2BA11,Neuro rehabilitation,Low,First 30 days,Facility,None,1.2364,4
+2BA21,Neuro rehabilitation,Low,First 30 days,Facility,Low,1.2935,4
+2BA31,Neuro rehabilitation,Low,First 30 days,Facility,High,1.4452,4
+2BB11,Neuro rehabilitation,Medium,First 30 days,Facility,None,1.3340,4
+2BB21,Neuro rehabilitation,Medium,First 30 days,Facility,Low,1.3911,4
+2BB31,Neuro rehabilitation,Medium,First 30 days,Facility,High,1.5428,4
+2BC11,Neuro rehabilitation,High,First 30 days,Facility,None,1.4762,4
+2BC21,Neuro rehabilitation,High,First 30 days,Facility,Low,1.5333,4
+2BC31,Neuro rehabilitation,High,First 30 days,Facility,High,1.6850,4
+2CA11,Wounds,Low,First 30 days,Facility,None,1.4925,4
+2CA21,Wounds,Low,First 30 days,Facility,Low,1.5496,4
+2CA31,Wounds,Low,First 30 days,Facility,High,1.7013,4
+2CB11,Wounds,Medium,First 30 days,Facility,None,1.5868,4
+2CB21,Wounds,Medium,First 30 days,Facility,Low,1.6439,4
+2CB31,Wounds,Medium,First 30 days,Facility,High,1.7956,4
+2CC11,Wounds,High,First 30 days,Facility,None,1.7132,4
+2CC21,Wounds,High,First 30 days,Facility,Low,1.7703,4
+2CC31,Wounds,High,First 30 days,Facility,High,1.9221,4
+2DA11,Complex nursing,Low,First 30 days,Facility,None,1.1122,3
+2DA21,Complex nursing,Low,First 30 days,Facility,Low,1.1693,3
+2DA31,Complex nursing,Low,First 30 days,Facility,High,1.3210,3
+2DB11,Complex nursing,Medium,First 30 days,Facility,None,1.2225,3
+2DB21,Complex nursing,Medium,First 30 days,Facility,Low,1.2795,3
+2DB31,Complex nursing,Medium,First 30 days,Facility,High,1.4313,3
+2DC11,Complex nursing,High,First 30 days,Facility,None,1.2000,3
+2DC21,Complex nursing,High,First 30 days,Facility,Low,1.2571,3
+2DC31,Complex nursing,High,First 30 days,Facility,High,1.4089,3
+2EA11,Musculoskeletal rehabilitation,Low,First 30 days,Facility,None,1.1554,4
+2EA21,Musculoskeletal rehabilitation,Low,First 30 days,Facility,Low,1.2125,4
+2EA31,Musculoskeletal rehabilitation,Low,First 30 days,Facility,High,1.3643,5
+2EB11,Musculoskeletal rehabilitation,Medium,First 30 days,Facility,None,1.2382,5
+2EB21,Musculoskeletal rehabilitation,Medium,First 30 days,Facility,Low,1.2953,5
+2EB31,Musculoskeletal rehabilitation,Medium,First 30 days,Facility,High,1.4470,5
+2EC11,Musculoskeletal rehabilitation,High,First 30 days,Facility,None,1.3691,5
+2EC21,Musculoskeletal rehabilitation,High,First 30 days,Facility,Low,1.4262,5
+2EC31,Musculoskeletal rehabilitation,High,First 30 days,Facility,High,1.5779,5
+2FA11,Behavioral health,Low,First 30 days,Facility,None,1.0698,3
+2FA21,Behavioral health,Low,First 30 days,Facility,Low,1.1269,3
+2FA31,Behavioral health,Low,First 30 days,Facility,High,1.2786,3
+2FB11,Behavioral health,Medium,First 30 days,Facility,None,1.1981,3
+2FB21,Behavioral health,Medium,First 30 days,Facility,Low,1.2552,4
+2FB31,Behavioral health,Medium,First 30 days,Facility,High,1.4069,4
+2FC11,Behavioral health,High,First 30 days,Facility,None,1.2713,3
+2FC21,Behavioral health,High,First 30 days,Facility,Low,1.3284,3
+2FC31,Behavioral health,High,First 30 days,Facility,High,1.4801,4
+2GA11,Medicines and teaching: after surgery,Low,First 30 days,Facility,None,1.1062,3
+2GA21,Medicines and teaching: after surgery,Low,First 30 days,Facility,Low,1.1633,3
+2GA31,Medicines and teaching: after surgery,Low,First 30 days,Facility,High,1.3151,4
+2GB11,Medicines and teaching: after surgery,Medium,First 30 days,Facility,None,1.2110,3
+2GB21,Medicines and teaching: after surgery,Medium,First 30 days,Facility,Low,1.2681,4
+2GB31,Medicines and teaching: after surgery,Medium,First 30 days,Facility,High,1.4199,4
+2GC11,Medicines and teaching: after surgery,High,First 30 days,Facility,None,1.3349,4
+2GC21,Medicines and teaching: after surgery,High,First 30 days,Facility,Low,1.3920,4
+2GC31,Medicines and teaching: after surgery,High,First 30 days,Facility,High,1.5438,4
+2HA11,Medicines and teaching: heart and circulation,Low,First 30 days,Facility,None,1.1134,3
+2HA21,Medicines and teaching: heart and circulation,Low,First 30 days,Facility,Low,1.1705,3
+2HA31,Medicines and teaching: heart and circulation,Low,First 30 days,Facility,High,1.3222,4
+2HB11,Medicines and teaching: heart and circulation,Medium,First 30 days,Facility,None,1.2026,4
+2HB21,Medicines and teaching: heart and circulation,Medium,First 30 days,Facility,Low,1.2596,4
+2HB31,Medicines and teaching: heart and circulation,Medium,First 30 days,Facility,High,1.4114,4
+2HC11,Medicines and teaching: heart and circulation,High,First 30 days,Facility,None,1.3047,4
+2HC21,Medicines and teaching: heart and circulation,High,First 30 days,Facility,Low,1.3618,4
+2HC31,Medicines and teaching: heart and circulation,High,First 30 days,Facility,High,1.5136,4
+2IA11,Medicines and teaching: endocrine,Low,First 30 days,Facility,None,1.4019,3
+2IA21,Medicines and teaching: endocrine,Low,First 30 days,Facility,Low,1.4590,4
+2IA31,Medicines and teaching: endocrine,Low,First 30 days,Facility,High,1.6107,4
+2IB11,Medicines and teaching: endocrine,Medium,First 30 days,Facility,None,1.4494,4
+2IB21,Medicines and teaching: endocrine,Medium,First 30 days,Facility,Low,1.5065,4
+2IB31,Medicines and teaching: endocrine,Medium,First 30 days,Facility,High,1.6582,4
+2IC11,Medicines and teaching: endocrine,High,First 30 days,Facility,None,1.5381,4
+2IC21,Medicines and teaching: endocrine,High,First 30 days,Facility,Low,1.5952,4
+2IC31,Medicines and teaching: endocrine,High,First 30 days,Facility,High,1.7469,4
+2JA11,Medicines and teaching: digestive and urinary,Low,First 30 days,Facility,None,1.1046,3
+2JA21,Medicines and teaching: digestive and urinary,Low,First 30 days,Facility,Low,1.1617,3
+2JA31,Medicines and teaching: digestive and urinary,Low,First 30 days,Facility,High,1.3135,3
+2JB11,Medicines and teaching: digestive and urinary,Medium,First 30 days,Facility,None,1.2013,3
+2JB21,Medicines and teaching: digestive and urinary,Medium,First 30 days,Facility,Low,1.2584,3
+2JB31,Medicines and teaching: digestive and urinary,Medium,First 30 days,Facility,High,1.4101,3
+2JC11,Medicines and teaching: digestive and urinary,High,First 30 days,Facility,None,1.3005,3
+2JC21,Medicines and teaching: digestive and urinary,High,First 30 days,Facility,Low,1.3576,3
+2JC31,Medicines and teaching: digestive and urinary,High,First 30 days,Facility,High,1.5093,3
+2KA11,"Medicines and teaching: infection, cancer and blood",Low,First 30 days,Facility,None,1.1231,3
+2KA21,"Medicines and teaching: infection, cancer and blood",Low,First 30 days,Facility,Low,1.1802,3
+2KA31,"Medicines and teaching: infection, cancer and blood",Low,First 30 days,Facility,High,1.3319,3
+2KB11,"Medicines and teaching: infection, cancer and blood",Medium,First 30 days,Facility,None,1.2124,3
+2KB21,"Medicines and teaching: infection, cancer and blood",Medium,First 30 days,Facility,Low,1.2695,3
+2KB31,"Medicines and teaching: infection, cancer and blood",Medium,First 30 days,Facility,High,1.4212,3
+2KC11,"Medicines and teaching: infection, cancer and blood",High,First 30 days,Facility,None,1.3419,3
+2KC21,"Medicines and teaching: infection, cancer and blood",High,First 30 days,Facility,Low,1.3990,3
+2KC31,"Medicines and teaching: infection, cancer and blood",High,First 30 days,Facility,High,1.5507,3
+2LA11,Medicines and teaching: breathing,Low,First 30 days,Facility,None,1.1151,3
+2LA21,Medicines and teaching: breathing,Low,First 30 days,Facility,Low,1.1721,3
+2LA31,Medicines and teaching: breathing,Low,First 30 days,Facility,High,1.3239,3
+2LB11,Medicines and teaching: breathing,Medium,First 30 days,Facility,None,1.2137,4
+2LB21,Medicines and teaching: breathing,Medium,First 30 days,Facility,Low,1.2708,4
+2LB31,Medicines and teaching: breathing,Medium,First 30 days,Facility,High,1.4226,4
+2LC11,Medicines and teaching: breathing,High,First 30 days,Facility,None,1.3101,4
+2LC21,Medicines and teaching: breathing,High,First 30 days,Facility,Low,1.3672,3
+2LC31,Medicines and teaching: breathing,High,First 30 days,Facility,High,1.5189,4
+3AA11,Medicines and teaching: other,Low,Later,Community,None,0.5918,2
+3AA21,Medicines and teaching: other,Low,Later,Community,Low,0.6489,2
+3AA31,Medicines and teaching: other,Low,Later,Community,High,0.8007,2
+3AB11,Medicines and teaching: other,Medium,Later,Community,None,0.6697,2
+3AB21,Medicines and teaching: other,Medium,Later,Community,Low,0.7268,2
+3AB31,Medicines and teaching: other,Medium,Later,Community,High,0.8785,2
+3AC11,Medicines and teaching: other,High,Later,Community,None,0.7636,2
+3AC21,Medicines and teaching: other,High,Later,Community,Low,0.8207,2
+3AC31,Medicines and teaching: other,High,Later,Community,High,0.9725,2
+3BA11,Neuro rehabilitation,Low,Later,Community,None,0.7008,2
+3BA21,Neuro rehabilitation,Low,Later,Community,Low,0.7579,2
+3BA31,Neuro rehabilitation,Low,Later,Community,High,0.9096,2
+3BB11,Neuro rehabilitation,Medium,Later,Community,None,0.7984,2
+3BB21,Neuro rehabilitation,Medium,Later,Community,Low,0.8555,2
+3BB31,Neuro rehabilitation,Medium,Later,Community,High,1.0072,2
+3BC11,Neuro rehabilitation,High,Later,Community,None,0.9406,2
+3BC21,Neuro rehabilitation,High,Later,Community,Low,0.9977,3
+3BC31,Neuro rehabilitation,High,Later,Community,High,1.1494,3
+3CA11,Wounds,Low,Later,Community,None,0.9569,2
+3CA21,Wounds,Low,Later,Community,Low,1.0140,3
+3CA31,Wounds,Low,Later,Community,High,1.1658,3
+3CB11,Wounds,Medium,Later,Community,None,1.0512,3
+3CB21,Wounds,Medium,Later,Community,Low,1.1083,3
+3CB31,Wounds,Medium,Later,Community,High,1.2600,3
+3CC11,Wounds,High,Later,Community,None,1.1776,3
+3CC21,Wounds,High,Later,Community,Low,1.2347,3
+3CC31,Wounds,High,Later,Community,High,1.3865,3
+3DA11,Complex nursing,Low,Later,Community,None,0.5766,2
+3DA21,Complex nursing,Low,Later,Community,Low,0.6337,2
+3DA31,Complex nursing,Low,Later,Community,High,0.7854,2
+3DB11,Complex nursing,Medium,Later,Community,None,0.6869,2
+3DB21,Complex nursing,Medium,Later,Community,Low,0.7440,2
+3DB31,Complex nursing,Medium,Later,Community,High,0.8957,2
+3DC11,Complex nursing,High,Later,Community,None,0.6644,2
+3DC21,Complex nursing,High,Later,Community,Low,0.7215,2
+3DC31,Complex nursing,High,Later,Community,High,0.8733,2
+3EA11,Musculoskeletal rehabilitation,Low,Later,Community,None,0.6199,2
+3EA21,Musculoskeletal rehabilitation,Low,Later,Community,Low,0.6769,2
+3EA31,Musculoskeletal rehabilitation,Low,Later,Community,High,0.8287,2
+3EB11,Musculoskeletal rehabilitation,Medium,Later,Community,None,0.7026,2
+3EB21,Musculoskeletal rehabilitation,Medium,Later,Community,Low,0.7597,2
+3EB31,Musculoskeletal rehabilitation,Medium,Later,Community,High,0.9115,2
+3EC11,Musculoskeletal rehabilitation,High,Later,Community,None,0.8335,2
+3EC21,Musculoskeletal rehabilitation,High,Later,Community,Low,0.8906,2
+3EC31,Musculoskeletal rehabilitation,High,Later,Community,High,1.0423,3
+3FA11,Behavioral health,Low,Later,Community,None,0.5342,2
+3FA21,Behavioral health,Low,Later,Community,Low,0.5913,2
+3FA31,Behavioral health,Low,Later,Community,High,0.7430,2
+3FB11,Behavioral health,Medium,Later,Community,None,0.6625,2
+3FB21,Behavioral health,Medium,Later,Community,Low,0.7196,2
+3FB31,Behavioral health,Medium,Later,Community,High,0.8713,2
+3FC11,Behavioral health,High,Later,Community,None,0.7357,2
+3FC21,Behavioral health,High,Later,Community,Low,0.7928,2
+3FC31,Behavioral health,High,Later,Community,High,0.9445,2
+3GA11,Medicines and teaching: after surgery,Low,Later,Community,None,0.5706,2
+3GA21,Medicines and teaching: after surgery,Low,Later,Community,Low,0.6277,2
+3GA31,Medicines and teaching: after surgery,Low,Later,Community,High,0.7795,2
+3GB11,Medicines and teaching: after surgery,Medium,Later,Community,None,0.6755,2
+3GB21,Medicines and teaching: after surgery,Medium,Later,Community,Low,0.7325,2
+3GB31,Medicines and teaching: after surgery,Medium,Later,Community,High,0.8843,2
+3GC11,Medicines and teaching: after surgery,High,Later,Community,None,0.7993,2
+3GC21,Medicines and teaching: after surgery,High,Later,Community,Low,0.8564,2
+3GC31,Medicines and teaching: after surgery,High,Later,Community,High,1.0082,2
+3HA11,Medicines and teaching: heart and circulation,Low,Later,Community,None,0.5778,3
+3HA21,Medicines and teaching: heart and circulation,Low,Later,Community,Low,0.6349,2
+3HA31,Medicines and teaching: heart and circulation,Low,Later,Community,High,0.7866,2
+3HB11,Medicines and teaching: heart and circulation,Medium,Later,Community,None,0.6670,2
+3HB21,Medicines and teaching: heart and circulation,Medium,Later,Community,Low,0.7241,2
+3HB31,Medicines and teaching: heart and circulation,Medium,Later,Community,High,0.8758,2
+3HC11,Medicines and teaching: heart and circulation,High,Later,Community,None,0.7691,2
+3HC21,Medicines and teaching: heart and circulation,High,Later,Community,Low,0.8262,2
+3HC31,Medicines and teaching: heart and circulation,High,Later,Community,High,0.9780,3
+3IA11,Medicines and teaching: endocrine,Low,Later,Community,None,0.8663,3
+3IA21,Medicines and teaching: endocrine,Low,Later,Community,Low,0.9234,3
+3IA31,Medicines and teaching: endocrine,Low,Later,Community,High,1.0752,3
+3IB11,Medicines and teaching: endocrine,Medium,Later,Community,None,0.9138,3
+3IB21,Medicines and teaching: endocrine,Medium,Later,Community,Low,0.9709,3
+3IB31,Medicines and teaching: endocrine,Medium,Later,Community,High,1.1227,3
+3IC11,Medicines and teaching: endocrine,High,Later,Community,None,1.0025,3
+3IC21,Medicines and teaching: endocrine,High,Later,Community,Low,1.0596,3
+3IC31,Medicines and teaching: endocrine,High,Later,Community,High,1.2113,3
+3JA11,Medicines and teaching: digestive and urinary,Low,Later,Community,None,0.5691,2
+3JA21,Medicines and teaching: digestive and urinary,Low,Later,Community,Low,0.6261,2
+3JA31,Medicines and teaching: digestive and urinary,Low,Later,Community,High,0.7779,2
+3JB11,Medicines and teaching: digestive and urinary,Medium,Later,Community,None,0.6657,2
+3JB21,Medicines and teaching: digestive and urinary,Medium,Later,Community,Low,0.7228,2
+3JB31,Medicines and teaching: digestive and urinary,Medium,Later,Community,High,0.8746,2
+3JC11,Medicines and teaching: digestive and urinary,High,Later,Community,None,0.7649,2
+3JC21,Medicines and teaching: digestive and urinary,High,Later,Community,Low,0.8220,2
+3JC31,Medicines and teaching: digestive and urinary,High,Later,Community,High,0.9738,2
+3KA11,"Medicines and teaching: infection, cancer and blood",Low,Later,Community,None,0.5875,2
+3KA21,"Medicines and teaching: infection, cancer and blood",Low,Later,Community,Low,0.6446,2
+3KA31,"Medicines and teaching: infection, cancer and blood",Low,Later,Community,High,0.7963,2
+3KB11,"Medicines and teaching: infection, cancer and blood",Medium,Later,Community,None,0.6768,2
+3KB21,"Medicines and teaching: infection, cancer and blood",Medium,Later,Community,Low,0.7339,2
+3KB31,"Medicines and teaching: infection, cancer and blood",Medium,Later,Community,High,0.8856,2
+3KC11,"Medicines and teaching: infection, cancer and blood",High,Later,Community,None,0.8063,2
+3KC21,"Medicines and teaching: infection, cancer and blood",High,Later,Community,Low,0.8634,2
+3KC31,"Medicines and teaching: infection, cancer and blood",High,Later,Community,High,1.0151,2
+3LA11,Medicines and teaching: breathing,Low,Later,Community,None,0.5795,2
+3LA21,Medicines and teaching: breathing,Low,Later,Community,Low,0.6366,2
+3LA31,Medicines and teaching: breathing,Low,Later,Community,High,0.7883,2
+3LB11,Medicines and teaching: breathing,Medium,Later,Community,None,0.6781,2
+3LB21,Medicines and teaching: breathing,Medium,Later,Community,Low,0.7352,2
+3LB31,Medicines and teaching: breathing,Medium,Later,Community,High,0.8870,2
+3LC11,Medicines and teaching: breathing,High,Later,Community,None,0.7745,2
+3LC21,Medicines and teaching: breathing,High,Later,Community,Low,0.8316,2
+3LC31,Medicines and teaching: breathing,High,Later,Community,High,0.9833,2
+4AA11,Medicines and teaching: other,Low,Later,Facility,None,1.0547,3
+4AA21,Medicines and teaching: other,Low,Later,Facility,Low,1.1118,3
+4AA31,Medicines and teaching: other,Low,Later,Facility,High,1.2635,3
+4AB11,Medicines and teaching: other,Medium,Later,Facility,None,1.1325,3
+4AB21,Medicines and teaching: other,Medium,Later,Facility,Low,1.1896,3
+4AB31,Medicines and teaching: other,Medium,Later,Facility,High,1.3414,4
+4AC11,Medicines and teaching: other,High,Later,Facility,None,1.2265,3
+4AC21,Medicines and teaching: other,High,Later,Facility,Low,1.2836,3
+4AC31,Medicines and teaching: other,High,Later,Facility,High,1.4353,3
+4BA11,Neuro rehabilitation,Low,Later,Facility,None,1.1636,3
+4BA21,Neuro rehabilitation,Low,Later,Facility,Low,1.2207,3
+4BA31,Neuro rehabilitation,Low,Later,Facility,High,1.3724,3
+4BB11,Neuro rehabilitation,Medium,Later,Facility,None,1.2612,4
+4BB21,Neuro rehabilitation,Medium,Later,Facility,Low,1.3183,4
+4BB31,Neuro rehabilitation,Medium,Later,Facility,High,1.4701,4
+4BC11,Neuro rehabilitation,High,Later,Facility,None,1.4034,4
+4BC21,Neuro rehabilitation,High,Later,Facility,Low,1.4605,4
+4BC31,Neuro rehabilitation,High,Later,Facility,High,1.6123,4
+4CA11,Wounds,Low,Later,Facility,None,1.4198,4
+4CA21,Wounds,Low,Later,Facility,Low,1.4769,4
+4CA31,Wounds,Low,Later,Facility,High,1.6286,4
+4CB11,Wounds,Medium,Later,Facility,None,1.5140,4
+4CB21,Wounds,Medium,Later,Facility,Low,1.5711,4
+4CB31,Wounds,Medium,Later,Facility,High,1.7229,4
+4CC11,Wounds,High,Later,Facility,None,1.6405,4
+4CC21,Wounds,High,Later,Facility,Low,1.6976,4
+4CC31,Wounds,High,Later,Facility,High,1.8493,4
+4DA11,Complex nursing,Low,Later,Facility,None,1.0395,3
+4DA21,Complex nursing,Low,Later,Facility,Low,1.0965,2
+4DA31,Complex nursing,Low,Later,Facility,High,1.2483,2
+4DB11,Complex nursing,Medium,Later,Facility,None,1.1497,3
+4DB21,Complex nursing,Medium,Later,Facility,Low,1.2068,3
+4DB31,Complex nursing,Medium,Later,Facility,High,1.3585,3
+4DC11,Complex nursing,High,Later,Facility,None,1.1273,2
+4DC21,Complex nursing,High,Later,Facility,Low,1.1844,2
+4DC31,Complex nursing,High,Later,Facility,High,1.3361,2
+4EA11,Musculoskeletal rehabilitation,Low,Later,Facility,None,1.0827,4
+4EA21,Musculoskeletal rehabilitation,Low,Later,Facility,Low,1.1398,4
+4EA31,Musculoskeletal rehabilitation,Low,Later,Facility,High,1.2915,4
+4EB11,Musculoskeletal rehabilitation,Medium,Later,Facility,None,1.1655,4
+4EB21,Musculoskeletal rehabilitation,Medium,Later,Facility,Low,1.2226,4
+4EB31,Musculoskeletal rehabilitation,Medium,Later,Facility,High,1.3743,4
+4EC11,Musculoskeletal rehabilitation,High,Later,Facility,None,1.2963,4
+4EC21,Musculoskeletal rehabilitation,High,Later,Facility,Low,1.3534,4
+4EC31,Musculoskeletal rehabilitation,High,Later,Facility,High,1.5051,4
+4FA11,Behavioral health,Low,Later,Facility,None,0.9970,3
+4FA21,Behavioral health,Low,Later,Facility,Low,1.0541,2
+4FA31,Behavioral health,Low,Later,Facility,High,1.2059,3
+4FB11,Behavioral health,Medium,Later,Facility,None,1.1254,3
+4FB21,Behavioral health,Medium,Later,Facility,Low,1.1824,3
+4FB31,Behavioral health,Medium,Later,Facility,High,1.3342,3
+4FC11,Behavioral health,High,Later,Facility,None,1.1985,3
+4FC21,Behavioral health,High,Later,Facility,Low,1.2556,3
+4FC31,Behavioral health,High,Later,Facility,High,1.4074,3
+4GA11,Medicines and teaching: after surgery,Low,Later,Facility,None,1.0335,2
+4GA21,Medicines and teaching: after surgery,Low,Later,Facility,Low,1.0906,3
+4GA31,Medicines and teaching: after surgery,Low,Later,Facility,High,1.2423,3
+4GB11,Medicines and teaching: after surgery,Medium,Later,Facility,None,1.1383,3
+4GB21,Medicines and teaching: after surgery,Medium,Later,Facility,Low,1.1954,3
+4GB31,Medicines and teaching: after surgery,Medium,Later,Facility,High,1.3471,4
+4GC11,Medicines and teaching: after surgery,High,Later,Facility,None,1.2622,3
+4GC21,Medicines and teaching: after surgery,High,Later,Facility,Low,1.3193,3
+4GC31,Medicines and teaching: after surgery,High,Later,Facility,High,1.4710,4
+4HA11,Medicines and teaching: heart and circulation,Low,Later,Facility,None,1.0406,3
+4HA21,Medicines and teaching: heart and circulation,Low,Later,Facility,Low,1.0977,3
+4HA31,Medicines and teaching: heart and circulation,Low,Later,Facility,High,1.2495,3
+4HB11,Medicines and teaching: heart and circulation,Medium,Later,Facility,None,1.1298,3
+4HB21,Medicines and teaching: heart and circulation,Medium,Later,Facility,Low,1.1869,3
+4HB31,Medicines and teaching: heart and circulation,Medium,Later,Facility,High,1.3386,3
+4HC11,Medicines and teaching: heart and circulation,High,Later,Facility,None,1.2320,3
+4HC21,Medicines and teaching: heart and circulation,High,Later,Facility,Low,1.2891,3
+4HC31,Medicines and teaching: heart and circulation,High,Later,Facility,High,1.4408,3
+4IA11,Medicines and teaching: endocrine,Low,Later,Facility,None,1.3292,4
+4IA21,Medicines and teaching: endocrine,Low,Later,Facility,Low,1.3863,3
+4IA31,Medicines and teaching: endocrine,Low,Later,Facility,High,1.5380,3
+4IB11,Medicines and teaching: endocrine,Medium,Later,Facility,None,1.3767,4
+4IB21,Medicines and teaching: endocrine,Medium,Later,Facility,Low,1.4338,4
+4IB31,Medicines and teaching: endocrine,Medium,Later,Facility,High,1.5855,4
+4IC11,Medicines and teaching: endocrine,High,Later,Facility,None,1.4653,4
+4IC21,Medicines and teaching: endocrine,High,Later,Facility,Low,1.5224,4
+4IC31,Medicines and teaching: endocrine,High,Later,Facility,High,1.6742,4
+4JA11,Medicines and teaching: digestive and urinary,Low,Later,Facility,None,1.0319,3
+4JA21,Medicines and teaching: digestive and urinary,Low,Later,Facility,Low,1.0890,3
+4JA31,Medicines and teaching: digestive and urinary,Low,Later,Facility,High,1.2407,3
+4JB11,Medicines and teaching: digestive and urinary,Medium,Later,Facility,None,1.1286,3
+4JB21,Medicines and teaching: digestive and urinary,Medium,Later,Facility,Low,1.1857,3
+4JB31,Medicines and teaching: digestive and urinary,Medium,Later,Facility,High,1.3374,3
+4JC11,Medicines and teaching: digestive and urinary,High,Later,Facility,None,1.2278,3
+4JC21,Medicines and teaching: digestive and urinary,High,Later,Facility,Low,1.2849,3
+4JC31,Medicines and teaching: digestive and urinary,High,Later,Facility,High,1.4366,3
+4KA11,"Medicines and teaching: infection, cancer and blood",Low,Later,Facility,None,1.0503,3
+4KA21,"Medicines and teaching: infection, cancer and blood",Low,Later,Facility,Low,1.1074,3
+4KA31,"Medicines and teaching: infection, cancer and blood",Low,Later,Facility,High,1.2592,3
+4KB11,"Medicines and teaching: infection, cancer and blood",Medium,Later,Facility,None,1.1396,3
+4KB21,"Medicines and teaching: infection, cancer and blood",Medium,Later,Facility,Low,1.1967,3
+4KB31,"Medicines and teaching: infection, cancer and blood",Medium,Later,Facility,High,1.3485,3
+4KC11,"Medicines and teaching: infection, cancer and blood",High,Later,Facility,None,1.2691,3
+4KC21,"Medicines and teaching: infection, cancer and blood",High,Later,Facility,Low,1.3262,3
+4KC31,"Medicines and teaching: infection, cancer and blood",High,Later,Facility,High,1.4780,3
+4LA11,Medicines and teaching: breathing,Low,Later,Facility,None,1.0423,3
+4LA21,Medicines and teaching: breathing,Low,Later,Facility,Low,1.0994,3
+4LA31,Medicines and teaching: breathing,Low,Later,Facility,High,1.2511,3
+4LB11,Medicines and teaching: breathing,Medium,Later,Facility,None,1.1410,3
+4LB21,Medicines and teaching: breathing,Medium,Later,Facility,Low,1.1981,3
+4LB31,Medicines and teaching: breathing,Medium,Later,Facility,High,1.3498,3
+4LC11,Medicines and teaching: breathing,High,Later,Facility,None,1.2373,3
+4LC21,Medicines and teaching: breathing,High,Later,Facility,Low,1.2944,3
+4LC31,Medicines and teaching: breathing,High,Later,Facility,High,1.4462,3

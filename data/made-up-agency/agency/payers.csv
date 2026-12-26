@@ -1,0 +1,7 @@
+payer_id,name,kind,approval,first_block,ask_again_when_left,decision_days,appeal_days,network,made_up
+PAY-1,Traditional Medicare,Medicare,None needed,,,,120,Any,True
+PAY-2,Heron Advantage (made up),Medicare Advantage,Before the second visit,10,4,3,60,In network,True
+PAY-3,Copperfield Senior Plan (made up),Medicare Advantage,Before the first visit,6,3,5,60,In network,True
+PAY-4,Blue Finch Complete (made up),Medicare Advantage,Within 2 days after start,14,5,2,65,In network,True
+PAY-5,Tanglewood Gold (made up),Medicare Advantage,Before the first visit,8,4,7,60,In network,True
+PAY-6,Marlow Medicaid (made up),Medicaid,None needed for the first 60 days,,,,30,Any,True

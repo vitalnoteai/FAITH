@@ -1,0 +1,36 @@
+screen_id,title,page,earlier_boards,task,closest_part_of_the_product_document,document_page,anchor
+FD01,My day,1,FD01 CL02 OP05,See today’s route and the next confirmed window.,What each person sees first: the clinician's day,10,A clinician sees today's patients
+WEEK,My schedule,2,CL02 OP05,Inspect a shift before taking its next assignment.,What each person sees first: the clinician's day,10,A clinician sees today's patients
+STOP,Schedule details,3,FD01 OP05,Check another route stop without changing the active encounter.,What each person sees first: the clinician's day,10,A clinician sees today's patients
+PATIENTS,Patients,4,OP09 CL01,Find assigned patients without exposing other records.,What each person sees first: the clinician's day,10,A clinician sees today's patients
+PREP,Visit details,5,FD01 CM01,"Confirm the correct home, service and latest agreed time.","How a visit works, step 1: before the door",19,Before the door. ADAPT opens a short brief
+ARRIVAL,Check in,6,FD01,Record arrival separately from treatment or completion.,"How a visit works, step 2: during the visit",19,"The clinician does the assessment and taps, types or dictates what they find"
+VISIT,Nursing visit,7,FD02 CL02,Work through the assessment in the patient’s home.,"How a visit works, step 2: during the visit",19,"The clinician does the assessment and taps, types or dictates what they find"
+VITALS,Vital signs,8,FD02 CL08,Enter observations manually with units and observation time.,"How a visit works, step 2: during the visit",19,"The clinician does the assessment and taps, types or dictates what they find"
+ASSESS,Assessment,9,FD02 CL08,Record the patient’s words separately from the clinician’s observations.,"How a visit works, step 2: during the visit",19,"The clinician does the assessment and taps, types or dictates what they find"
+CL08,Visit note,10,CL08 FD03,Write a visit narrative while retaining the patient context and source evidence.,"How a visit works, step 5: review",19,Each section has to be opened
+CL12,Care handoff,11,CL12 OP07,Give another clinician a specific follow-up with a due time.,Care coordination: one shared list of open concerns,46,one shared list of open concerns
+REVIEW,Visit closeout,12,FD05 CL08,"Separate time in the home, signature, open tasks and chart receipt.","How a visit works, step 5: review",19,Each section has to be opened
+DONE,Visit summary,13,FD05 CL12,See what remains after leaving the home.,"How a visit works, step 7: to the chart",19,The finished note goes to the chart by the route the agency has permission for
+CL01,Patient chart,14,CL01,Choose a clinical workspace while preserving the patient and episode.,"Tracking: every open item, date and measure",9,"Watches every open item, date and measure"
+CL03,Episode timeline,15,CL03,Review what the team knew at a specific time on December 23.,"Tracking: every open item, date and measure",9,"Watches every open item, date and measure"
+CL04,Care plan,16,CL04,Record how Eleanor defines progress without replacing the active plan.,"Tracking: every open item, date and measure",9,"Watches every open item, date and measure"
+CL05,OASIS review,17,CL05,Compare mobility evidence across settings and leave scoring with the assessor.,"How a visit works, step 4: scores",19,The clinician enters their own scores first
+CL06,Orders & signatures,18,CL06,Inspect the current therapy request and distinguish receipt from a verified signature.,Unsigned orders: every order followed,46,Follows every order by age and doctor
+CL07,Medication review,19,CL07,"Keep the medication list, patient report and actual use distinct.",Medications: the lists side by side,47,"Puts the hospital, office and home lists side by side"
+CL09,Source chart,20,CL09,Review a prior signed visit in the context of its original chart.,"Tracking: every open item, date and measure",9,"Watches every open item, date and measure"
+CL10,Amendment draft,21,CL10,Prepare a dated proposal for an earlier signed note while retaining the original wording.,The four voices: an item closes when the record shows the answer,7,a corrected entry
+CL11,Corrected result,22,CL11,Show the corrected result revision with a new review obligation.,The four voices: an item closes when the record shows the answer,7,a corrected entry
+CL13,Transition planning,23,CL13,Identify work that remains with the agency until the receiving service accepts it.,"Discharge: goals, notices and the next doctor visit",48,"Tracks goals, notices, instructions and the next doctor visit"
+CL14,Admission history,24,CL14,Revisit the admission evidence for the active episode and separate it from today’s visit.,"Tracking: every open item, date and measure",9,"Watches every open item, date and measure"
+CL15,Visit frequency,25,CL15,Compare ordered and verified nursing visits over time before preparing a renewal review.,"Scheduling: ordered, scheduled and done",46,"Compares ordered, scheduled and done"
+CL16,Wound history,26,CL16,Inspect dated measurements at a single site while preserving gaps in the record.,"Tracking: every open item, date and measure",9,"Watches every open item, date and measure"
+CL17,Hospital return,27,CL17,Review the prior transfer and its associated follow-up in the correct episode.,Resumption after a hospital stay,47,Opens the 48-hour clock
+INBOX,Inbox,28,CM04 CL02,"Check incoming requests, changes and unresolved chart work.",Communications: approved messages and finding a person,9,Sends what's been approved and finds a person when someone's needed
+THREAD,Team message,29,CM06 CL12,Keep internal discussions separate from messages to patients and proxies.,Communications: approved messages and finding a person,9,Sends what's been approved and finds a person when someone's needed
+MARA,Care decision,30,FD02 CL08,Capture a refusal separately from copied documentation in a prior visit.,"How a visit works, step 5: where every line came from",19,carried forward from an earlier date
+CONFLICT,Compare entries,31,CL08 IN02,Reconcile carried-forward wording without closing care follow-up.,No signal: two versions,24,"If two versions exist, nothing is overwritten and the clinician picks"
+SYNC,Sync status,32,FD03 ST08,Identify unsubmitted changes and test an interruption.,No signal: the visit waits on the device,24,The finished visit waits safely on the device
+RECONNECT,Reconcile draft,33,FD04 ST06,Inspect a conflicting revision before any retry or merge.,No signal: two versions,24,"If two versions exist, nothing is overwritten and the clinician picks"
+MORE,More,34,AC04,"Control reading size, review the practice environment or reset it.",The prototype's own navigation,,
+INDEX,Screen directory,35,DS02,Open independent practice states for design review.,The prototype's own navigation,,

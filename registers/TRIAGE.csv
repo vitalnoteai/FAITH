@@ -1,0 +1,133 @@
+triage_id,kind,in_codys_words,what_it_means,example_or_measure,what_would_change_it_or_limit,requirement_ids,status
+TRG-01,Way to handle a finding,Retained as contextual evidence,"Kept with its facts, shown to nobody",A patient mentions her daughter is moving away in the spring,"Someone needs it, or its date comes up",HH-352,The list stays open
+TRG-02,Way to handle a finding,Used to strengthen or challenge another conclusion,Changes how sure FAITH is about something else,Fewer supplies used than a healing wound would need,The other conclusion moves enough to matter,HH-352,The list stays open
+TRG-03,Way to handle a finding,Continuously monitored for progression,Watched on a set schedule with a line that would change it,Weight up one pound in two days with heart failure,"It crosses the line, or stays quiet long enough to stop watching",HH-352,The list stays open
+TRG-04,Way to handle a finding,Correlated with other findings across the Digital Twin matrix,"Joined to findings from other people, places or times",Three patients of one new nurse have late notes,"The link holds, or turns out to be chance",HH-352,The list stays open
+TRG-05,Way to handle a finding,Incorporated into future reasoning and decision-making,Shapes the next plan without a message today,This doctor's office answers on Tuesdays,The pattern changes,HH-352,The list stays open
+TRG-06,Way to handle a finding,Presented within an existing workflow when relevant,Waits until the person is already there,"At the next visit, ask about the bathroom rug",The visit is canceled or too far away,HH-352,The list stays open
+TRG-07,Way to handle a finding,Resolved automatically within authorized boundaries,FAITH fixes it and leaves a record,A duplicate signature request is withdrawn,"The fix fails, or the rules say someone has to know",HH-352,The list stays open
+TRG-08,Way to handle a finding,Included in a consolidated recommendation,"Several findings, one message",Six scheduling problems with the same cause,One of them can't wait for the rest,HH-352,The list stays open
+TRG-09,Way to handle a finding,Assigned as a nonurgent responsibility,"Someone's job, with a date",Renew a license that expires in 60 days,"The date gets close, or nobody accepts it",HH-352,The list stays open
+TRG-10,Way to handle a finding,Escalated for timely human intervention,A person has to act inside a window,A first visit is due tomorrow with no nurse,The window closes (HH-075),HH-352,The list stays open
+TRG-11,Way to handle a finding,Immediately communicated because delay creates unacceptable risk,"Sent now, whatever else is going on","A patient is alone, confused and out of insulin",Someone with authority has it in hand,HH-352,The list stays open
+TRG-12,Capacity to step in,human workload,How much is already on them today,Seven visits and two late notes,Counts from the schedule and open work,HH-357,The list stays open
+TRG-13,Capacity to step in,cognitive burden,How many different things they're holding at once,Three new admissions with complex wounds,Never guessed from health or personal facts (HH-135),HH-357,The list stays open
+TRG-14,Capacity to step in,interruptions,How often they've been pulled away already,Nine messages since noon,FAITH's own messages count too (WM-62),HH-357,The list stays open
+TRG-15,Capacity to step in,staffing availability,Who else is working and able to help,The other nurse is out,Coverage lists have to be current (DEP14),HH-357,The list stays open
+TRG-16,Capacity to step in,professional responsibilities,What only they can do,She's the only one who can sign the assessment,License and role,HH-357,The list stays open
+TRG-17,Capacity to step in,competing priorities,What they'd have to put down,She's with a patient who can't be left,The schedule shows it only if it's current,HH-357,The list stays open
+TRG-18,Capacity to step in,geographic location,How far they are from where the work is,Forty minutes north of the patient,Notice or consent where the state asks for it (HH-155),HH-357,The list stays open
+TRG-19,Capacity to step in,travel,Whether they're driving now,On the road until 2:20,"Planned route, unless the state and the agency allow more",HH-357,The list stays open
+TRG-20,Capacity to step in,connectivity,Whether a message would even arrive,No signal in that valley,Last contact with the device,HH-357,The list stays open
+TRG-21,Capacity to step in,working hours,Whether they're on the clock,Her shift ended at 5,Responding off the clock is work (HH-154),HH-357,The list stays open
+TRG-22,Capacity to step in,on-call coverage,Who holds the phone tonight,The on-call nurse is covering two branches,Agency coverage list,HH-357,The list stays open
+TRG-23,Capacity to step in,actual capacity,"Everything above, together",She could take one more task after 3 pm,"An estimate, always shown as one",HH-357,The list stays open
+TRG-24,Question before interrupting,Does this require human involvement,"If not, FAITH handles or keeps it",A payer's status page changed color,A no still leaves a record,HH-358,The list stays open
+TRG-25,Question before interrupting,What can this individual actually do about it,"If nothing, it's the wrong person",Telling an aide about a denied claim,Find who can,HH-358,The list stays open
+TRG-26,Question before interrupting,What happens if nobody intervenes,The cost of silence,The order goes unsigned and nothing else changes for a week,No answer counts as serious,HH-358,The list stays open
+TRG-27,Question before interrupting,How much time remains for effective intervention,"Minutes, days or already too late",Four hours until the on-call list closes,Uses the last moment to act (HH-048),HH-358,The list stays open
+TRG-28,Question before interrupting,Can FAITH safely resolve it independently,Only inside authority it already holds,Withdrawing its own duplicate request,Unknown means no,HH-358,The list stays open
+TRG-29,Question before interrupting,Can it be addressed during an existing workflow,Save it for when they're already there,Add it to tomorrow's visit,Only if tomorrow is soon enough,HH-358,The list stays open
+TRG-30,Question before interrupting,Is another person better positioned or authorized to intervene,Go to them first,The wound nurse is next door,Respects the chain of command (HH-008),HH-358,The list stays open
+TRG-31,Question before interrupting,Has someone already addressed it in another system,Check before asking,The office fixed the fax number this morning,A closed task isn't proof (HH-386),HH-358,The list stays open
+TRG-32,Question before interrupting,Is it part of a larger emerging issue,Raise the whole thing once,The fifth late discharge from one hospital,Each patient still gets tracked (HH-356),HH-358,The list stays open
+TRG-33,Question before interrupting,What is the cost and consequence of interrupting this person now,What they'd stop doing,She's drawing up insulin,Interruptions during medicine work go with more errors (S189),HH-358,The list stays open
+TRG-34,Question before interrupting,Is notification independently required regardless of resolution,Some people have to be told even when it's fixed,A missed visit that was made up the same day,"Rules, contracts and policy decide. FAITH being sure doesn't (HH-487, O33)",HH-358,The list stays open
+TRG-35,Telling people about something already fixed,no immediate notification,It's in the record and nowhere else,A typo in a form number,"Someone looks, or it happens again",HH-359,The list stays open
+TRG-36,Telling people about something already fixed,an accessible audit record,Anyone with access can open it,A duplicate request withdrawn,Questions come up,HH-359,The list stays open
+TRG-37,Telling people about something already fixed,a routine summary,It shows up in the regular report,Forty schedule changes inside approved limits,The pattern looks wrong,HH-359,The list stays open
+TRG-38,Telling people about something already fixed,an immediate mandatory notification,"Someone has to be told now, fixed or not",A document reached the wrong office,Never dropped by tuning (HH-366),HH-359,The list stays open
+TRG-39,Part of an explanation,What is happening,One plain sentence,Mrs. A's first visit has nobody assigned,In the seventeen answers,HH-360,The list stays open
+TRG-40,Part of an explanation,Why it matters,What it does to a person or the agency,She came home from the hospital today,In the seventeen answers,HH-360,The list stays open
+TRG-41,Part of an explanation,What evidence supports the conclusion,The two or three facts it rests on,"Referral at 4 pm, schedule empty, on-call list closes Saturday noon",In the seventeen answers,HH-360,The list stays open
+TRG-42,Part of an explanation,What has already been attempted,"By anyone, in any system",The scheduler called two nurses,New with Question 12,HH-360,The list stays open
+TRG-43,Part of an explanation,What FAITH has already completed,So nobody does it twice,The order and supplies are ready,New with Question 12,HH-360,The list stays open
+TRG-44,Part of an explanation,What remains unresolved,The part still open,Who goes,New with Question 12,HH-360,The list stays open
+TRG-45,Part of an explanation,What the individual needs to do,The one thing only they can do,Approve the on-call nurse for Sunday,In the seventeen answers,HH-360,The list stays open
+TRG-46,Part of an explanation,Available alternatives,Other real choices,"The sister branch, or a phone visit tonight and a nurse Monday",In the seventeen answers,HH-360,The list stays open
+TRG-47,Part of an explanation,Expected consequences of each alternative,What each one leads to,Monday breaks the 48-hour rule,New with Question 12,HH-360,The list stays open
+TRG-48,Part of an explanation,"Applicable financial, clinical and operational implications",Only the ones that belong to this person's decision,A nurse sees care. A director also sees cost,"Money stays away from clinical and charting decisions (HH-025, HH-153)",HH-360,The list stays open
+TRG-49,Part of an explanation,The actual deadline and remaining intervention window,"The real one, after working backward","Friday at midnight, not Sunday",In the seventeen answers,HH-360,The list stays open
+TRG-50,Part of an explanation,The consequences of waiting,"What gets worse, and when",After Saturday noon nobody is on call,New with Question 12,HH-360,The list stays open
+TRG-51,Part of an explanation,The uncertainty surrounding the recommendation,How sure FAITH is and what would change its mind,The hospital's medicine list may be old,New with Question 12,HH-360,The list stays open
+TRG-52,Measure of communication,unnecessary interruptions,Reached someone who couldn't or didn't need to act,WM-65,"Counted from what the person did next, and by asking",HH-364,The list stays open
+TRG-53,Measure of communication,duplicate notifications,"Told the same thing twice, by any part of FAITH",WM-66,"Counts across screens, texts and reports",HH-364,The list stays open
+TRG-54,Measure of communication,false positives,It wasn't true,M26.02,Already in Edition 4,HH-364,The list stays open
+TRG-55,Measure of communication,missed conditions,It was true and FAITH never found it,M26.04,"Found by people, audits and results",HH-364,The list stays open
+TRG-56,Measure of communication,delayed recognition,Found later than the evidence allowed,WM-68,From first evidence to the right person knowing,HH-364,The list stays open
+TRG-57,Measure of communication,ignored alerts,Seen and not acted on,WM-69,"Sorted by reason: busy, wrong, handled or not mine",HH-364,The list stays open
+TRG-58,Measure of communication,incorrect suppression,FAITH had it and kept it quiet,WM-67,The one that matters most,HH-364,The list stays open
+TRG-59,Measure of communication,escalation effectiveness,"It reached someone who could act, and they did",WM-32 WM-82,"Accepted counts, sent doesn't",HH-364,The list stays open
+TRG-60,Measure of communication,the actual consequences of communication decisions,What happened because of telling or not telling,WM-67 WM-41,Checked against results,HH-364,The list stays open
+TRG-61,Duty a protection can carry,immediate reporting,Someone outside the agency's own chain has to be told now,Suspected abuse goes to the state,Telling a supervisor doesn't count,HH-486,The list stays open
+TRG-62,Duty a protection can carry,awareness,A named person has to know,The practitioner knows her weight is up,Sent isn't known,HH-486,The list stays open
+TRG-63,Duty a protection can carry,acknowledgment,That person has to say they have it,"I've got it, I'm calling her now",Saying so proves nothing about the problem,HH-486,The list stays open
+TRG-64,Duty a protection can carry,professional evaluation,Someone qualified has to judge it,A nurse looks in the organizer,FAITH's own view doesn't stand in for it,HH-486,The list stays open
+TRG-65,Duty a protection can carry,corrective action,Something has to change,The old refill is canceled,A reminder is a weak change (S328),HH-486,The list stays open
+TRG-66,Duty a protection can carry,verified resolution,Someone has to show it worked,The next fill date passes and the organizer is still right,The part that did the work can't be the proof (HH-370),HH-486,The list stays open
+TRG-67,"Thing to weigh, kept apart",severity,How bad it could get,A bruise or a bleed in the head,Agreed for each kind of harm. Never one scale for all,HH-491,The list stays open
+TRG-68,"Thing to weigh, kept apart",probability,How likely it is for this patient,She's fallen twice this month,"A range, with what it's based on",HH-491,The list stays open
+TRG-69,"Thing to weigh, kept apart",immediacy,How soon it could happen,The next dose is at 8 tonight,Soon isn't the same as bad,HH-491,The list stays open
+TRG-70,"Thing to weigh, kept apart",reversibility,Whether it can be undone,A late note can be fixed. A stroke can't,What can't be undone goes first when people are short,HH-491,The list stays open
+TRG-71,"Thing to weigh, kept apart",progression,"Which way it's moving, and how fast","Two pounds since Tuesday, then three more",One reading isn't a direction,HH-491,The list stays open
+TRG-72,"Thing to weigh, kept apart",uncertainty,What isn't known and whether it could change the answer,Nobody has seen inside the organizer,Not knowing can be the reason to look,HH-491,The list stays open
+TRG-73,"Thing to weigh, kept apart",evidence quality,Where it came from and how good that is,A photo from today against a list from March,Copies of one source count once (HH-371),HH-491,The list stays open
+TRG-74,"Thing to weigh, kept apart",patient-specific circumstances,What makes her different from the average,She lives alone and can't read the labels,Never used to give someone less,HH-491,The list stays open
+TRG-75,"Thing to weigh, kept apart",existing interventions,What's already under way,A nurse is on the way there now,It has to reach this risk (HH-478),HH-491,The list stays open
+TRG-76,"Thing to weigh, kept apart",competing risks,What gets worse if this one goes first,Pulling the nurse leaves a new admission waiting,"Shown for real people, by name",HH-491,The list stays open
+TRG-77,"Thing to weigh, kept apart",available resources,Who and what could be used right now,"One nurse free after 3, none after 5","What's really there, not what the plan says",HH-491,The list stays open
+TRG-78,"Thing to weigh, kept apart",regulatory requirements,"What a rule asks for, whatever FAITH thinks",Two days' written notice,Can't be weighed away (HH-487),HH-491,The list stays open
+TRG-79,"Thing to weigh, kept apart",consequences of action or inaction,"What each choice leads to, doing nothing included",Stopping both blood thinners carries a risk too,Every fix can hurt someone. It gets asked each time,HH-491,The list stays open
+TRG-80,Question to settle for every finding,what is actually happening,The condition in one sentence,"Two blood thinners, both filled this week",Facts and guesses stay apart,HH-492,The list stays open
+TRG-81,Question to settle for every finding,what remains unknown,What nobody has seen or said yet,Whether she's taking both,Unknown is an answer and gets shown,HH-492,The list stays open
+TRG-82,Question to settle for every finding,what has already been addressed,Earlier work that reaches this risk,"Thursday's reconciliation, done after the Monday fill","Six answers, all yes (HH-478)",HH-492,The list stays open
+TRG-83,Question to settle for every finding,what FAITH can appropriately resolve independently,"What it's allowed to do, and can do well",Ask the pharmacy's system for the fill dates,Only under a permission it already holds,HH-492,The list stays open
+TRG-84,Question to settle for every finding,what specifically requires human involvement,"The part only a person can do, and which person",Which one she should be on,One clear question for one named person,HH-492,The list stays open
+TRG-85,Kind of danger nobody listed,emerging dangers,Something new that's starting to show,Three patients on one route with the same rash,New and rare look alike at first,HH-488,The list stays open
+TRG-86,Kind of danger nobody listed,previously unrecognized relationships,Two things that turn out to go together,Falls go up the week after a certain discharge packet,"A lead, until it holds in new data (HH-056)",HH-488,The list stays open
+TRG-87,Kind of danger nobody listed,cumulative effects,Small harm that builds,Six weeks of eating a little less,Each day looks normal beside the one before,HH-488,The list stays open
+TRG-88,Kind of danger nobody listed,conflicting interventions,Two good fixes that fight,The water pill goes up while the therapist asks her to drink more,Each owner thinks theirs is working,HH-488,The list stays open
+TRG-89,Kind of danger nobody listed,individually insignificant findings,Pieces that mean something only together,"A blood pressure pill, a salt substitute, a stomach bug and a skipped lab",Most combinations are chance,HH-488,The list stays open
+TRG-90,Part of the time left,locate someone,Find a person who can act,Twenty minutes to get the on-call nurse,Counts the ones who don't pick up,HH-494,The list stays open
+TRG-91,Part of the time left,communicate the concern,Explain it and get a yes,Five minutes on the phone,Longer if they have to look something up,HH-494,The list stays open
+TRG-92,Part of the time left,investigate,Find out what's really going on,A call to the daughter about the organizer,Runs alongside the rest where it can,HH-494,The list stays open
+TRG-93,Part of the time left,obtain orders,Get a practitioner's decision,"An hour in the daytime, three at night",From this office's own history,HH-494,The list stays open
+TRG-94,Part of the time left,travel,Get there,"Forty minutes, or ninety in snow","Real roads, that day",HH-494,The list stays open
+TRG-95,Part of the time left,secure resources,"Get the supplies, equipment or approval",The pharmacy closes at 6,Closing times count,HH-494,The list stays open
+TRG-96,Part of the time left,implement an intervention,Do it,Resetting the organizer takes half an hour,"Until it works, not until it starts",HH-494,The list stays open
+TRG-97,Part of the time left,pursue alternatives if the first intervention fails,Leave room for a second try,"If the daughter doesn't answer, somebody drives","Left out of most plans, and needed most",HH-494,The list stays open
+TRG-98,Real situation of the person,clinicians already inside the patient's home,They're the closest help there is,The nurse at the bedside gets it before she leaves,"Quietly, and only what she can use there",HH-499,The list stays open
+TRG-99,Real situation of the person,employees who are driving,"They can't read, and shouldn't","Wait for the stop, or call someone else",Never a message that needs an answer at the wheel,HH-499,The list stays open
+TRG-100,Real situation of the person,unavailable physicians,The practitioner can't be reached,Go to whoever is covering,Three tries at one office is still one try,HH-499,The list stays open
+TRG-101,Real situation of the person,after-hours coverage,The office is closed,"The on-call nurse, by voice",States differ on who has to answer (HH-183),HH-499,The list stays open
+TRG-102,Real situation of the person,weekends,"Fewer people, closed offices and slow orders",Saturday's window is longer than Tuesday's,Friday afternoon is the last easy moment,HH-499,The list stays open
+TRG-103,Real situation of the person,unreliable connectivity,A message may not arrive,Call the landline,No reply may mean no signal (HH-429),HH-499,The list stays open
+TRG-104,Real situation of the person,absent caregivers,The plan's helper isn't there,The daughter went back to Ohio,The plan has to change too (PRO-30),HH-499,The list stays open
+TRG-105,Real situation of the person,patients who refuse intervention,She said no,"Make sure she understood, tell the practitioner, respect it",A yes can come later. Pushing isn't allowed (HH-108),HH-499,The list stays open
+TRG-106,Real situation of the person,personnel who contributed to the original problem,They may not be the one to judge it,Someone else reviews the missed visits,They still get to answer (HH-074),HH-499,The list stays open
+TRG-107,Real situation of the person,competing emergencies,"Two can't-wait problems, one person","Split them, and say who has which",Never both to one person in silence,HH-499,The list stays open
+TRG-108,Real situation of the person,the entire organization lacks sufficient capacity,There's nobody left to send,Raise it as one emergency,Thirty separate alerts hide it (HH-500),HH-499,The list stays open
+TRG-109,Fact about a message or a problem,generated,FAITH decided someone should know,2:14 p.m.,About the message,HH-505,The list stays open
+TRG-110,Fact about a message or a problem,delivered,"It got to the device, phone or desk",2:14 p.m.,About the message,HH-505,The list stays open
+TRG-111,Fact about a message or a problem,received,They saw or heard it,2:31 p.m.,About the message. Opened isn't understood,HH-505,The list stays open
+TRG-112,Fact about a message or a problem,acknowledged,They said they had it,"2:32 p.m., thumbs up",About the message,HH-505,The list stays open
+TRG-113,Fact about a message or a problem,accepted,They took it on,I'll go by at 3,The first one about the problem,HH-505,The list stays open
+TRG-114,Fact about a message or a problem,investigated,They looked into it,Both pills are in the organizer,What they found goes on record,HH-505,The list stays open
+TRG-115,Fact about a message or a problem,acted upon,Something was done,Called both prescribers,Done isn't fixed,HH-505,The list stays open
+TRG-116,Fact about a message or a problem,resolved,The danger is gone,"One pill, one prescriber, the refill canceled","Needs evidence, not a closed ticket",HH-505,The list stays open
+TRG-117,Fact about a message or a problem,independently verified as effective,Someone or something else shows it worked and lasted,The next fill date passes with one fill,Never proved by the part that did it,HH-505,The list stays open
+TRG-118,Sign the problem isn't over,an intervention fails,It was done and nothing changed,The refill went through anyway,"Try something else, not the same thing louder",HH-507,The list stays open
+TRG-119,Sign the problem isn't over,someone cannot be reached,The next step has nobody at the other end,The covering doctor's line rings out,"Move on before the window closes, and call side by side when it's short (HH-590)",HH-507,The list stays open
+TRG-120,Sign the problem isn't over,a previously resolved issue reappears,It's back,The third time this month,"Look for the cause, not just the fix (HH-502)",HH-507,The list stays open
+TRG-121,Sign the problem isn't over,new information invalidates a previous conclusion,The answer was right yesterday,A new fill the day after the visit,Everything built on it gets looked at again (HH-482),HH-507,The list stays open
+TRG-122,Choice about involvement,when to involve a human,"It takes judgment, authority or hands FAITH doesn't have",Which blood thinner she stays on,By the latest useful start,HH-521,The list stays open
+TRG-123,Choice about involvement,when to leave a human alone,"It's handled, it can wait, or they can't help",The other 44,It stays open to look at,HH-521,The list stays open
+TRG-124,Choice about involvement,when to assist a human already intervening,Someone has it and could use something,"The fill dates and both phone numbers, on her screen","Help, and no second message",HH-521,The list stays open
+TRG-125,Choice about involvement,when to challenge an ineffective intervention,The time they set has passed and it isn't better,Week six of the same dressing,"To the person doing it first, with the evidence",HH-521,The list stays open
+TRG-126,Choice about involvement,when additional resources are necessary,The people there are can't finish it in time,"Thirty urgent, room for ten","Said once, to someone who can bring more",HH-521,The list stays open
+TRG-127,Choice about involvement,when its own involvement is making the situation worse,"FAITH is adding noise, delay or risk",Three reminders an hour to a nurse at the bedside,"Hand it to a person first, then stop (HH-522)",HH-521,The list stays open
+TRG-128,Kind of importance,what is important to observe,Worth keeping an eye on,She mentioned her son is moving in the spring,"Kept, linked and quiet",HH-516,The list stays open
+TRG-129,Kind of importance,what is important to understand,"Worth working out, even if nobody has to do anything yet",Why three patients of one new nurse have late notes,A cause can matter more than any one case,HH-516,The list stays open
+TRG-130,Kind of importance,what is important to communicate,"Somebody should know, or has to be told",A fax went to the wrong office and was shredded,Telling and interrupting are different (HH-359),HH-516,The list stays open
+TRG-131,Kind of importance,what requires action,"Something has to be done, by someone, by a time",The refill has to be canceled by Friday,"FAITH may be the one, if it's allowed",HH-516,The list stays open
+TRG-132,Kind of importance,what requires immediate human intervention,A person has to stop what they're doing,She's on the floor and still talking,"Rare, or it stops meaning anything",HH-516,The list stays open

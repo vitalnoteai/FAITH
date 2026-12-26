@@ -1,0 +1,1000 @@
+{"patient_id": "MU-0001", "checked": "2026-05-04", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0002", "checked": "2026-03-24", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0003", "checked": "2026-03-24", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0004", "checked": "2026-05-10", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0005", "checked": "2026-06-26", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0006", "checked": "2026-02-10", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0007", "checked": "2026-02-04", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0008", "checked": "2026-05-21", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0009", "checked": "2026-02-10", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0010", "checked": "2026-02-06", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0011", "checked": "2026-04-22", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0012", "checked": "2026-04-18", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0013", "checked": "2026-02-04", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0014", "checked": "2026-05-21", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0015", "checked": "2026-02-23", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0016", "checked": "2026-05-28", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0017", "checked": "2026-04-09", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0018", "checked": "2026-03-26", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0019", "checked": "2026-02-17", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0020", "checked": "2026-02-22", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0021", "checked": "2026-06-09", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0022", "checked": "2026-02-02", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0023", "checked": "2026-04-26", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0024", "checked": "2026-03-12", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0025", "checked": "2026-05-24", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0026", "checked": "2026-04-22", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0027", "checked": "2026-04-09", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0028", "checked": "2026-06-04", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0029", "checked": "2026-05-14", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0030", "checked": "2026-04-27", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0031", "checked": "2026-03-11", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0032", "checked": "2026-06-15", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0033", "checked": "2026-02-20", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0034", "checked": "2026-03-26", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0035", "checked": "2026-06-18", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0036", "checked": "2026-03-05", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0037", "checked": "2026-02-04", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0038", "checked": "2026-04-09", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0039", "checked": "2026-06-05", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0040", "checked": "2026-05-23", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0041", "checked": "2026-02-19", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0042", "checked": "2026-04-13", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0043", "checked": "2026-02-05", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0044", "checked": "2026-02-03", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0045", "checked": "2026-02-27", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0046", "checked": "2026-05-07", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0047", "checked": "2026-03-25", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0048", "checked": "2026-03-31", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0049", "checked": "2026-05-20", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0050", "checked": "2026-03-20", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0051", "checked": "2026-06-15", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0052", "checked": "2026-05-20", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0053", "checked": "2026-04-27", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0054", "checked": "2026-06-13", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0055", "checked": "2026-02-26", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0056", "checked": "2026-02-28", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0057", "checked": "2026-03-02", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0058", "checked": "2026-06-22", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0059", "checked": "2026-04-09", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0060", "checked": "2026-03-06", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0061", "checked": "2026-02-26", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0062", "checked": "2026-06-23", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0063", "checked": "2026-06-12", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0064", "checked": "2026-04-30", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0065", "checked": "2026-03-11", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0066", "checked": "2026-06-05", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0067", "checked": "2026-06-19", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0068", "checked": "2026-05-01", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0069", "checked": "2026-06-04", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0070", "checked": "2026-03-03", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0071", "checked": "2026-05-29", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0072", "checked": "2026-02-03", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0073", "checked": "2026-04-16", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0074", "checked": "2026-06-12", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0075", "checked": "2026-02-20", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0076", "checked": "2026-06-26", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0077", "checked": "2026-06-28", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0078", "checked": "2026-02-23", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0079", "checked": "2026-02-18", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0080", "checked": "2026-03-06", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0081", "checked": "2026-06-25", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0082", "checked": "2026-03-18", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0083", "checked": "2026-06-02", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0084", "checked": "2026-02-18", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0085", "checked": "2026-02-08", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0086", "checked": "2026-06-18", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0087", "checked": "2026-06-23", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0088", "checked": "2026-04-24", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0089", "checked": "2026-06-24", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0090", "checked": "2026-05-18", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0091", "checked": "2026-03-20", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0092", "checked": "2026-02-23", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0093", "checked": "2026-04-17", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0094", "checked": "2026-02-09", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0095", "checked": "2026-05-30", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0096", "checked": "2026-06-11", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0097", "checked": "2026-02-20", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0098", "checked": "2026-06-09", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0099", "checked": "2026-03-17", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0100", "checked": "2026-05-07", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0101", "checked": "2026-02-25", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0102", "checked": "2026-02-12", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0103", "checked": "2026-05-16", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0104", "checked": "2026-06-09", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0105", "checked": "2026-02-06", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0106", "checked": "2026-02-13", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0107", "checked": "2026-03-06", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0108", "checked": "2026-04-09", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0109", "checked": "2026-05-07", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0110", "checked": "2026-04-02", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0111", "checked": "2026-05-20", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0112", "checked": "2026-06-18", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0113", "checked": "2026-02-06", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0114", "checked": "2026-06-11", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0115", "checked": "2026-05-30", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0116", "checked": "2026-03-05", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0117", "checked": "2026-02-03", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0118", "checked": "2026-03-06", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0119", "checked": "2026-05-05", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0120", "checked": "2026-05-21", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0121", "checked": "2026-03-06", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0122", "checked": "2026-05-14", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0123", "checked": "2026-06-15", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0124", "checked": "2026-04-09", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0125", "checked": "2026-03-24", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0126", "checked": "2026-06-05", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0127", "checked": "2026-04-16", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0128", "checked": "2026-05-28", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0129", "checked": "2026-05-13", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0130", "checked": "2026-06-24", "kind": "Landline", "changed_hands": true, "made_up": true}
+{"patient_id": "MU-0131", "checked": "2026-04-02", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0132", "checked": "2026-03-03", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0133", "checked": "2026-04-08", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0134", "checked": "2026-04-03", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0135", "checked": "2026-06-12", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0136", "checked": "2026-05-15", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0137", "checked": "2026-04-12", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0138", "checked": "2026-05-29", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0139", "checked": "2026-05-11", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0140", "checked": "2026-02-18", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0141", "checked": "2026-02-27", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0142", "checked": "2026-06-06", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0143", "checked": "2026-04-24", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0144", "checked": "2026-06-01", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0145", "checked": "2026-02-19", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0146", "checked": "2026-06-12", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0147", "checked": "2026-05-28", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0148", "checked": "2026-02-12", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0149", "checked": "2026-06-04", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0150", "checked": "2026-05-29", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0151", "checked": "2026-05-28", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0152", "checked": "2026-03-02", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0153", "checked": "2026-06-19", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0154", "checked": "2026-05-22", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0155", "checked": "2026-02-26", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0156", "checked": "2026-03-04", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0157", "checked": "2026-06-19", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0158", "checked": "2026-04-25", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0159", "checked": "2026-03-08", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0160", "checked": "2026-02-06", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0161", "checked": "2026-04-29", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0162", "checked": "2026-04-28", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0163", "checked": "2026-04-07", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0164", "checked": "2026-02-11", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0165", "checked": "2026-05-28", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0166", "checked": "2026-06-05", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0167", "checked": "2026-02-12", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0168", "checked": "2026-02-26", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0169", "checked": "2026-03-09", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0170", "checked": "2026-05-04", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0171", "checked": "2026-05-01", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0172", "checked": "2026-04-23", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0173", "checked": "2026-05-12", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0174", "checked": "2026-03-30", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0175", "checked": "2026-02-02", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0176", "checked": "2026-02-27", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0177", "checked": "2026-02-21", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0178", "checked": "2026-04-17", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0179", "checked": "2026-06-26", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0180", "checked": "2026-03-13", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0181", "checked": "2026-05-06", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0182", "checked": "2026-06-24", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0183", "checked": "2026-02-10", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0184", "checked": "2026-03-30", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0185", "checked": "2026-05-21", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0186", "checked": "2026-03-19", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0187", "checked": "2026-06-24", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0188", "checked": "2026-05-21", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0189", "checked": "2026-03-27", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0190", "checked": "2026-05-11", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0191", "checked": "2026-03-10", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0192", "checked": "2026-05-04", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0193", "checked": "2026-02-26", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0194", "checked": "2026-03-27", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0195", "checked": "2026-06-08", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0196", "checked": "2026-03-31", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0197", "checked": "2026-06-19", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0198", "checked": "2026-02-24", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0199", "checked": "2026-05-28", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0200", "checked": "2026-04-20", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0201", "checked": "2026-02-12", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0202", "checked": "2026-03-26", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0203", "checked": "2026-04-09", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0204", "checked": "2026-06-17", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0205", "checked": "2026-02-18", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0206", "checked": "2026-02-26", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0207", "checked": "2026-06-11", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0208", "checked": "2026-03-19", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0209", "checked": "2026-06-18", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0210", "checked": "2026-06-11", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0211", "checked": "2026-05-21", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0212", "checked": "2026-03-10", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0213", "checked": "2026-06-25", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0214", "checked": "2026-05-15", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0215", "checked": "2026-02-19", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0216", "checked": "2026-06-02", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0217", "checked": "2026-02-20", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0218", "checked": "2026-02-16", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0219", "checked": "2026-02-09", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0220", "checked": "2026-03-30", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0221", "checked": "2026-04-17", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0222", "checked": "2026-03-31", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0223", "checked": "2026-02-24", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0224", "checked": "2026-04-02", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0225", "checked": "2026-04-06", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0226", "checked": "2026-04-02", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0227", "checked": "2026-04-24", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0228", "checked": "2026-06-19", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0229", "checked": "2026-06-04", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0230", "checked": "2026-05-05", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0231", "checked": "2026-04-17", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0232", "checked": "2026-03-07", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0233", "checked": "2026-03-30", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0234", "checked": "2026-06-23", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0235", "checked": "2026-06-07", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0236", "checked": "2026-06-01", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0237", "checked": "2026-06-15", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0238", "checked": "2026-02-02", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0239", "checked": "2026-04-09", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0240", "checked": "2026-04-30", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0241", "checked": "2026-04-02", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0242", "checked": "2026-04-16", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0243", "checked": "2026-03-26", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0244", "checked": "2026-03-10", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0245", "checked": "2026-02-12", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0246", "checked": "2026-05-15", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0247", "checked": "2026-02-26", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0248", "checked": "2026-03-05", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0249", "checked": "2026-04-03", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0250", "checked": "2026-05-11", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0251", "checked": "2026-03-13", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0252", "checked": "2026-06-09", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0253", "checked": "2026-04-27", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0254", "checked": "2026-02-23", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0255", "checked": "2026-05-24", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0256", "checked": "2026-06-18", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0257", "checked": "2026-04-12", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0258", "checked": "2026-02-02", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0259", "checked": "2026-05-28", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0260", "checked": "2026-04-18", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0261", "checked": "2026-03-13", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0262", "checked": "2026-05-29", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0263", "checked": "2026-06-12", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0264", "checked": "2026-04-21", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0265", "checked": "2026-06-02", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0266", "checked": "2026-02-20", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0267", "checked": "2026-02-15", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0268", "checked": "2026-03-12", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0269", "checked": "2026-03-24", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0270", "checked": "2026-03-05", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0271", "checked": "2026-02-20", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0272", "checked": "2026-02-20", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0273", "checked": "2026-02-20", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0274", "checked": "2026-05-02", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0275", "checked": "2026-05-19", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0276", "checked": "2026-04-13", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0277", "checked": "2026-05-01", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0278", "checked": "2026-02-09", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0279", "checked": "2026-04-08", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0280", "checked": "2026-04-23", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0281", "checked": "2026-06-01", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0282", "checked": "2026-05-22", "kind": "Landline", "changed_hands": true, "made_up": true}
+{"patient_id": "MU-0283", "checked": "2026-06-19", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0284", "checked": "2026-04-24", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0285", "checked": "2026-02-19", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0286", "checked": "2026-04-30", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0287", "checked": "2026-05-19", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0288", "checked": "2026-05-08", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0289", "checked": "2026-02-06", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0290", "checked": "2026-05-05", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0291", "checked": "2026-02-16", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0292", "checked": "2026-06-03", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0293", "checked": "2026-03-16", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0294", "checked": "2026-06-11", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0295", "checked": "2026-04-15", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0296", "checked": "2026-04-11", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0297", "checked": "2026-03-13", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0298", "checked": "2026-04-20", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0299", "checked": "2026-05-07", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0300", "checked": "2026-05-27", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0301", "checked": "2026-02-02", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0302", "checked": "2026-03-13", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0303", "checked": "2026-06-04", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0304", "checked": "2026-02-27", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0305", "checked": "2026-05-07", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0306", "checked": "2026-06-24", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0307", "checked": "2026-02-19", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0308", "checked": "2026-02-25", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0309", "checked": "2026-02-20", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0310", "checked": "2026-02-13", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0311", "checked": "2026-05-29", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0312", "checked": "2026-03-06", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0313", "checked": "2026-05-05", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0314", "checked": "2026-05-22", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0315", "checked": "2026-06-09", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0316", "checked": "2026-03-16", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0317", "checked": "2026-05-02", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0318", "checked": "2026-05-22", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0319", "checked": "2026-02-26", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0320", "checked": "2026-03-27", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0321", "checked": "2026-06-16", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0322", "checked": "2026-06-25", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0323", "checked": "2026-04-29", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0324", "checked": "2026-05-11", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0325", "checked": "2026-06-24", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0326", "checked": "2026-04-22", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0327", "checked": "2026-05-26", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0328", "checked": "2026-03-27", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0329", "checked": "2026-05-01", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0330", "checked": "2026-05-05", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0331", "checked": "2026-02-10", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0332", "checked": "2026-05-25", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0333", "checked": "2026-06-12", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0334", "checked": "2026-04-18", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0335", "checked": "2026-04-10", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0336", "checked": "2026-02-23", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0337", "checked": "2026-03-16", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0338", "checked": "2026-05-18", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0339", "checked": "2026-06-27", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0340", "checked": "2026-05-07", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0341", "checked": "2026-05-10", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0342", "checked": "2026-04-06", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0343", "checked": "2026-06-05", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0344", "checked": "2026-06-09", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0345", "checked": "2026-03-20", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0346", "checked": "2026-04-17", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0347", "checked": "2026-05-21", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0348", "checked": "2026-06-02", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0349", "checked": "2026-02-05", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0350", "checked": "2026-04-08", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0351", "checked": "2026-02-19", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0352", "checked": "2026-05-02", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0353", "checked": "2026-02-04", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0354", "checked": "2026-04-02", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0355", "checked": "2026-06-08", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0356", "checked": "2026-02-14", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0357", "checked": "2026-02-17", "kind": "Mobile", "changed_hands": true, "made_up": true}
+{"patient_id": "MU-0358", "checked": "2026-03-19", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0359", "checked": "2026-02-09", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0360", "checked": "2026-04-11", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0361", "checked": "2026-02-12", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0362", "checked": "2026-04-17", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0363", "checked": "2026-03-21", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0364", "checked": "2026-06-05", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0365", "checked": "2026-06-02", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0366", "checked": "2026-05-14", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0367", "checked": "2026-04-30", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0368", "checked": "2026-03-10", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0369", "checked": "2026-05-25", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0370", "checked": "2026-04-01", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0371", "checked": "2026-04-06", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0372", "checked": "2026-03-05", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0373", "checked": "2026-05-08", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0374", "checked": "2026-05-20", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0375", "checked": "2026-03-13", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0376", "checked": "2026-06-02", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0377", "checked": "2026-04-23", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0378", "checked": "2026-04-15", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0379", "checked": "2026-03-18", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0380", "checked": "2026-03-05", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0381", "checked": "2026-06-22", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0382", "checked": "2026-06-11", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0383", "checked": "2026-03-25", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0384", "checked": "2026-02-13", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0385", "checked": "2026-06-25", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0386", "checked": "2026-02-07", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0387", "checked": "2026-05-08", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0388", "checked": "2026-03-27", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0389", "checked": "2026-04-14", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0390", "checked": "2026-04-14", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0391", "checked": "2026-03-19", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0392", "checked": "2026-05-04", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0393", "checked": "2026-06-05", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0394", "checked": "2026-06-10", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0395", "checked": "2026-05-20", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0396", "checked": "2026-03-19", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0397", "checked": "2026-05-29", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0398", "checked": "2026-02-11", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0399", "checked": "2026-06-22", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0400", "checked": "2026-05-29", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0401", "checked": "2026-03-16", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0402", "checked": "2026-04-10", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0403", "checked": "2026-04-21", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0404", "checked": "2026-04-17", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0405", "checked": "2026-03-06", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0406", "checked": "2026-03-12", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0407", "checked": "2026-05-01", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0408", "checked": "2026-05-13", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0409", "checked": "2026-05-06", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0410", "checked": "2026-05-07", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0411", "checked": "2026-02-04", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0412", "checked": "2026-02-24", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0413", "checked": "2026-03-13", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0414", "checked": "2026-04-15", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0415", "checked": "2026-04-23", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0416", "checked": "2026-02-12", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0417", "checked": "2026-06-15", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0418", "checked": "2026-05-17", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0419", "checked": "2026-06-17", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0420", "checked": "2026-03-15", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0421", "checked": "2026-02-09", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0422", "checked": "2026-05-04", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0423", "checked": "2026-02-10", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0424", "checked": "2026-05-16", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0425", "checked": "2026-03-30", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0426", "checked": "2026-02-24", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0427", "checked": "2026-04-21", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0428", "checked": "2026-06-23", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0429", "checked": "2026-03-10", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0430", "checked": "2026-06-16", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0431", "checked": "2026-03-23", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0432", "checked": "2026-04-17", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0433", "checked": "2026-06-01", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0434", "checked": "2026-06-20", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0435", "checked": "2026-06-22", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0436", "checked": "2026-02-13", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0437", "checked": "2026-02-10", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0438", "checked": "2026-02-25", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0439", "checked": "2026-02-02", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0440", "checked": "2026-02-11", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0441", "checked": "2026-05-10", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0442", "checked": "2026-02-25", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0443", "checked": "2026-03-02", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0444", "checked": "2026-06-11", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0445", "checked": "2026-04-18", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0446", "checked": "2026-04-13", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0447", "checked": "2026-05-01", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0448", "checked": "2026-02-05", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0449", "checked": "2026-04-14", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0450", "checked": "2026-03-27", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0451", "checked": "2026-05-28", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0452", "checked": "2026-03-27", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0453", "checked": "2026-06-19", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0454", "checked": "2026-03-05", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0455", "checked": "2026-03-27", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0456", "checked": "2026-05-04", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0457", "checked": "2026-03-04", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0458", "checked": "2026-03-22", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0459", "checked": "2026-03-07", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0460", "checked": "2026-02-02", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0461", "checked": "2026-02-20", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0462", "checked": "2026-04-23", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0463", "checked": "2026-03-09", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0464", "checked": "2026-03-25", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0465", "checked": "2026-06-07", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0466", "checked": "2026-04-23", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0467", "checked": "2026-02-11", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0468", "checked": "2026-06-12", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0469", "checked": "2026-05-04", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0470", "checked": "2026-04-21", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0471", "checked": "2026-04-24", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0472", "checked": "2026-02-09", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0473", "checked": "2026-04-17", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0474", "checked": "2026-03-30", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0475", "checked": "2026-03-01", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0476", "checked": "2026-05-04", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0477", "checked": "2026-03-03", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0478", "checked": "2026-03-05", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0479", "checked": "2026-06-13", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0480", "checked": "2026-05-06", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0481", "checked": "2026-03-24", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0482", "checked": "2026-06-08", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0483", "checked": "2026-03-06", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0484", "checked": "2026-02-17", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0485", "checked": "2026-02-07", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0486", "checked": "2026-03-26", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0487", "checked": "2026-06-08", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0488", "checked": "2026-05-12", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0489", "checked": "2026-05-28", "kind": "Mobile", "changed_hands": true, "made_up": true}
+{"patient_id": "MU-0490", "checked": "2026-05-22", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0491", "checked": "2026-04-27", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0492", "checked": "2026-02-23", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0493", "checked": "2026-02-27", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0494", "checked": "2026-04-17", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0495", "checked": "2026-06-16", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0496", "checked": "2026-02-26", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0497", "checked": "2026-03-17", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0498", "checked": "2026-06-01", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0499", "checked": "2026-04-23", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0500", "checked": "2026-05-22", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0501", "checked": "2026-04-25", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0502", "checked": "2026-02-09", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0503", "checked": "2026-04-30", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0504", "checked": "2026-04-06", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0505", "checked": "2026-03-03", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0506", "checked": "2026-03-25", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0507", "checked": "2026-04-25", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0508", "checked": "2026-06-01", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0509", "checked": "2026-03-20", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0510", "checked": "2026-05-15", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0511", "checked": "2026-03-03", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0512", "checked": "2026-02-27", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0513", "checked": "2026-04-20", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0514", "checked": "2026-03-12", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0515", "checked": "2026-04-22", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0516", "checked": "2026-05-14", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0517", "checked": "2026-03-12", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0518", "checked": "2026-04-28", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0519", "checked": "2026-02-04", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0520", "checked": "2026-06-19", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0521", "checked": "2026-04-30", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0522", "checked": "2026-04-16", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0523", "checked": "2026-03-10", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0524", "checked": "2026-03-18", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0525", "checked": "2026-05-17", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0526", "checked": "2026-06-13", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0527", "checked": "2026-05-06", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0528", "checked": "2026-02-11", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0529", "checked": "2026-03-30", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0530", "checked": "2026-06-25", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0531", "checked": "2026-02-10", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0532", "checked": "2026-06-02", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0533", "checked": "2026-05-28", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0534", "checked": "2026-05-15", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0535", "checked": "2026-05-18", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0536", "checked": "2026-02-26", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0537", "checked": "2026-06-16", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0538", "checked": "2026-04-27", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0539", "checked": "2026-04-23", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0540", "checked": "2026-05-26", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0541", "checked": "2026-02-17", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0542", "checked": "2026-03-30", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0543", "checked": "2026-02-13", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0544", "checked": "2026-03-23", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0545", "checked": "2026-05-07", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0546", "checked": "2026-05-27", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0547", "checked": "2026-06-04", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0548", "checked": "2026-04-11", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0549", "checked": "2026-06-04", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0550", "checked": "2026-03-09", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0551", "checked": "2026-02-17", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0552", "checked": "2026-05-05", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0553", "checked": "2026-03-31", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0554", "checked": "2026-02-24", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0555", "checked": "2026-02-05", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0556", "checked": "2026-04-04", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0557", "checked": "2026-02-24", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0558", "checked": "2026-03-26", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0559", "checked": "2026-05-29", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0560", "checked": "2026-03-30", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0561", "checked": "2026-02-19", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0562", "checked": "2026-06-11", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0563", "checked": "2026-02-09", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0564", "checked": "2026-05-29", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0565", "checked": "2026-05-19", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0566", "checked": "2026-04-24", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0567", "checked": "2026-05-27", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0568", "checked": "2026-04-22", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0569", "checked": "2026-02-27", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0570", "checked": "2026-04-02", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0571", "checked": "2026-04-23", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0572", "checked": "2026-06-13", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0573", "checked": "2026-05-05", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0574", "checked": "2026-02-25", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0575", "checked": "2026-02-12", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0576", "checked": "2026-06-14", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0577", "checked": "2026-03-02", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0578", "checked": "2026-06-17", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0579", "checked": "2026-03-01", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0580", "checked": "2026-03-06", "kind": "Mobile", "changed_hands": true, "made_up": true}
+{"patient_id": "MU-0581", "checked": "2026-02-05", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0582", "checked": "2026-06-25", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0583", "checked": "2026-06-18", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0584", "checked": "2026-03-12", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0585", "checked": "2026-06-11", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0586", "checked": "2026-02-05", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0587", "checked": "2026-06-12", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0588", "checked": "2026-04-09", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0589", "checked": "2026-04-15", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0590", "checked": "2026-06-04", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0591", "checked": "2026-06-26", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0592", "checked": "2026-04-30", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0593", "checked": "2026-03-12", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0594", "checked": "2026-02-11", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0595", "checked": "2026-06-18", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0596", "checked": "2026-04-27", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0597", "checked": "2026-06-09", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0598", "checked": "2026-02-06", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0599", "checked": "2026-05-15", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0600", "checked": "2026-04-22", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0601", "checked": "2026-02-18", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0602", "checked": "2026-05-03", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0603", "checked": "2026-03-02", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0604", "checked": "2026-03-03", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0605", "checked": "2026-02-27", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0606", "checked": "2026-04-24", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0607", "checked": "2026-02-10", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0608", "checked": "2026-04-02", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0609", "checked": "2026-04-17", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0610", "checked": "2026-04-03", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0611", "checked": "2026-06-26", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0612", "checked": "2026-02-19", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0613", "checked": "2026-03-18", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0614", "checked": "2026-03-29", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0615", "checked": "2026-02-28", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0616", "checked": "2026-05-15", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0617", "checked": "2026-05-07", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0618", "checked": "2026-03-27", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0619", "checked": "2026-06-22", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0620", "checked": "2026-03-26", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0621", "checked": "2026-06-26", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0622", "checked": "2026-06-10", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0623", "checked": "2026-02-17", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0624", "checked": "2026-05-22", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0625", "checked": "2026-02-13", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0626", "checked": "2026-04-02", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0627", "checked": "2026-03-05", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0628", "checked": "2026-06-26", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0629", "checked": "2026-03-04", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0630", "checked": "2026-06-12", "kind": "Landline", "changed_hands": true, "made_up": true}
+{"patient_id": "MU-0631", "checked": "2026-03-12", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0632", "checked": "2026-06-05", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0633", "checked": "2026-04-15", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0634", "checked": "2026-02-11", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0635", "checked": "2026-04-28", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0636", "checked": "2026-04-01", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0637", "checked": "2026-05-05", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0638", "checked": "2026-05-04", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0639", "checked": "2026-03-06", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0640", "checked": "2026-02-23", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0641", "checked": "2026-03-11", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0642", "checked": "2026-05-11", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0643", "checked": "2026-03-30", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0644", "checked": "2026-02-26", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0645", "checked": "2026-06-12", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0646", "checked": "2026-04-17", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0647", "checked": "2026-03-14", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0648", "checked": "2026-03-30", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0649", "checked": "2026-05-07", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0650", "checked": "2026-05-17", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0651", "checked": "2026-05-25", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0652", "checked": "2026-03-27", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0653", "checked": "2026-02-25", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0654", "checked": "2026-06-05", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0655", "checked": "2026-05-26", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0656", "checked": "2026-02-15", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0657", "checked": "2026-04-09", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0658", "checked": "2026-06-25", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0659", "checked": "2026-02-12", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0660", "checked": "2026-05-07", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0661", "checked": "2026-04-17", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0662", "checked": "2026-03-19", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0663", "checked": "2026-02-17", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0664", "checked": "2026-04-22", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0665", "checked": "2026-02-19", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0666", "checked": "2026-03-30", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0667", "checked": "2026-05-11", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0668", "checked": "2026-03-06", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0669", "checked": "2026-04-01", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0670", "checked": "2026-05-01", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0671", "checked": "2026-03-05", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0672", "checked": "2026-04-03", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0673", "checked": "2026-02-13", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0674", "checked": "2026-04-03", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0675", "checked": "2026-06-04", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0676", "checked": "2026-02-13", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0677", "checked": "2026-05-20", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0678", "checked": "2026-02-06", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0679", "checked": "2026-06-18", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0680", "checked": "2026-02-25", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0681", "checked": "2026-05-22", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0682", "checked": "2026-05-05", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0683", "checked": "2026-02-23", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0684", "checked": "2026-05-25", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0685", "checked": "2026-03-11", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0686", "checked": "2026-06-09", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0687", "checked": "2026-03-07", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0688", "checked": "2026-03-09", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0689", "checked": "2026-05-25", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0690", "checked": "2026-06-04", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0691", "checked": "2026-02-11", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0692", "checked": "2026-03-10", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0693", "checked": "2026-04-10", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0694", "checked": "2026-04-17", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0695", "checked": "2026-06-28", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0696", "checked": "2026-02-07", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0697", "checked": "2026-06-16", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0698", "checked": "2026-03-05", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0699", "checked": "2026-03-19", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0700", "checked": "2026-03-31", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0701", "checked": "2026-06-12", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0702", "checked": "2026-02-13", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0703", "checked": "2026-06-06", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0704", "checked": "2026-04-02", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0705", "checked": "2026-03-01", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0706", "checked": "2026-04-23", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0707", "checked": "2026-03-08", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0708", "checked": "2026-03-13", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0709", "checked": "2026-05-12", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0710", "checked": "2026-05-06", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0711", "checked": "2026-03-24", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0712", "checked": "2026-04-07", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0713", "checked": "2026-06-05", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0714", "checked": "2026-04-15", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0715", "checked": "2026-03-04", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0716", "checked": "2026-06-01", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0717", "checked": "2026-05-07", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0718", "checked": "2026-02-06", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0719", "checked": "2026-03-17", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0720", "checked": "2026-06-03", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0721", "checked": "2026-04-03", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0722", "checked": "2026-04-30", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0723", "checked": "2026-06-16", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0724", "checked": "2026-05-24", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0725", "checked": "2026-06-04", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0726", "checked": "2026-06-05", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0727", "checked": "2026-06-12", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0728", "checked": "2026-02-22", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0729", "checked": "2026-03-09", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0730", "checked": "2026-05-23", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0731", "checked": "2026-03-19", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0732", "checked": "2026-04-20", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0733", "checked": "2026-03-06", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0734", "checked": "2026-05-04", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0735", "checked": "2026-04-29", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0736", "checked": "2026-06-18", "kind": "Mobile", "changed_hands": true, "made_up": true}
+{"patient_id": "MU-0737", "checked": "2026-04-02", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0738", "checked": "2026-05-07", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0739", "checked": "2026-06-26", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0740", "checked": "2026-06-24", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0741", "checked": "2026-04-30", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0742", "checked": "2026-06-05", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0743", "checked": "2026-06-27", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0744", "checked": "2026-02-19", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0745", "checked": "2026-04-07", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0746", "checked": "2026-05-18", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0747", "checked": "2026-03-04", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0748", "checked": "2026-06-15", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0749", "checked": "2026-02-20", "kind": "Mobile", "changed_hands": true, "made_up": true}
+{"patient_id": "MU-0750", "checked": "2026-04-28", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0751", "checked": "2026-04-03", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0752", "checked": "2026-06-24", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0753", "checked": "2026-03-20", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0754", "checked": "2026-06-15", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0755", "checked": "2026-04-20", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0756", "checked": "2026-02-04", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0757", "checked": "2026-05-08", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0758", "checked": "2026-04-16", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0759", "checked": "2026-05-30", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0760", "checked": "2026-04-27", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0761", "checked": "2026-02-27", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0762", "checked": "2026-03-20", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0763", "checked": "2026-04-30", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0764", "checked": "2026-03-17", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0765", "checked": "2026-06-19", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0766", "checked": "2026-05-27", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0767", "checked": "2026-04-22", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0768", "checked": "2026-06-19", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0769", "checked": "2026-06-12", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0770", "checked": "2026-02-05", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0771", "checked": "2026-05-21", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0772", "checked": "2026-05-01", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0773", "checked": "2026-04-27", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0774", "checked": "2026-04-22", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0775", "checked": "2026-06-05", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0776", "checked": "2026-06-05", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0777", "checked": "2026-04-23", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0778", "checked": "2026-02-15", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0779", "checked": "2026-02-27", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0780", "checked": "2026-03-31", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0781", "checked": "2026-06-15", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0782", "checked": "2026-02-02", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0783", "checked": "2026-05-06", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0784", "checked": "2026-03-23", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0785", "checked": "2026-06-02", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0786", "checked": "2026-04-27", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0787", "checked": "2026-03-12", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0788", "checked": "2026-04-27", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0789", "checked": "2026-06-17", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0790", "checked": "2026-03-26", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0791", "checked": "2026-05-22", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0792", "checked": "2026-04-25", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0793", "checked": "2026-03-19", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0794", "checked": "2026-06-24", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0795", "checked": "2026-04-27", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0796", "checked": "2026-04-24", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0797", "checked": "2026-03-18", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0798", "checked": "2026-03-22", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0799", "checked": "2026-04-10", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0800", "checked": "2026-04-27", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0801", "checked": "2026-05-08", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0802", "checked": "2026-05-03", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0803", "checked": "2026-02-03", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0804", "checked": "2026-04-22", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0805", "checked": "2026-03-27", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0806", "checked": "2026-02-05", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0807", "checked": "2026-02-27", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0808", "checked": "2026-03-27", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0809", "checked": "2026-05-19", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0810", "checked": "2026-05-25", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0811", "checked": "2026-05-14", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0812", "checked": "2026-04-17", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0813", "checked": "2026-06-13", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0814", "checked": "2026-04-20", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0815", "checked": "2026-05-29", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0816", "checked": "2026-06-09", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0817", "checked": "2026-06-23", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0818", "checked": "2026-05-13", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0819", "checked": "2026-05-21", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0820", "checked": "2026-06-11", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0821", "checked": "2026-06-10", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0822", "checked": "2026-05-22", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0823", "checked": "2026-05-19", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0824", "checked": "2026-04-09", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0825", "checked": "2026-06-05", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0826", "checked": "2026-04-01", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0827", "checked": "2026-04-14", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0828", "checked": "2026-04-23", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0829", "checked": "2026-02-06", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0830", "checked": "2026-02-09", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0831", "checked": "2026-05-01", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0832", "checked": "2026-02-24", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0833", "checked": "2026-03-23", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0834", "checked": "2026-05-19", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0835", "checked": "2026-02-04", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0836", "checked": "2026-03-13", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0837", "checked": "2026-05-27", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0838", "checked": "2026-04-03", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0839", "checked": "2026-03-20", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0840", "checked": "2026-02-18", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0841", "checked": "2026-04-30", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0842", "checked": "2026-02-16", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0843", "checked": "2026-06-24", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0844", "checked": "2026-03-25", "kind": "Landline", "changed_hands": true, "made_up": true}
+{"patient_id": "MU-0845", "checked": "2026-03-31", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0846", "checked": "2026-06-15", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0847", "checked": "2026-04-22", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0848", "checked": "2026-03-13", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0849", "checked": "2026-03-23", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0850", "checked": "2026-02-25", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0851", "checked": "2026-02-13", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0852", "checked": "2026-05-14", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0853", "checked": "2026-02-07", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0854", "checked": "2026-06-24", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0855", "checked": "2026-02-06", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0856", "checked": "2026-05-05", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0857", "checked": "2026-05-21", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0858", "checked": "2026-06-26", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0859", "checked": "2026-02-17", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0860", "checked": "2026-04-06", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0861", "checked": "2026-02-18", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0862", "checked": "2026-03-25", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0863", "checked": "2026-03-13", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0864", "checked": "2026-05-17", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0865", "checked": "2026-05-29", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0866", "checked": "2026-06-21", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0867", "checked": "2026-05-19", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0868", "checked": "2026-05-17", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0869", "checked": "2026-06-18", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0870", "checked": "2026-02-19", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0871", "checked": "2026-03-02", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0872", "checked": "2026-05-21", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0873", "checked": "2026-02-08", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0874", "checked": "2026-06-03", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0875", "checked": "2026-06-10", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0876", "checked": "2026-04-04", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0877", "checked": "2026-02-16", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0878", "checked": "2026-02-06", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0879", "checked": "2026-05-13", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0880", "checked": "2026-05-21", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0881", "checked": "2026-02-03", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0882", "checked": "2026-06-08", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0883", "checked": "2026-02-11", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0884", "checked": "2026-06-25", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0885", "checked": "2026-05-28", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0886", "checked": "2026-03-13", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0887", "checked": "2026-04-13", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0888", "checked": "2026-03-25", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0889", "checked": "2026-05-04", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0890", "checked": "2026-06-04", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0891", "checked": "2026-02-17", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0892", "checked": "2026-05-02", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0893", "checked": "2026-03-17", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0894", "checked": "2026-03-27", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0895", "checked": "2026-04-17", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0896", "checked": "2026-05-05", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0897", "checked": "2026-05-04", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0898", "checked": "2026-04-02", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0899", "checked": "2026-03-13", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0900", "checked": "2026-03-23", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0901", "checked": "2026-06-11", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0902", "checked": "2026-02-21", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0903", "checked": "2026-03-17", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0904", "checked": "2026-06-27", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0905", "checked": "2026-06-18", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0906", "checked": "2026-06-25", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0907", "checked": "2026-05-13", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0908", "checked": "2026-02-20", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0909", "checked": "2026-05-07", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0910", "checked": "2026-04-02", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0911", "checked": "2026-02-05", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0912", "checked": "2026-05-21", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0913", "checked": "2026-03-04", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0914", "checked": "2026-02-12", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0915", "checked": "2026-04-30", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0916", "checked": "2026-06-19", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0917", "checked": "2026-03-04", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0918", "checked": "2026-06-08", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0919", "checked": "2026-05-05", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0920", "checked": "2026-06-25", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0921", "checked": "2026-05-28", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0922", "checked": "2026-06-04", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0923", "checked": "2026-04-19", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0924", "checked": "2026-03-16", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0925", "checked": "2026-05-25", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0926", "checked": "2026-03-05", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0927", "checked": "2026-06-26", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0928", "checked": "2026-03-05", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0929", "checked": "2026-04-09", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0930", "checked": "2026-05-13", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0931", "checked": "2026-05-25", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0932", "checked": "2026-06-24", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0933", "checked": "2026-05-22", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0934", "checked": "2026-06-03", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0935", "checked": "2026-04-29", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0936", "checked": "2026-02-26", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0937", "checked": "2026-03-03", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0938", "checked": "2026-05-27", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0939", "checked": "2026-05-12", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0940", "checked": "2026-06-15", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0941", "checked": "2026-06-01", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0942", "checked": "2026-05-22", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0943", "checked": "2026-06-26", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0944", "checked": "2026-02-05", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0945", "checked": "2026-02-27", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0946", "checked": "2026-03-04", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0947", "checked": "2026-02-04", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0948", "checked": "2026-02-11", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0949", "checked": "2026-06-18", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0950", "checked": "2026-03-20", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0951", "checked": "2026-03-20", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0952", "checked": "2026-06-18", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0953", "checked": "2026-03-25", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0954", "checked": "2026-04-19", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0955", "checked": "2026-05-15", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0956", "checked": "2026-05-20", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0957", "checked": "2026-04-17", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0958", "checked": "2026-02-06", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0959", "checked": "2026-03-26", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0960", "checked": "2026-02-06", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0961", "checked": "2026-03-03", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0962", "checked": "2026-05-08", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0963", "checked": "2026-06-04", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0964", "checked": "2026-02-02", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0965", "checked": "2026-03-20", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0966", "checked": "2026-02-12", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0967", "checked": "2026-04-15", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0968", "checked": "2026-04-23", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0969", "checked": "2026-03-31", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0970", "checked": "2026-05-15", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0971", "checked": "2026-06-01", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0972", "checked": "2026-05-13", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0973", "checked": "2026-06-26", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0974", "checked": "2026-06-25", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0975", "checked": "2026-05-11", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0976", "checked": "2026-06-17", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0977", "checked": "2026-02-13", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0978", "checked": "2026-04-30", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0979", "checked": "2026-03-10", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0980", "checked": "2026-05-29", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0981", "checked": "2026-05-06", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0982", "checked": "2026-02-04", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0983", "checked": "2026-04-16", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0984", "checked": "2026-02-26", "kind": "Landline", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0985", "checked": "2026-03-05", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0986", "checked": "2026-04-30", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0987", "checked": "2026-02-05", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0988", "checked": "2026-02-23", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0989", "checked": "2026-05-08", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0990", "checked": "2026-05-01", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0991", "checked": "2026-03-19", "kind": "Internet phone", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0992", "checked": "2026-02-03", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0993", "checked": "2026-04-30", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0994", "checked": "2026-04-14", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0995", "checked": "2026-04-25", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0996", "checked": "2026-02-21", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0997", "checked": "2026-04-24", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0998", "checked": "2026-02-17", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-0999", "checked": "2026-06-16", "kind": "Mobile", "changed_hands": false, "made_up": true}
+{"patient_id": "MU-1000", "checked": "2026-06-25", "kind": "Mobile", "changed_hands": false, "made_up": true}

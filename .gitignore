@@ -1,0 +1,12 @@
+__pycache__/
+.pytest_cache/
+/baseline/
+/mechanism-register/
+/mechanisms/
+/metrics-and-visualizations/
+/scientific-foundations/
+/MIGRATION.md
+/registers/INVENTIONS.csv
+/registers/GITHUB-MAP.csv
+/registers/GITHUB-MAIN.csv
+/discovery/GITHUB-MOVE.md

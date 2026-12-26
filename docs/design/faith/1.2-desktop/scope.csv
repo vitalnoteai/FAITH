@@ -1,0 +1,13 @@
+scope_id,topic,intent,historical_pdf_page_pointers_only,open_issue_ids,example_test_idea,engineering_status
+F01,Full standalone product,SHP replacement and home health first,"3, 31–32, 96–103",O02 O16,Map incumbent work to equivalent or better completed work.,Not authorized
+F02,Commercial differentiation,"Every SHP function and service, buyer proof","31, 96–99",O02 O13 O16,Compare time and total cost on the same tasks without shifted labor.,Not authorized
+F03,Integrations,"EHR, hospital, Forcura, cross-platform evidence","10–12, 23, 66–77",O03 O04,"Reconcile late, duplicate and conflicting versions across platforms.",Not authorized
+F04,Governing logic,Rule applicability and regulatory change,"80–87, 110–114",O05,Apply a dated change and check the downstream evidence of effectiveness.,Not authorized
+F05,Patient-specific necessity,"Patient truth, alternative targets, gap closure","3–16, 33–37",O06 O08,Preserve a refusal after a chart correction. Do not infer completion.,Not authorized
+F06,Live Reimbursement Gap Detection,"Underlying evidence, pricing and settlement","53–65, 113",O09,Reconcile a reversal and a noncash offset without double counting.,Not authorized
+F07,Dynamic performance,All functions and all appropriate measures,"17–32, 109–194",O01 O10 O12,"Explain change for comparable patients, employees and branches.",Not authorized
+F08,Comparing twins,"Directional, temporal and joint comparisons","33–37, 53–57",O01 O06 O07,Identify two feasible commitments that conflict when combined.,Not authorized
+F09,Discovery,"Measure creation, transfer, effectiveness and retirement","34, 50, 78–79, 92–95",O07 O12 O13,"Measure total burden, effects and evidence loss after transfer.",Not authorized
+F10,Tactical interfaces,"Roles, actions, authority, handoff and escalation","17–32, 109–116",O10 O11,Route an amended result across shifts and confirm disposition.,Not authorized
+F11,Workflows and simulation,"Frameworks, demonstrations, exceptions and human approval","38–52, 108",O11 O14,Distinguish an observed shortcut from a permitted action.,Not authorized
+F12,Engineering destination,"Testing, security, pilot, deployment and economics",66–108,O15 O16 O17 O18 O19,Reproduce a simulation and document the limits of the claim.,Not authorized

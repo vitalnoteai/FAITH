@@ -1,0 +1,1172 @@
+{"patient_id": "MU-0175", "noise": "two versions of a note", "where": "MU-0175-D14"}
+{"patient_id": "MU-0238", "noise": "two versions of a note", "where": "MU-0238-D19"}
+{"patient_id": "MU-0301", "noise": "no signal, sent later", "where": "MU-0301-V11"}
+{"patient_id": "MU-0964", "noise": "misspelled name", "where": "MU-0964-D05"}
+{"patient_id": "MU-0964", "noise": "two versions of a note", "where": "MU-0964-D41"}
+{"patient_id": "MU-0044", "noise": "no signal, sent later", "where": "MU-0044-V07"}
+{"patient_id": "MU-0044", "noise": "two versions of a note", "where": "MU-0044-D45"}
+{"patient_id": "MU-0072", "noise": "no signal, sent later", "where": "MU-0072-V05"}
+{"patient_id": "MU-0881", "noise": "no signal, sent later", "where": "MU-0881-V19"}
+{"patient_id": "MU-0007", "noise": "no signal, sent later", "where": "MU-0007-V03"}
+{"patient_id": "MU-0411", "noise": "two versions of a note", "where": "MU-0411-D29"}
+{"patient_id": "MU-0411", "noise": "no signal, sent later", "where": "MU-0411-V36"}
+{"patient_id": "MU-0411", "noise": "no signal, sent later", "where": "MU-0411-V43"}
+{"patient_id": "MU-0519", "noise": "no signal, sent later", "where": "MU-0519-V15"}
+{"patient_id": "MU-0756", "noise": "misspelled name", "where": "MU-0756-D07"}
+{"patient_id": "MU-0947", "noise": "no signal, sent later", "where": "MU-0947-V03"}
+{"patient_id": "MU-0349", "noise": "no signal, sent later", "where": "MU-0349-V02"}
+{"patient_id": "MU-0349", "noise": "two versions of a note", "where": "MU-0349-D19"}
+{"patient_id": "MU-0555", "noise": "misspelled name", "where": "MU-0555-D07"}
+{"patient_id": "MU-0555", "noise": "no signal, sent later", "where": "MU-0555-V01"}
+{"patient_id": "MU-0555", "noise": "no signal, sent later", "where": "MU-0555-V05"}
+{"patient_id": "MU-0555", "noise": "two versions of a note", "where": "MU-0555-D20"}
+{"patient_id": "MU-0581", "noise": "no signal, sent later", "where": "MU-0581-V14"}
+{"patient_id": "MU-0987", "noise": "no signal, sent later", "where": "MU-0987-V16"}
+{"patient_id": "MU-0987", "noise": "no signal, sent later", "where": "MU-0987-V22"}
+{"patient_id": "MU-0987", "noise": "no signal, sent later", "where": "MU-0987-V23"}
+{"patient_id": "MU-0987", "noise": "no signal, sent later", "where": "MU-0987-V35"}
+{"patient_id": "MU-0987", "noise": "no signal, sent later", "where": "MU-0987-V39"}
+{"patient_id": "MU-0987", "noise": "no signal, sent later", "where": "MU-0987-V41"}
+{"patient_id": "MU-0010", "noise": "late fax", "where": "MU-0010-D02"}
+{"patient_id": "MU-0010", "noise": "no signal, sent later", "where": "MU-0010-V09"}
+{"patient_id": "MU-0010", "noise": "two versions of a note", "where": "MU-0010-D59"}
+{"patient_id": "MU-0160", "noise": "two versions of a note", "where": "MU-0160-D08"}
+{"patient_id": "MU-0289", "noise": "no signal, sent later", "where": "MU-0289-V03"}
+{"patient_id": "MU-0289", "noise": "no signal, sent later", "where": "MU-0289-V05"}
+{"patient_id": "MU-0598", "noise": "late fax", "where": "MU-0598-D02"}
+{"patient_id": "MU-0718", "noise": "no signal, sent later", "where": "MU-0718-V14"}
+{"patient_id": "MU-0829", "noise": "no signal, sent later", "where": "MU-0829-V11"}
+{"patient_id": "MU-0829", "noise": "no signal, sent later", "where": "MU-0829-V17"}
+{"patient_id": "MU-0878", "noise": "no signal, sent later", "where": "MU-0878-V44"}
+{"patient_id": "MU-0958", "noise": "no signal, sent later", "where": "MU-0958-V25"}
+{"patient_id": "MU-0958", "noise": "no signal, sent later", "where": "MU-0958-V40"}
+{"patient_id": "MU-0958", "noise": "no signal, sent later", "where": "MU-0958-V45"}
+{"patient_id": "MU-0958", "noise": "no signal, sent later", "where": "MU-0958-V55"}
+{"patient_id": "MU-0386", "noise": "no signal, sent later", "where": "MU-0386-V29"}
+{"patient_id": "MU-0485", "noise": "no signal, sent later", "where": "MU-0485-V04"}
+{"patient_id": "MU-0873", "noise": "two versions of a note", "where": "MU-0873-D13"}
+{"patient_id": "MU-0094", "noise": "no signal, sent later", "where": "MU-0094-V03"}
+{"patient_id": "MU-0219", "noise": "two versions of a note", "where": "MU-0219-D41"}
+{"patient_id": "MU-0472", "noise": "no signal, sent later", "where": "MU-0472-V14"}
+{"patient_id": "MU-0502", "noise": "no signal, sent later", "where": "MU-0502-V04"}
+{"patient_id": "MU-0830", "noise": "no signal, sent later", "where": "MU-0830-V09"}
+{"patient_id": "MU-0830", "noise": "no signal, sent later", "where": "MU-0830-V22"}
+{"patient_id": "MU-0183", "noise": "late fax", "where": "MU-0183-D03"}
+{"patient_id": "MU-0331", "noise": "late fax", "where": "MU-0331-D03"}
+{"patient_id": "MU-0423", "noise": "no signal, sent later", "where": "MU-0423-V07"}
+{"patient_id": "MU-0423", "noise": "no signal, sent later", "where": "MU-0423-V22"}
+{"patient_id": "MU-0423", "noise": "no signal, sent later", "where": "MU-0423-V26"}
+{"patient_id": "MU-0423", "noise": "no signal, sent later", "where": "MU-0423-V44"}
+{"patient_id": "MU-0423", "noise": "two versions of a note", "where": "MU-0423-D54"}
+{"patient_id": "MU-0423", "noise": "no signal, sent later", "where": "MU-0423-V54"}
+{"patient_id": "MU-0437", "noise": "no signal, sent later", "where": "MU-0437-V09"}
+{"patient_id": "MU-0531", "noise": "no signal, sent later", "where": "MU-0531-V14"}
+{"patient_id": "MU-0607", "noise": "no signal, sent later", "where": "MU-0607-V01"}
+{"patient_id": "MU-0607", "noise": "no signal, sent later", "where": "MU-0607-V02"}
+{"patient_id": "MU-0607", "noise": "no signal, sent later", "where": "MU-0607-V03"}
+{"patient_id": "MU-0164", "noise": "no signal, sent later", "where": "MU-0164-V45"}
+{"patient_id": "MU-0398", "noise": "no signal, sent later", "where": "MU-0398-V02"}
+{"patient_id": "MU-0398", "noise": "two versions of a note", "where": "MU-0398-D07"}
+{"patient_id": "MU-0467", "noise": "two versions of a note", "where": "MU-0467-D81"}
+{"patient_id": "MU-0467", "noise": "no signal, sent later", "where": "MU-0467-V79"}
+{"patient_id": "MU-0467", "noise": "no signal, sent later", "where": "MU-0467-V81"}
+{"patient_id": "MU-0594", "noise": "misspelled name", "where": "MU-0594-D05"}
+{"patient_id": "MU-0634", "noise": "two versions of a note", "where": "MU-0634-D22"}
+{"patient_id": "MU-0883", "noise": "no signal, sent later", "where": "MU-0883-V15"}
+{"patient_id": "MU-0948", "noise": "no signal, sent later", "where": "MU-0948-V01"}
+{"patient_id": "MU-0948", "noise": "no signal, sent later", "where": "MU-0948-V06"}
+{"patient_id": "MU-0948", "noise": "no signal, sent later", "where": "MU-0948-V17"}
+{"patient_id": "MU-0148", "noise": "no signal, sent later", "where": "MU-0148-V01"}
+{"patient_id": "MU-0148", "noise": "no signal, sent later", "where": "MU-0148-V07"}
+{"patient_id": "MU-0167", "noise": "no signal, sent later", "where": "MU-0167-V01"}
+{"patient_id": "MU-0167", "noise": "no signal, sent later", "where": "MU-0167-V02"}
+{"patient_id": "MU-0201", "noise": "no signal, sent later", "where": "MU-0201-V10"}
+{"patient_id": "MU-0201", "noise": "no signal, sent later", "where": "MU-0201-V19"}
+{"patient_id": "MU-0201", "noise": "no signal, sent later", "where": "MU-0201-V43"}
+{"patient_id": "MU-0201", "noise": "two versions of a note", "where": "MU-0201-D54"}
+{"patient_id": "MU-0361", "noise": "late fax", "where": "MU-0361-D02"}
+{"patient_id": "MU-0659", "noise": "no signal, sent later", "where": "MU-0659-V02"}
+{"patient_id": "MU-0659", "noise": "no signal, sent later", "where": "MU-0659-V17"}
+{"patient_id": "MU-0966", "noise": "late fax", "where": "MU-0966-D03"}
+{"patient_id": "MU-0106", "noise": "no signal, sent later", "where": "MU-0106-V05"}
+{"patient_id": "MU-0310", "noise": "late fax", "where": "MU-0310-D03"}
+{"patient_id": "MU-0436", "noise": "misspelled name", "where": "MU-0436-D05"}
+{"patient_id": "MU-0436", "noise": "late fax", "where": "MU-0436-D02"}
+{"patient_id": "MU-0436", "noise": "no signal, sent later", "where": "MU-0436-V08"}
+{"patient_id": "MU-0436", "noise": "no signal, sent later", "where": "MU-0436-V09"}
+{"patient_id": "MU-0436", "noise": "no signal, sent later", "where": "MU-0436-V15"}
+{"patient_id": "MU-0436", "noise": "no signal, sent later", "where": "MU-0436-V18"}
+{"patient_id": "MU-0436", "noise": "no signal, sent later", "where": "MU-0436-V21"}
+{"patient_id": "MU-0436", "noise": "no signal, sent later", "where": "MU-0436-V31"}
+{"patient_id": "MU-0436", "noise": "no signal, sent later", "where": "MU-0436-V33"}
+{"patient_id": "MU-0436", "noise": "no signal, sent later", "where": "MU-0436-V35"}
+{"patient_id": "MU-0436", "noise": "no signal, sent later", "where": "MU-0436-V36"}
+{"patient_id": "MU-0436", "noise": "no signal, sent later", "where": "MU-0436-V44"}
+{"patient_id": "MU-0436", "noise": "no signal, sent later", "where": "MU-0436-V64"}
+{"patient_id": "MU-0436", "noise": "no signal, sent later", "where": "MU-0436-V65"}
+{"patient_id": "MU-0436", "noise": "no signal, sent later", "where": "MU-0436-V66"}
+{"patient_id": "MU-0543", "noise": "no signal, sent later", "where": "MU-0543-V06"}
+{"patient_id": "MU-0543", "noise": "no signal, sent later", "where": "MU-0543-V10"}
+{"patient_id": "MU-0625", "noise": "no signal, sent later", "where": "MU-0625-V01"}
+{"patient_id": "MU-0625", "noise": "no signal, sent later", "where": "MU-0625-V16"}
+{"patient_id": "MU-0625", "noise": "no signal, sent later", "where": "MU-0625-V21"}
+{"patient_id": "MU-0625", "noise": "no signal, sent later", "where": "MU-0625-V26"}
+{"patient_id": "MU-0673", "noise": "no signal, sent later", "where": "MU-0673-V01"}
+{"patient_id": "MU-0673", "noise": "no signal, sent later", "where": "MU-0673-V07"}
+{"patient_id": "MU-0673", "noise": "no signal, sent later", "where": "MU-0673-V08"}
+{"patient_id": "MU-0676", "noise": "no signal, sent later", "where": "MU-0676-V01"}
+{"patient_id": "MU-0702", "noise": "no signal, sent later", "where": "MU-0702-V02"}
+{"patient_id": "MU-0702", "noise": "no signal, sent later", "where": "MU-0702-V04"}
+{"patient_id": "MU-0356", "noise": "no signal, sent later", "where": "MU-0356-V16"}
+{"patient_id": "MU-0356", "noise": "no signal, sent later", "where": "MU-0356-V29"}
+{"patient_id": "MU-0267", "noise": "no signal, sent later", "where": "MU-0267-V04"}
+{"patient_id": "MU-0267", "noise": "no signal, sent later", "where": "MU-0267-V11"}
+{"patient_id": "MU-0267", "noise": "no signal, sent later", "where": "MU-0267-V15"}
+{"patient_id": "MU-0267", "noise": "no signal, sent later", "where": "MU-0267-V22"}
+{"patient_id": "MU-0267", "noise": "two versions of a note", "where": "MU-0267-D38"}
+{"patient_id": "MU-0656", "noise": "no signal, sent later", "where": "MU-0656-V08"}
+{"patient_id": "MU-0778", "noise": "two versions of a note", "where": "MU-0778-D11"}
+{"patient_id": "MU-0778", "noise": "no signal, sent later", "where": "MU-0778-V11"}
+{"patient_id": "MU-0778", "noise": "no signal, sent later", "where": "MU-0778-V12"}
+{"patient_id": "MU-0842", "noise": "two versions of a note", "where": "MU-0842-D07"}
+{"patient_id": "MU-0019", "noise": "no signal, sent later", "where": "MU-0019-V03"}
+{"patient_id": "MU-0357", "noise": "no signal, sent later", "where": "MU-0357-V06"}
+{"patient_id": "MU-0357", "noise": "no signal, sent later", "where": "MU-0357-V11"}
+{"patient_id": "MU-0357", "noise": "no signal, sent later", "where": "MU-0357-V33"}
+{"patient_id": "MU-0484", "noise": "no signal, sent later", "where": "MU-0484-V36"}
+{"patient_id": "MU-0541", "noise": "no signal, sent later", "where": "MU-0541-V06"}
+{"patient_id": "MU-0541", "noise": "no signal, sent later", "where": "MU-0541-V24"}
+{"patient_id": "MU-0541", "noise": "no signal, sent later", "where": "MU-0541-V31"}
+{"patient_id": "MU-0541", "noise": "no signal, sent later", "where": "MU-0541-V42"}
+{"patient_id": "MU-0623", "noise": "no signal, sent later", "where": "MU-0623-V02"}
+{"patient_id": "MU-0663", "noise": "no signal, sent later", "where": "MU-0663-V10"}
+{"patient_id": "MU-0998", "noise": "no signal, sent later", "where": "MU-0998-V13"}
+{"patient_id": "MU-0079", "noise": "two versions of a note", "where": "MU-0079-D20"}
+{"patient_id": "MU-0140", "noise": "no signal, sent later", "where": "MU-0140-V11"}
+{"patient_id": "MU-0601", "noise": "misspelled name", "where": "MU-0601-D05"}
+{"patient_id": "MU-0861", "noise": "no signal, sent later", "where": "MU-0861-V12"}
+{"patient_id": "MU-0861", "noise": "no signal, sent later", "where": "MU-0861-V19"}
+{"patient_id": "MU-0861", "noise": "no signal, sent later", "where": "MU-0861-V24"}
+{"patient_id": "MU-0861", "noise": "no signal, sent later", "where": "MU-0861-V30"}
+{"patient_id": "MU-0561", "noise": "no signal, sent later", "where": "MU-0561-V38"}
+{"patient_id": "MU-0561", "noise": "no signal, sent later", "where": "MU-0561-V50"}
+{"patient_id": "MU-0665", "noise": "no signal, sent later", "where": "MU-0665-V02"}
+{"patient_id": "MU-0744", "noise": "two versions of a note", "where": "MU-0744-D29"}
+{"patient_id": "MU-0870", "noise": "two versions of a note", "where": "MU-0870-D33"}
+{"patient_id": "MU-0033", "noise": "two versions of a note", "where": "MU-0033-D11"}
+{"patient_id": "MU-0033", "noise": "no signal, sent later", "where": "MU-0033-V24"}
+{"patient_id": "MU-0033", "noise": "no signal, sent later", "where": "MU-0033-V26"}
+{"patient_id": "MU-0033", "noise": "no signal, sent later", "where": "MU-0033-V34"}
+{"patient_id": "MU-0033", "noise": "no signal, sent later", "where": "MU-0033-V35"}
+{"patient_id": "MU-0033", "noise": "no signal, sent later", "where": "MU-0033-V39"}
+{"patient_id": "MU-0033", "noise": "no signal, sent later", "where": "MU-0033-V44"}
+{"patient_id": "MU-0097", "noise": "misspelled name", "where": "MU-0097-D05"}
+{"patient_id": "MU-0097", "noise": "late fax", "where": "MU-0097-D02"}
+{"patient_id": "MU-0217", "noise": "no signal, sent later", "where": "MU-0217-V09"}
+{"patient_id": "MU-0217", "noise": "no signal, sent later", "where": "MU-0217-V26"}
+{"patient_id": "MU-0217", "noise": "no signal, sent later", "where": "MU-0217-V29"}
+{"patient_id": "MU-0217", "noise": "no signal, sent later", "where": "MU-0217-V34"}
+{"patient_id": "MU-0217", "noise": "no signal, sent later", "where": "MU-0217-V48"}
+{"patient_id": "MU-0217", "noise": "two versions of a note", "where": "MU-0217-D53"}
+{"patient_id": "MU-0271", "noise": "two versions of a note", "where": "MU-0271-D10"}
+{"patient_id": "MU-0271", "noise": "no signal, sent later", "where": "MU-0271-V07"}
+{"patient_id": "MU-0272", "noise": "late fax", "where": "MU-0272-D02"}
+{"patient_id": "MU-0272", "noise": "no signal, sent later", "where": "MU-0272-V10"}
+{"patient_id": "MU-0272", "noise": "no signal, sent later", "where": "MU-0272-V20"}
+{"patient_id": "MU-0309", "noise": "no signal, sent later", "where": "MU-0309-V14"}
+{"patient_id": "MU-0461", "noise": "two versions of a note", "where": "MU-0461-D12"}
+{"patient_id": "MU-0908", "noise": "no signal, sent later", "where": "MU-0908-V01"}
+{"patient_id": "MU-0908", "noise": "no signal, sent later", "where": "MU-0908-V06"}
+{"patient_id": "MU-0177", "noise": "no signal, sent later", "where": "MU-0177-V15"}
+{"patient_id": "MU-0177", "noise": "no signal, sent later", "where": "MU-0177-V39"}
+{"patient_id": "MU-0902", "noise": "late fax", "where": "MU-0902-D03"}
+{"patient_id": "MU-0902", "noise": "no signal, sent later", "where": "MU-0902-V02"}
+{"patient_id": "MU-0902", "noise": "no signal, sent later", "where": "MU-0902-V11"}
+{"patient_id": "MU-0902", "noise": "two versions of a note", "where": "MU-0902-D33"}
+{"patient_id": "MU-0902", "noise": "no signal, sent later", "where": "MU-0902-V28"}
+{"patient_id": "MU-0996", "noise": "two versions of a note", "where": "MU-0996-D39"}
+{"patient_id": "MU-0996", "noise": "no signal, sent later", "where": "MU-0996-V53"}
+{"patient_id": "MU-0020", "noise": "no signal, sent later", "where": "MU-0020-V02"}
+{"patient_id": "MU-0015", "noise": "two versions of a note", "where": "MU-0015-D24"}
+{"patient_id": "MU-0015", "noise": "no signal, sent later", "where": "MU-0015-V24"}
+{"patient_id": "MU-0015", "noise": "no signal, sent later", "where": "MU-0015-V36"}
+{"patient_id": "MU-0092", "noise": "no signal, sent later", "where": "MU-0092-V13"}
+{"patient_id": "MU-0092", "noise": "two versions of a note", "where": "MU-0092-D42"}
+{"patient_id": "MU-0254", "noise": "no signal, sent later", "where": "MU-0254-V04"}
+{"patient_id": "MU-0254", "noise": "two versions of a note", "where": "MU-0254-D18"}
+{"patient_id": "MU-0492", "noise": "no signal, sent later", "where": "MU-0492-V03"}
+{"patient_id": "MU-0492", "noise": "no signal, sent later", "where": "MU-0492-V09"}
+{"patient_id": "MU-0492", "noise": "two versions of a note", "where": "MU-0492-D15"}
+{"patient_id": "MU-0492", "noise": "no signal, sent later", "where": "MU-0492-V44"}
+{"patient_id": "MU-0640", "noise": "no signal, sent later", "where": "MU-0640-V10"}
+{"patient_id": "MU-0683", "noise": "two versions of a note", "where": "MU-0683-D12"}
+{"patient_id": "MU-0198", "noise": "no signal, sent later", "where": "MU-0198-V10"}
+{"patient_id": "MU-0198", "noise": "no signal, sent later", "where": "MU-0198-V11"}
+{"patient_id": "MU-0223", "noise": "two versions of a note", "where": "MU-0223-D13"}
+{"patient_id": "MU-0412", "noise": "two versions of a note", "where": "MU-0412-D22"}
+{"patient_id": "MU-0554", "noise": "two versions of a note", "where": "MU-0554-D25"}
+{"patient_id": "MU-0554", "noise": "no signal, sent later", "where": "MU-0554-V34"}
+{"patient_id": "MU-0832", "noise": "no signal, sent later", "where": "MU-0832-V01"}
+{"patient_id": "MU-0832", "noise": "no signal, sent later", "where": "MU-0832-V06"}
+{"patient_id": "MU-0832", "noise": "two versions of a note", "where": "MU-0832-D77"}
+{"patient_id": "MU-0101", "noise": "no signal, sent later", "where": "MU-0101-V15"}
+{"patient_id": "MU-0308", "noise": "no signal, sent later", "where": "MU-0308-V03"}
+{"patient_id": "MU-0438", "noise": "no signal, sent later", "where": "MU-0438-V07"}
+{"patient_id": "MU-0574", "noise": "no signal, sent later", "where": "MU-0574-V02"}
+{"patient_id": "MU-0574", "noise": "no signal, sent later", "where": "MU-0574-V18"}
+{"patient_id": "MU-0680", "noise": "no signal, sent later", "where": "MU-0680-V22"}
+{"patient_id": "MU-0680", "noise": "two versions of a note", "where": "MU-0680-D33"}
+{"patient_id": "MU-0680", "noise": "no signal, sent later", "where": "MU-0680-V27"}
+{"patient_id": "MU-0850", "noise": "no signal, sent later", "where": "MU-0850-V03"}
+{"patient_id": "MU-0850", "noise": "no signal, sent later", "where": "MU-0850-V17"}
+{"patient_id": "MU-0055", "noise": "no signal, sent later", "where": "MU-0055-V39"}
+{"patient_id": "MU-0055", "noise": "no signal, sent later", "where": "MU-0055-V51"}
+{"patient_id": "MU-0061", "noise": "two versions of a note", "where": "MU-0061-D37"}
+{"patient_id": "MU-0061", "noise": "no signal, sent later", "where": "MU-0061-V46"}
+{"patient_id": "MU-0206", "noise": "two versions of a note", "where": "MU-0206-D19"}
+{"patient_id": "MU-0206", "noise": "no signal, sent later", "where": "MU-0206-V30"}
+{"patient_id": "MU-0247", "noise": "no signal, sent later", "where": "MU-0247-V16"}
+{"patient_id": "MU-0247", "noise": "no signal, sent later", "where": "MU-0247-V28"}
+{"patient_id": "MU-0319", "noise": "no signal, sent later", "where": "MU-0319-V10"}
+{"patient_id": "MU-0536", "noise": "no signal, sent later", "where": "MU-0536-V02"}
+{"patient_id": "MU-0536", "noise": "no signal, sent later", "where": "MU-0536-V13"}
+{"patient_id": "MU-0644", "noise": "late fax", "where": "MU-0644-D02"}
+{"patient_id": "MU-0644", "noise": "no signal, sent later", "where": "MU-0644-V32"}
+{"patient_id": "MU-0936", "noise": "no signal, sent later", "where": "MU-0936-V02"}
+{"patient_id": "MU-0936", "noise": "no signal, sent later", "where": "MU-0936-V03"}
+{"patient_id": "MU-0984", "noise": "two versions of a note", "where": "MU-0984-D14"}
+{"patient_id": "MU-0984", "noise": "no signal, sent later", "where": "MU-0984-V27"}
+{"patient_id": "MU-0984", "noise": "no signal, sent later", "where": "MU-0984-V43"}
+{"patient_id": "MU-0984", "noise": "no signal, sent later", "where": "MU-0984-V45"}
+{"patient_id": "MU-0176", "noise": "two versions of a note", "where": "MU-0176-D09"}
+{"patient_id": "MU-0176", "noise": "no signal, sent later", "where": "MU-0176-V08"}
+{"patient_id": "MU-0605", "noise": "no signal, sent later", "where": "MU-0605-V03"}
+{"patient_id": "MU-0605", "noise": "no signal, sent later", "where": "MU-0605-V04"}
+{"patient_id": "MU-0761", "noise": "no signal, sent later", "where": "MU-0761-V12"}
+{"patient_id": "MU-0761", "noise": "no signal, sent later", "where": "MU-0761-V14"}
+{"patient_id": "MU-0761", "noise": "two versions of a note", "where": "MU-0761-D21"}
+{"patient_id": "MU-0779", "noise": "no signal, sent later", "where": "MU-0779-V02"}
+{"patient_id": "MU-0807", "noise": "no signal, sent later", "where": "MU-0807-V08"}
+{"patient_id": "MU-0807", "noise": "two versions of a note", "where": "MU-0807-D32"}
+{"patient_id": "MU-0945", "noise": "no signal, sent later", "where": "MU-0945-V12"}
+{"patient_id": "MU-0475", "noise": "no signal, sent later", "where": "MU-0475-V02"}
+{"patient_id": "MU-0475", "noise": "no signal, sent later", "where": "MU-0475-V12"}
+{"patient_id": "MU-0579", "noise": "no signal, sent later", "where": "MU-0579-V37"}
+{"patient_id": "MU-0057", "noise": "no signal, sent later", "where": "MU-0057-V01"}
+{"patient_id": "MU-0057", "noise": "no signal, sent later", "where": "MU-0057-V24"}
+{"patient_id": "MU-0057", "noise": "no signal, sent later", "where": "MU-0057-V26"}
+{"patient_id": "MU-0443", "noise": "two versions of a note", "where": "MU-0443-D27"}
+{"patient_id": "MU-0577", "noise": "no signal, sent later", "where": "MU-0577-V07"}
+{"patient_id": "MU-0603", "noise": "two versions of a note", "where": "MU-0603-D17"}
+{"patient_id": "MU-0871", "noise": "two versions of a note", "where": "MU-0871-D26"}
+{"patient_id": "MU-0070", "noise": "misspelled name", "where": "MU-0070-D07"}
+{"patient_id": "MU-0477", "noise": "misspelled name", "where": "MU-0477-D05"}
+{"patient_id": "MU-0477", "noise": "no signal, sent later", "where": "MU-0477-V01"}
+{"patient_id": "MU-0477", "noise": "two versions of a note", "where": "MU-0477-D09"}
+{"patient_id": "MU-0477", "noise": "no signal, sent later", "where": "MU-0477-V07"}
+{"patient_id": "MU-0604", "noise": "two versions of a note", "where": "MU-0604-D08"}
+{"patient_id": "MU-0604", "noise": "no signal, sent later", "where": "MU-0604-V17"}
+{"patient_id": "MU-0604", "noise": "no signal, sent later", "where": "MU-0604-V28"}
+{"patient_id": "MU-0604", "noise": "no signal, sent later", "where": "MU-0604-V38"}
+{"patient_id": "MU-0604", "noise": "no signal, sent later", "where": "MU-0604-V54"}
+{"patient_id": "MU-0937", "noise": "two versions of a note", "where": "MU-0937-D10"}
+{"patient_id": "MU-0961", "noise": "no signal, sent later", "where": "MU-0961-V06"}
+{"patient_id": "MU-0961", "noise": "no signal, sent later", "where": "MU-0961-V19"}
+{"patient_id": "MU-0156", "noise": "late fax", "where": "MU-0156-D03"}
+{"patient_id": "MU-0156", "noise": "no signal, sent later", "where": "MU-0156-V16"}
+{"patient_id": "MU-0457", "noise": "no signal, sent later", "where": "MU-0457-V10"}
+{"patient_id": "MU-0457", "noise": "two versions of a note", "where": "MU-0457-D37"}
+{"patient_id": "MU-0629", "noise": "no signal, sent later", "where": "MU-0629-V06"}
+{"patient_id": "MU-0715", "noise": "two versions of a note", "where": "MU-0715-D08"}
+{"patient_id": "MU-0747", "noise": "two versions of a note", "where": "MU-0747-D08"}
+{"patient_id": "MU-0946", "noise": "no signal, sent later", "where": "MU-0946-V15"}
+{"patient_id": "MU-0380", "noise": "two versions of a note", "where": "MU-0380-D22"}
+{"patient_id": "MU-0454", "noise": "no signal, sent later", "where": "MU-0454-V22"}
+{"patient_id": "MU-0478", "noise": "no signal, sent later", "where": "MU-0478-V28"}
+{"patient_id": "MU-0671", "noise": "no signal, sent later", "where": "MU-0671-V08"}
+{"patient_id": "MU-0698", "noise": "two versions of a note", "where": "MU-0698-D18"}
+{"patient_id": "MU-0926", "noise": "no signal, sent later", "where": "MU-0926-V31"}
+{"patient_id": "MU-0928", "noise": "no signal, sent later", "where": "MU-0928-V06"}
+{"patient_id": "MU-0985", "noise": "no signal, sent later", "where": "MU-0985-V04"}
+{"patient_id": "MU-0985", "noise": "no signal, sent later", "where": "MU-0985-V10"}
+{"patient_id": "MU-0060", "noise": "no signal, sent later", "where": "MU-0060-V04"}
+{"patient_id": "MU-0060", "noise": "no signal, sent later", "where": "MU-0060-V06"}
+{"patient_id": "MU-0060", "noise": "no signal, sent later", "where": "MU-0060-V19"}
+{"patient_id": "MU-0060", "noise": "no signal, sent later", "where": "MU-0060-V24"}
+{"patient_id": "MU-0060", "noise": "no signal, sent later", "where": "MU-0060-V28"}
+{"patient_id": "MU-0060", "noise": "no signal, sent later", "where": "MU-0060-V31"}
+{"patient_id": "MU-0060", "noise": "two versions of a note", "where": "MU-0060-D42"}
+{"patient_id": "MU-0060", "noise": "no signal, sent later", "where": "MU-0060-V42"}
+{"patient_id": "MU-0080", "noise": "two versions of a note", "where": "MU-0080-D15"}
+{"patient_id": "MU-0080", "noise": "no signal, sent later", "where": "MU-0080-V15"}
+{"patient_id": "MU-0080", "noise": "no signal, sent later", "where": "MU-0080-V19"}
+{"patient_id": "MU-0118", "noise": "no signal, sent later", "where": "MU-0118-V02"}
+{"patient_id": "MU-0118", "noise": "no signal, sent later", "where": "MU-0118-V17"}
+{"patient_id": "MU-0118", "noise": "no signal, sent later", "where": "MU-0118-V27"}
+{"patient_id": "MU-0118", "noise": "no signal, sent later", "where": "MU-0118-V30"}
+{"patient_id": "MU-0121", "noise": "no signal, sent later", "where": "MU-0121-V09"}
+{"patient_id": "MU-0312", "noise": "no signal, sent later", "where": "MU-0312-V02"}
+{"patient_id": "MU-0405", "noise": "no signal, sent later", "where": "MU-0405-V05"}
+{"patient_id": "MU-0483", "noise": "no signal, sent later", "where": "MU-0483-V12"}
+{"patient_id": "MU-0580", "noise": "misspelled name", "where": "MU-0580-D07"}
+{"patient_id": "MU-0639", "noise": "no signal, sent later", "where": "MU-0639-V12"}
+{"patient_id": "MU-0733", "noise": "misspelled name", "where": "MU-0733-D05"}
+{"patient_id": "MU-0733", "noise": "no signal, sent later", "where": "MU-0733-V12"}
+{"patient_id": "MU-0733", "noise": "no signal, sent later", "where": "MU-0733-V22"}
+{"patient_id": "MU-0733", "noise": "no signal, sent later", "where": "MU-0733-V23"}
+{"patient_id": "MU-0733", "noise": "no signal, sent later", "where": "MU-0733-V44"}
+{"patient_id": "MU-0733", "noise": "no signal, sent later", "where": "MU-0733-V48"}
+{"patient_id": "MU-0459", "noise": "no signal, sent later", "where": "MU-0459-V01"}
+{"patient_id": "MU-0459", "noise": "no signal, sent later", "where": "MU-0459-V10"}
+{"patient_id": "MU-0459", "noise": "no signal, sent later", "where": "MU-0459-V14"}
+{"patient_id": "MU-0459", "noise": "two versions of a note", "where": "MU-0459-D24"}
+{"patient_id": "MU-0459", "noise": "no signal, sent later", "where": "MU-0459-V29"}
+{"patient_id": "MU-0687", "noise": "no signal, sent later", "where": "MU-0687-V11"}
+{"patient_id": "MU-0159", "noise": "misspelled name", "where": "MU-0159-D07"}
+{"patient_id": "MU-0550", "noise": "no signal, sent later", "where": "MU-0550-V40"}
+{"patient_id": "MU-0550", "noise": "two versions of a note", "where": "MU-0550-D53"}
+{"patient_id": "MU-0688", "noise": "no signal, sent later", "where": "MU-0688-V20"}
+{"patient_id": "MU-0688", "noise": "no signal, sent later", "where": "MU-0688-V29"}
+{"patient_id": "MU-0729", "noise": "misspelled name", "where": "MU-0729-D07"}
+{"patient_id": "MU-0729", "noise": "two versions of a note", "where": "MU-0729-D23"}
+{"patient_id": "MU-0191", "noise": "two versions of a note", "where": "MU-0191-D15"}
+{"patient_id": "MU-0429", "noise": "two versions of a note", "where": "MU-0429-D14"}
+{"patient_id": "MU-0429", "noise": "no signal, sent later", "where": "MU-0429-V30"}
+{"patient_id": "MU-0979", "noise": "no signal, sent later", "where": "MU-0979-V11"}
+{"patient_id": "MU-0979", "noise": "no signal, sent later", "where": "MU-0979-V13"}
+{"patient_id": "MU-0979", "noise": "no signal, sent later", "where": "MU-0979-V14"}
+{"patient_id": "MU-0979", "noise": "no signal, sent later", "where": "MU-0979-V18"}
+{"patient_id": "MU-0979", "noise": "no signal, sent later", "where": "MU-0979-V24"}
+{"patient_id": "MU-0979", "noise": "no signal, sent later", "where": "MU-0979-V38"}
+{"patient_id": "MU-0979", "noise": "two versions of a note", "where": "MU-0979-D47"}
+{"patient_id": "MU-0979", "noise": "no signal, sent later", "where": "MU-0979-V61"}
+{"patient_id": "MU-0979", "noise": "no signal, sent later", "where": "MU-0979-V75"}
+{"patient_id": "MU-0065", "noise": "two versions of a note", "where": "MU-0065-D09"}
+{"patient_id": "MU-0268", "noise": "two versions of a note", "where": "MU-0268-D31"}
+{"patient_id": "MU-0406", "noise": "no signal, sent later", "where": "MU-0406-V21"}
+{"patient_id": "MU-0514", "noise": "no signal, sent later", "where": "MU-0514-V06"}
+{"patient_id": "MU-0514", "noise": "no signal, sent later", "where": "MU-0514-V09"}
+{"patient_id": "MU-0584", "noise": "no signal, sent later", "where": "MU-0584-V04"}
+{"patient_id": "MU-0584", "noise": "no signal, sent later", "where": "MU-0584-V06"}
+{"patient_id": "MU-0584", "noise": "no signal, sent later", "where": "MU-0584-V07"}
+{"patient_id": "MU-0593", "noise": "no signal, sent later", "where": "MU-0593-V02"}
+{"patient_id": "MU-0787", "noise": "misspelled name", "where": "MU-0787-D07"}
+{"patient_id": "MU-0787", "noise": "no signal, sent later", "where": "MU-0787-V09"}
+{"patient_id": "MU-0180", "noise": "no signal, sent later", "where": "MU-0180-V01"}
+{"patient_id": "MU-0180", "noise": "no signal, sent later", "where": "MU-0180-V05"}
+{"patient_id": "MU-0180", "noise": "no signal, sent later", "where": "MU-0180-V17"}
+{"patient_id": "MU-0297", "noise": "no signal, sent later", "where": "MU-0297-V18"}
+{"patient_id": "MU-0302", "noise": "two versions of a note", "where": "MU-0302-D15"}
+{"patient_id": "MU-0413", "noise": "two versions of a note", "where": "MU-0413-D15"}
+{"patient_id": "MU-0836", "noise": "late fax", "where": "MU-0836-D02"}
+{"patient_id": "MU-0836", "noise": "no signal, sent later", "where": "MU-0836-V10"}
+{"patient_id": "MU-0836", "noise": "no signal, sent later", "where": "MU-0836-V14"}
+{"patient_id": "MU-0836", "noise": "no signal, sent later", "where": "MU-0836-V36"}
+{"patient_id": "MU-0836", "noise": "two versions of a note", "where": "MU-0836-D49"}
+{"patient_id": "MU-0848", "noise": "misspelled name", "where": "MU-0848-D07"}
+{"patient_id": "MU-0848", "noise": "no signal, sent later", "where": "MU-0848-V29"}
+{"patient_id": "MU-0848", "noise": "no signal, sent later", "where": "MU-0848-V49"}
+{"patient_id": "MU-0848", "noise": "two versions of a note", "where": "MU-0848-D78"}
+{"patient_id": "MU-0848", "noise": "no signal, sent later", "where": "MU-0848-V76"}
+{"patient_id": "MU-0886", "noise": "misspelled name", "where": "MU-0886-D07"}
+{"patient_id": "MU-0886", "noise": "no signal, sent later", "where": "MU-0886-V10"}
+{"patient_id": "MU-0647", "noise": "no signal, sent later", "where": "MU-0647-V03"}
+{"patient_id": "MU-0316", "noise": "no signal, sent later", "where": "MU-0316-V04"}
+{"patient_id": "MU-0316", "noise": "two versions of a note", "where": "MU-0316-D26"}
+{"patient_id": "MU-0924", "noise": "no signal, sent later", "where": "MU-0924-V15"}
+{"patient_id": "MU-0099", "noise": "no signal, sent later", "where": "MU-0099-V13"}
+{"patient_id": "MU-0099", "noise": "no signal, sent later", "where": "MU-0099-V21"}
+{"patient_id": "MU-0099", "noise": "no signal, sent later", "where": "MU-0099-V26"}
+{"patient_id": "MU-0099", "noise": "no signal, sent later", "where": "MU-0099-V27"}
+{"patient_id": "MU-0099", "noise": "no signal, sent later", "where": "MU-0099-V32"}
+{"patient_id": "MU-0497", "noise": "misspelled name", "where": "MU-0497-D07"}
+{"patient_id": "MU-0497", "noise": "no signal, sent later", "where": "MU-0497-V03"}
+{"patient_id": "MU-0764", "noise": "no signal, sent later", "where": "MU-0764-V10"}
+{"patient_id": "MU-0893", "noise": "no signal, sent later", "where": "MU-0893-V08"}
+{"patient_id": "MU-0903", "noise": "no signal, sent later", "where": "MU-0903-V17"}
+{"patient_id": "MU-0903", "noise": "two versions of a note", "where": "MU-0903-D25"}
+{"patient_id": "MU-0903", "noise": "no signal, sent later", "where": "MU-0903-V20"}
+{"patient_id": "MU-0082", "noise": "no signal, sent later", "where": "MU-0082-V11"}
+{"patient_id": "MU-0082", "noise": "no signal, sent later", "where": "MU-0082-V14"}
+{"patient_id": "MU-0524", "noise": "two versions of a note", "where": "MU-0524-D15"}
+{"patient_id": "MU-0208", "noise": "no signal, sent later", "where": "MU-0208-V39"}
+{"patient_id": "MU-0358", "noise": "no signal, sent later", "where": "MU-0358-V06"}
+{"patient_id": "MU-0358", "noise": "no signal, sent later", "where": "MU-0358-V10"}
+{"patient_id": "MU-0358", "noise": "no signal, sent later", "where": "MU-0358-V23"}
+{"patient_id": "MU-0358", "noise": "no signal, sent later", "where": "MU-0358-V25"}
+{"patient_id": "MU-0358", "noise": "no signal, sent later", "where": "MU-0358-V33"}
+{"patient_id": "MU-0358", "noise": "no signal, sent later", "where": "MU-0358-V36"}
+{"patient_id": "MU-0358", "noise": "no signal, sent later", "where": "MU-0358-V41"}
+{"patient_id": "MU-0396", "noise": "no signal, sent later", "where": "MU-0396-V13"}
+{"patient_id": "MU-0662", "noise": "no signal, sent later", "where": "MU-0662-V02"}
+{"patient_id": "MU-0699", "noise": "two versions of a note", "where": "MU-0699-D09"}
+{"patient_id": "MU-0699", "noise": "no signal, sent later", "where": "MU-0699-V06"}
+{"patient_id": "MU-0699", "noise": "no signal, sent later", "where": "MU-0699-V26"}
+{"patient_id": "MU-0699", "noise": "no signal, sent later", "where": "MU-0699-V32"}
+{"patient_id": "MU-0731", "noise": "two versions of a note", "where": "MU-0731-D09"}
+{"patient_id": "MU-0050", "noise": "no signal, sent later", "where": "MU-0050-V04"}
+{"patient_id": "MU-0345", "noise": "no signal, sent later", "where": "MU-0345-V01"}
+{"patient_id": "MU-0509", "noise": "two versions of a note", "where": "MU-0509-D09"}
+{"patient_id": "MU-0762", "noise": "two versions of a note", "where": "MU-0762-D12"}
+{"patient_id": "MU-0762", "noise": "no signal, sent later", "where": "MU-0762-V43"}
+{"patient_id": "MU-0762", "noise": "no signal, sent later", "where": "MU-0762-V45"}
+{"patient_id": "MU-0762", "noise": "no signal, sent later", "where": "MU-0762-V49"}
+{"patient_id": "MU-0839", "noise": "no signal, sent later", "where": "MU-0839-V55"}
+{"patient_id": "MU-0951", "noise": "two versions of a note", "where": "MU-0951-D21"}
+{"patient_id": "MU-0951", "noise": "no signal, sent later", "where": "MU-0951-V20"}
+{"patient_id": "MU-0458", "noise": "no signal, sent later", "where": "MU-0458-V06"}
+{"patient_id": "MU-0458", "noise": "no signal, sent later", "where": "MU-0458-V11"}
+{"patient_id": "MU-0458", "noise": "two versions of a note", "where": "MU-0458-D31"}
+{"patient_id": "MU-0458", "noise": "no signal, sent later", "where": "MU-0458-V37"}
+{"patient_id": "MU-0798", "noise": "no signal, sent later", "where": "MU-0798-V08"}
+{"patient_id": "MU-0544", "noise": "late fax", "where": "MU-0544-D03"}
+{"patient_id": "MU-0784", "noise": "no signal, sent later", "where": "MU-0784-V15"}
+{"patient_id": "MU-0784", "noise": "no signal, sent later", "where": "MU-0784-V20"}
+{"patient_id": "MU-0003", "noise": "no signal, sent later", "where": "MU-0003-V15"}
+{"patient_id": "MU-0125", "noise": "two versions of a note", "where": "MU-0125-D31"}
+{"patient_id": "MU-0269", "noise": "no signal, sent later", "where": "MU-0269-V06"}
+{"patient_id": "MU-0269", "noise": "two versions of a note", "where": "MU-0269-D24"}
+{"patient_id": "MU-0269", "noise": "no signal, sent later", "where": "MU-0269-V19"}
+{"patient_id": "MU-0481", "noise": "no signal, sent later", "where": "MU-0481-V05"}
+{"patient_id": "MU-0481", "noise": "no signal, sent later", "where": "MU-0481-V14"}
+{"patient_id": "MU-0711", "noise": "no signal, sent later", "where": "MU-0711-V22"}
+{"patient_id": "MU-0711", "noise": "two versions of a note", "where": "MU-0711-D36"}
+{"patient_id": "MU-0464", "noise": "misspelled name", "where": "MU-0464-D07"}
+{"patient_id": "MU-0844", "noise": "no signal, sent later", "where": "MU-0844-V02"}
+{"patient_id": "MU-0844", "noise": "no signal, sent later", "where": "MU-0844-V04"}
+{"patient_id": "MU-0844", "noise": "no signal, sent later", "where": "MU-0844-V05"}
+{"patient_id": "MU-0844", "noise": "no signal, sent later", "where": "MU-0844-V08"}
+{"patient_id": "MU-0844", "noise": "no signal, sent later", "where": "MU-0844-V16"}
+{"patient_id": "MU-0844", "noise": "no signal, sent later", "where": "MU-0844-V31"}
+{"patient_id": "MU-0862", "noise": "no signal, sent later", "where": "MU-0862-V25"}
+{"patient_id": "MU-0862", "noise": "no signal, sent later", "where": "MU-0862-V40"}
+{"patient_id": "MU-0862", "noise": "no signal, sent later", "where": "MU-0862-V63"}
+{"patient_id": "MU-0862", "noise": "no signal, sent later", "where": "MU-0862-V70"}
+{"patient_id": "MU-0862", "noise": "two versions of a note", "where": "MU-0862-D89"}
+{"patient_id": "MU-0888", "noise": "no signal, sent later", "where": "MU-0888-V07"}
+{"patient_id": "MU-0888", "noise": "two versions of a note", "where": "MU-0888-D18"}
+{"patient_id": "MU-0953", "noise": "two versions of a note", "where": "MU-0953-D09"}
+{"patient_id": "MU-0953", "noise": "no signal, sent later", "where": "MU-0953-V03"}
+{"patient_id": "MU-0953", "noise": "no signal, sent later", "where": "MU-0953-V06"}
+{"patient_id": "MU-0953", "noise": "no signal, sent later", "where": "MU-0953-V07"}
+{"patient_id": "MU-0953", "noise": "no signal, sent later", "where": "MU-0953-V08"}
+{"patient_id": "MU-0202", "noise": "no signal, sent later", "where": "MU-0202-V07"}
+{"patient_id": "MU-0620", "noise": "no signal, sent later", "where": "MU-0620-V01"}
+{"patient_id": "MU-0620", "noise": "two versions of a note", "where": "MU-0620-D09"}
+{"patient_id": "MU-0620", "noise": "no signal, sent later", "where": "MU-0620-V06"}
+{"patient_id": "MU-0790", "noise": "no signal, sent later", "where": "MU-0790-V03"}
+{"patient_id": "MU-0790", "noise": "two versions of a note", "where": "MU-0790-D40"}
+{"patient_id": "MU-0959", "noise": "no signal, sent later", "where": "MU-0959-V18"}
+{"patient_id": "MU-0194", "noise": "no signal, sent later", "where": "MU-0194-V06"}
+{"patient_id": "MU-0194", "noise": "no signal, sent later", "where": "MU-0194-V23"}
+{"patient_id": "MU-0328", "noise": "no signal, sent later", "where": "MU-0328-V26"}
+{"patient_id": "MU-0328", "noise": "no signal, sent later", "where": "MU-0328-V37"}
+{"patient_id": "MU-0328", "noise": "no signal, sent later", "where": "MU-0328-V42"}
+{"patient_id": "MU-0388", "noise": "no signal, sent later", "where": "MU-0388-V05"}
+{"patient_id": "MU-0388", "noise": "no signal, sent later", "where": "MU-0388-V24"}
+{"patient_id": "MU-0452", "noise": "no signal, sent later", "where": "MU-0452-V12"}
+{"patient_id": "MU-0808", "noise": "no signal, sent later", "where": "MU-0808-V03"}
+{"patient_id": "MU-0808", "noise": "no signal, sent later", "where": "MU-0808-V09"}
+{"patient_id": "MU-0808", "noise": "two versions of a note", "where": "MU-0808-D25"}
+{"patient_id": "MU-0894", "noise": "no signal, sent later", "where": "MU-0894-V28"}
+{"patient_id": "MU-0894", "noise": "no signal, sent later", "where": "MU-0894-V33"}
+{"patient_id": "MU-0184", "noise": "no signal, sent later", "where": "MU-0184-V04"}
+{"patient_id": "MU-0220", "noise": "no signal, sent later", "where": "MU-0220-V10"}
+{"patient_id": "MU-0220", "noise": "no signal, sent later", "where": "MU-0220-V24"}
+{"patient_id": "MU-0220", "noise": "two versions of a note", "where": "MU-0220-D34"}
+{"patient_id": "MU-0220", "noise": "no signal, sent later", "where": "MU-0220-V34"}
+{"patient_id": "MU-0233", "noise": "no signal, sent later", "where": "MU-0233-V17"}
+{"patient_id": "MU-0648", "noise": "no signal, sent later", "where": "MU-0648-V04"}
+{"patient_id": "MU-0666", "noise": "late fax", "where": "MU-0666-D02"}
+{"patient_id": "MU-0048", "noise": "no signal, sent later", "where": "MU-0048-V09"}
+{"patient_id": "MU-0048", "noise": "two versions of a note", "where": "MU-0048-D15"}
+{"patient_id": "MU-0196", "noise": "no signal, sent later", "where": "MU-0196-V06"}
+{"patient_id": "MU-0196", "noise": "no signal, sent later", "where": "MU-0196-V10"}
+{"patient_id": "MU-0196", "noise": "no signal, sent later", "where": "MU-0196-V14"}
+{"patient_id": "MU-0196", "noise": "no signal, sent later", "where": "MU-0196-V22"}
+{"patient_id": "MU-0222", "noise": "no signal, sent later", "where": "MU-0222-V01"}
+{"patient_id": "MU-0222", "noise": "two versions of a note", "where": "MU-0222-D20"}
+{"patient_id": "MU-0553", "noise": "no signal, sent later", "where": "MU-0553-V02"}
+{"patient_id": "MU-0553", "noise": "no signal, sent later", "where": "MU-0553-V14"}
+{"patient_id": "MU-0969", "noise": "two versions of a note", "where": "MU-0969-D06"}
+{"patient_id": "MU-0969", "noise": "no signal, sent later", "where": "MU-0969-V03"}
+{"patient_id": "MU-0969", "noise": "no signal, sent later", "where": "MU-0969-V06"}
+{"patient_id": "MU-0370", "noise": "no signal, sent later", "where": "MU-0370-V07"}
+{"patient_id": "MU-0370", "noise": "no signal, sent later", "where": "MU-0370-V09"}
+{"patient_id": "MU-0370", "noise": "no signal, sent later", "where": "MU-0370-V10"}
+{"patient_id": "MU-0636", "noise": "two versions of a note", "where": "MU-0636-D08"}
+{"patient_id": "MU-0826", "noise": "two versions of a note", "where": "MU-0826-D08"}
+{"patient_id": "MU-0826", "noise": "no signal, sent later", "where": "MU-0826-V05"}
+{"patient_id": "MU-0826", "noise": "no signal, sent later", "where": "MU-0826-V17"}
+{"patient_id": "MU-0224", "noise": "no signal, sent later", "where": "MU-0224-V09"}
+{"patient_id": "MU-0241", "noise": "no signal, sent later", "where": "MU-0241-V21"}
+{"patient_id": "MU-0241", "noise": "no signal, sent later", "where": "MU-0241-V22"}
+{"patient_id": "MU-0241", "noise": "no signal, sent later", "where": "MU-0241-V34"}
+{"patient_id": "MU-0241", "noise": "no signal, sent later", "where": "MU-0241-V35"}
+{"patient_id": "MU-0241", "noise": "no signal, sent later", "where": "MU-0241-V47"}
+{"patient_id": "MU-0354", "noise": "no signal, sent later", "where": "MU-0354-V04"}
+{"patient_id": "MU-0570", "noise": "no signal, sent later", "where": "MU-0570-V01"}
+{"patient_id": "MU-0608", "noise": "no signal, sent later", "where": "MU-0608-V02"}
+{"patient_id": "MU-0608", "noise": "no signal, sent later", "where": "MU-0608-V16"}
+{"patient_id": "MU-0608", "noise": "no signal, sent later", "where": "MU-0608-V19"}
+{"patient_id": "MU-0608", "noise": "no signal, sent later", "where": "MU-0608-V21"}
+{"patient_id": "MU-0626", "noise": "misspelled name", "where": "MU-0626-D07"}
+{"patient_id": "MU-0626", "noise": "no signal, sent later", "where": "MU-0626-V09"}
+{"patient_id": "MU-0898", "noise": "no signal, sent later", "where": "MU-0898-V38"}
+{"patient_id": "MU-0898", "noise": "two versions of a note", "where": "MU-0898-D59"}
+{"patient_id": "MU-0898", "noise": "no signal, sent later", "where": "MU-0898-V74"}
+{"patient_id": "MU-0610", "noise": "no signal, sent later", "where": "MU-0610-V13"}
+{"patient_id": "MU-0610", "noise": "no signal, sent later", "where": "MU-0610-V22"}
+{"patient_id": "MU-0672", "noise": "no signal, sent later", "where": "MU-0672-V05"}
+{"patient_id": "MU-0672", "noise": "no signal, sent later", "where": "MU-0672-V07"}
+{"patient_id": "MU-0672", "noise": "no signal, sent later", "where": "MU-0672-V08"}
+{"patient_id": "MU-0672", "noise": "no signal, sent later", "where": "MU-0672-V09"}
+{"patient_id": "MU-0672", "noise": "no signal, sent later", "where": "MU-0672-V13"}
+{"patient_id": "MU-0672", "noise": "no signal, sent later", "where": "MU-0672-V44"}
+{"patient_id": "MU-0672", "noise": "no signal, sent later", "where": "MU-0672-V47"}
+{"patient_id": "MU-0721", "noise": "no signal, sent later", "where": "MU-0721-V29"}
+{"patient_id": "MU-0751", "noise": "no signal, sent later", "where": "MU-0751-V13"}
+{"patient_id": "MU-0556", "noise": "two versions of a note", "where": "MU-0556-D11"}
+{"patient_id": "MU-0225", "noise": "no signal, sent later", "where": "MU-0225-V23"}
+{"patient_id": "MU-0225", "noise": "no signal, sent later", "where": "MU-0225-V31"}
+{"patient_id": "MU-0225", "noise": "no signal, sent later", "where": "MU-0225-V49"}
+{"patient_id": "MU-0860", "noise": "no signal, sent later", "where": "MU-0860-V01"}
+{"patient_id": "MU-0860", "noise": "no signal, sent later", "where": "MU-0860-V19"}
+{"patient_id": "MU-0745", "noise": "no signal, sent later", "where": "MU-0745-V08"}
+{"patient_id": "MU-0745", "noise": "no signal, sent later", "where": "MU-0745-V10"}
+{"patient_id": "MU-0745", "noise": "two versions of a note", "where": "MU-0745-D20"}
+{"patient_id": "MU-0133", "noise": "no signal, sent later", "where": "MU-0133-V30"}
+{"patient_id": "MU-0133", "noise": "no signal, sent later", "where": "MU-0133-V40"}
+{"patient_id": "MU-0279", "noise": "no signal, sent later", "where": "MU-0279-V22"}
+{"patient_id": "MU-0350", "noise": "two versions of a note", "where": "MU-0350-D12"}
+{"patient_id": "MU-0017", "noise": "two versions of a note", "where": "MU-0017-D10"}
+{"patient_id": "MU-0017", "noise": "no signal, sent later", "where": "MU-0017-V06"}
+{"patient_id": "MU-0017", "noise": "no signal, sent later", "where": "MU-0017-V08"}
+{"patient_id": "MU-0017", "noise": "no signal, sent later", "where": "MU-0017-V27"}
+{"patient_id": "MU-0017", "noise": "no signal, sent later", "where": "MU-0017-V31"}
+{"patient_id": "MU-0017", "noise": "no signal, sent later", "where": "MU-0017-V33"}
+{"patient_id": "MU-0017", "noise": "no signal, sent later", "where": "MU-0017-V36"}
+{"patient_id": "MU-0038", "noise": "misspelled name", "where": "MU-0038-D05"}
+{"patient_id": "MU-0059", "noise": "misspelled name", "where": "MU-0059-D07"}
+{"patient_id": "MU-0059", "noise": "no signal, sent later", "where": "MU-0059-V09"}
+{"patient_id": "MU-0108", "noise": "no signal, sent later", "where": "MU-0108-V17"}
+{"patient_id": "MU-0108", "noise": "no signal, sent later", "where": "MU-0108-V31"}
+{"patient_id": "MU-0108", "noise": "two versions of a note", "where": "MU-0108-D39"}
+{"patient_id": "MU-0124", "noise": "no signal, sent later", "where": "MU-0124-V08"}
+{"patient_id": "MU-0124", "noise": "no signal, sent later", "where": "MU-0124-V09"}
+{"patient_id": "MU-0124", "noise": "no signal, sent later", "where": "MU-0124-V16"}
+{"patient_id": "MU-0124", "noise": "no signal, sent later", "where": "MU-0124-V27"}
+{"patient_id": "MU-0124", "noise": "two versions of a note", "where": "MU-0124-D38"}
+{"patient_id": "MU-0124", "noise": "no signal, sent later", "where": "MU-0124-V44"}
+{"patient_id": "MU-0124", "noise": "no signal, sent later", "where": "MU-0124-V51"}
+{"patient_id": "MU-0203", "noise": "no signal, sent later", "where": "MU-0203-V11"}
+{"patient_id": "MU-0588", "noise": "no signal, sent later", "where": "MU-0588-V04"}
+{"patient_id": "MU-0588", "noise": "two versions of a note", "where": "MU-0588-D11"}
+{"patient_id": "MU-0657", "noise": "no signal, sent later", "where": "MU-0657-V21"}
+{"patient_id": "MU-0824", "noise": "two versions of a note", "where": "MU-0824-D22"}
+{"patient_id": "MU-0824", "noise": "no signal, sent later", "where": "MU-0824-V38"}
+{"patient_id": "MU-0929", "noise": "no signal, sent later", "where": "MU-0929-V27"}
+{"patient_id": "MU-0402", "noise": "no signal, sent later", "where": "MU-0402-V04"}
+{"patient_id": "MU-0402", "noise": "no signal, sent later", "where": "MU-0402-V11"}
+{"patient_id": "MU-0799", "noise": "no signal, sent later", "where": "MU-0799-V18"}
+{"patient_id": "MU-0360", "noise": "two versions of a note", "where": "MU-0360-D51"}
+{"patient_id": "MU-0137", "noise": "no signal, sent later", "where": "MU-0137-V14"}
+{"patient_id": "MU-0446", "noise": "no signal, sent later", "where": "MU-0446-V15"}
+{"patient_id": "MU-0887", "noise": "two versions of a note", "where": "MU-0887-D25"}
+{"patient_id": "MU-0449", "noise": "no signal, sent later", "where": "MU-0449-V05"}
+{"patient_id": "MU-0449", "noise": "no signal, sent later", "where": "MU-0449-V13"}
+{"patient_id": "MU-0295", "noise": "no signal, sent later", "where": "MU-0295-V03"}
+{"patient_id": "MU-0378", "noise": "no signal, sent later", "where": "MU-0378-V17"}
+{"patient_id": "MU-0378", "noise": "no signal, sent later", "where": "MU-0378-V30"}
+{"patient_id": "MU-0378", "noise": "two versions of a note", "where": "MU-0378-D38"}
+{"patient_id": "MU-0378", "noise": "no signal, sent later", "where": "MU-0378-V45"}
+{"patient_id": "MU-0414", "noise": "two versions of a note", "where": "MU-0414-D08"}
+{"patient_id": "MU-0414", "noise": "no signal, sent later", "where": "MU-0414-V17"}
+{"patient_id": "MU-0714", "noise": "two versions of a note", "where": "MU-0714-D15"}
+{"patient_id": "MU-0714", "noise": "no signal, sent later", "where": "MU-0714-V16"}
+{"patient_id": "MU-0967", "noise": "no signal, sent later", "where": "MU-0967-V01"}
+{"patient_id": "MU-0967", "noise": "two versions of a note", "where": "MU-0967-D22"}
+{"patient_id": "MU-0127", "noise": "no signal, sent later", "where": "MU-0127-V12"}
+{"patient_id": "MU-0127", "noise": "two versions of a note", "where": "MU-0127-D19"}
+{"patient_id": "MU-0127", "noise": "no signal, sent later", "where": "MU-0127-V41"}
+{"patient_id": "MU-0522", "noise": "no signal, sent later", "where": "MU-0522-V04"}
+{"patient_id": "MU-0983", "noise": "two versions of a note", "where": "MU-0983-D21"}
+{"patient_id": "MU-0093", "noise": "no signal, sent later", "where": "MU-0093-V02"}
+{"patient_id": "MU-0093", "noise": "two versions of a note", "where": "MU-0093-D33"}
+{"patient_id": "MU-0093", "noise": "no signal, sent later", "where": "MU-0093-V43"}
+{"patient_id": "MU-0093", "noise": "no signal, sent later", "where": "MU-0093-V51"}
+{"patient_id": "MU-0221", "noise": "no signal, sent later", "where": "MU-0221-V08"}
+{"patient_id": "MU-0221", "noise": "no signal, sent later", "where": "MU-0221-V18"}
+{"patient_id": "MU-0221", "noise": "no signal, sent later", "where": "MU-0221-V19"}
+{"patient_id": "MU-0221", "noise": "two versions of a note", "where": "MU-0221-D25"}
+{"patient_id": "MU-0362", "noise": "late fax", "where": "MU-0362-D02"}
+{"patient_id": "MU-0362", "noise": "no signal, sent later", "where": "MU-0362-V09"}
+{"patient_id": "MU-0432", "noise": "no signal, sent later", "where": "MU-0432-V14"}
+{"patient_id": "MU-0432", "noise": "no signal, sent later", "where": "MU-0432-V15"}
+{"patient_id": "MU-0432", "noise": "no signal, sent later", "where": "MU-0432-V17"}
+{"patient_id": "MU-0473", "noise": "misspelled name", "where": "MU-0473-D05"}
+{"patient_id": "MU-0646", "noise": "no signal, sent later", "where": "MU-0646-V08"}
+{"patient_id": "MU-0646", "noise": "no signal, sent later", "where": "MU-0646-V21"}
+{"patient_id": "MU-0646", "noise": "no signal, sent later", "where": "MU-0646-V25"}
+{"patient_id": "MU-0661", "noise": "two versions of a note", "where": "MU-0661-D53"}
+{"patient_id": "MU-0812", "noise": "no signal, sent later", "where": "MU-0812-V08"}
+{"patient_id": "MU-0812", "noise": "no signal, sent later", "where": "MU-0812-V12"}
+{"patient_id": "MU-0812", "noise": "no signal, sent later", "where": "MU-0812-V30"}
+{"patient_id": "MU-0812", "noise": "no signal, sent later", "where": "MU-0812-V33"}
+{"patient_id": "MU-0957", "noise": "no signal, sent later", "where": "MU-0957-V03"}
+{"patient_id": "MU-0957", "noise": "no signal, sent later", "where": "MU-0957-V06"}
+{"patient_id": "MU-0260", "noise": "no signal, sent later", "where": "MU-0260-V01"}
+{"patient_id": "MU-0334", "noise": "two versions of a note", "where": "MU-0334-D11"}
+{"patient_id": "MU-0445", "noise": "two versions of a note", "where": "MU-0445-D13"}
+{"patient_id": "MU-0954", "noise": "no signal, sent later", "where": "MU-0954-V24"}
+{"patient_id": "MU-0200", "noise": "late fax", "where": "MU-0200-D02"}
+{"patient_id": "MU-0298", "noise": "no signal, sent later", "where": "MU-0298-V35"}
+{"patient_id": "MU-0298", "noise": "two versions of a note", "where": "MU-0298-D41"}
+{"patient_id": "MU-0513", "noise": "no signal, sent later", "where": "MU-0513-V16"}
+{"patient_id": "MU-0513", "noise": "no signal, sent later", "where": "MU-0513-V17"}
+{"patient_id": "MU-0814", "noise": "no signal, sent later", "where": "MU-0814-V08"}
+{"patient_id": "MU-0011", "noise": "late fax", "where": "MU-0011-D03"}
+{"patient_id": "MU-0026", "noise": "no signal, sent later", "where": "MU-0026-V08"}
+{"patient_id": "MU-0026", "noise": "no signal, sent later", "where": "MU-0026-V13"}
+{"patient_id": "MU-0326", "noise": "no signal, sent later", "where": "MU-0326-V03"}
+{"patient_id": "MU-0568", "noise": "no signal, sent later", "where": "MU-0568-V07"}
+{"patient_id": "MU-0664", "noise": "no signal, sent later", "where": "MU-0664-V08"}
+{"patient_id": "MU-0804", "noise": "no signal, sent later", "where": "MU-0804-V12"}
+{"patient_id": "MU-0172", "noise": "no signal, sent later", "where": "MU-0172-V02"}
+{"patient_id": "MU-0462", "noise": "no signal, sent later", "where": "MU-0462-V05"}
+{"patient_id": "MU-0462", "noise": "no signal, sent later", "where": "MU-0462-V15"}
+{"patient_id": "MU-0466", "noise": "no signal, sent later", "where": "MU-0466-V07"}
+{"patient_id": "MU-0571", "noise": "two versions of a note", "where": "MU-0571-D19"}
+{"patient_id": "MU-0706", "noise": "late fax", "where": "MU-0706-D03"}
+{"patient_id": "MU-0706", "noise": "no signal, sent later", "where": "MU-0706-V01"}
+{"patient_id": "MU-0706", "noise": "no signal, sent later", "where": "MU-0706-V03"}
+{"patient_id": "MU-0828", "noise": "no signal, sent later", "where": "MU-0828-V03"}
+{"patient_id": "MU-0968", "noise": "two versions of a note", "where": "MU-0968-D15"}
+{"patient_id": "MU-0227", "noise": "no signal, sent later", "where": "MU-0227-V40"}
+{"patient_id": "MU-0284", "noise": "no signal, sent later", "where": "MU-0284-V19"}
+{"patient_id": "MU-0284", "noise": "no signal, sent later", "where": "MU-0284-V23"}
+{"patient_id": "MU-0284", "noise": "two versions of a note", "where": "MU-0284-D28"}
+{"patient_id": "MU-0471", "noise": "no signal, sent later", "where": "MU-0471-V05"}
+{"patient_id": "MU-0158", "noise": "no signal, sent later", "where": "MU-0158-V03"}
+{"patient_id": "MU-0158", "noise": "no signal, sent later", "where": "MU-0158-V13"}
+{"patient_id": "MU-0158", "noise": "no signal, sent later", "where": "MU-0158-V15"}
+{"patient_id": "MU-0158", "noise": "two versions of a note", "where": "MU-0158-D22"}
+{"patient_id": "MU-0158", "noise": "no signal, sent later", "where": "MU-0158-V19"}
+{"patient_id": "MU-0158", "noise": "no signal, sent later", "where": "MU-0158-V25"}
+{"patient_id": "MU-0158", "noise": "no signal, sent later", "where": "MU-0158-V42"}
+{"patient_id": "MU-0158", "noise": "no signal, sent later", "where": "MU-0158-V45"}
+{"patient_id": "MU-0158", "noise": "no signal, sent later", "where": "MU-0158-V48"}
+{"patient_id": "MU-0158", "noise": "no signal, sent later", "where": "MU-0158-V54"}
+{"patient_id": "MU-0507", "noise": "no signal, sent later", "where": "MU-0507-V08"}
+{"patient_id": "MU-0030", "noise": "two versions of a note", "where": "MU-0030-D30"}
+{"patient_id": "MU-0253", "noise": "no signal, sent later", "where": "MU-0253-V15"}
+{"patient_id": "MU-0253", "noise": "two versions of a note", "where": "MU-0253-D23"}
+{"patient_id": "MU-0491", "noise": "two versions of a note", "where": "MU-0491-D24"}
+{"patient_id": "MU-0538", "noise": "no signal, sent later", "where": "MU-0538-V06"}
+{"patient_id": "MU-0538", "noise": "no signal, sent later", "where": "MU-0538-V09"}
+{"patient_id": "MU-0538", "noise": "no signal, sent later", "where": "MU-0538-V17"}
+{"patient_id": "MU-0538", "noise": "two versions of a note", "where": "MU-0538-D26"}
+{"patient_id": "MU-0538", "noise": "no signal, sent later", "where": "MU-0538-V23"}
+{"patient_id": "MU-0538", "noise": "no signal, sent later", "where": "MU-0538-V26"}
+{"patient_id": "MU-0538", "noise": "no signal, sent later", "where": "MU-0538-V28"}
+{"patient_id": "MU-0596", "noise": "two versions of a note", "where": "MU-0596-D66"}
+{"patient_id": "MU-0760", "noise": "two versions of a note", "where": "MU-0760-D28"}
+{"patient_id": "MU-0786", "noise": "late fax", "where": "MU-0786-D02"}
+{"patient_id": "MU-0788", "noise": "no signal, sent later", "where": "MU-0788-V06"}
+{"patient_id": "MU-0788", "noise": "no signal, sent later", "where": "MU-0788-V08"}
+{"patient_id": "MU-0788", "noise": "no signal, sent later", "where": "MU-0788-V23"}
+{"patient_id": "MU-0635", "noise": "no signal, sent later", "where": "MU-0635-V03"}
+{"patient_id": "MU-0635", "noise": "two versions of a note", "where": "MU-0635-D15"}
+{"patient_id": "MU-0064", "noise": "two versions of a note", "where": "MU-0064-D16"}
+{"patient_id": "MU-0286", "noise": "no signal, sent later", "where": "MU-0286-V03"}
+{"patient_id": "MU-0286", "noise": "two versions of a note", "where": "MU-0286-D16"}
+{"patient_id": "MU-0286", "noise": "no signal, sent later", "where": "MU-0286-V10"}
+{"patient_id": "MU-0286", "noise": "no signal, sent later", "where": "MU-0286-V12"}
+{"patient_id": "MU-0286", "noise": "no signal, sent later", "where": "MU-0286-V25"}
+{"patient_id": "MU-0286", "noise": "no signal, sent later", "where": "MU-0286-V28"}
+{"patient_id": "MU-0286", "noise": "no signal, sent later", "where": "MU-0286-V40"}
+{"patient_id": "MU-0503", "noise": "no signal, sent later", "where": "MU-0503-V02"}
+{"patient_id": "MU-0521", "noise": "no signal, sent later", "where": "MU-0521-V01"}
+{"patient_id": "MU-0521", "noise": "no signal, sent later", "where": "MU-0521-V06"}
+{"patient_id": "MU-0521", "noise": "no signal, sent later", "where": "MU-0521-V07"}
+{"patient_id": "MU-0592", "noise": "no signal, sent later", "where": "MU-0592-V02"}
+{"patient_id": "MU-0592", "noise": "no signal, sent later", "where": "MU-0592-V03"}
+{"patient_id": "MU-0592", "noise": "no signal, sent later", "where": "MU-0592-V07"}
+{"patient_id": "MU-0722", "noise": "no signal, sent later", "where": "MU-0722-V06"}
+{"patient_id": "MU-0841", "noise": "two versions of a note", "where": "MU-0841-D14"}
+{"patient_id": "MU-0986", "noise": "no signal, sent later", "where": "MU-0986-V09"}
+{"patient_id": "MU-0171", "noise": "no signal, sent later", "where": "MU-0171-V03"}
+{"patient_id": "MU-0277", "noise": "no signal, sent later", "where": "MU-0277-V10"}
+{"patient_id": "MU-0277", "noise": "no signal, sent later", "where": "MU-0277-V16"}
+{"patient_id": "MU-0277", "noise": "no signal, sent later", "where": "MU-0277-V22"}
+{"patient_id": "MU-0277", "noise": "no signal, sent later", "where": "MU-0277-V37"}
+{"patient_id": "MU-0277", "noise": "no signal, sent later", "where": "MU-0277-V39"}
+{"patient_id": "MU-0277", "noise": "no signal, sent later", "where": "MU-0277-V60"}
+{"patient_id": "MU-0277", "noise": "no signal, sent later", "where": "MU-0277-V69"}
+{"patient_id": "MU-0277", "noise": "no signal, sent later", "where": "MU-0277-V70"}
+{"patient_id": "MU-0407", "noise": "no signal, sent later", "where": "MU-0407-V02"}
+{"patient_id": "MU-0407", "noise": "no signal, sent later", "where": "MU-0407-V07"}
+{"patient_id": "MU-0772", "noise": "no signal, sent later", "where": "MU-0772-V02"}
+{"patient_id": "MU-0772", "noise": "no signal, sent later", "where": "MU-0772-V12"}
+{"patient_id": "MU-0831", "noise": "no signal, sent later", "where": "MU-0831-V19"}
+{"patient_id": "MU-0274", "noise": "no signal, sent later", "where": "MU-0274-V13"}
+{"patient_id": "MU-0317", "noise": "two versions of a note", "where": "MU-0317-D21"}
+{"patient_id": "MU-0317", "noise": "no signal, sent later", "where": "MU-0317-V19"}
+{"patient_id": "MU-0317", "noise": "no signal, sent later", "where": "MU-0317-V33"}
+{"patient_id": "MU-0317", "noise": "no signal, sent later", "where": "MU-0317-V39"}
+{"patient_id": "MU-0352", "noise": "no signal, sent later", "where": "MU-0352-V08"}
+{"patient_id": "MU-0602", "noise": "no signal, sent later", "where": "MU-0602-V12"}
+{"patient_id": "MU-0602", "noise": "two versions of a note", "where": "MU-0602-D24"}
+{"patient_id": "MU-0602", "noise": "no signal, sent later", "where": "MU-0602-V20"}
+{"patient_id": "MU-0802", "noise": "no signal, sent later", "where": "MU-0802-V03"}
+{"patient_id": "MU-0802", "noise": "no signal, sent later", "where": "MU-0802-V07"}
+{"patient_id": "MU-0192", "noise": "misspelled name", "where": "MU-0192-D05"}
+{"patient_id": "MU-0192", "noise": "two versions of a note", "where": "MU-0192-D06"}
+{"patient_id": "MU-0456", "noise": "no signal, sent later", "where": "MU-0456-V08"}
+{"patient_id": "MU-0476", "noise": "no signal, sent later", "where": "MU-0476-V09"}
+{"patient_id": "MU-0734", "noise": "no signal, sent later", "where": "MU-0734-V13"}
+{"patient_id": "MU-0889", "noise": "no signal, sent later", "where": "MU-0889-V11"}
+{"patient_id": "MU-0889", "noise": "no signal, sent later", "where": "MU-0889-V26"}
+{"patient_id": "MU-0897", "noise": "no signal, sent later", "where": "MU-0897-V10"}
+{"patient_id": "MU-0290", "noise": "no signal, sent later", "where": "MU-0290-V08"}
+{"patient_id": "MU-0290", "noise": "no signal, sent later", "where": "MU-0290-V39"}
+{"patient_id": "MU-0637", "noise": "no signal, sent later", "where": "MU-0637-V10"}
+{"patient_id": "MU-0637", "noise": "no signal, sent later", "where": "MU-0637-V18"}
+{"patient_id": "MU-0682", "noise": "two versions of a note", "where": "MU-0682-D19"}
+{"patient_id": "MU-0856", "noise": "no signal, sent later", "where": "MU-0856-V15"}
+{"patient_id": "MU-0856", "noise": "two versions of a note", "where": "MU-0856-D22"}
+{"patient_id": "MU-0896", "noise": "no signal, sent later", "where": "MU-0896-V03"}
+{"patient_id": "MU-0896", "noise": "no signal, sent later", "where": "MU-0896-V35"}
+{"patient_id": "MU-0181", "noise": "late fax", "where": "MU-0181-D03"}
+{"patient_id": "MU-0409", "noise": "misspelled name", "where": "MU-0409-D07"}
+{"patient_id": "MU-0710", "noise": "no signal, sent later", "where": "MU-0710-V03"}
+{"patient_id": "MU-0783", "noise": "no signal, sent later", "where": "MU-0783-V23"}
+{"patient_id": "MU-0783", "noise": "no signal, sent later", "where": "MU-0783-V56"}
+{"patient_id": "MU-0981", "noise": "no signal, sent later", "where": "MU-0981-V08"}
+{"patient_id": "MU-0981", "noise": "no signal, sent later", "where": "MU-0981-V14"}
+{"patient_id": "MU-0981", "noise": "no signal, sent later", "where": "MU-0981-V15"}
+{"patient_id": "MU-0981", "noise": "two versions of a note", "where": "MU-0981-D35"}
+{"patient_id": "MU-0981", "noise": "no signal, sent later", "where": "MU-0981-V36"}
+{"patient_id": "MU-0299", "noise": "no signal, sent later", "where": "MU-0299-V02"}
+{"patient_id": "MU-0305", "noise": "no signal, sent later", "where": "MU-0305-V07"}
+{"patient_id": "MU-0305", "noise": "no signal, sent later", "where": "MU-0305-V11"}
+{"patient_id": "MU-0305", "noise": "no signal, sent later", "where": "MU-0305-V14"}
+{"patient_id": "MU-0340", "noise": "no signal, sent later", "where": "MU-0340-V13"}
+{"patient_id": "MU-0340", "noise": "no signal, sent later", "where": "MU-0340-V22"}
+{"patient_id": "MU-0340", "noise": "no signal, sent later", "where": "MU-0340-V47"}
+{"patient_id": "MU-0545", "noise": "no signal, sent later", "where": "MU-0545-V03"}
+{"patient_id": "MU-0617", "noise": "no signal, sent later", "where": "MU-0617-V01"}
+{"patient_id": "MU-0617", "noise": "no signal, sent later", "where": "MU-0617-V08"}
+{"patient_id": "MU-0617", "noise": "no signal, sent later", "where": "MU-0617-V19"}
+{"patient_id": "MU-0617", "noise": "two versions of a note", "where": "MU-0617-D28"}
+{"patient_id": "MU-0617", "noise": "no signal, sent later", "where": "MU-0617-V26"}
+{"patient_id": "MU-0617", "noise": "no signal, sent later", "where": "MU-0617-V35"}
+{"patient_id": "MU-0617", "noise": "no signal, sent later", "where": "MU-0617-V38"}
+{"patient_id": "MU-0617", "noise": "no signal, sent later", "where": "MU-0617-V60"}
+{"patient_id": "MU-0660", "noise": "no signal, sent later", "where": "MU-0660-V05"}
+{"patient_id": "MU-0387", "noise": "no signal, sent later", "where": "MU-0387-V35"}
+{"patient_id": "MU-0801", "noise": "no signal, sent later", "where": "MU-0801-V01"}
+{"patient_id": "MU-0801", "noise": "no signal, sent later", "where": "MU-0801-V02"}
+{"patient_id": "MU-0801", "noise": "no signal, sent later", "where": "MU-0801-V03"}
+{"patient_id": "MU-0801", "noise": "no signal, sent later", "where": "MU-0801-V11"}
+{"patient_id": "MU-0801", "noise": "no signal, sent later", "where": "MU-0801-V16"}
+{"patient_id": "MU-0962", "noise": "no signal, sent later", "where": "MU-0962-V20"}
+{"patient_id": "MU-0004", "noise": "no signal, sent later", "where": "MU-0004-V13"}
+{"patient_id": "MU-0004", "noise": "no signal, sent later", "where": "MU-0004-V25"}
+{"patient_id": "MU-0441", "noise": "late fax", "where": "MU-0441-D03"}
+{"patient_id": "MU-0441", "noise": "no signal, sent later", "where": "MU-0441-V21"}
+{"patient_id": "MU-0250", "noise": "no signal, sent later", "where": "MU-0250-V09"}
+{"patient_id": "MU-0250", "noise": "two versions of a note", "where": "MU-0250-D44"}
+{"patient_id": "MU-0642", "noise": "no signal, sent later", "where": "MU-0642-V12"}
+{"patient_id": "MU-0642", "noise": "no signal, sent later", "where": "MU-0642-V13"}
+{"patient_id": "MU-0642", "noise": "no signal, sent later", "where": "MU-0642-V20"}
+{"patient_id": "MU-0667", "noise": "two versions of a note", "where": "MU-0667-D11"}
+{"patient_id": "MU-0975", "noise": "misspelled name", "where": "MU-0975-D07"}
+{"patient_id": "MU-0709", "noise": "no signal, sent later", "where": "MU-0709-V06"}
+{"patient_id": "MU-0709", "noise": "no signal, sent later", "where": "MU-0709-V10"}
+{"patient_id": "MU-0709", "noise": "no signal, sent later", "where": "MU-0709-V14"}
+{"patient_id": "MU-0709", "noise": "no signal, sent later", "where": "MU-0709-V17"}
+{"patient_id": "MU-0709", "noise": "no signal, sent later", "where": "MU-0709-V33"}
+{"patient_id": "MU-0939", "noise": "no signal, sent later", "where": "MU-0939-V13"}
+{"patient_id": "MU-0129", "noise": "no signal, sent later", "where": "MU-0129-V13"}
+{"patient_id": "MU-0129", "noise": "no signal, sent later", "where": "MU-0129-V29"}
+{"patient_id": "MU-0408", "noise": "late fax", "where": "MU-0408-D02"}
+{"patient_id": "MU-0818", "noise": "no signal, sent later", "where": "MU-0818-V12"}
+{"patient_id": "MU-0818", "noise": "no signal, sent later", "where": "MU-0818-V42"}
+{"patient_id": "MU-0818", "noise": "no signal, sent later", "where": "MU-0818-V43"}
+{"patient_id": "MU-0818", "noise": "no signal, sent later", "where": "MU-0818-V44"}
+{"patient_id": "MU-0818", "noise": "two versions of a note", "where": "MU-0818-D64"}
+{"patient_id": "MU-0818", "noise": "no signal, sent later", "where": "MU-0818-V73"}
+{"patient_id": "MU-0818", "noise": "no signal, sent later", "where": "MU-0818-V75"}
+{"patient_id": "MU-0879", "noise": "no signal, sent later", "where": "MU-0879-V04"}
+{"patient_id": "MU-0879", "noise": "no signal, sent later", "where": "MU-0879-V06"}
+{"patient_id": "MU-0879", "noise": "no signal, sent later", "where": "MU-0879-V10"}
+{"patient_id": "MU-0907", "noise": "no signal, sent later", "where": "MU-0907-V50"}
+{"patient_id": "MU-0907", "noise": "no signal, sent later", "where": "MU-0907-V61"}
+{"patient_id": "MU-0029", "noise": "no signal, sent later", "where": "MU-0029-V16"}
+{"patient_id": "MU-0029", "noise": "two versions of a note", "where": "MU-0029-D39"}
+{"patient_id": "MU-0366", "noise": "no signal, sent later", "where": "MU-0366-V01"}
+{"patient_id": "MU-0366", "noise": "two versions of a note", "where": "MU-0366-D09"}
+{"patient_id": "MU-0366", "noise": "no signal, sent later", "where": "MU-0366-V19"}
+{"patient_id": "MU-0516", "noise": "no signal, sent later", "where": "MU-0516-V21"}
+{"patient_id": "MU-0516", "noise": "no signal, sent later", "where": "MU-0516-V50"}
+{"patient_id": "MU-0811", "noise": "no signal, sent later", "where": "MU-0811-V03"}
+{"patient_id": "MU-0811", "noise": "no signal, sent later", "where": "MU-0811-V04"}
+{"patient_id": "MU-0246", "noise": "no signal, sent later", "where": "MU-0246-V04"}
+{"patient_id": "MU-0616", "noise": "misspelled name", "where": "MU-0616-D05"}
+{"patient_id": "MU-0955", "noise": "no signal, sent later", "where": "MU-0955-V22"}
+{"patient_id": "MU-0955", "noise": "no signal, sent later", "where": "MU-0955-V30"}
+{"patient_id": "MU-0424", "noise": "no signal, sent later", "where": "MU-0424-V08"}
+{"patient_id": "MU-0418", "noise": "no signal, sent later", "where": "MU-0418-V03"}
+{"patient_id": "MU-0525", "noise": "misspelled name", "where": "MU-0525-D07"}
+{"patient_id": "MU-0525", "noise": "two versions of a note", "where": "MU-0525-D08"}
+{"patient_id": "MU-0650", "noise": "two versions of a note", "where": "MU-0650-D21"}
+{"patient_id": "MU-0864", "noise": "no signal, sent later", "where": "MU-0864-V01"}
+{"patient_id": "MU-0864", "noise": "no signal, sent later", "where": "MU-0864-V02"}
+{"patient_id": "MU-0864", "noise": "no signal, sent later", "where": "MU-0864-V08"}
+{"patient_id": "MU-0864", "noise": "no signal, sent later", "where": "MU-0864-V11"}
+{"patient_id": "MU-0864", "noise": "no signal, sent later", "where": "MU-0864-V17"}
+{"patient_id": "MU-0864", "noise": "no signal, sent later", "where": "MU-0864-V29"}
+{"patient_id": "MU-0868", "noise": "no signal, sent later", "where": "MU-0868-V08"}
+{"patient_id": "MU-0090", "noise": "no signal, sent later", "where": "MU-0090-V40"}
+{"patient_id": "MU-0338", "noise": "no signal, sent later", "where": "MU-0338-V04"}
+{"patient_id": "MU-0338", "noise": "no signal, sent later", "where": "MU-0338-V23"}
+{"patient_id": "MU-0535", "noise": "misspelled name", "where": "MU-0535-D05"}
+{"patient_id": "MU-0535", "noise": "no signal, sent later", "where": "MU-0535-V06"}
+{"patient_id": "MU-0535", "noise": "no signal, sent later", "where": "MU-0535-V08"}
+{"patient_id": "MU-0535", "noise": "no signal, sent later", "where": "MU-0535-V12"}
+{"patient_id": "MU-0535", "noise": "no signal, sent later", "where": "MU-0535-V24"}
+{"patient_id": "MU-0535", "noise": "no signal, sent later", "where": "MU-0535-V30"}
+{"patient_id": "MU-0535", "noise": "no signal, sent later", "where": "MU-0535-V32"}
+{"patient_id": "MU-0535", "noise": "two versions of a note", "where": "MU-0535-D47"}
+{"patient_id": "MU-0746", "noise": "no signal, sent later", "where": "MU-0746-V01"}
+{"patient_id": "MU-0746", "noise": "two versions of a note", "where": "MU-0746-D13"}
+{"patient_id": "MU-0746", "noise": "no signal, sent later", "where": "MU-0746-V27"}
+{"patient_id": "MU-0746", "noise": "no signal, sent later", "where": "MU-0746-V38"}
+{"patient_id": "MU-0746", "noise": "no signal, sent later", "where": "MU-0746-V55"}
+{"patient_id": "MU-0746", "noise": "no signal, sent later", "where": "MU-0746-V56"}
+{"patient_id": "MU-0287", "noise": "late fax", "where": "MU-0287-D03"}
+{"patient_id": "MU-0565", "noise": "no signal, sent later", "where": "MU-0565-V07"}
+{"patient_id": "MU-0809", "noise": "no signal, sent later", "where": "MU-0809-V08"}
+{"patient_id": "MU-0809", "noise": "two versions of a note", "where": "MU-0809-D18"}
+{"patient_id": "MU-0823", "noise": "no signal, sent later", "where": "MU-0823-V03"}
+{"patient_id": "MU-0823", "noise": "two versions of a note", "where": "MU-0823-D31"}
+{"patient_id": "MU-0867", "noise": "no signal, sent later", "where": "MU-0867-V05"}
+{"patient_id": "MU-0867", "noise": "no signal, sent later", "where": "MU-0867-V06"}
+{"patient_id": "MU-0049", "noise": "late fax", "where": "MU-0049-D03"}
+{"patient_id": "MU-0049", "noise": "two versions of a note", "where": "MU-0049-D10"}
+{"patient_id": "MU-0052", "noise": "no signal, sent later", "where": "MU-0052-V02"}
+{"patient_id": "MU-0111", "noise": "two versions of a note", "where": "MU-0111-D20"}
+{"patient_id": "MU-0395", "noise": "no signal, sent later", "where": "MU-0395-V10"}
+{"patient_id": "MU-0956", "noise": "no signal, sent later", "where": "MU-0956-V11"}
+{"patient_id": "MU-0956", "noise": "no signal, sent later", "where": "MU-0956-V15"}
+{"patient_id": "MU-0956", "noise": "no signal, sent later", "where": "MU-0956-V16"}
+{"patient_id": "MU-0956", "noise": "no signal, sent later", "where": "MU-0956-V50"}
+{"patient_id": "MU-0956", "noise": "no signal, sent later", "where": "MU-0956-V54"}
+{"patient_id": "MU-0956", "noise": "no signal, sent later", "where": "MU-0956-V67"}
+{"patient_id": "MU-0014", "noise": "no signal, sent later", "where": "MU-0014-V04"}
+{"patient_id": "MU-0014", "noise": "no signal, sent later", "where": "MU-0014-V06"}
+{"patient_id": "MU-0014", "noise": "no signal, sent later", "where": "MU-0014-V09"}
+{"patient_id": "MU-0188", "noise": "no signal, sent later", "where": "MU-0188-V07"}
+{"patient_id": "MU-0188", "noise": "no signal, sent later", "where": "MU-0188-V08"}
+{"patient_id": "MU-0211", "noise": "late fax", "where": "MU-0211-D03"}
+{"patient_id": "MU-0347", "noise": "no signal, sent later", "where": "MU-0347-V07"}
+{"patient_id": "MU-0347", "noise": "no signal, sent later", "where": "MU-0347-V10"}
+{"patient_id": "MU-0347", "noise": "no signal, sent later", "where": "MU-0347-V26"}
+{"patient_id": "MU-0347", "noise": "two versions of a note", "where": "MU-0347-D31"}
+{"patient_id": "MU-0819", "noise": "no signal, sent later", "where": "MU-0819-V07"}
+{"patient_id": "MU-0857", "noise": "no signal, sent later", "where": "MU-0857-V03"}
+{"patient_id": "MU-0857", "noise": "two versions of a note", "where": "MU-0857-D15"}
+{"patient_id": "MU-0872", "noise": "late fax", "where": "MU-0872-D02"}
+{"patient_id": "MU-0880", "noise": "late fax", "where": "MU-0880-D02"}
+{"patient_id": "MU-0912", "noise": "no signal, sent later", "where": "MU-0912-V05"}
+{"patient_id": "MU-0912", "noise": "no signal, sent later", "where": "MU-0912-V06"}
+{"patient_id": "MU-0912", "noise": "no signal, sent later", "where": "MU-0912-V24"}
+{"patient_id": "MU-0912", "noise": "no signal, sent later", "where": "MU-0912-V26"}
+{"patient_id": "MU-0314", "noise": "no signal, sent later", "where": "MU-0314-V11"}
+{"patient_id": "MU-0314", "noise": "no signal, sent later", "where": "MU-0314-V18"}
+{"patient_id": "MU-0318", "noise": "late fax", "where": "MU-0318-D02"}
+{"patient_id": "MU-0624", "noise": "late fax", "where": "MU-0624-D02"}
+{"patient_id": "MU-0681", "noise": "no signal, sent later", "where": "MU-0681-V11"}
+{"patient_id": "MU-0791", "noise": "no signal, sent later", "where": "MU-0791-V16"}
+{"patient_id": "MU-0791", "noise": "two versions of a note", "where": "MU-0791-D31"}
+{"patient_id": "MU-0791", "noise": "no signal, sent later", "where": "MU-0791-V28"}
+{"patient_id": "MU-0791", "noise": "no signal, sent later", "where": "MU-0791-V35"}
+{"patient_id": "MU-0933", "noise": "no signal, sent later", "where": "MU-0933-V01"}
+{"patient_id": "MU-0933", "noise": "no signal, sent later", "where": "MU-0933-V02"}
+{"patient_id": "MU-0942", "noise": "misspelled name", "where": "MU-0942-D07"}
+{"patient_id": "MU-0942", "noise": "no signal, sent later", "where": "MU-0942-V04"}
+{"patient_id": "MU-0730", "noise": "no signal, sent later", "where": "MU-0730-V06"}
+{"patient_id": "MU-0730", "noise": "two versions of a note", "where": "MU-0730-D16"}
+{"patient_id": "MU-0255", "noise": "two versions of a note", "where": "MU-0255-D11"}
+{"patient_id": "MU-0332", "noise": "two versions of a note", "where": "MU-0332-D25"}
+{"patient_id": "MU-0651", "noise": "two versions of a note", "where": "MU-0651-D12"}
+{"patient_id": "MU-0689", "noise": "no signal, sent later", "where": "MU-0689-V02"}
+{"patient_id": "MU-0689", "noise": "no signal, sent later", "where": "MU-0689-V08"}
+{"patient_id": "MU-0810", "noise": "two versions of a note", "where": "MU-0810-D11"}
+{"patient_id": "MU-0925", "noise": "no signal, sent later", "where": "MU-0925-V03"}
+{"patient_id": "MU-0925", "noise": "no signal, sent later", "where": "MU-0925-V20"}
+{"patient_id": "MU-0925", "noise": "no signal, sent later", "where": "MU-0925-V24"}
+{"patient_id": "MU-0327", "noise": "late fax", "where": "MU-0327-D02"}
+{"patient_id": "MU-0327", "noise": "no signal, sent later", "where": "MU-0327-V07"}
+{"patient_id": "MU-0327", "noise": "no signal, sent later", "where": "MU-0327-V12"}
+{"patient_id": "MU-0540", "noise": "two versions of a note", "where": "MU-0540-D12"}
+{"patient_id": "MU-0655", "noise": "no signal, sent later", "where": "MU-0655-V34"}
+{"patient_id": "MU-0300", "noise": "two versions of a note", "where": "MU-0300-D27"}
+{"patient_id": "MU-0546", "noise": "no signal, sent later", "where": "MU-0546-V17"}
+{"patient_id": "MU-0567", "noise": "two versions of a note", "where": "MU-0567-D47"}
+{"patient_id": "MU-0837", "noise": "no signal, sent later", "where": "MU-0837-V02"}
+{"patient_id": "MU-0016", "noise": "two versions of a note", "where": "MU-0016-D19"}
+{"patient_id": "MU-0128", "noise": "no signal, sent later", "where": "MU-0128-V02"}
+{"patient_id": "MU-0128", "noise": "two versions of a note", "where": "MU-0128-D12"}
+{"patient_id": "MU-0147", "noise": "no signal, sent later", "where": "MU-0147-V04"}
+{"patient_id": "MU-0259", "noise": "no signal, sent later", "where": "MU-0259-V02"}
+{"patient_id": "MU-0259", "noise": "no signal, sent later", "where": "MU-0259-V50"}
+{"patient_id": "MU-0451", "noise": "no signal, sent later", "where": "MU-0451-V02"}
+{"patient_id": "MU-0451", "noise": "no signal, sent later", "where": "MU-0451-V21"}
+{"patient_id": "MU-0489", "noise": "no signal, sent later", "where": "MU-0489-V01"}
+{"patient_id": "MU-0533", "noise": "no signal, sent later", "where": "MU-0533-V07"}
+{"patient_id": "MU-0533", "noise": "no signal, sent later", "where": "MU-0533-V13"}
+{"patient_id": "MU-0885", "noise": "no signal, sent later", "where": "MU-0885-V09"}
+{"patient_id": "MU-0262", "noise": "no signal, sent later", "where": "MU-0262-V18"}
+{"patient_id": "MU-0262", "noise": "no signal, sent later", "where": "MU-0262-V19"}
+{"patient_id": "MU-0397", "noise": "no signal, sent later", "where": "MU-0397-V02"}
+{"patient_id": "MU-0397", "noise": "no signal, sent later", "where": "MU-0397-V04"}
+{"patient_id": "MU-0559", "noise": "no signal, sent later", "where": "MU-0559-V14"}
+{"patient_id": "MU-0564", "noise": "no signal, sent later", "where": "MU-0564-V03"}
+{"patient_id": "MU-0815", "noise": "no signal, sent later", "where": "MU-0815-V12"}
+{"patient_id": "MU-0815", "noise": "no signal, sent later", "where": "MU-0815-V22"}
+{"patient_id": "MU-0865", "noise": "no signal, sent later", "where": "MU-0865-V14"}
+{"patient_id": "MU-0865", "noise": "no signal, sent later", "where": "MU-0865-V15"}
+{"patient_id": "MU-0095", "noise": "two versions of a note", "where": "MU-0095-D19"}
+{"patient_id": "MU-0759", "noise": "no signal, sent later", "where": "MU-0759-V14"}
+{"patient_id": "MU-0144", "noise": "two versions of a note", "where": "MU-0144-D09"}
+{"patient_id": "MU-0236", "noise": "no signal, sent later", "where": "MU-0236-V10"}
+{"patient_id": "MU-0281", "noise": "no signal, sent later", "where": "MU-0281-V07"}
+{"patient_id": "MU-0281", "noise": "no signal, sent later", "where": "MU-0281-V20"}
+{"patient_id": "MU-0281", "noise": "no signal, sent later", "where": "MU-0281-V30"}
+{"patient_id": "MU-0433", "noise": "misspelled name", "where": "MU-0433-D05"}
+{"patient_id": "MU-0508", "noise": "two versions of a note", "where": "MU-0508-D14"}
+{"patient_id": "MU-0508", "noise": "no signal, sent later", "where": "MU-0508-V23"}
+{"patient_id": "MU-0508", "noise": "no signal, sent later", "where": "MU-0508-V34"}
+{"patient_id": "MU-0508", "noise": "no signal, sent later", "where": "MU-0508-V49"}
+{"patient_id": "MU-0716", "noise": "no signal, sent later", "where": "MU-0716-V22"}
+{"patient_id": "MU-0971", "noise": "no signal, sent later", "where": "MU-0971-V25"}
+{"patient_id": "MU-0971", "noise": "no signal, sent later", "where": "MU-0971-V31"}
+{"patient_id": "MU-0971", "noise": "no signal, sent later", "where": "MU-0971-V41"}
+{"patient_id": "MU-0083", "noise": "no signal, sent later", "where": "MU-0083-V09"}
+{"patient_id": "MU-0216", "noise": "no signal, sent later", "where": "MU-0216-V06"}
+{"patient_id": "MU-0348", "noise": "two versions of a note", "where": "MU-0348-D24"}
+{"patient_id": "MU-0365", "noise": "two versions of a note", "where": "MU-0365-D16"}
+{"patient_id": "MU-0365", "noise": "no signal, sent later", "where": "MU-0365-V20"}
+{"patient_id": "MU-0532", "noise": "no signal, sent later", "where": "MU-0532-V13"}
+{"patient_id": "MU-0532", "noise": "no signal, sent later", "where": "MU-0532-V22"}
+{"patient_id": "MU-0785", "noise": "no signal, sent later", "where": "MU-0785-V03"}
+{"patient_id": "MU-0785", "noise": "no signal, sent later", "where": "MU-0785-V06"}
+{"patient_id": "MU-0720", "noise": "no signal, sent later", "where": "MU-0720-V48"}
+{"patient_id": "MU-0720", "noise": "no signal, sent later", "where": "MU-0720-V53"}
+{"patient_id": "MU-0720", "noise": "two versions of a note", "where": "MU-0720-D84"}
+{"patient_id": "MU-0149", "noise": "no signal, sent later", "where": "MU-0149-V27"}
+{"patient_id": "MU-0229", "noise": "no signal, sent later", "where": "MU-0229-V02"}
+{"patient_id": "MU-0229", "noise": "no signal, sent later", "where": "MU-0229-V04"}
+{"patient_id": "MU-0229", "noise": "no signal, sent later", "where": "MU-0229-V05"}
+{"patient_id": "MU-0303", "noise": "two versions of a note", "where": "MU-0303-D08"}
+{"patient_id": "MU-0590", "noise": "late fax", "where": "MU-0590-D02"}
+{"patient_id": "MU-0590", "noise": "no signal, sent later", "where": "MU-0590-V33"}
+{"patient_id": "MU-0690", "noise": "no signal, sent later", "where": "MU-0690-V13"}
+{"patient_id": "MU-0725", "noise": "no signal, sent later", "where": "MU-0725-V01"}
+{"patient_id": "MU-0725", "noise": "no signal, sent later", "where": "MU-0725-V19"}
+{"patient_id": "MU-0725", "noise": "no signal, sent later", "where": "MU-0725-V40"}
+{"patient_id": "MU-0725", "noise": "no signal, sent later", "where": "MU-0725-V44"}
+{"patient_id": "MU-0725", "noise": "two versions of a note", "where": "MU-0725-D49"}
+{"patient_id": "MU-0039", "noise": "no signal, sent later", "where": "MU-0039-V22"}
+{"patient_id": "MU-0039", "noise": "no signal, sent later", "where": "MU-0039-V44"}
+{"patient_id": "MU-0066", "noise": "late fax", "where": "MU-0066-D03"}
+{"patient_id": "MU-0393", "noise": "no signal, sent later", "where": "MU-0393-V21"}
+{"patient_id": "MU-0775", "noise": "no signal, sent later", "where": "MU-0775-V07"}
+{"patient_id": "MU-0703", "noise": "no signal, sent later", "where": "MU-0703-V09"}
+{"patient_id": "MU-0465", "noise": "no signal, sent later", "where": "MU-0465-V07"}
+{"patient_id": "MU-0465", "noise": "no signal, sent later", "where": "MU-0465-V20"}
+{"patient_id": "MU-0465", "noise": "no signal, sent later", "where": "MU-0465-V24"}
+{"patient_id": "MU-0465", "noise": "no signal, sent later", "where": "MU-0465-V37"}
+{"patient_id": "MU-0465", "noise": "no signal, sent later", "where": "MU-0465-V39"}
+{"patient_id": "MU-0465", "noise": "no signal, sent later", "where": "MU-0465-V53"}
+{"patient_id": "MU-0465", "noise": "no signal, sent later", "where": "MU-0465-V55"}
+{"patient_id": "MU-0355", "noise": "no signal, sent later", "where": "MU-0355-V03"}
+{"patient_id": "MU-0482", "noise": "no signal, sent later", "where": "MU-0482-V10"}
+{"patient_id": "MU-0482", "noise": "no signal, sent later", "where": "MU-0482-V11"}
+{"patient_id": "MU-0482", "noise": "no signal, sent later", "where": "MU-0482-V19"}
+{"patient_id": "MU-0482", "noise": "no signal, sent later", "where": "MU-0482-V20"}
+{"patient_id": "MU-0482", "noise": "no signal, sent later", "where": "MU-0482-V38"}
+{"patient_id": "MU-0482", "noise": "no signal, sent later", "where": "MU-0482-V43"}
+{"patient_id": "MU-0482", "noise": "no signal, sent later", "where": "MU-0482-V44"}
+{"patient_id": "MU-0482", "noise": "no signal, sent later", "where": "MU-0482-V45"}
+{"patient_id": "MU-0482", "noise": "no signal, sent later", "where": "MU-0482-V50"}
+{"patient_id": "MU-0482", "noise": "no signal, sent later", "where": "MU-0482-V51"}
+{"patient_id": "MU-0482", "noise": "no signal, sent later", "where": "MU-0482-V54"}
+{"patient_id": "MU-0482", "noise": "no signal, sent later", "where": "MU-0482-V61"}
+{"patient_id": "MU-0487", "noise": "no signal, sent later", "where": "MU-0487-V13"}
+{"patient_id": "MU-0021", "noise": "no signal, sent later", "where": "MU-0021-V08"}
+{"patient_id": "MU-0252", "noise": "no signal, sent later", "where": "MU-0252-V05"}
+{"patient_id": "MU-0344", "noise": "no signal, sent later", "where": "MU-0344-V39"}
+{"patient_id": "MU-0344", "noise": "two versions of a note", "where": "MU-0344-D52"}
+{"patient_id": "MU-0344", "noise": "no signal, sent later", "where": "MU-0344-V60"}
+{"patient_id": "MU-0816", "noise": "no signal, sent later", "where": "MU-0816-V03"}
+{"patient_id": "MU-0394", "noise": "two versions of a note", "where": "MU-0394-D35"}
+{"patient_id": "MU-0875", "noise": "no signal, sent later", "where": "MU-0875-V09"}
+{"patient_id": "MU-0207", "noise": "two versions of a note", "where": "MU-0207-D14"}
+{"patient_id": "MU-0382", "noise": "two versions of a note", "where": "MU-0382-D10"}
+{"patient_id": "MU-0585", "noise": "late fax", "where": "MU-0585-D03"}
+{"patient_id": "MU-0585", "noise": "no signal, sent later", "where": "MU-0585-V24"}
+{"patient_id": "MU-0585", "noise": "two versions of a note", "where": "MU-0585-D32"}
+{"patient_id": "MU-0063", "noise": "two versions of a note", "where": "MU-0063-D21"}
+{"patient_id": "MU-0063", "noise": "no signal, sent later", "where": "MU-0063-V19"}
+{"patient_id": "MU-0063", "noise": "no signal, sent later", "where": "MU-0063-V22"}
+{"patient_id": "MU-0074", "noise": "no signal, sent later", "where": "MU-0074-V06"}
+{"patient_id": "MU-0135", "noise": "no signal, sent later", "where": "MU-0135-V14"}
+{"patient_id": "MU-0146", "noise": "no signal, sent later", "where": "MU-0146-V16"}
+{"patient_id": "MU-0263", "noise": "no signal, sent later", "where": "MU-0263-V09"}
+{"patient_id": "MU-0263", "noise": "no signal, sent later", "where": "MU-0263-V10"}
+{"patient_id": "MU-0263", "noise": "no signal, sent later", "where": "MU-0263-V16"}
+{"patient_id": "MU-0263", "noise": "no signal, sent later", "where": "MU-0263-V17"}
+{"patient_id": "MU-0263", "noise": "no signal, sent later", "where": "MU-0263-V24"}
+{"patient_id": "MU-0263", "noise": "no signal, sent later", "where": "MU-0263-V29"}
+{"patient_id": "MU-0263", "noise": "no signal, sent later", "where": "MU-0263-V30"}
+{"patient_id": "MU-0263", "noise": "no signal, sent later", "where": "MU-0263-V32"}
+{"patient_id": "MU-0263", "noise": "no signal, sent later", "where": "MU-0263-V36"}
+{"patient_id": "MU-0263", "noise": "no signal, sent later", "where": "MU-0263-V47"}
+{"patient_id": "MU-0263", "noise": "two versions of a note", "where": "MU-0263-D64"}
+{"patient_id": "MU-0263", "noise": "no signal, sent later", "where": "MU-0263-V73"}
+{"patient_id": "MU-0263", "noise": "no signal, sent later", "where": "MU-0263-V79"}
+{"patient_id": "MU-0263", "noise": "no signal, sent later", "where": "MU-0263-V81"}
+{"patient_id": "MU-0333", "noise": "no signal, sent later", "where": "MU-0333-V02"}
+{"patient_id": "MU-0333", "noise": "no signal, sent later", "where": "MU-0333-V03"}
+{"patient_id": "MU-0333", "noise": "no signal, sent later", "where": "MU-0333-V08"}
+{"patient_id": "MU-0587", "noise": "no signal, sent later", "where": "MU-0587-V01"}
+{"patient_id": "MU-0587", "noise": "no signal, sent later", "where": "MU-0587-V04"}
+{"patient_id": "MU-0587", "noise": "no signal, sent later", "where": "MU-0587-V11"}
+{"patient_id": "MU-0587", "noise": "two versions of a note", "where": "MU-0587-D18"}
+{"patient_id": "MU-0587", "noise": "no signal, sent later", "where": "MU-0587-V14"}
+{"patient_id": "MU-0587", "noise": "no signal, sent later", "where": "MU-0587-V27"}
+{"patient_id": "MU-0645", "noise": "two versions of a note", "where": "MU-0645-D54"}
+{"patient_id": "MU-0572", "noise": "two versions of a note", "where": "MU-0572-D10"}
+{"patient_id": "MU-0051", "noise": "no signal, sent later", "where": "MU-0051-V06"}
+{"patient_id": "MU-0051", "noise": "no signal, sent later", "where": "MU-0051-V33"}
+{"patient_id": "MU-0051", "noise": "no signal, sent later", "where": "MU-0051-V36"}
+{"patient_id": "MU-0123", "noise": "no signal, sent later", "where": "MU-0123-V01"}
+{"patient_id": "MU-0237", "noise": "no signal, sent later", "where": "MU-0237-V01"}
+{"patient_id": "MU-0237", "noise": "no signal, sent later", "where": "MU-0237-V05"}
+{"patient_id": "MU-0940", "noise": "no signal, sent later", "where": "MU-0940-V12"}
+{"patient_id": "MU-0321", "noise": "misspelled name", "where": "MU-0321-D05"}
+{"patient_id": "MU-0495", "noise": "no signal, sent later", "where": "MU-0495-V01"}
+{"patient_id": "MU-0495", "noise": "no signal, sent later", "where": "MU-0495-V19"}
+{"patient_id": "MU-0697", "noise": "no signal, sent later", "where": "MU-0697-V04"}
+{"patient_id": "MU-0697", "noise": "no signal, sent later", "where": "MU-0697-V05"}
+{"patient_id": "MU-0697", "noise": "two versions of a note", "where": "MU-0697-D25"}
+{"patient_id": "MU-0723", "noise": "no signal, sent later", "where": "MU-0723-V12"}
+{"patient_id": "MU-0723", "noise": "no signal, sent later", "where": "MU-0723-V17"}
+{"patient_id": "MU-0999", "noise": "no signal, sent later", "where": "MU-0999-V08"}
+{"patient_id": "MU-0999", "noise": "no signal, sent later", "where": "MU-0999-V09"}
+{"patient_id": "MU-0999", "noise": "two versions of a note", "where": "MU-0999-D20"}
+{"patient_id": "MU-0999", "noise": "no signal, sent later", "where": "MU-0999-V14"}
+{"patient_id": "MU-0204", "noise": "no signal, sent later", "where": "MU-0204-V04"}
+{"patient_id": "MU-0789", "noise": "no signal, sent later", "where": "MU-0789-V11"}
+{"patient_id": "MU-0976", "noise": "no signal, sent later", "where": "MU-0976-V12"}
+{"patient_id": "MU-0976", "noise": "no signal, sent later", "where": "MU-0976-V27"}
+{"patient_id": "MU-0976", "noise": "no signal, sent later", "where": "MU-0976-V47"}
+{"patient_id": "MU-0976", "noise": "no signal, sent later", "where": "MU-0976-V49"}
+{"patient_id": "MU-0976", "noise": "no signal, sent later", "where": "MU-0976-V52"}
+{"patient_id": "MU-0035", "noise": "no signal, sent later", "where": "MU-0035-V04"}
+{"patient_id": "MU-0086", "noise": "no signal, sent later", "where": "MU-0086-V28"}
+{"patient_id": "MU-0112", "noise": "two versions of a note", "where": "MU-0112-D11"}
+{"patient_id": "MU-0209", "noise": "no signal, sent later", "where": "MU-0209-V02"}
+{"patient_id": "MU-0583", "noise": "no signal, sent later", "where": "MU-0583-V02"}
+{"patient_id": "MU-0595", "noise": "no signal, sent later", "where": "MU-0595-V03"}
+{"patient_id": "MU-0736", "noise": "no signal, sent later", "where": "MU-0736-V10"}
+{"patient_id": "MU-0869", "noise": "no signal, sent later", "where": "MU-0869-V14"}
+{"patient_id": "MU-0905", "noise": "two versions of a note", "where": "MU-0905-D10"}
+{"patient_id": "MU-0905", "noise": "no signal, sent later", "where": "MU-0905-V16"}
+{"patient_id": "MU-0952", "noise": "two versions of a note", "where": "MU-0952-D14"}
+{"patient_id": "MU-0067", "noise": "no signal, sent later", "where": "MU-0067-V12"}
+{"patient_id": "MU-0067", "noise": "no signal, sent later", "where": "MU-0067-V15"}
+{"patient_id": "MU-0067", "noise": "no signal, sent later", "where": "MU-0067-V20"}
+{"patient_id": "MU-0067", "noise": "no signal, sent later", "where": "MU-0067-V51"}
+{"patient_id": "MU-0067", "noise": "no signal, sent later", "where": "MU-0067-V53"}
+{"patient_id": "MU-0067", "noise": "no signal, sent later", "where": "MU-0067-V69"}
+{"patient_id": "MU-0067", "noise": "no signal, sent later", "where": "MU-0067-V80"}
+{"patient_id": "MU-0067", "noise": "no signal, sent later", "where": "MU-0067-V84"}
+{"patient_id": "MU-0157", "noise": "no signal, sent later", "where": "MU-0157-V08"}
+{"patient_id": "MU-0157", "noise": "no signal, sent later", "where": "MU-0157-V18"}
+{"patient_id": "MU-0228", "noise": "no signal, sent later", "where": "MU-0228-V45"}
+{"patient_id": "MU-0283", "noise": "no signal, sent later", "where": "MU-0283-V14"}
+{"patient_id": "MU-0520", "noise": "no signal, sent later", "where": "MU-0520-V26"}
+{"patient_id": "MU-0520", "noise": "two versions of a note", "where": "MU-0520-D43"}
+{"patient_id": "MU-0520", "noise": "no signal, sent later", "where": "MU-0520-V38"}
+{"patient_id": "MU-0765", "noise": "no signal, sent later", "where": "MU-0765-V05"}
+{"patient_id": "MU-0765", "noise": "no signal, sent later", "where": "MU-0765-V15"}
+{"patient_id": "MU-0916", "noise": "two versions of a note", "where": "MU-0916-D46"}
+{"patient_id": "MU-0434", "noise": "late fax", "where": "MU-0434-D02"}
+{"patient_id": "MU-0434", "noise": "no signal, sent later", "where": "MU-0434-V11"}
+{"patient_id": "MU-0434", "noise": "no signal, sent later", "where": "MU-0434-V37"}
+{"patient_id": "MU-0866", "noise": "no signal, sent later", "where": "MU-0866-V03"}
+{"patient_id": "MU-0435", "noise": "no signal, sent later", "where": "MU-0435-V11"}
+{"patient_id": "MU-0435", "noise": "no signal, sent later", "where": "MU-0435-V17"}
+{"patient_id": "MU-0619", "noise": "two versions of a note", "where": "MU-0619-D14"}
+{"patient_id": "MU-0619", "noise": "no signal, sent later", "where": "MU-0619-V25"}
+{"patient_id": "MU-0234", "noise": "no signal, sent later", "where": "MU-0234-V14"}
+{"patient_id": "MU-0234", "noise": "no signal, sent later", "where": "MU-0234-V38"}
+{"patient_id": "MU-0234", "noise": "two versions of a note", "where": "MU-0234-D47"}
+{"patient_id": "MU-0089", "noise": "no signal, sent later", "where": "MU-0089-V11"}
+{"patient_id": "MU-0130", "noise": "late fax", "where": "MU-0130-D02"}
+{"patient_id": "MU-0130", "noise": "no signal, sent later", "where": "MU-0130-V10"}
+{"patient_id": "MU-0325", "noise": "no signal, sent later", "where": "MU-0325-V20"}
+{"patient_id": "MU-0325", "noise": "no signal, sent later", "where": "MU-0325-V23"}
+{"patient_id": "MU-0325", "noise": "no signal, sent later", "where": "MU-0325-V24"}
+{"patient_id": "MU-0325", "noise": "no signal, sent later", "where": "MU-0325-V26"}
+{"patient_id": "MU-0740", "noise": "no signal, sent later", "where": "MU-0740-V09"}
+{"patient_id": "MU-0794", "noise": "two versions of a note", "where": "MU-0794-D12"}
+{"patient_id": "MU-0854", "noise": "no signal, sent later", "where": "MU-0854-V09"}
+{"patient_id": "MU-0854", "noise": "no signal, sent later", "where": "MU-0854-V14"}
+{"patient_id": "MU-0854", "noise": "two versions of a note", "where": "MU-0854-D34"}
+{"patient_id": "MU-0854", "noise": "no signal, sent later", "where": "MU-0854-V37"}
+{"patient_id": "MU-0081", "noise": "two versions of a note", "where": "MU-0081-D08"}
+{"patient_id": "MU-0081", "noise": "no signal, sent later", "where": "MU-0081-V11"}
+{"patient_id": "MU-0213", "noise": "no signal, sent later", "where": "MU-0213-V03"}
+{"patient_id": "MU-0213", "noise": "no signal, sent later", "where": "MU-0213-V04"}
+{"patient_id": "MU-0213", "noise": "no signal, sent later", "where": "MU-0213-V05"}
+{"patient_id": "MU-0213", "noise": "no signal, sent later", "where": "MU-0213-V17"}
+{"patient_id": "MU-0213", "noise": "no signal, sent later", "where": "MU-0213-V24"}
+{"patient_id": "MU-0213", "noise": "no signal, sent later", "where": "MU-0213-V40"}
+{"patient_id": "MU-0322", "noise": "no signal, sent later", "where": "MU-0322-V02"}
+{"patient_id": "MU-0582", "noise": "no signal, sent later", "where": "MU-0582-V11"}
+{"patient_id": "MU-0582", "noise": "no signal, sent later", "where": "MU-0582-V34"}
+{"patient_id": "MU-0582", "noise": "two versions of a note", "where": "MU-0582-D51"}
+{"patient_id": "MU-0658", "noise": "no signal, sent later", "where": "MU-0658-V33"}
+{"patient_id": "MU-0658", "noise": "no signal, sent later", "where": "MU-0658-V46"}
+{"patient_id": "MU-0884", "noise": "no signal, sent later", "where": "MU-0884-V13"}
+{"patient_id": "MU-0906", "noise": "no signal, sent later", "where": "MU-0906-V05"}
+{"patient_id": "MU-0906", "noise": "no signal, sent later", "where": "MU-0906-V15"}
+{"patient_id": "MU-0920", "noise": "late fax", "where": "MU-0920-D03"}
+{"patient_id": "MU-0920", "noise": "two versions of a note", "where": "MU-0920-D18"}
+{"patient_id": "MU-0974", "noise": "no signal, sent later", "where": "MU-0974-V17"}
+{"patient_id": "MU-1000", "noise": "two versions of a note", "where": "MU-1000-D13"}
+{"patient_id": "MU-0005", "noise": "no signal, sent later", "where": "MU-0005-V33"}
+{"patient_id": "MU-0179", "noise": "no signal, sent later", "where": "MU-0179-V06"}
+{"patient_id": "MU-0611", "noise": "no signal, sent later", "where": "MU-0611-V05"}
+{"patient_id": "MU-0611", "noise": "no signal, sent later", "where": "MU-0611-V13"}
+{"patient_id": "MU-0611", "noise": "no signal, sent later", "where": "MU-0611-V18"}
+{"patient_id": "MU-0611", "noise": "no signal, sent later", "where": "MU-0611-V26"}
+{"patient_id": "MU-0611", "noise": "no signal, sent later", "where": "MU-0611-V43"}
+{"patient_id": "MU-0611", "noise": "no signal, sent later", "where": "MU-0611-V46"}
+{"patient_id": "MU-0621", "noise": "no signal, sent later", "where": "MU-0621-V47"}
+{"patient_id": "MU-0628", "noise": "no signal, sent later", "where": "MU-0628-V05"}
+{"patient_id": "MU-0628", "noise": "no signal, sent later", "where": "MU-0628-V15"}
+{"patient_id": "MU-0739", "noise": "no signal, sent later", "where": "MU-0739-V04"}
+{"patient_id": "MU-0858", "noise": "two versions of a note", "where": "MU-0858-D08"}
+{"patient_id": "MU-0858", "noise": "no signal, sent later", "where": "MU-0858-V12"}
+{"patient_id": "MU-0927", "noise": "no signal, sent later", "where": "MU-0927-V07"}
+{"patient_id": "MU-0943", "noise": "no signal, sent later", "where": "MU-0943-V04"}
+{"patient_id": "MU-0943", "noise": "no signal, sent later", "where": "MU-0943-V07"}
+{"patient_id": "MU-0743", "noise": "no signal, sent later", "where": "MU-0743-V05"}
+{"patient_id": "MU-0743", "noise": "no signal, sent later", "where": "MU-0743-V07"}
+{"patient_id": "MU-0904", "noise": "two versions of a note", "where": "MU-0904-D17"}

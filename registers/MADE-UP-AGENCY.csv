@@ -1,0 +1,68 @@
+data_id,source_data,where_it_stands,files_in_data_made_up_agency,what_to_know
+DAT-01,"OASIS assessments, as the file sent to CMS",Filled,patients/*-assessments.jsonl,The ten function items and the timing. The other OASIS items are not filled
+DAT-02,"CMS replies to assessment files: accepted, warning or fatal error",Filled,patients/*-assessments.jsonl,The reply sits on each assessment
+DAT-03,"Official quality, value-based purchasing and star reports",Filled,operations/medicare-reports.jsonl,"Made up, in the shape of the agency's own reports"
+DAT-04,Claims as sent (837),Filled,operations/claims.jsonl,"What a claim says, not the 837 file format"
+DAT-05,"Claim replies: file accepted, claim accepted, status",Filled,operations/claim-replies.jsonl,Nothing more
+DAT-06,Payments and remittances (835),Filled,operations/remittances.jsonl,"What a payment says, not the 835 file format"
+DAT-07,Medicare eligibility and home health periods (270 and 271),Filled,operations/eligibility-checks.jsonl,Nothing more
+DAT-08,Bank deposits,Filled,operations/bank-deposits.jsonl,Ties to the payments to the penny
+DAT-09,"Ledger, bills owed and budget",Filled,operations/ledger.jsonl operations/budget.jsonl,"Ties to claims, cash and payroll"
+DAT-10,"Payroll, time and employee records",Filled,operations/payroll-weeks.jsonl agency/staff.csv operations/time-off.jsonl,Nothing more
+DAT-11,Schedule and completed visits,Filled,patients/*-visits.jsonl,Nothing more
+DAT-12,Visit notes and clinical narrative,Filled,patients/*-documents.jsonl patients/*-visit-entries.jsonl,"The finished notes, and what each clinician tapped, typed or said"
+DAT-13,"Orders, plans of care, certifications and signatures",Filled,patients/*-orders.jsonl,Nothing more
+DAT-14,"Medicines, allergies and diagnoses",Filled,operations/medicines.jsonl patients/*-patients.jsonl patients/*-orders.jsonl,Nothing more
+DAT-15,Referral packets and outside records,Filled,patients/*-documents.jsonl operations/referrals.jsonl,Every page of every packet
+DAT-16,"Hospital admission, discharge and transfer notices",Filled,operations/hospital-stays.jsonl,Nothing more
+DAT-17,The agency's own copy of its chart database,Filled,patients/,The patients folder plays this part
+DAT-18,"Live chart connection, read and write",Not in it,,"A live connection is behavior, not records. SIM-22 and SIM-24 describe the stand-in"
+DAT-19,Chart activity logs,Filled,operations/chart-activity.jsonl,Nothing more
+DAT-20,Electronic visit verification records,Filled,operations/electronic-visit-verification.jsonl,Medicaid visits
+DAT-21,"Fax, phone and text delivery records",Filled,operations/faxes.jsonl operations/patient-messages.jsonl,Nothing more
+DAT-22,Prior authorizations and payer decisions,Filled,operations/authorizations.jsonl operations/denials.jsonl,Nothing more
+DAT-23,"Payer contracts, rates and rules",Filled,agency/payers.csv agency/payer-visit-rates.csv,Nothing more
+DAT-24,"Medicare rates, payment grouper and value-based purchasing files","Real public file, not loaded yet",,Medicare's rate files and grouper. The made-up claims use invented amounts until these are loaded
+DAT-25,OASIS specifications and the CMS validation tool,"Real public file, not loaded yet",,Medicare's OASIS specifications
+DAT-26,"Rule text: federal law, CMS guidance, state law","Real public file, not loaded yet",,The rules themselves
+DAT-27,Accreditation and professional standards,"Real public file, not loaded yet",,Accreditation standards need a license
+DAT-28,"Public quality, patient survey, use, cost, ownership and county files","Real public file, not loaded yet",,Medicare's public files
+DAT-29,Patient survey results and comments,Filled,operations/patient-survey-by-month.jsonl,Nothing more
+DAT-30,Federal exclusion list,Filled,agency/credentials.csv,A check result for each person. The real list is public
+DAT-31,State license and registry look-ups,Filled,agency/credentials.csv,Nothing more
+DAT-32,"Policies, organization chart, delegated authority and ownership",Filled,agency/policies.csv agency/staff.csv agency/branches.csv operations/quality-and-board-meetings.jsonl,Nothing more
+DAT-33,"Coverage, on-call and contact lists",Filled,operations/on-call.jsonl,Nothing more
+DAT-34,"Workflow recordings, diagrams and demonstrations",Not in it,,Recordings of real work need a real agency
+DAT-35,"What staff, patients and families report to FAITH",Filled,operations/staff-messages.jsonl operations/patient-messages.jsonl operations/complaints.jsonl operations/incidents.jsonl,Nothing more
+DAT-36,"Location, signal and hours from a work phone",Filled,patients/*-visits.jsonl,When each visit ended and when it reached the office
+DAT-37,"Supplies, equipment and pharmacy records",Filled,operations/supplies.jsonl,Nothing more
+DAT-38,"FAITH's own findings, permissions, actions, messages and predictions",FAITH's own. It fills when FAITH runs,,Nothing more
+DAT-39,"Vitalnote's costs, time and invoices",FAITH's own. It fills when FAITH runs,,Vitalnote's own costs
+DAT-40,Insurance policies and contracts,Not in it,,Insurance belongs to Vitalnote and each real agency
+DAT-41,The simulated agency,Filled,.,This is it
+DAT-42,"Records from hospitals and other providers, found through national networks",Filled,patients/*-documents.jsonl,Hospital papers that came with the referral. Nothing arrives through a network
+DAT-43,A patient's Medicare claims history from every provider,Not in it,,Medicare's own invented claims files can play this part
+DAT-44,Readings from home monitors and connected devices,Filled,operations/home-readings.jsonl,Daily weights for the heart failure patients
+DAT-45,"Training, skill check and credential records",Filled,agency/training.csv agency/credentials.csv,Nothing more
+DAT-46,Sign-in and access records,Filled,operations/sign-ins.jsonl,Nothing more
+DAT-47,"Status pages, change notices and outage updates from connected systems",Filled,operations/vendor-notices.jsonl,Nothing more
+DAT-48,"The agency's contracts with its vendors, and interface terms",Filled,agency/vendor-contracts.csv,Nothing more
+DAT-49,Referral and discharge platform activity,Filled,operations/referral-platform.jsonl,Nothing more
+DAT-50,"Lab, imaging and diagnostic results",Filled,operations/lab-and-imaging.jsonl,Nothing more
+DAT-51,What other AI tools wrote or predicted inside the chart,Not in it,,What another company's AI wrote. SIM-40 describes it
+DAT-52,Ambulance runs and lift assists,Filled,operations/ambulance-runs.jsonl,Nothing more
+DAT-53,"National home health periods joined with assessment items, for research","Real public file, not loaded yet",,Medicare's research file
+DAT-54,"Patient registration: name, birth date, phones, address, language and contacts",Filled,patients/*-patients.jsonl,Nothing more
+DAT-55,"Phone number checks: what kind of line it is, and whether it changed hands",Filled,operations/phone-number-checks.jsonl,Nothing more
+DAT-56,"Phone records: who called, when, how long, and what went unanswered",Filled,operations/after-hours-calls.jsonl operations/patient-messages.jsonl,Nothing more
+DAT-57,"What was left for the agency out loud: voicemails, and what callers tell the automated line",Filled,operations/patient-messages.jsonl,"Voicemails, as words"
+DAT-58,"Staff messages in other tools, such as Teams or a messaging app",Filled,operations/staff-messages.jsonl,Nothing more
+DAT-59,"Coverage: who can really answer right now, and the last test that proved it",Filled,operations/on-call.jsonl,With the last test that proved it
+,Business development,Filled,operations/promises.jsonl operations/office-visits-by-business-development.jsonl agency/referral-offices.csv,Not one of the 59 kinds. It came from Cody's document
+,Open capacity by week,Filled,operations/open-capacity.jsonl,Not one of the 59 kinds. It came from Cody's document
+,Notices to Medicare,Filled,operations/admission-notices.jsonl,Not one of the 59 kinds. It came from Cody's document
+,Record requests,Filled,operations/record-requests.jsonl,Not one of the 59 kinds. It came from Cody's document
+,The 31 days after discharge,Filled,operations/after-discharge.jsonl,Not one of the 59 kinds. It came from Cody's document
+,Infections,Filled,operations/infections.jsonl,Not one of the 59 kinds. It came from Cody's document
+,"Last year, by month and branch",Filled,operations/last-year-by-month.jsonl,Not one of the 59 kinds. It came from Cody's document
+,Doctors and other prescribers,Filled,agency/practitioners.csv,Not one of the 59 kinds. It came from Cody's document

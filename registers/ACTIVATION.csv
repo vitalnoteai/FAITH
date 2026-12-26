@@ -1,0 +1,50 @@
+step_id,stage,what_has_to_be_true,who_says_yes,proof,if_its_missing,needs_codys_ok
+ACV-01,1. Know the place,"List every system the agency uses, who runs it and who can say yes",The administrator,"A finished list, signed off",FAITH plans around systems nobody mentioned,No
+ACV-02,1. Know the place,"Read each vendor contract for sharing, copies, AI use, competing products and exit",Counsel,A dated note for each contract,No connection to that vendor,No
+ACV-03,1. Know the place,Pick the richest source the agency is already allowed to use (HH-213),"The agency, with Vitalnote","The choice, with its reasons and what it can't show",FAITH starts on less than it could,No
+ACV-04,1. Know the place,"Write down what each capability will be on day one: full, partial or not possible",Vitalnote,A list the agency has read,People expect what isn't there,No
+ACV-05,2. Get the papers,Your written OK for this agency,Cody,A signed note naming the agency,Nothing starts,Yes
+ACV-06,2. Get the papers,"An agreement with the agency, privacy terms included",The agency and Vitalnote,Signed copies,No patient record moves,Yes
+ACV-07,2. Get the papers,"The agency's letter to each vendor, naming FAITH and what it may reach",The agency,A letter for each vendor,That vendor stays disconnected,No
+ACV-08,2. Get the papers,"Each vendor's terms accepted, or a route that doesn't need them",Vitalnote and counsel,A signed agreement or a note on the other route,That capability waits for authorization,Yes
+ACV-09,2. Get the papers,Medicare eligibility enrollment between the agency's number and whoever sends the checks (HH-162),The agency,A test check that comes back clean,Every eligibility check fails,No
+ACV-10,2. Get the papers,"Licenses for claim formats, billing codes and any standard FAITH shows",Vitalnote,Current licenses,That format or text stays out,No
+ACV-11,2. Get the papers,"Insurance answers in writing, exclusions read (HH-398)",A broker or lawyer,A letter for each capability that acts,No automatic action,Yes
+ACV-12,2. Get the papers,"Notices to staff and patients that their state requires (HH-135, HH-148)",The agency and counsel,Copies and dates,Whatever needs the notice stays off,No
+ACV-13,3. Make it safe,"FAITH's own accounts in every system, one for each connection",Each system's administrator,A list with no shared or personal logins,That connection stays off,No
+ACV-14,3. Make it safe,A security review and a one-page threat model for each connection,Security owner,"Both, signed",That connection stays off,No
+ACV-15,3. Make it safe,"Restricted records labeled and tested (HH-166, HH-167)",Privacy owner,A test for each restriction that applies,Those records don't come in,No
+ACV-16,3. Make it safe,A practiced plan for a leaked key and for a vendor that goes dark,Security owner,A dated drill with what went wrong,No live connection,No
+ACV-17,4. Prove it,"The connector passes in the vendor's practice system, or says there isn't one",Integration owner,A dated run,It can't be called sandbox verified,No
+ACV-18,4. Prove it,A week of counts that match the source,The agency,"Counts by type, with reasons for each gap",No finding from it reaches a person,No
+ACV-19,4. Prove it,Fifty records compared with the source by someone who does that job,The agency,The sample and what they said,No finding from it reaches a person,No
+ACV-20,4. Prove it,"The real delay, measured",Integration owner,Times for each record type,Screens show the longest delay seen,No
+ACV-21,4. Prove it,"The list of blind spots, read by the clinical manager",The clinical manager,Their name and the date,No clinical finding is shown,No
+ACV-22,4. Prove it,"The way the agency does things today, measured before FAITH helps (HH-350)",The agency and Vitalnote,Dated baseline numbers,Nobody can say later what changed,No
+ACV-23,4. Prove it,"A silent run, with a person who gets anything urgent right away (O33)",The agency,"The run, and what was found",No one sees FAITH's work yet,Yes
+ACV-24,5. Ready the people,An owner and a backup at the agency for each connection,The administrator,Two names for each,That connection isn't turned on,No
+ACV-25,5. Ready the people,The manual way practiced for every job that can't wait (HH-391),Each manager,Who did it and when,FAITH may not take that job,No
+ACV-26,5. Ready the people,Staff told what changes and what to do when it stops (HH-394),Each manager,They can say it back,That team waits,No
+ACV-27,5. Ready the people,"Somewhere for a finding about the top leader to go (HH-208, O43)",The governing body or an independent reviewer,A name,Whether that stops go-live is open,No
+ACV-28,6. Turn it on,Both keys for each capability (HH-212),Vitalnote and the agency's authorized person,Two names and two dates,It stays off,No
+ACV-29,6. Turn it on,"One ability at one branch first, with a person approving each action",The agency,A list of what ran and what was corrected,It doesn't spread,No
+ACV-30,6. Turn it on,An end date for every upload done by hand each day (HH-451),The agency and Vitalnote,A date and what replaces it,It shows as overdue on the connection screen,No
+ACV-31,6. Turn it on,A stop anyone on shift can use,The agency,Someone presses it in practice,It stays off,No
+ACV-32,7. Change or leave,"Before a chart switch: the old contract's exit terms, a full copy, and both systems running together for a while (HH-466)",The agency and both vendors,Every open duty accounted for,"The switch waits, or the agency accepts a written list of what's lost",No
+ACV-33,7. Change or leave,"At the end: the agency's records returned, keys shut off, duties handed over",The agency and Vitalnote,A signed list,Vitalnote isn't finished,No
+ACV-34,5. Ready the people,"Someone qualified picks up when called on a Saturday night, or what happens instead is in writing (HH-183, HH-223)",The administrator,"Three test calls at bad hours, with who answered and when",Anything that needs that person stays off (HH-592),No
+ACV-35,5. Ready the people,"A person at the agency named to read the samples, and someone outside named to check them (HH-513)",The administrator and Vitalnote,"Two names, and one practice sample read",FAITH keeps nothing quiet there,No
+ACV-36,6. Turn it on,"Three approvals on every protection that runs: you, a clinician and counsel (HH-519)","You, a clinician and counsel",Three names and dates on each line,That line stays a draft and governs nothing,Yes
+ACV-37,1. Know the place,"Find out what the chart already texts to patients, and pick one sender (S360, S362)",The agency,"A list of every text patients get today, and who sends it",Patients hear everything twice and stop reading,No
+ACV-38,2. Get the papers,"The agency's texting number registered with the phone companies, and a signed privacy agreement with the company that carries the texts (HH-194, S368)",The agency and Vitalnote,The approval and the agreement,"No texts go out. People call, like today",No
+ACV-39,5. Ready the people,"Each kind of automatic text read and approved, word for word (HH-526)",The administrator and a clinician,"The words, two names and a date",That kind stays off,No
+ACV-40,5. Ready the people,"Someone named to take replies for every hour that texts go out (HH-533, HH-592)",The administrator,"Names by hour, and a test reply answered on each shift",Nothing that invites an answer goes out in that hour (HH-592),No
+ACV-41,1. Know the place,"Every way in written down: phone lines, texts, inboxes, fax machines, and personal phones people really use (HH-594)",The agency,"One page, checked by calling every number on it",FAITH covers a line nobody uses and misses the one they do,No
+ACV-42,2. Get the papers,"The agency named as the owner of its phone numbers, on every account (HH-229)",The agency,The phone company's record,The agency can't leave with its own number,Yes
+ACV-43,2. Get the papers,A written answer from telecom counsel on who the phone company is (HH-908),Vitalnote,The letter,FAITH connects to the agency's own phone company and carries nothing itself,Yes
+ACV-44,3. Make it safe,"Staff and patients told in writing what FAITH keeps about calls and messages, and that it doesn't listen to calls (HH-623, HH-904)","The administrator, with counsel","The notice, and signatures where a state asks for them",It keeps the facts of a call and nothing else,Yes
+ACV-45,5. Ready the people,"The list of what FAITH may do when nobody answers, agreed and signed (HH-223)",The agency's clinical leadership,"The list, the names and the date it's looked at again",Only calls up the route,Yes
+ACV-46,5. Ready the people,"The emergency words approved, in every language the agency serves (HH-224, O63)",The agency's clinical leadership and Vitalnote's first key,"The words, who checked each language, and a date",The standing message to call 911,Yes
+ACV-47,5. Ready the people,"A dispatch number for every patient's address, called once to make sure it's right (HH-230)",Intake,A date beside each number,Nurses call 911 and lose minutes to the wrong county,No
+ACV-48,5. Ready the people,"Three surprise test calls to every way in, at bad hours, answered by someone who could act (HH-225)",The administrator,"Who answered, when, and what they could do","That way in counts as not covered, and what needs it stays off",No
+ACV-49,4. Prove it,"A day with the phones off, using the printed list (HH-195)",The administrator,How long it took to reach every patient with a visit that day,The first real outage is the practice run,No

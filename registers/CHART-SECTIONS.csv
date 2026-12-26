@@ -1,0 +1,16 @@
+section_id,area,where_adapt_gets_it,nursing,therapy,aide,social_work,in_the_made_up_agency_as,document_pages,requirement_ids
+AREA-01,"Demographics, payer and eligibility",Intake,Yes,Yes,View,View,patients and eligibility-checks,22,HH-639
+AREA-02,"Vital signs, tests and measures",Entered in the visit,Yes,Yes,If assigned,No,vital_signs,22,HH-639
+AREA-03,Physical assessment with OASIS items,"Entered, and scored by the clinician",Yes,Yes,No,No,assessment,23,HH-639
+AREA-04,Skin and wounds,"Entered and measured, with a photo if policy allows",Yes,Observe and report,Report,No,skin,23,HH-639
+AREA-05,Diagnoses,"The provider's record, confirmed by a coder",Yes,Yes,No,View,diagnoses,23,HH-639
+AREA-06,Medicines,"Intake's list, checked against the bottles in the home",Yes,"Observe, and a nurse reviews",No,No,medicines,23,HH-639
+AREA-07,"Care pathway, interventions and goals",The plan of care and today's visit,Yes,Yes,Task list,Yes,interventions,23,HH-639
+AREA-08,Plan of care details,"Intake, the assessment and the orders",Yes,Yes,No,Adds to it,plan_of_care,23,HH-639
+AREA-09,Orders and visit calendar,The order and the schedule,Yes,Yes,View,Yes,orders,23,HH-639
+AREA-10,Supplies and equipment,Entered in the visit,Yes,Yes,Report,No,supplies,23,HH-639
+AREA-11,Aide care plan,Written by the RN or therapist,Yes,Yes,Follows it,No,aide_plan,23,HH-639 HH-647
+AREA-12,Coordination notes,"Suggested from what changed, sent by the clinician",Yes,Yes,Yes,Yes,coordination,23,HH-639
+AREA-13,"Incident, infection, medicine error or complaint",Entered when it happens,Yes,Yes,Report,Yes,"incidents, infections and complaints",23,HH-639
+AREA-14,Narrative,Written from today's own entries,Yes,Yes,No,Yes,narrative,23,HH-639
+AREA-15,"Patient signature, clinician signature, visit times and mileage",The people and the device,Yes,Yes,Yes,Yes,signatures and visits,23,HH-639

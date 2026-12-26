@@ -1,0 +1,26 @@
+criterion_id,in_codys_words,what_counts,where_it_comes_from,how_it_can_mislead,closest_measure,requirement_ids,status
+AV-01,Accuracy,Actions that were right the first time,"A person's sample check, kept separate from FAITH's own view",Right on easy cases only,M26.02 M26.14,HH-328,The list stays open
+AV-02,Reliability,"Same quality across days, payers, branches and systems",Results by condition,Good on average and bad at one branch,M26.08,HH-328,The list stays open
+AV-03,Effectiveness,"The problem got solved, and the task wasn't only finished",Verified results,Reminders go out and orders stay unsigned,WM-41 M19.13,HH-328,The list stays open
+AV-04,Processing time,Start to verified finish,Stage times (HH-324),Faster sending and the same wait,M19.13,HH-328,The list stays open
+AV-05,Human time saved,"Minutes returned, by role",Work samples staff agree to,Saved in one office and added in another,WM-58,HH-328,The list stays open
+AV-06,Human oversight requirements,Minutes people spend watching and checking it,Use records and samples,Checking takes longer than doing,M26.11,HH-328,The list stays open
+AV-07,Approval burden,"Approvals asked for, by person and by day",Approval record,So many that nobody reads them,WM-52,HH-328,The list stays open
+AV-08,Errors prevented,Errors that used to happen and stopped,Baseline compared with now,The errors moved somewhere nobody counts,WM-63,HH-328,The list stays open
+AV-09,Errors introduced,New errors that came from the automation,Error causes,Fewer errors of a worse kind,WM-63,HH-328,The list stays open
+AV-10,Repeated work,Things done twice because of it,Duplicate and rework records,Staff redo it to be safe,WM-51 M19.06,HH-328,The list stays open
+AV-11,Unintended consequences,"Effects nobody planned for, good or bad",Matrix comparison before and after,Nobody looked,WM-20 M20.09,HH-328,The list stays open
+AV-12,Patient impact,"What changed for patients, including how it felt to them","Outcomes, complaints and what patients say",More messages and less contact with a person,WM-62,HH-328,The list stays open
+AV-13,Employee impact,"Load, interruptions, skill and control over their day",Work samples and staff reports,The interesting work went away and the hard cases stayed,M20.08 M20.09,HH-328,The list stays open
+AV-14,Regulatory exposure,"Rules it could break, and any it has",Rule checks and corrections,Fine in one state and unlawful in the next,None,HH-328,The list stays open
+AV-15,Financial exposure,"Money that could be lost, owed back or tied up",Claims and corrections,Fast claims that come back in an audit,None,HH-328,The list stays open
+AV-16,Revenue generated or protected,"Money that arrived or stayed because of it, once verified",Value record,Counted twice with recovered claims,WM-43,HH-328,The list stays open
+AV-17,Actual expenses reduced,Payments that stopped,Ledger,Time saved that never became a lower cost,WM-43,HH-328,The list stays open
+AV-18,Operational capacity recovered,"Hours that went to visits, rest or other needed work",Schedule and time records,Free time nobody used,WM-58 M28.10,HH-328,The list stays open
+AV-19,Cost of implementation,"Setup, training and connections",Setup hours and invoices,Left out of the return,M27.09 VM-05,HH-328,The list stays open
+AV-20,Cost of execution,"Computing, messages and fees for each action",Cost by capability,Cheap for one action and heavy at volume,M27.10 WM-64,HH-328,The list stays open
+AV-21,Cost of maintenance,"Keeping rules, templates and connections current",Hours by capability,A yearly rule change nobody planned for,VM-01,HH-328,The list stays open
+AV-22,Cost of correction,Finding and fixing its mistakes,Correction records,Hidden in someone's ordinary day,WM-64,HH-328,The list stays open
+AV-23,Cost of failure,"What one bad day costs, times how likely it is",Incidents and simulation,"Rare, large and left out",None,HH-328,The list stays open
+AV-24,Return on automation investment,"Verified gain minus every cost, over a stated time",Value record (HH-099),A forecast shown as a result,WM-43,HH-328,The list stays open
+AV-25,Long-term sustainability,"Still worth it next year, with staff who can still do the work",Reviews and practice records,"People forgot how, and there's no way back",WM-60,HH-328,The list stays open

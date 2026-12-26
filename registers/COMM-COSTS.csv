@@ -1,0 +1,20 @@
+cost_id,who_it_falls_on,what,unit,published_price,source_ids,how_many_a_month_made_up,monthly_cost,what_moves_it
+CCT-01,The service,"Texts to patients, sent",each piece,$0.0083 plus about $0.0042 to the phone company,S407,"3,600 texts, 1.3 pieces each",$58.50,"How long they are, and accent marks (S430)"
+CCT-02,The service,Texts from patients,each piece,"$0.0083, and up to $0.0035 to the phone company",S407,"1,800 texts",$21.24,How many write back
+CCT-03,The service,Calls between clinicians and patients,minute,"$0.0140 to the patient, $0.0040 to the clinician's app",S408,"5,000 minutes",$90.00,Visits settled by text need no call
+CCT-04,The service,Calls coming in,minute,"$0.0085, plus $0.0040 to whoever takes it",S408,"4,000 minutes",$50.00,How many questions a text already answered
+CCT-05,The service,The agency's name showing on calls,call,$0.12,S408,"1,000 calls",$120.00,Whether people pick up without it (S390)
+CCT-06,The service,Automated voice,minute,$0.0140 for the call and $0.07 for the voice,S408 S413,400 minutes,$33.60,How many patients can't text
+CCT-07,The service,Phone numbers,number a month,"$1.15, plus $0.75 for emergency calling",S408,5 numbers,$9.50,One for each branch
+CCT-08,The service,Registering to text,month,"$10, after about $64 once",S410,1 use,$10.00,How many kinds of texting
+CCT-09,The service,Checking numbers,check,"$0.008 for the kind of line, $0.02 for whether it changed hands",S409,"60 new patients checked both ways, 200 rechecked",$5.68,How often numbers get rechecked
+CCT-10,The service,Fax,page,"$0.007, plus the line",S411,"4,000 pages",$28.00,How many offices sign in a portal
+CCT-11,Nobody. Left out,Recording and writing down calls. Not in the design (Q16-A),minute,$0.0025 to record and $0.05 to write down,S408,"None. 9,000 minutes would have been the count",$0.00. It would have been $472.50,Nothing. FAITH learns what was said from the clinical record
+CCT-12,People and coverage,"A contracted nurse line, by the call",call,$18 to $30,S412,"60 calls, which is a guess","$1,080.00 to $1,800.00",How many calls FAITH settles or prevents
+CCT-13,People and coverage,"A contracted nurse line, flat rate",month,"$3,500 to $12,000",S412,Every night and weekend,"$3,500.00 to $12,000.00","The size of the agency, and what the line will do"
+CCT-14,People and coverage,On-call pay for the agency's own nurses,shift or call,Set by each agency,None found,Not estimated,Not known,"The state, the agency and how often the phone rings (S401)"
+CCT-15,People and coverage,Interpreters,minute,Not looked up,None found,Not estimated,Not known,How many patients need one
+CCT-16,People and coverage,Someone to own it at the agency,hours a week,Set by each agency,None found,Not estimated,Not known,How well the first month goes
+CCT-17,Vitalnote,The software that reads messages,message or minute,Not priced,None found,Not estimated,Not known,"Which model, and whether it runs on our own machines"
+CCT-18,Vitalnote,"A second phone and text company, on standby",month,Not priced,None found,Not estimated,Not known,Whether anything a patient's safety rests on has two ways out (HH-609)
+CCT-19,Vitalnote,Support people who answer at night,month,Not priced,None found,Not estimated,Not known,What Vitalnote promises (O16)
