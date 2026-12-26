@@ -38,7 +38,8 @@ def score(show=False):
         for e in k.get("clinician_corrected_a_number_in") or ():
             ids = [i for i in k["lines"] if i == str(e) or i.startswith(f"{e}.")]; ok = all(any(w in h[0] for h in have) for i in ids for w in facts(k["lines"][i])) and any(str(d["n"]) == str(e) for d in got["dropped"]); fix[ok] += 1
         want, said = {q["section"] for q in k.get("should_ask") or ()}, {q["section"] for q in asked if q["kind"] == "empty"}
-        for s in want: ask[(s, "asked" if s in said else "not asked")] += 1
+        own = said | {q["section"] for q in asked if q["kind"] == "stock"}          # a stock phrase standing alone gets the same question, worded the same, as an empty section
+        for s in want: ask[(s, "asked" if s in own else "not asked")] += 1
         for s in said - want: ask[(s, "extra")] += 1
         ask["other questions"] += sum(1 for q in asked if q["kind"] != "empty")
     table = [dict(kind=s, planted=sum(sec[(s, x)] for x in ("right", "elsewhere", "lost")), caught=sec[(s, "right")], missed=sec[(s, "lost")], false=sec[(s, "elsewhere")]) for s in sorted({s for s, _ in sec})]

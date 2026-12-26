@@ -163,13 +163,15 @@ export const needed = (visit) => L.sections.filter((s) => (visit.sections || [])
 const row = (kind, section, v) => L.asks.find((r) => r.kind === kind && (!r.section || r.section === section) && (r.visits === "*" || r.visits.split(" ").includes(v.type)) && (r.who === "*" || r.who.split(" ").includes(v.discipline)));
 
 export function ask(got, visit) {
-  const lines = got.lines, no = visit.not_done || {}, out = [], full = new Set([...lines, ...got.two.flatMap((q) => q.lines)].map((l) => l.section)), has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+  const lines = got.lines, no = visit.not_done || {}, out = [], every = [...lines, ...got.two.flatMap((q) => q.lines)], full = new Set(every.map((l) => l.section)), bare = {}, has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+  for (const [s, f, why] of [["assessment", (l) => matches("homebound", plain(l.text)), "Only how hard it is to leave home is here, and nothing about what was found."], ["interventions", (l) => L.things.some(([, p]) => rx(p).test(plain(l.text))), "Only a reading is here, and nothing about what was done."]])
+    if (full.has(s) && every.filter((l) => l.section === s).every(f)) { bare[s] = why; full.delete(s); }          // something's there, and it doesn't answer what the section asks
   if (visit.type === "AIDE_SUP" && full.has("aide_plan")) full.add("narrative");
   const add = (kind, section, why, r, more = {}) => { r = r || row(kind, section, visit); if (r) out.push({ kind, section, question: r.question, why, order: +r.order, ...more }); };
   for (const q of got.two) add("two", q.lines[0].section, `Both ${q.values.join(" and ")} were given for ${q.what}.`, null, { values: q.values, what: q.what });
   const signs = lines.filter((l) => l.section === "vital_signs").map((l) => plain(l.text)).join(" "), thin = full.has("vital_signs") && !got.two.length && !/\d\/\d/.test(signs) && (signs.match(/\d+(?:\.\d+)?/g) || []).length < 3;
   if (thin && needed(visit).includes("vital_signs") && !has(no, "vital_signs")) add("empty", "vital_signs", "Only part of the vital signs was entered.");
-  for (const s of needed(visit)) if (!full.has(s) && !has(no, s)) add("empty", s, "This kind of visit needs it, and nothing was entered.");
+  for (const s of needed(visit)) if (!full.has(s) && !has(no, s)) add("empty", s, bare[s] || "This kind of visit needs it, and nothing was entered.");
   if (L.skilled.includes(visit.type) && !has(no, "interventions")) {
     const text = lines.filter((l) => !["vital_signs", "diagnoses", "signatures"].includes(l.section)).map((l) => plain(l.text)).join(". ");
     if (full.has("interventions") && !L.needs.some(([, p, who]) => who.includes(visit.discipline) && rx(p).test(text))) add("need", "interventions", "Nothing entered so far shows a skilled need.");

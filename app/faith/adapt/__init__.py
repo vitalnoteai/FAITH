@@ -56,7 +56,7 @@ def lists():
                **{"not": [[r["section"], cue(r["words"]), int(r["weight"])] for r in read("adapt-words.csv") if int(r["weight"]) < 0]},
                short={r["short"]: r["full"] for r in read("adapt-short.csv")},
                shorts=r"(?<![\w/])(?:" + "|".join(re.sub(r"([.+?()\[\]{}|\\$^&])", r"\\\1", r["short"]).replace(" ", r"\s+") for r in sorted(read("adapt-short.csv"), key=lambda r: (-len(r["short"]), r["short"]))) + r")(?![\w/])",
-               phrases={k: [cue(w) for w in of(k)] for k in ("stock", "did", "response", "told", "carried", "attach")},
+               phrases={k: [cue(w) for w in of(k)] for k in ("stock", "did", "response", "told", "carried", "attach", "homebound")},
                opens="(?:" + "|".join(cue(w) for w in of("open")) + ")[^\\w]+[\\w]", asks=read("adapt-asks.csv"), things=THINGS, when=WHEN, next=NEXT, ones=ONES, tens=TENS, skilled=SKILLED,
                **patterns(of("join"), of("hesitation"), of("fix"), *(sorted({x for w in of(k) for x in w.split("/")}, key=lambda x: (-len(x), x)) for k in ("hold", "end"))),
                needs=[[r["need"], cue(r["words"]), r["discipline"].split()] for r in read("need-words.csv") if r["look_in"] == "note" and r["means"] == "shows"])
@@ -252,7 +252,9 @@ def _ask(kind, section, visit):
 
 def ask(got, visit):
     """One plain question for each thing that's missing. visit has type, discipline, sections, not_done {section: reason} and rules."""
-    lines, no, out = got["lines"], visit.get("not_done") or {}, []; full = {l["section"] for l in lines} | {l["section"] for q in got["two"] for l in q["lines"]}
+    lines, no, out = got["lines"], visit.get("not_done") or {}, []; every = lines + [l for q in got["two"] for l in q["lines"]]; full = {l["section"] for l in every}
+    thinly = {"assessment": (lambda l: matches("homebound", plain(l["text"])), "Only how hard it is to leave home is here, and nothing about what was found."), "interventions": (lambda l: any(rx(p).search(plain(l["text"])) for _, p in THINGS), "Only a reading is here, and nothing about what was done.")}
+    bare = {s: why for s, (f, why) in thinly.items() if s in full and all(f(l) for l in every if l["section"] == s)}; full -= set(bare)          # something's there, and it doesn't answer what the section asks
     if visit["type"] == "AIDE_SUP" and "aide_plan" in full: full.add("narrative")          # watching the aide is what this visit is for
     def add(kind, section, why, row=None, **more):
         r = row or _ask(kind, section, visit)
@@ -261,7 +263,7 @@ def ask(got, visit):
     signs = " ".join(plain(l["text"]) for l in lines if l["section"] == "vital_signs"); thin = "vital_signs" in full and not got["two"] and not re.search(r"\d/\d", signs) and len(re.findall(r"\d+(?:\.\d+)?", signs)) < 3
     if thin and "vital_signs" in needed(visit) and "vital_signs" not in no: add("empty", "vital_signs", "Only part of the vital signs was entered.")
     for s in needed(visit):
-        if s not in full and s not in no: add("empty", s, "This kind of visit needs it, and nothing was entered.")
+        if s not in full and s not in no: add("empty", s, bare.get(s) or "This kind of visit needs it, and nothing was entered.")
     if visit["type"] in SKILLED and "interventions" not in no:
         text = ". ".join(plain(l["text"]) for l in lines if l["section"] not in ("vital_signs", "diagnoses", "signatures"))
         if "interventions" in full and not any(rx(p).search(text) for _, p, who in lists()["needs"] if visit.get("discipline") in who): add("need", "interventions", "Nothing entered so far shows a skilled need.")

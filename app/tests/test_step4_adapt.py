@@ -62,9 +62,16 @@ def test_every_section_left_out_the_first_time_is_asked_about_and_nothing_is_wri
             if not late: continue
             first = adapt.sort([e for e in r["entries"] if not e.get("after_adapt_asked")], r["visit"]); q = adapt.ask(first, r["visit"]); have = {l["section"] for l in first["lines"]}
             for s in {adapt.sort([e], r["visit"])["lines"][0]["section"] for e in late if adapt.sort([e], r["visit"])["lines"]} & set(need[r["visit"]["type"]]):
-                if s in {x["section"] for x in q if x["kind"] == "empty"}: asked += 1; assert s not in have or s == "vital_signs", r["id"]
+                if s in {x["section"] for x in q if x["kind"] == "empty"}: asked += 1; assert s not in have or s == "vital_signs" or next(x for x in q if x["section"] == s)["why"].startswith("Only "), r["id"]
                 elif s not in have: missed += 1
     assert asked > 2500 and missed == 0, (asked, missed)
+
+def test_a_section_with_only_leaving_home_or_only_a_reading_still_gets_its_question():
+    q = lambda t: {x["section"]: x for x in adapt.ask(*nurse(t)) if x["kind"] == "empty"}
+    a = q("Leaving home takes two people and a wheelchair, and she slept the rest of the day. BP 120/70, pulse 70, breathing 16"); assert "leave home" in a["assessment"]["why"]
+    a = q("Lungs clear in all fields. Leaving home takes two people and a wheelchair"); assert "assessment" not in a
+    a = q("Checked oxygen level 91% on 2 liters at rest"); assert "Only a reading" in a["interventions"]["why"]
+    a = q("Checked oxygen level 91% on 2 liters at rest. Taught her pursed lip breathing and she did it back"); assert "interventions" not in a
 
 def test_no_question_leads_or_names_a_score_a_code_or_money():
     said = {r["question"] for r in adapt.read("adapt-asks.csv")}; assert len(said) > 20
