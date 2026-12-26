@@ -1,6 +1,6 @@
 """The first page of the day. OP01 for the office and CL02 for a clinician, both ported from docs/design/faith/1.3/desktop/home.js."""
 from datetime import date, timedelta
-from flask import g
+from flask import g, redirect
 from .. import access, people, store, words
 from ..engine.windows import ASKS
 from ..kernel import FIELD_ROLES
@@ -96,7 +96,7 @@ def routes(app, k):
     def clinical_day(): return my_day()
 
     def my_day():
-        if k.touch(): return k.touch_day()
+        if k.touch(): return redirect("/field")
         k.fresh()
         with k.seen() as c:
             now = k.now(c); names = k.names(c); me = g.me["person_id"]; k.note(c, "read", "My day"); mine = people.on_day(c, now.date(), me)
@@ -171,7 +171,6 @@ def routes(app, k):
                 from part x join record p on p.source='patients' and p.record_key=x.patient_id, agency_clock where x.known_at >= now_at::date and x.source not in ('visit-entries','chart-activity') order by x.known_at desc, x.part_id desc limit 90""").fetchall()
             whole = {(r["source"], r["record_key"]): r["body"] for r in c.execute("select source, record_key, body from record where source = any(%s) and record_key = any(%s)", (list({r["source"] for r in rows}), [r["record_key"] for r in rows]))}
             lines = [(r, e) for r in rows if (e := words.event(r["source"], r["is_first"], access.strip(g.me["role"], r["body"]), access.strip(g.me["role"], whole[(r["source"], r["record_key"])]), names))]; k.note(c, "read", "New today")
-        if k.touch(): return k.touch_page("new.html", tab="new", out=[(r["known_at"], e, r["patient_id"], f"{r['first']} {r['last']}") for r, e in lines])
         tone = {"red": "red", "amber": "warn", "mint": "mint"}
         t = d.table(["Time", "Patient", "What happened", ""], [d.R(f"{r['known_at']:%-I:%M %p}", f"{r['first']} {r['last']}", d.sub(e[0], e[1]), d.tag(words.source(r["source"])[0], tone.get(e[2], "cyan")), href=f"/patients/{r['patient_id']}") for r, e in lines], empty="Nothing new yet today.", id="fresh")
         return k.desk(None, d.flush("As the agency learned it", j(d.wrap("between", d.search_box("#fresh", "A name, or what happened"), d.tag(f"{len(lines)}", "cyan"), style="padding:13px 16px"), t), f"{now:%A, %b %-d}"), title="New today", area="Handoff", actions=[d.btn("Back to today", "/")])

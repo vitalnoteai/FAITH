@@ -3,7 +3,7 @@ import re
 from datetime import datetime, timedelta
 from urllib.parse import urlencode
 import psycopg
-from flask import request, abort, g
+from flask import request, abort, g, redirect
 from .. import access, engine, people, store, words
 from ..kernel import OFFICE_LEAD
 from ..screens import ALL
@@ -77,6 +77,7 @@ def routes(app, k):
     # OP09
     @k.screen("OP09", needs=["patients"], path="/patients", soft=True)
     def roster():
+        if k.touch(): return redirect("/field#PATIENTS")
         a = request.args; q = a.get("q", "").strip()[:80]; mine, active, then = a.get("team") == "mine", a.get("active") == "yes", a.get("for", ""); k.fresh()
         with k.seen() as c:
             now = k.now(c); every = people.roster(c); needle = " ".join(q.lower().replace(",", " ").split()); today = now.date().isoformat()
@@ -90,9 +91,6 @@ def routes(app, k):
             size = 12; pages = max(1, -(-len(found) // size)); p = min(max(1, int(a.get("p", "1")) if a.get("p", "1").isdigit() else 1), pages); shown = found[(p - 1) * size:p * size]
             sel = next((r for r in found if r["id"] == a.get("sel")), shown[0] if shown else None); names = k.names(c); x = Chart(k, c, sel["id"]) if sel else None
             k.note(c, "read", "Patient list", search=q, found=len(found))
-        if k.touch():
-            n = dict(known=len(every), serving=sum(r["status"] in ("On service", "In the hospital") for r in every), week=sum(r["week"] for r in every))
-            return k.touch_page("patients.html", tab="patients", q=q, found=found[:60], n=n, away=sum(r["status"] == "In the hospital" for r in every) if k.may("hospital-stays") else None, tone=people.TONE)
         here = lambda **new: "/patients?" + urlencode({n: y for n, y in {"q": q, "team": "mine" if mine else "", "active": "yes" if active else "", "for": then, "p": p if p > 1 else "", "sel": a.get("sel", ""), **new}.items() if y})
         opens = (lambda pid: k.url(then, patientId=pid) or f"/patients/{pid}") if k.may_open(then) else (lambda pid: f"/patients/{pid}")
         def next_(r):
@@ -124,9 +122,7 @@ def routes(app, k):
     def patient(patientId):
         tab, show = request.args.get("tab", "overview"), request.args.get("show", ""); x, no = chart_page(k, patientId)
         if no: return no
-        if k.touch():
-            days = timeline_days(k, x) if tab == "timeline" else []
-            return k.touch_chart(x.pid, x.rows, x.head, x.names, x.by, x.order, x.status, tab if tab == "timeline" or show in x.by else "overview", show, [(day, [(r["known_at"], e) for r, e in v_]) for day, v_ in days], x.plan, x.goals(), (x.by.get("assessments") or [None])[0], x.unsigned)
+        if k.touch(): return redirect(f"/field#CL01/{x.pid}")          # a clinician on a phone or a tablet has the chart there
         if tab == "timeline": return timeline_page(k, x)
         if tab == "records" and show in x.by: return records_page(k, x, show)
         return overview(k, x)

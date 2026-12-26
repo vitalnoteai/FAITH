@@ -16,6 +16,7 @@ from .engine import visits as V
 from .rules import library
 from .rules.library import HERE, NoRule
 
+HEADS = {"scores_contradict": "Two scores differ", "note_copied_forward": "The same numbers again", "need_ended_visits_went_on": "The need may have ended", "wrong_person_did_assessment": "Who completed it"}          # what a card about two parts of a chart that disagree is called
 NAMES = {s: s.replace("_", " ").capitalize() for s in adapt.SECTIONS}
 SCORED = {"SOC", "ROC", "RECERT", "FOLLOWUP", "DC"}          # the visits that send Medicare an assessment with the ten items
 POINT = {"SOC": (1, "Start of care"), "ROC": (3, "Resumption of care"), "RECERT": (4, "Recertification"), "FOLLOWUP": (5, "Other follow-up"), "DC": (9, "Discharge")}
@@ -344,7 +345,7 @@ def inbox(k, c, visits, names):
         b = r["body"]
         if isinstance(b.get("to"), dict) and b["to"].get("person") == me["person_id"]: out.append(dict(kind="message", id=r["key"], title=(b.get("about") or {}).get("kind") or "A message", words=b["words"], patient=r["patient"], visit=(b.get("about") or {}).get("visit"), at=b["made_at"], tone="cyan", seen=b.get("received_at"), taken=b.get("acknowledged_at"), sent_by=(b.get("about") or {}).get("sent_by_name"), due=(b.get("about") or {}).get("due")))
     for r in store.worked(c, "mismatch-visit"):
-        if r["body"]["state"] == "open" and r["body"]["who"] == me["name"]: out.append(dict(kind="mismatch", id=r["key"], title="Two parts of the chart don't match", words=r["body"]["sentence"], patient=r["patient"], visit=r["body"]["visit"], at=r["body"]["opened_at"], tone="amber"))
+        if r["body"]["state"] == "open" and r["body"]["who"] == me["name"]: out.append(dict(kind="mismatch", id=r["key"], title=HEADS.get(r["body"]["flag"], "Two parts of the chart don't match"), about=r["body"], words=r["body"]["sentence"], patient=r["patient"], visit=r["body"]["visit"], at=r["body"]["opened_at"], tone="amber"))
     return sorted(out, key=lambda x: str(x["at"]), reverse=True)
 
 def week(c, me, now):

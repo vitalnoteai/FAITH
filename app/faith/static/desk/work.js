@@ -19,6 +19,9 @@ export const ask = (title, says, label, f) => modal(title, h(`<p>${t(says)}</p>`
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 /** To the office now, and back with how it stands. */
 export async function send() { for (let i = 0; i < 100 && d.it.busy; i++) await wait(60); await d.sync(true); for (let i = 0; i < 100 && d.it.busy; i++) await wait(60); return !d.it.out.length }
+let later
+/** Sends what a press didn't: which parts were read. A moment after, so opening five parts is one trip. */
+export const soon = () => { clearTimeout(later); later = setTimeout(() => { if (d.unsaid(true).length) send() }, 300) }
 /** One press: do it, send it, show it. says: what to tell them once the office has it. */
 export async function act(f, says, then) {
   if (busy) return; busy = 'Saving…'; el.setAttribute('aria-busy', 'true')
@@ -55,6 +58,6 @@ export async function start(made, how) {
   if (!v()) return stop('This visit isn\'t yours', 'Only the clinician who makes a visit charts it. The patient\'s chart is still open to you.')
   await look(); ready = true; onChange((k) => { const s = screens[page]; s.typed?.(k) }); d.onData(() => { if (!busy && !$('sheet').open && !document.activeElement?.matches?.('#work input,#work textarea')) refresh() }); refresh()
   addEventListener('popstate', (e) => { const s = e.state?.s || Object.keys(screens).find((k) => location.pathname === new URL(URLS[k], location).pathname); if (screens[s]) { page = s; refresh() } })
-  addEventListener('beforeunload', (e) => { if (d.it.out.length || typed()) e.preventDefault() })
+  addEventListener('beforeunload', (e) => { if (d.it.out.length || d.unsaid(true).length || typed()) e.preventDefault() })
   addEventListener('online', () => send().then(refresh)); setInterval(() => { if (d.it.out.some((r) => !r.why) && !d.it.busy) send().then(() => { if (!d.it.out.length) toast('The office has everything now.') }) }, 10e3)
 }

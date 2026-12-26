@@ -19,7 +19,7 @@ def run(a, scenario, limit=1500, **more):
     json.dump(dict(app=os.path.join(HERE, ".."), python=sys.executable, agency=a["slug"], port=port, password=a["staff_password"], lines=GOOD, out=out, **more), open(setup, "w"))
     try:
         r = subprocess.run(["node", os.path.join(HERE, "field", "app.cjs"), scenario, setup], capture_output=True, text=True, timeout=limit, env=dict(os.environ, NODE_PATH=os.environ.get("NODE_PATH") or root)); f = os.path.join(out, "result.json"); x = json.load(open(f)) if os.path.exists(f) else pytest.fail(r.stderr[-1500:])
-    finally: shutil.rmtree(out, ignore_errors=True)
+    finally: [shutil.copy(os.path.join(out, f), os.environ["FAITH_PICTURES"]) for f in os.listdir(out) if f.endswith(".png") and os.environ.get("FAITH_PICTURES")]; shutil.rmtree(out, ignore_errors=True)
     assert "failed" not in (x["result"] if isinstance(x["result"], dict) else {}), x["result"]["failed"]; assert not x["errors"], x["errors"]; assert not x["external"], x["external"]; return x["result"]
 def who(a, sql, *v): return [r["login"] for r in rows(a, f"select distinct p.login from person p join record r on r.body->>'staff_id' = p.person_id where r.source = 'visits' and r.body->>'date' = '{DAY}' and coalesce(r.body->>'arrived', '') = '' and {sql} order by 1", *v)]
 @pytest.fixture
@@ -62,3 +62,14 @@ def test_a_locked_device_shows_and_keeps_nothing_readable(a, morning):
     for text in (r["page"], r["kept"], r["wrong"], r["again"]):
         assert not [n for n in r["names"] if n in text] and "Zebra words" not in text and "/field/api" not in text
     assert not r["disk"], r["disk"]; assert "didn't match" in r["wrong"]
+
+def test_a_whole_visit_from_a_desk_and_every_button_there(a, morning):
+    """EV01-05, ADP1-4, CL05, CL08, CL09 and CL10 in a real browser."""
+    login = who(a, "p.branch = 'North' and p.role = 'RN' and r.body->>'visit_type' = 'NURSE'"); v = rows(a, "select r.record_key v, r.patient_id p from record r join person p on p.person_id = r.body->>'staff_id' where r.source = 'visits' and r.body->>'date' = %s and p.login = %s and r.body->>'visit_type' = 'NURSE' and coalesce(r.body->>'arrived', '') = '' order by 1 limit 1", DAY, login[0])[0]
+    old = rows(a, "select record_key k from record where source = 'documents' and patient_id = %s and body->>'visit_id' is not null and body->>'signed_by' = (select person_id from person where login = %s) limit 1", v["p"], login[0]); oasis = rows(a, "select record_key k from record where source = 'assessments' and patient_id = %s limit 1", v["p"]); V = f"/encounters/{v['v']}"
+    pages = [V + x for x in ("/overview", "/vitals", "/assessment", "/note", "/closeout", "/adapt/dictate", "/adapt/sections", "/adapt/questions", "/adapt/review")] + [f"/visits/{v['v']}/draft", f"/embed/encounters/{v['v']}"] + [f"/notes/{x['k']}/amendments/new" for x in old] + [f"/assessments/{x['k']}/review" for x in oasis]
+    r = run(a, "desk", people=login[:1], visit=v["v"], pages=pages, whole=True, arrived="08:05", left="08:52", signs=dict(measured="08:12", sys="122", dia="76", pulse="74", spo="97", temp="98.1", rr="16", pain="2"), report="I made it to the porch. I want to walk to the garden again.", observed="Walked from the chair to the doorway with a walker. Lungs clear, no swelling in the feet",
+            narrative="Taught the water pill and when to call. She could say back two of three points. Skilled nurse needed to judge the response to the new dose. Next visit check the weight log", said="Blood pressure 122/76", answer="Nothing new today")
+    assert "Signed 8:52 AM" in r["did"]["after"] and "Unsigned" in r["did"]["before"], r["did"]; assert r["did"]["stored"] == dict(local=r["did"]["stored"]["local"], bases=[], caches=[]) and not [x for x in r["did"]["stored"]["local"] if "MU-" in x], r["did"]["stored"]          # a desk keeps nothing on the computer
+    assert not r["dead"], r["dead"]; assert r["pressed"] > 100 and all(r["ids"].values()), r["ids"]; e = kept(a, "visit-entries")[v["v"]]["entries"]; note = max((x for x in kept(a, "note-version").values() if x["visit"] == v["v"] and x.get("signed_by")), key=lambda x: x["signed_at"])
+    assert '"I made it to the porch. I want to walk to the garden again."' in " ".join(x["text"] for x in note["lines"]["lines"]) and any("122/76" in x["text"] for x in e)

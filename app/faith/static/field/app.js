@@ -48,6 +48,7 @@ function side() {
 }
 function aside() {
   if (['FD01', 'WEEK', 'STOP', 'PREP', 'ARRIVAL', 'MISSED'].includes(page)) { const T = today(), v = x.v || current(), times = T.map((y) => y.start).filter(Boolean).sort(); return stack(lg('Shift overview'), card(caption('Today\'s visits'), lg(`${T.filter((y) => ['Departed', 'Not made'].includes(status(y)[0])).length} of ${T.length} complete`), row('First', times[0] ? d.hm(times[0]) : 'Not set'), row('Notes to finish', String(late().length))), v ? section(d.name(v.patient), item('calendar', 'Visit details', v.name, to('PREP', v.id), 'mint'), item('users', 'Care team', 'Hand something over', to('CL12', v.id))) : '', hint('Confirmed isn\'t arrived', 'A visit starts when you check in at the home.', 'cyan')) }
+  if (page === 'CONFLICT' && x.m) return stack(lg('Source record'), card(b(d.name(x.pid)), muted(`${x.pid}${x.m.date ? ` · ${d.day(x.m.date)}` : ''}`), row('Whose it is', x.m.who)), hint('Still open', 'Both entries stay as they were written. A correction goes beside the first one.', 'amber'), btn('Open the chart', to('CL01', x.pid), 'secondary'))
   if (x.pid && x.c) { const r = (x.c.reading || []).at(-1), g = goals(x); return stack(lg('Chart context'), g ? card(caption('Goals on the plan of care'), lead(g)) : '', r ? div('evidence', [b(`Last readings, ${d.day(r.date)}`), lead([r.values.bp && `Blood pressure ${r.values.bp}`, r.values.pulse && `pulse ${r.values.pulse}`, r.values.oxygen && `oxygen ${r.values.oxygen}%`, r.values.pain != null && `pain ${r.values.pain}`].filter(Boolean).join(', '))]) : '', section('Evidence', item('note', 'Last note', lastNote(x) ? `${lastNote(x).author}, ${d.day(lastNote(x).dated)}` : 'None yet', to('CL09', x.pid)), item('meds', 'Medication list', `${(x.c.medicines || []).length} on it`, to('CL07', x.pid))), muted(`As of ${d.age(d.it.pack.now)}`)) }
   return stack(lg('My shift'), col(muted('Clinician'), b(me())), col(muted('Branch'), b(d.person().branch || 'All')), section('Shortcuts', item('clock', 'Schedule', `${today().length} assigned visits`, 'FD01'), item('sync', 'Sync status', link()[0], 'SYNC')), muted('Made-up patients only.'))
 }
@@ -58,14 +59,14 @@ function screen() {
   if ((chartPage() || page === 'CL12') && !x.pid) return [hint('This patient isn\'t one of yours', '', 'cyan'), 'Back to patients', 'PATIENTS']
   if ((chartPage() || page === 'CL12') && !x.c) { if (d.it.link !== 'offline' && !state['got:' + x.pid]) { state['got:' + x.pid] = true; d.fetchChart(x.pid).then(() => { x = about(page, arg); refresh() }).catch((e) => { state.no = e.says || 'It needs signal.'; refresh() }) } return [state.no || d.it.link === 'offline' ? hint('This chart isn\'t on this device', state.no || 'Only today\'s charts are here. This one needs signal.', 'amber', btn('Try again', () => { delete state['got:' + x.pid]; delete state.no; refresh() })) : muted('Getting the chart…'), 'Back to patients', 'PATIENTS'] }
   if (VISITS.includes(page) && !['PREP', 'ARRIVAL', 'MISSED', 'RECONNECT'].includes(page) && !x.v.may_open) return [hint('You can\'t open this visit', x.v.why_not), 'Back to my day', 'FD01']
-  if (['VITALS', 'ASSESS', 'TASKS', 'REPORT', 'SIGNED', 'CL08', 'SECT'].includes(page) && shut(x)) return [signedNote(x), 'Back to the visit', () => go(to('VISIT', x))]
+  if (['VITALS', 'ASSESS', 'TASKS', 'REPORT', 'MARA', 'SIGNED', 'CL08', 'SECT'].includes(page) && shut(x)) return [signedNote(x), 'Back to the visit', () => go(to('VISIT', x))]
   return [s.renderer(x), say(s.label), s.go]
 }
 function render() {
   handlers.length = 0; D.documentElement.style.fontSize = d.it.large ? '115%' : '100%'
   if (asleep || !d.it.pack) return gate_()
   x = about(page, arg); from(x.v && VISITS.includes(page) ? d.work(x.v.id).box : x.pid ? (state['box:' + x.pid] ||= {}) : state); d.it.here = x.v?.id
-  const s = views[page], name = say(s.title), [body, label, to_] = screen(), bare = GLOBAL.includes(page)
+  const s = views[page], name = say(s.title), [body, label, to_] = screen(), bare = GLOBAL.includes(page) || (page === 'THREAD' || page === 'CONFLICT') && !x.pid
   D.title = `${name} · FAITH`
   $('app').innerHTML = t([header(), h('<div class="workspace"><aside class="side">'), side(), h('</aside><main class="pane">'), bare ? '' : subject(), h('<div class="content" tabindex="-1">'), stack(page === 'FD01' ? '' : div('between', [h(`<h1>${t(name)}</h1>`), ['INBOX', 'PATIENTS'].includes(page) && d.person().branch !== 'All' ? tag(d.person().branch) : '']), body), h('</div>'), label ? div('barfoot', btn(label, typeof to_ === 'function' ? () => to_(x) : to_, 'primary')) : '', h('</main><aside class="aside">'), aside(), h('</aside></div>'), navigation()])
 }
@@ -103,7 +104,7 @@ let compact = small(); addEventListener('resize', () => { if (small() !== compac
 visualViewport?.addEventListener('resize', () => { const v = visualViewport; if (v.scale > 1.01) return; const k = v.height < innerHeight - 140; $('app').style.height = k ? Math.floor(v.height) + 'px' : ''; $('app').classList.toggle('keyboard', k); if (k && D.activeElement?.matches('textarea,input')) D.activeElement.scrollIntoView({ block: 'nearest' }) })
 
 async function start() {
-  try { document.cookie = 'faith_w=touch; path=/; max-age=31536000; samesite=strict' } catch {}
+  try { document.cookie = `faith_w=${matchMedia('(max-width:1119px)').matches || matchMedia('(pointer:coarse)').matches ? 'touch' : 'desk'}; path=/; max-age=31536000; samesite=strict` } catch {}
   navigator.serviceWorker?.register('/field/sw.js', { scope: '/field' }).catch(() => {})
   const had = store.last(); let m = null, off = false
   try { m = await d.whoami() } catch (e) { off = !e.out }

@@ -1,6 +1,6 @@
 // ADAPT at a desk: ADP1 to ADP4 (docs/design/faith/1.3/adapt.js). The design's own pieces, under their own names.
 // The words are the clinician's. Rules sort them, and nothing here writes a sentence.
-import { d, h, t, esc, val, state, toast, closeSheet, cut, tap, icon, v, pid, all, work, note, url, x, modal, ask, act, fail, go, refresh, clear, start } from './work.js'
+import { soon, d, h, t, esc, val, state, toast, closeSheet, cut, tap, icon, v, pid, all, work, note, url, x, modal, ask, act, fail, go, refresh, clear, start } from './work.js'
 import { blockers, copy, HOW, kindOf, LONG, me, NAMES, origin, receipt, sentFor, written } from '../field/visit.js'
 import { split as cutUp } from '../field/adapt.js'
 import { canListen, listen } from '../field/mic.js'
@@ -29,7 +29,7 @@ const area = (p) => p.line ? NAMES()[p.line.section] : p.two ? 'Two numbers' : p
 const quote = (e, a = 0, z = 0) => div('adp-quote', h(`<div class="adp-tagline">${t(icon(e.how === 'dictate' ? 'mic' : 'edit', 18))}<b>${esc(`${{ dictate: 'Dictation', tap: 'Tapped', type: 'Typed' }[e.how] || 'Entered'} · ${d.hm(e.at)}`)}</b></div>`), para(z ? h(`“${esc(e.text.slice(0, a))}<mark>${esc(e.text.slice(a, z))}</mark>${esc(e.text.slice(z))}”`) : `“${e.text}”`))
 const bars = (s) => { const w = s.split(/\s+/).filter(Boolean); return h(Array.from({ length: 21 }, (_, i) => `<i style="height:${Math.min(92, 14 + (w[Math.floor(i * w.length / 21)] || '').length * 8)}%"></i>`).join('')) }
 function track(P, on, f) { const o = Math.floor(on / 4) * 4, l = P.slice(o, o + 4); return h(`<div class="adp-track">${t(l.map((p, i) => tap([h(`<span>${bars(p.text).s}</span>`), h(`<b>${short(p.e)}</b>`)], () => f(o + i), 'adp-segment', `${area(p)}, said at ${short(p.e)}`, `aria-pressed="${o + i === on}"`)))}</div>`) }
-const pages = (P, on, f) => P.length > 4 ? h(`<div class="flex pager">${t([button('Earlier', () => f(Math.max(0, Math.floor(on / 4) * 4 - 4)), 'ghost', '', on < 4 ? 'disabled' : ''), h(`<span class="muted small">${Math.floor(on / 4) * 4 + 1} to ${Math.min(P.length, Math.floor(on / 4) * 4 + 4)} of ${P.length}</span>`), button('Later', () => f(Math.min(P.length - 1, Math.floor(on / 4) * 4 + 4)), 'ghost', '', Math.floor(on / 4) * 4 + 4 >= P.length ? 'disabled' : '')])}</div>`) : ''
+const pages = (P, on, f) => P.length > 4 ? h(`<div class="flex pager">${t([button('Earlier', () => f(Math.max(0, Math.floor(on / 4) * 4 - 4)), 'ghost', '', on < 4 ? 'disabled title="These are the first ones"' : ''), h(`<span class="muted small">${Math.floor(on / 4) * 4 + 1} to ${Math.min(P.length, Math.floor(on / 4) * 4 + 4)} of ${P.length}</span>`), button('Later', () => f(Math.min(P.length - 1, Math.floor(on / 4) * 4 + 4)), 'ghost', '', Math.floor(on / 4) * 4 + 4 >= P.length ? 'disabled title="These are the last ones"' : '')])}</div>`) : ''
 
 // ---- Questions. What's not sorted is a question too: where does it go?
 const keyOf = (q) => q.kind === 'loose' ? `${q.u.n}:${q.u.from}` : `${q.kind}:${q.section}:${q.what || ''}:${q.rule?.id || ''}`
@@ -64,7 +64,7 @@ function replay() { const P = passages(), i = Math.min(state.part || 0, P.length
 const linesOf = (s) => passages().filter((p) => p.line?.section === s)
 function sections() {
   const N = note(), S = N.sections, on = S.find((s) => s.section === state.sec) || S[0]; if (!S.length) return [hero('ADP2', 'Visit note sections', jump(1, 'Start with dictation')), told('Nothing is in the note yet', 'Say or type what happened, and each fact shows up in its own section here.')]
-  if (!signedNow() && work().entries.length && !work().say.opened?.[on.section]) d.opened(v().id, on.section)
+  if (!signedNow() && work().entries.length && !work().say.opened?.[on.section]) d.opened(v().id, on.section).then(soon)
   const L = linesOf(on.section), li = Math.min(state.line || 0, Math.max(0, L.length - 1)), p = L[li], turn = (n) => { state.line = (li + n + L.length) % L.length; refresh() }, words = (s) => N.lines.filter((l) => l.section === s).map((l) => l.text), qs = (s) => N.questions.filter((q) => q.section === s)
   const show = (s) => { state.sec = s; state.line = 0; refresh(); if (innerWidth < 1000) document.querySelector('[data-source]')?.scrollIntoView({ block: 'start', behavior: 'smooth' }) }
   return [hero('ADP2', 'Visit note sections', jump(3, questions().length ? 'Answer questions' : 'See questions')), split(
