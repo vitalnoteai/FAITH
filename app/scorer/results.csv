@@ -145,3 +145,25 @@ at,after_commit,what,note,kind,planted,caught,missed,false
 2026-12-26 17:45,9d2db1c,ADAPT,"Step 4, quotes kept whole",gap: skin,33,33,0,1
 2026-12-26 17:45,9d2db1c,ADAPT,"Step 4, quotes kept whole",gap: vital_signs,478,478,0,0
 2026-12-26 17:45,9d2db1c,ADAPT,"Step 4, quotes kept whole",number taken back,337,330,7,0
+2026-12-26 17:54,680c921,ADAPT,"Step 4, a section with only a reading or only leaving home gets its question",aide_plan,1570,1561,9,0
+2026-12-26 17:54,680c921,ADAPT,"Step 4, a section with only a reading or only leaving home gets its question",assessment,31958,31422,112,424
+2026-12-26 17:54,680c921,ADAPT,"Step 4, a section with only a reading or only leaving home gets its question",coordination,2809,2807,0,2
+2026-12-26 17:54,680c921,ADAPT,"Step 4, a section with only a reading or only leaving home gets its question",diagnoses,5947,5947,0,0
+2026-12-26 17:54,680c921,ADAPT,"Step 4, a section with only a reading or only leaving home gets its question",interventions,65629,64775,728,126
+2026-12-26 17:54,680c921,ADAPT,"Step 4, a section with only a reading or only leaving home gets its question",medicines,4744,4731,0,13
+2026-12-26 17:54,680c921,ADAPT,"Step 4, a section with only a reading or only leaving home gets its question",narrative,32452,32235,0,217
+2026-12-26 17:54,680c921,ADAPT,"Step 4, a section with only a reading or only leaving home gets its question",orders,2327,2326,0,1
+2026-12-26 17:54,680c921,ADAPT,"Step 4, a section with only a reading or only leaving home gets its question",plan_of_care,4970,4967,0,3
+2026-12-26 17:54,680c921,ADAPT,"Step 4, a section with only a reading or only leaving home gets its question",signatures,22215,22215,0,0
+2026-12-26 17:54,680c921,ADAPT,"Step 4, a section with only a reading or only leaving home gets its question",skin,8855,8825,25,5
+2026-12-26 17:54,680c921,ADAPT,"Step 4, a section with only a reading or only leaving home gets its question",vital_signs,16032,16032,0,0
+2026-12-26 17:54,680c921,ADAPT,"Step 4, a section with only a reading or only leaving home gets its question",gap: assessment,521,521,0,111
+2026-12-26 17:54,680c921,ADAPT,"Step 4, a section with only a reading or only leaving home gets its question",gap: coordination,9,9,0,0
+2026-12-26 17:54,680c921,ADAPT,"Step 4, a section with only a reading or only leaving home gets its question",gap: interventions,1186,1186,0,15
+2026-12-26 17:54,680c921,ADAPT,"Step 4, a section with only a reading or only leaving home gets its question",gap: medicines,42,42,0,0
+2026-12-26 17:54,680c921,ADAPT,"Step 4, a section with only a reading or only leaving home gets its question",gap: narrative,469,469,0,10
+2026-12-26 17:54,680c921,ADAPT,"Step 4, a section with only a reading or only leaving home gets its question",gap: orders,38,38,0,1
+2026-12-26 17:54,680c921,ADAPT,"Step 4, a section with only a reading or only leaving home gets its question",gap: plan_of_care,30,30,0,277
+2026-12-26 17:54,680c921,ADAPT,"Step 4, a section with only a reading or only leaving home gets its question",gap: skin,33,33,0,1
+2026-12-26 17:54,680c921,ADAPT,"Step 4, a section with only a reading or only leaving home gets its question",gap: vital_signs,478,478,0,0
+2026-12-26 17:54,680c921,ADAPT,"Step 4, a section with only a reading or only leaving home gets its question",number taken back,337,330,7,0
