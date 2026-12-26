@@ -110,6 +110,6 @@ at,after_commit,what,note,kind,planted,caught,missed,false
 2026-12-26 14:08,c9422f8,ADAPT,"Step 4, same ADAPT, each fact in a key line counted by itself",gap: skin,33,32,1,1
 2026-12-26 14:08,c9422f8,ADAPT,"Step 4, same ADAPT, each fact in a key line counted by itself",gap: vital_signs,478,471,7,0
 2026-12-26 14:08,c9422f8,ADAPT,"Step 4, same ADAPT, each fact in a key line counted by itself",number taken back,337,333,4,0
-2026-12-26 13:52,2800628,ADAPT on fresh speech,"Set 1, first run ever, written by someone who couldn't see the word lists",section,473,208,103,162
-2026-12-26 14:05,a60755d,ADAPT on fresh speech,"Set 2, first run, after learning from half of set 1",section,442,284,18,140
-2026-12-26 14:17,435b551,ADAPT on fresh speech,"Set 3, first run, after learning from sets 1 and 2",section,434,294,14,126
+2026-12-26 13:53,9818cec,ADAPT on fresh speech,"Set 1, first version, written by someone who couldn't see the word lists. An unfinished copy of the set scored 222 of 505 a moment earlier",section,473,208,103,162
+2026-12-26 14:08,c9422f8,ADAPT on fresh speech,"Set 2, first run, after learning from half of set 1",section,442,284,18,140
+2026-12-26 14:16,435b551,ADAPT on fresh speech,"Set 3, first run, after learning from sets 1 and 2",section,434,294,14,126

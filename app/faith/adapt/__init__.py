@@ -17,7 +17,7 @@ THINGS = (("blood pressure", r"blood pressure (\d+/\d+)"), ("pulse", r"\bpulse (
 WHEN = r"\b(?:sitting|standing|lying|at rest|after \w+|before \w+|during|after|on \w+ liters?|on \d+ liters?|on room air|left arm|right arm|with \w+|this morning|yesterday|last \w+|uneven|apical|again|recheck\w*|repeat\w*)"
 NEXT = r"[.;]|, (?=blood|pulse|breathing|temp|oxygen|weight|sugar|pain)"
 CLOSE = 2          # another section within this much is offered as one tap
-SURE, LONG = 9, 16          # with less behind it than this, or more words, ADAPT says it isn't sure where the line goes. Measured on fresh speech: it marks 7 of 10 wrong ones and 4 of 10 right ones
+SURE, LONG = 9, 16          # with less behind it than this, or more words, ADAPT says it isn't sure where the line goes. Chosen on speech set 3, where it marks 76 of 104 wrong lines and 73 of 186 right ones, so expect a little worse on speech it hasn't met
 ENOUGH, SPLIT = 4, 5          # a fact needs this much behind it to be placed, and a cut has to add more than this
 FIRST = r"^(?:(?:i|we|she|he|they|rn|nurse|patient|therapist|aide|then|and|but|so|just|have|has|had|also|today|was|were|again)[^\w]+){0,3}"
 ONES = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(); TENS = "twenty thirty forty fifty sixty seventy eighty ninety".split()
