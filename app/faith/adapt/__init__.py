@@ -251,6 +251,8 @@ def ask(got, visit):
         r = row or _ask(kind, section, visit)
         if r: out.append(dict(kind=kind, section=section, question=r["question"], why=why, order=int(r["order"]), **more))
     for q in got["two"]: add("two", q["lines"][0]["section"], f"Both {' and '.join(q['values'])} were given for {q['what']}.", values=q["values"], what=q["what"])
+    signs = " ".join(plain(l["text"]) for l in lines if l["section"] == "vital_signs"); thin = "vital_signs" in full and not got["two"] and not re.search(r"\d/\d", signs) and len(re.findall(r"\d+(?:\.\d+)?", signs)) < 3
+    if thin and "vital_signs" in needed(visit) and "vital_signs" not in no: add("empty", "vital_signs", "Only part of the vital signs was entered.")
     for s in needed(visit):
         if s not in full and s not in no: add("empty", s, "This kind of visit needs it, and nothing was entered.")
     if visit["type"] in SKILLED and "interventions" not in no:

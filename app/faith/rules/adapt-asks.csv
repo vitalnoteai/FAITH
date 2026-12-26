@@ -10,7 +10,7 @@ empty,interventions,*,*,"What did you do today, and how did the patient respond?
 empty,plan_of_care,DC DISC_DC,*,Where does each goal stand today?,3
 empty,plan_of_care,*,*,"In the patient's own words, what do they want to be able to do?",3
 empty,diagnoses,*,*,Which diagnoses does this visit speak to?,4
-empty,orders,PRN,*,"What brought about this visit, and which order covers it?",4
+empty,orders,PRN,*,"What brought about this visit, and which order is it under?",4
 empty,orders,*,*,"Which orders were gone over with the office, and with whom?",4
 empty,aide_plan,*,*,"What did you see the aide do, and does the aide's plan still fit?",4
 empty,coordination,*,*,"Who else was told about today, and what were they told?",4
@@ -18,6 +18,6 @@ empty,narrative,*,*,"How does today compare with last time, and what comes next?
 empty,signatures,*,*,"Who signed at the end of the visit, and if nobody could, why?",6
 stock,did,*,*,"What did you do today, step by step?",3
 stock,response,*,*,How did the patient respond to what you did?,3
-need,interventions,*,SN,What did today need a nurse for?,3
-need,interventions,*,PT OT ST,What did today need a therapist for?,3
+need,interventions,*,SN,"Did anything today take a nurse to do, and if so, what was it?",3
+need,interventions,*,PT OT ST,"Did anything today take a therapist to do, and if so, what was it?",3
 two,,*,*,Two different numbers were given for the same thing. Which one is right?,1

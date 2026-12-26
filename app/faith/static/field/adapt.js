@@ -165,6 +165,8 @@ export function ask(got, visit) {
   if (visit.type === "AIDE_SUP" && full.has("aide_plan")) full.add("narrative");
   const add = (kind, section, why, r, more = {}) => { r = r || row(kind, section, visit); if (r) out.push({ kind, section, question: r.question, why, order: +r.order, ...more }); };
   for (const q of got.two) add("two", q.lines[0].section, `Both ${q.values.join(" and ")} were given for ${q.what}.`, null, { values: q.values, what: q.what });
+  const signs = lines.filter((l) => l.section === "vital_signs").map((l) => plain(l.text)).join(" "), thin = full.has("vital_signs") && !got.two.length && !/\d\/\d/.test(signs) && (signs.match(/\d+(?:\.\d+)?/g) || []).length < 3;
+  if (thin && needed(visit).includes("vital_signs") && !has(no, "vital_signs")) add("empty", "vital_signs", "Only part of the vital signs was entered.");
   for (const s of needed(visit)) if (!full.has(s) && !has(no, s)) add("empty", s, "This kind of visit needs it, and nothing was entered.");
   if (L.skilled.includes(visit.type) && !has(no, "interventions")) {
     const text = lines.filter((l) => !["vital_signs", "diagnoses", "signatures"].includes(l.section)).map((l) => plain(l.text)).join(". ");
