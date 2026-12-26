@@ -1,0 +1,46 @@
+// The design's own building blocks (docs/design/faith/1.1-clinician/base.js), under their own names. Words from a chart are escaped here, so no screen has to remember to.
+import glyph from './glyph.js'
+export const D = document, $ = (id) => D.getElementById(id)
+export class Html { constructor(s) { this.s = s } toString() { return this.s } }
+export const esc = (s) => String(s ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;')
+export const h = (s) => new Html(s), t = (x) => x instanceof Html ? x.s : Array.isArray(x) ? x.map(t).join('') : x == null || x === false || x === true ? '' : esc(x)
+export const cut = (s, n = 90) => { s = String(s ?? ''); return s.length <= n ? s : s.slice(0, s.lastIndexOf(' ', n) > n / 2 ? s.lastIndexOf(' ', n) : n).replace(/[\s.,;:]+$/, '') + '…' }
+export const views = {}, handlers = [], state = {}
+export const add = (id, title, renderer, label = '', go = '') => { views[id] = { id, title, renderer, label, go } }
+
+export const div = (c, s, style = '') => h(`<div class="${c}"${style ? ` style="${style}"` : ''}>${t(s)}</div>`)
+export const stack = (...x) => div('stack', x), card = (...x) => div('card', x), flex = (...x) => div('flex', x), between = (a, b) => div('between', [a, b]), col = (...x) => div('col', x), grid = (a, b) => div('grid2', [a, b])
+export const icon = (n, s = 24) => h(`<svg aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${glyph[n] || glyph.file}"/></svg>`)
+export const b = (s) => h(`<b>${t(s)}</b>`), lead = (s) => h(`<p class="lead">${t(s)}</p>`), muted = (s) => div('muted', s), caption = (s) => div('caption', s), lg = (s) => div('large', s)
+export const color = (s, c = 'cyan') => h(`<span class="${c}">${t(s)}</span>`), tag = (s, c = 'cyan') => h(`<span class="tag ${c}">${t(s)}</span>`), tick = (s, c = 'mint') => flex(color(icon('check', 22), c), b(s))
+export const initials = (n) => String(n || '').split(/\s+/).filter(Boolean).slice(0, 2).map((x) => x[0]).join('').toUpperCase(), av = (n) => div('avatar', initials(n))
+export const tap = (html, go, cl = '', label = '', extra = '') => h(`<button type="button" class="${cl}" data-tap="${handlers.push(go) - 1}" ${label ? `aria-label="${esc(label)}"` : ''} ${extra}>${t(html)}</button>`)
+export const btn = (label, go, kind = 'secondary', extra = '') => tap(label, go, 'action ' + kind, '', extra), square = (n, go, label) => tap(icon(n), go, 'square', label)
+export const row = (l, r) => h(`<div class="row"><span>${t(l)}</span><span>${t(r)}</span></div>`)
+export const section = (title, ...x) => div('section', [title ? h(`<h3>${t(title)}</h3>`) : '', div('group', x)])
+export const item = (n, title, s, go, c = 'cyan') => tap([div('round ' + c, icon(n, 23)), col(b(title), s ? muted(s) : ''), color(icon('chevron', 20), 'chev')], go, 'item')
+export const told = (n, title, s, c = 'cyan') => div('item', [div('round ' + c, icon(n, 23)), col(b(title), s ? muted(s) : '')])          // the same row when there's nowhere to go
+export const hint = (title, d, c = 'amber', ...more) => div('hint ' + c, [flex(icon(c === 'amber' || c === 'red' ? 'alert' : c === 'mint' ? 'check' : 'file', 21), b(title)), d ? h(`<p>${t(d)}</p>`) : '', more.length ? div('stack compact hintmore', more) : ''])
+export const track = (title, s, c = 'cyan') => h(`<div class="track ${c}"><div class="strong">${t(title)}</div>${t(muted(s))}</div>`)
+export const event = (when, title, s, c = 'cyan') => h(`<div class="event"><b class="${c}">${t(when)}</b>${t(track(title, s, c))}</div>`)
+
+// What someone is typing is in the drawer: the open visit's own, kept on the device as they go, or this screen's.
+let drawer = state
+export const from = (o) => { drawer = o || state }, val = (k, v = '') => drawer[k] ?? v, set = (k, v) => { drawer[k] = v; changed(k) }
+let changed = () => {}
+export const onChange = (f) => { changed = f }
+export const field = (l, k, v = '', type = 'text', extra = '') => h(`<label>${t(l)}<input autocomplete="off" data-key="${k}" type="${type}" ${type === 'number' ? 'inputmode="decimal" step="any"' : ''} value="${esc(val(k, v))}" ${extra}></label>`)
+export const area = (l, k, v = '', rows = 3, extra = '') => h(`<label>${t(l)}<textarea autocomplete="off" data-key="${k}" rows="${rows}" ${extra}>${esc(val(k, v))}</textarea></label>`)
+export const choice = (l, k, a, v, then) => col(l ? b(l) : '', div('choice', a.map((x) => { const [val_, name] = Array.isArray(x) ? x : [x, x], on = val(k, v) === val_; return tap(name, () => { set(k, val_); then ? then(val_) : refresh() }, on ? 'active' : '', '', `aria-pressed="${on}"`) })))
+
+let notice
+export function toast(s) { $('toast').textContent = s; clearTimeout(notice); notice = setTimeout(() => { $('toast').textContent = '' }, Math.max(3100, s.length * 55)) }
+export const closeSheet = () => { if ($('sheet').open) $('sheet').close() }
+export function sheet(title, ...x) { $('sheet').innerHTML = t(stack(between(h(`<h2 id="sheetTitle">${t(title)}</h2>`), square('close', closeSheet, 'Close')), ...x)); if (!$('sheet').open) $('sheet').showModal() }
+export const ask = (title, says, label, f) => sheet(title, lead(says), btn(label, f, 'primary'), btn('Cancel', closeSheet, 'plain'))
+
+let show_ = () => {}, refresh_ = () => {}
+export const wire = (s, r) => { show_ = s; refresh_ = r }, show = (...x) => show_(...x), refresh = () => refresh_()
+export function act(go) { return typeof go === 'function' ? go() : show(go) }
+D.addEventListener('click', (e) => { const el = e.target.closest('[data-tap]'); if (el && !el.disabled) { const go = handlers[+el.dataset.tap]; if (el.closest('dialog')) closeSheet(); act(go) } })
+D.addEventListener('input', (e) => { const k = e.target.dataset?.key; if (k) set(k, e.target.value) })

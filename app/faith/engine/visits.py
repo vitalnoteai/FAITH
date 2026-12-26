@@ -142,6 +142,14 @@ def readings(p, ag):
 
 # ---- Where the record of the visits doesn't agree with itself
 
+WOUND = re.compile(r"([A-Z][a-z]+(?: [a-z]+)* (?:wound|ulcer|incision))(?: open)? (\d+(?:\.\d+)?)(?: x (\d+(?:\.\d+)?))? cm(?:, (\d+(?:\.\d+)?) cm deep)?(?:, ([^.;\n]+))?")
+@works("wound")
+def wounds(p, ag):
+    """Every wound measurement in the notes, with its day and the note it's in. A visit that didn't measure leaves a gap, and nothing fills it."""
+    for vid, (said, rec, kind) in papers(p).items():
+        v = p.get("visits", vid)
+        for i, m in enumerate(WOUND.finditer(said)): yield f"{vid}-{i + 1}", dict(patient=p.id, site=m[1], date=v["date"] if v else rec["dated"], length=m[2], width=m[3], depth=m[4], says=m[5], words=m[0], who=rec["author"] or "", visit=vid, record=[rec.source, rec.key])
+
 def voice(says, frm, at): return dict(says=says, at=str(at or "")[:16], **{"from": frm})
 def item(p, flag, sentence, voices, who, closes, opened, visit=None, fixed=None, **more):
     return f"{more.pop('key')}-{flag}", dict(flag=flag, stage="visit", patient=p.id, visit=visit, sentence=sentence, four_voices={**{k: dict(blank="Nothing in the chart speaks to this") for k in ("documentation", "order", "clinician", "twins")}, **voices}, family=None, who=who, also=[], interrupts=False, opened_at=str(opened)[:16], due=None, closes_with=closes, state="closed" if fixed else "open", closed_at=fixed and str(fixed.last_known)[:16], closed_by=fixed and dict(what="A corrected note", record=[fixed.source, fixed.key]), check=None, pages=[], **more)

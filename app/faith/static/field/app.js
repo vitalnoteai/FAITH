@@ -1,0 +1,115 @@
+// The shell of the phone and tablet app: the header, the tabs, what's beside the page, the lock, and getting from one screen to the next (design 1.1, shell.js).
+import { $, D, act, add, area, av, b, between, btn, card, caption, closeSheet, col, color, div, field, flex, from, h, handlers, hint, icon, item, lead, lg, muted, onChange, row, section, sheet, show, square, stack, state, t, tag, tap, toast, val, views, wire, refresh } from './kit.js'
+import * as d from './data.js'
+import * as store from './store.js'
+import { look, stop } from './mic.js'
+import { bar, current, day, kindOf, late, link, me, progress, rows, status, steps, place, shut, signedNote, to, today } from './visit.js'
+import { LINKS, goals } from './chart.js'
+import { mismatch } from './inbox.js'
+
+const lastNote = (x) => (x.c.documents || []).filter((y) => y.visit_id && y.dated).sort((a, z) => a.dated < z.dated ? 1 : -1)[0]
+const LOGO = '/static/horizontal.svg', GLOBAL = ['FD01', 'WEEK', 'STOP', 'PATIENTS', 'INBOX', 'MORE', 'INDEX', 'SYNC'], small = () => innerWidth < 700
+let page = 'FD01', arg = '', prev = [], x = {}, asleep = true, touched = Date.now(), gate = ''
+const chartPage = (p = page) => /^CL/.test(p) && !['CL08', 'CL12'].includes(p), VISITS = ['PREP', 'ARRIVAL', 'MISSED', 'VISIT', 'VITALS', 'ASSESS', 'SCORES', 'TASKS', 'REPORT', 'SIGNED', 'MARA', 'CL08', 'SECT', 'REVIEW', 'SIGN', 'DONE', 'PLACE', 'RECONNECT']
+
+/** What this screen is about: the visit, its patient, and the chart that's on the device. */
+function about(p, a) {
+  const [id, sub] = a.split('/'), y = { page: p, id, sub, sub0: a }
+  if (p === 'CONFLICT') { y.m = mismatch(a); y.pid = y.m?.patient } else if (p === 'THREAD') y.pid = d.it.pack.inbox.find((i) => i.id === a)?.patient
+  else { y.v = d.visit(id); y.pid = y.v?.patient || (d.it.pack.patients.some((q) => q.id === id) ? id : undefined) }
+  if (y.pid) { y.p = d.patient(y.pid); y.c = d.chart(y.pid) } return y
+}
+function go(where, replace = false) {
+  const [p, ...r] = String(where).split('/'), a = r.join('/'); if (!views[p]) return go('FD01', true)
+  if (`${p}/${a}` !== `${page}/${arg}` && !replace) prev.push(`${page}/${arg}`)
+  if (state.listening) stop(); page = p; arg = a; delete state.more; closeSheet(); const hash = '#' + p + (a ? '/' + a : ''); if (location.hash !== hash) history.replaceState(null, '', hash)
+  render(); $('toast').textContent = ''; D.querySelector('.content')?.focus({ preventScroll: true })
+}
+const back = () => go(prev.pop() || (chartPage() && page !== 'CL01' ? to('CL01', x.pid) : 'FD01'), true)
+wire(go, () => { const at = (s) => D.querySelector(s)?.scrollTop || 0, a = at('.content'), s = at('.side'), el = D.activeElement, k = el?.dataset?.key, i = el?.selectionStart, j = el?.selectionEnd; render(); if (D.querySelector('.content')) D.querySelector('.content').scrollTop = a; if (D.querySelector('.side')) D.querySelector('.side').scrollTop = s; if (k) { const n = D.querySelector(`[data-key="${CSS.escape(k)}"]`); if (n) { n.focus({ preventScroll: true }); try { n.setSelectionRange(i, j) } catch {} } } })
+
+function navigation() {
+  const on = page === 'PATIENTS' || chartPage() ? 'PATIENTS' : ['INBOX', 'THREAD', 'CONFLICT'].includes(page) ? 'INBOX' : ['MORE', 'INDEX', 'SYNC'].includes(page) ? 'MORE' : 'FD01'
+  return h('<nav class="nav" aria-label="Main">' + [['calendar', 'Today', 'FD01'], ['users', 'Patients', 'PATIENTS'], ['message', 'Inbox', 'INBOX'], ['grid', 'More', 'MORE']].map(([i, l, g]) => t(tap([icon(i, 25), l], g, on === g ? 'active' : '', '', on === g ? 'aria-current="page"' : ''))).join('') + '</nav>')
+}
+function header() { const [s, c] = link(); return h(`<header class="top"><img alt="FAITH" src="${LOGO}">${navigation()}${div('flex topright', [tap([icon(c === 'amber' ? (s === 'Offline' ? 'off' : 'alert') : 'sync', 22), s], 'SYNC', 'status ' + c), tap(av(d.person().name), 'MORE', 'square', 'My settings')])}</header>`) }
+function subject() {
+  const v = x.v || d.visits().find((y) => y.patient === x.pid), name = x.p?.name || 'A patient', bits = chartPage() || !x.v ? `${x.pid || ''}${x.p?.born ? ` · born ${+x.p.born.slice(5, 7)}/${+x.p.born.slice(8, 10)}/${x.p.born.slice(0, 4)}` : ''}` : `${x.pid} · ${d.person().role === 'AIDE' ? 'Aide' : d.person().role} visit ${d.day(x.v.date)}`
+  const T = [['Visit', v && (d.arrived(v) ? to('VISIT', v.id) : to('PREP', v.id))], ['Chart', x.pid && to('CL01', x.pid)], ['Note', v && v.may_open && to('CL08', v.id)]], on = chartPage() ? 'Chart' : ['CL08', 'SECT', 'SIGN', 'PLACE', 'RECONNECT'].includes(page) ? 'Note' : page === 'CONFLICT' || page === 'THREAD' ? '' : 'Visit'
+  return [div('detailbar', [tap(icon('back', 26), back, 'back square', 'Go back'), av(name), div('col fill', [h(`<h2>${t(name)}</h2>`), muted(bits)]), tap(icon('more'), 'MORE', 'square', 'More options')]), div('tab', T.map(([n, g]) => tap(n, g || (() => toast(n === 'Chart' ? 'No chart here.' : 'You have no visit with this patient today.')), n === on ? 'active' : '', '', `aria-pressed="${n === on}"`)))]
+}
+const rail = (g, i, title, s) => tap([color(icon(i, 23), 'cyan'), col(b(title), s ? muted(s) : '')], g, 'rail-link' + (g === `${page}${arg ? '/' + arg : ''}` ? ' active' : ''), '', g === `${page}${arg ? '/' + arg : ''}` ? 'aria-current="true"' : '')
+function side() {
+  if (['FD01', 'WEEK', 'STOP', 'PREP', 'ARRIVAL', 'MISSED'].includes(page)) return stack(day(x), btn([icon('users'), ' My patients'], 'PATIENTS'))
+  if (chartPage() && x.pid) return stack(lg('Patient chart'), rail(to('CL01', x.pid), 'user', 'Overview'), LINKS.map(([id, i, n]) => rail(to(id, x.pid), i, n)))
+  if (['INBOX', 'THREAD', 'CONFLICT'].includes(page)) { const L = d.it.pack.inbox.slice(0, 7); return stack(lg('Team inbox'), rail('INBOX', 'message', 'All work'), L.map((i) => rail(i.kind === 'message' ? to('THREAD', i.id) : i.kind === 'mismatch' ? to('CONFLICT', i.id) : to(i.kind === 'two versions' ? 'RECONNECT' : 'REVIEW', i.visit), i.kind === 'message' ? 'users' : 'file', i.patient ? d.name(i.patient) : i.title, i.title))) }
+  if (!x.v) return stack(lg('Workspace'), [['FD01', 'calendar', 'Today'], ['PATIENTS', 'users', 'My patients'], ['SYNC', 'sync', 'Sync status'], ['MORE', 'settings', 'Preferences'], ['INDEX', 'layers', 'All screens']].map((a) => rail(...a)), hint('Made-up patients', 'Nobody here is real.', 'cyan'))
+  return stack(lg(kindOf(x.v)), col(b(d.name(x.v.patient)), muted(`${x.v.name} · ${d.day(x.v.date)}`)), bar(x.v), rail(to('VISIT', x), 'grid', 'Visit overview'), steps(x.v).map(([p, i, n, s]) => rail(place(p, x), i, n, s)), btn('Open patient chart', to('CL01', x.pid)))
+}
+function aside() {
+  if (['FD01', 'WEEK', 'STOP', 'PREP', 'ARRIVAL', 'MISSED'].includes(page)) { const T = today(), v = x.v || current(), times = T.map((y) => y.start).filter(Boolean).sort(); return stack(lg('Shift overview'), card(caption('Today\'s visits'), lg(`${T.filter((y) => ['Departed', 'Not made'].includes(status(y)[0])).length} of ${T.length} complete`), row('First', times[0] ? d.hm(times[0]) : 'Not set'), row('Notes to finish', String(late().length))), v ? section(d.name(v.patient), item('calendar', 'Visit details', v.name, to('PREP', v.id), 'mint'), item('users', 'Care team', 'Hand something over', to('CL12', v.id))) : '', hint('Confirmed isn\'t arrived', 'A visit starts when you check in at the home.', 'cyan')) }
+  if (x.pid && x.c) { const r = (x.c.reading || []).at(-1), g = goals(x); return stack(lg('Chart context'), g ? card(caption('Goals on the plan of care'), lead(g)) : '', r ? div('evidence', [b(`Last readings, ${d.day(r.date)}`), lead([r.values.bp && `Blood pressure ${r.values.bp}`, r.values.pulse && `pulse ${r.values.pulse}`, r.values.oxygen && `oxygen ${r.values.oxygen}%`, r.values.pain != null && `pain ${r.values.pain}`].filter(Boolean).join(', '))]) : '', section('Evidence', item('note', 'Last note', lastNote(x) ? `${lastNote(x).author}, ${d.day(lastNote(x).dated)}` : 'None yet', to('CL09', x.pid)), item('meds', 'Medication list', `${(x.c.medicines || []).length} on it`, to('CL07', x.pid))), muted(`As of ${d.age(d.it.pack.now)}`)) }
+  return stack(lg('My shift'), col(muted('Clinician'), b(me())), col(muted('Branch'), b(d.person().branch || 'All')), section('Shortcuts', item('clock', 'Schedule', `${today().length} assigned visits`, 'FD01'), item('sync', 'Sync status', link()[0], 'SYNC')), muted('Made-up patients only.'))
+}
+const say = (v) => typeof v === 'function' ? v(x) : v, NEEDS_VISIT = new Set([...VISITS])
+function screen() {
+  const s = views[page]
+  if (NEEDS_VISIT.has(page) && !x.v) return [hint('This visit isn\'t on this device', 'It may be finished, or it belongs to another day.', 'cyan'), 'Back to my day', 'FD01']
+  if ((chartPage() || page === 'CL12') && !x.pid) return [hint('This patient isn\'t one of yours', '', 'cyan'), 'Back to patients', 'PATIENTS']
+  if ((chartPage() || page === 'CL12') && !x.c) { if (d.it.link !== 'offline' && !state['got:' + x.pid]) { state['got:' + x.pid] = true; d.fetchChart(x.pid).then(() => { x = about(page, arg); refresh() }).catch((e) => { state.no = e.says || 'It needs signal.'; refresh() }) } return [state.no || d.it.link === 'offline' ? hint('This chart isn\'t on this device', state.no || 'Only today\'s charts are here. This one needs signal.', 'amber', btn('Try again', () => { delete state['got:' + x.pid]; delete state.no; refresh() })) : muted('Getting the chart…'), 'Back to patients', 'PATIENTS'] }
+  if (VISITS.includes(page) && !['PREP', 'ARRIVAL', 'MISSED', 'RECONNECT'].includes(page) && !x.v.may_open) return [hint('You can\'t open this visit', x.v.why_not), 'Back to my day', 'FD01']
+  if (['VITALS', 'ASSESS', 'TASKS', 'REPORT', 'SIGNED', 'CL08', 'SECT'].includes(page) && shut(x)) return [signedNote(x), 'Back to the visit', () => go(to('VISIT', x))]
+  return [s.renderer(x), say(s.label), s.go]
+}
+function render() {
+  handlers.length = 0; D.documentElement.style.fontSize = d.it.large ? '115%' : '100%'
+  if (asleep || !d.it.pack) return gate_()
+  x = about(page, arg); from(x.v && VISITS.includes(page) ? d.work(x.v.id).box : x.pid ? (state['box:' + x.pid] ||= {}) : state); d.it.here = x.v?.id
+  const s = views[page], name = say(s.title), [body, label, to_] = screen(), bare = GLOBAL.includes(page)
+  D.title = `${name} · FAITH`
+  $('app').innerHTML = t([header(), h('<div class="workspace"><aside class="side">'), side(), h('</aside><main class="pane">'), bare ? '' : subject(), h('<div class="content" tabindex="-1">'), stack(page === 'FD01' ? '' : div('between', [h(`<h1>${t(name)}</h1>`), ['INBOX', 'PATIENTS'].includes(page) && d.person().branch !== 'All' ? tag(d.person().branch) : '']), body), h('</div>'), label ? div('barfoot', btn(label, typeof to_ === 'function' ? () => to_(x) : to_, 'primary')) : '', h('</main><aside class="aside">'), aside(), h('</aside></div>'), navigation()])
+}
+onChange((k) => { if (x.v && VISITS.includes(page)) d.typed() })
+
+// ---- The lock. Nothing about a patient is on the screen until the code is in
+let who = null, wrong = 0, busy = false
+function gate_() {
+  const cover = (...z) => { $('app').innerHTML = t([h(`<header class="top"><img alt="FAITH" src="${LOGO}"></header>`), h('<div class="workspace"><main class="pane"><div class="content gate" tabindex="-1">'), stack(...z), h('</div></main></div>')]); const i = D.querySelector('.gate input'); if (i && D.activeElement !== i) i.focus() }
+  from(state)
+  if (gate === 'office') return cover(h('<h1>This is for visits</h1>'), lead('Clinicians and aides do their visits here. Your own work is on the office side.'), btn('Open the office side', () => { location.href = '/' }, 'primary'))
+  if (!who) return cover(h('<h1>Sign in first</h1>'), lead(gate === 'offline' ? 'There\'s no signal, and nobody has set this device up yet.' : 'FAITH needs to know who you are once, with signal. After that it opens without it.'), btn('Sign in', () => { location.href = '/sign-in' }, 'primary'))
+  const code = (l, k) => h(`<label>${l}<input data-key="${k}" type="password" inputmode="numeric" autocomplete="off" maxlength="12" class="code" value=""></label>`)
+  if (gate === 'new') return cover(h('<h1>Lock this device</h1>'), lead(`${who.name}, pick a code of six numbers or more. Your patients' charts stay locked behind it, even with no signal.`), code('New code', 'code'), code('Type it again', 'code2'), btn(busy ? 'Setting up…' : 'Set my code', setCode, 'primary'), muted('FAITH can\'t look this code up. If you forget it, what hasn\'t been sent from this device can\'t be opened.'), store.safe ? '' : hint('This connection can\'t be locked', 'Nothing will be stored on this device, so keep the page open until everything is sent.'))
+  cover(h('<h1>Welcome back</h1>'), lead(who.name), code('Your code', 'code'), btn(busy ? 'Opening…' : 'Open', openCode, 'primary'), wrong ? hint(wrong > 4 ? 'Wait a moment, then try again' : 'That code didn\'t match', `${wrong} ${wrong === 1 ? 'try' : 'tries'} so far.`) : '', btn('Someone else is using this device', () => sheet('Someone else?', lead(`${who.name}'s work stays here, locked. Sign in as yourself to set up your own.`), btn('Sign in', () => { location.href = '/sign-in' }, 'primary')), 'plain'))
+}
+const read = (k) => D.querySelector(`[data-key="${k}"]`)?.value || ''
+async function setCode() { const a = read('code'), z = read('code2'); if (busy) return; if (!/^\d{6,}$/.test(a)) return toast('Use six numbers or more.'); if (/^(\d)\1+$/.test(a) || '01234567890123456789'.includes(a) || '98765432109876543210'.includes(a)) return toast('Pick one that\'s harder to guess.'); if (a !== z) return toast('The two don\'t match.'); busy = true; await store.make(who, a); busy = false; await wake() }
+async function openCode() { if (busy) return; busy = true; if (wrong > 4) await new Promise((r) => setTimeout(r, Math.min(30, 2 ** (wrong - 4)) * 1000)); const ok = await store.unlock(who, read('code')); busy = false; if (!ok) { wrong++; return render() } wrong = 0; await wake() }
+D.addEventListener('keydown', (e) => { if (e.key === 'Enter' && asleep && e.target.matches('.code')) { e.preventDefault(); gate === 'new' ? (e.target.dataset.key === 'code' ? D.querySelector('[data-key="code2"]').focus() : setCode()) : openCode() } })
+D.addEventListener('input', () => { touched = Date.now() }); D.addEventListener('pointerdown', () => { touched = Date.now() })
+async function wake() { await d.wake(who); delete state.code; delete state.code2; if (!d.it.pack) { d.it.pack = null; $('app').innerHTML = t(div('content gate', stack(h('<h1>Getting your day</h1>'), muted('Your visits and their charts are coming down to this device.')))); try { await d.whoami(); await d.pull() } catch (e) { gate = 'offline'; who = null; return render() } } asleep = false; look().then(() => refresh()); store.room().then((r) => { state.room = r }); const [p, ...r] = location.hash.slice(1).split('/'); go(views[p] ? [p, ...r].join('/') : 'FD01', true); d.sync() }
+function sleep() { stop(); d.flush().catch(() => {}).finally(() => { asleep = true; closeSheet(); d.asleep(); store.lock(); gate = 'code'; render() }) }
+D.addEventListener('faith:lock', sleep)
+D.addEventListener('faith:out', async () => { await d.flush(); let ok = false; try { await d.whoami(); const f = new FormData(); f.set('csrf', d.it.csrf); await fetch('/sign-out', { method: 'POST', body: f, redirect: 'manual' }); ok = true } catch {} sleep(); if (ok) location.href = '/sign-in' })
+const MINUTES = 15          // after this long without a touch the charts are locked again
+setInterval(() => { if (!asleep && Date.now() - touched > MINUTES * 60e3 && !state.listening) sleep(); else if (!asleep && !D.hidden && (d.it.out.some((r) => !r.why) || d.unsaid().length || Date.now() - d.it.got > 300e3)) d.sync() }, 30e3)
+
+d.onData(() => { if (asleep) return; const el = D.activeElement; if (el?.matches?.('input,textarea') || $('sheet').open) { const s = D.querySelector('.status'); if (s) { const [n, c] = link(); s.className = 'status ' + c; s.lastChild.textContent = n } } else refresh() })
+addEventListener('hashchange', () => { if (!asleep && location.hash.slice(1) !== `${page}${arg ? '/' + arg : ''}`) go(location.hash.slice(1) || 'FD01') })
+addEventListener('online', () => { if (!asleep) d.sync(true) }); addEventListener('offline', () => { if (!asleep) { d.it.link = 'offline'; refresh() } })
+D.addEventListener('visibilitychange', () => { if (!asleep) { if (D.hidden) d.flush().catch(() => {}); else d.sync() } }); addEventListener('pagehide', () => { if (!asleep) d.flush().catch(() => {}) })
+addEventListener('beforeunload', (e) => { if (!store.safe && !asleep && d.it.out.length) e.preventDefault() })
+let compact = small(); addEventListener('resize', () => { if (small() !== compact) { compact = small(); closeSheet(); refresh() } })
+visualViewport?.addEventListener('resize', () => { const v = visualViewport; if (v.scale > 1.01) return; const k = v.height < innerHeight - 140; $('app').style.height = k ? Math.floor(v.height) + 'px' : ''; $('app').classList.toggle('keyboard', k); if (k && D.activeElement?.matches('textarea,input')) D.activeElement.scrollIntoView({ block: 'nearest' }) })
+
+async function start() {
+  try { document.cookie = 'faith_w=touch; path=/; max-age=31536000; samesite=strict' } catch {}
+  navigator.serviceWorker?.register('/field/sw.js', { scope: '/field' }).catch(() => {})
+  const had = store.last(); let m = null, off = false
+  try { m = await d.whoami() } catch (e) { off = !e.out }
+  if (m && !m.clinician) { gate = 'office'; return render() }
+  who = m || (had && (off || true) ? had : null); if (!who) { gate = off ? 'offline' : ''; return render() }
+  if (!store.safe) { if (!m) { who = null; return render() } return wake() }
+  gate = await store.known(who) ? 'code' : 'new'; if (gate === 'new' && !m) { who = null; gate = 'offline' } render()
+}
+start()

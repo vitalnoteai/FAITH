@@ -1,0 +1,60 @@
+"""HH-642, 643, 644, 721 and 435: the phone app itself, in a real browser, with an office that goes away and comes back.
+# parallel: 3
+The office here is a real running copy. It's stopped, and the browsers are killed where they stand, to see what's left."""
+import json, os, shutil, socket, subprocess, sys, tempfile
+import pytest
+sys.path.insert(0, os.path.dirname(__file__))
+from device import GOOD
+from faith import db, field
+
+HERE = os.path.dirname(os.path.abspath(__file__)); DAY = "2026-06-15"; DESIGN = os.path.join(HERE, "..", "..", "docs", "design", "faith", "1.1-clinician", "boards")
+def rows(a, sql, *v):
+    with db.connect(a, "owner") as c: return c.execute(sql, v).fetchall()
+def run(a, scenario, limit=1500, **more):
+    with socket.socket() as s: s.bind(("127.0.0.1", 0)); port = s.getsockname()[1]
+    out = tempfile.mkdtemp(prefix="faith-app-"); setup = os.path.join(out, "setup.json"); root = subprocess.run(["npm", "root", "-g"], capture_output=True, text=True).stdout.strip()
+    json.dump(dict(app=os.path.join(HERE, ".."), python=sys.executable, agency=a["slug"], port=port, password=a["staff_password"], lines=GOOD, out=out, **more), open(setup, "w"))
+    try:
+        r = subprocess.run(["node", os.path.join(HERE, "field", "app.cjs"), scenario, setup], capture_output=True, text=True, timeout=limit, env=dict(os.environ, NODE_PATH=os.environ.get("NODE_PATH") or root)); f = os.path.join(out, "result.json"); x = json.load(open(f)) if os.path.exists(f) else pytest.fail(r.stderr[-1500:])
+    finally: shutil.rmtree(out, ignore_errors=True)
+    assert "failed" not in (x["result"] if isinstance(x["result"], dict) else {}), x["result"]["failed"]; assert not x["errors"], x["errors"]; assert not x["external"], x["external"]; return x["result"]
+def who(a, sql, *v): return [r["login"] for r in rows(a, f"select distinct p.login from person p join record r on r.body->>'staff_id' = p.person_id where r.source = 'visits' and r.body->>'date' = '{DAY}' and coalesce(r.body->>'arrived', '') = '' and {sql} order by 1", *v)]
+@pytest.fixture
+def morning(cody): cody.post("/clock", day=DAY, time="07:45"); yield cody
+
+def test_a_whole_day_in_the_west_with_no_signal_and_two_dead_batteries(a, morning):
+    people = who(a, "p.branch = 'West' and p.role in ('RN','LPN','PT','PTA','OT','COTA','ST','MSW','AIDE')"); assert len(people) >= 12
+    r = run(a, "offline", people=people); did = [v for d in r for v in d["did"] if "shut" not in v]; assert len(did) >= 45, len(did)
+    for d in r: assert d["half"] and d["waited"]["link"] == "offline" and "Offline" in d["waited"]["says"] and d["waited"]["n"] >= sum(len(v["entries"]) + 4 for v in d["did"] if "shut" not in v) and not d["refused"], (d["login"], d["waited"], d["refused"])
+    got = {}          # what the office has, straight from its own tables
+    for x in rows(a, "select uid, state, visit_id, person_id, count(*) over (partition by uid) n from device_sent"): got[x["uid"]] = x
+    entries = {x["id"]: x["b"]["entries"] for x in rows(a, "select record_key id, body b from record where source = 'visit-entries'")}; visits = {x["id"]: x["b"] for x in rows(a, "select record_key id, body b from record where source = 'visits'")}
+    for v in did:
+        mine = [(e["uid"], e["text"]) for e in entries[v["id"]]]; assert mine == [(e["uid"], e["text"]) for e in v["entries"]], v["id"]          # every word, once, in order
+        assert visits[v["id"]]["arrived"] == v["arrived"] and visits[v["id"]]["left_at"] == v["left"], v["id"]; assert all(got[e["uid"]]["n"] == 1 for e in v["entries"])
+    signed = {x["id"]: x["b"] for x in rows(a, "select record_key id, body b from record where source = 'note-version'")}
+    for v in did: assert signed[v["version"]]["signed_by"] and signed[v["version"]]["lines"]["checksum"] == field.checksum([dict(section=s, text=t) for s, t in v["lines"]]), v["id"]
+    assert len({v["version"] for v in did}) == len(did) and len([1 for x in signed.values() if x["visit"] in {v["id"] for v in did} and x.get("signed_by")]) == len(did)
+
+def test_two_devices_with_no_signal_and_the_clinician_picks(a, morning):
+    r = run(a, "two", people=who(a, "p.branch = 'North' and p.role = 'RN'")[:1], other=["Pain 4 of 10. Lungs clear", "Blood pressure 122/70, pulse 80, breathing 16, temperature 98.0, oxygen 96%", "Taught the fall plan", "Next visit: check the call list"])
+    assert "Pain 4 of 10" in r["shown"] and r["one"]["entries"][1]["text"].split(". ")[-1] in r["shown"]          # both are readable, side by side
+    assert r["heads"] == [r["two"]["version"]] and "Pain 4 of 10" in r["after"] and {r["one"]["version"], r["two"]["version"]} <= set(r["all"])          # one is picked, neither is gone
+
+def test_no_sound_is_taken_unless_the_clinician_asks(a, morning):
+    r = run(a, "quiet", people=who(a, "p.branch = 'South' and p.role = 'RN'")[:1]); assert all(r["hour"][k] == 0 for k in ("mic", "recorder", "audio", "started")) and r["hour"]["minutes"] >= 60, r["hour"]
+    assert r["on"]["live"] == 1 and r["on"]["on"] and "Microphone on" in r["on"]["says"]; assert r["off"]["live"] == 0 and not r["off"]["on"] and r["off"]["box"].strip() == "Lungs clear" and r["off"]["local"] == [True]
+    assert r["left"] == 0 and r["off"]["mic"] == r["off"]["recorder"] == r["off"]["audio"] == 0          # leaving the page turns it off, and no sound is ever held
+
+@pytest.mark.parametrize("size", [(390, 844), (820, 1180), (1180, 820)], ids=["phone", "tablet", "tablet-wide"])
+def test_every_screen_opens_and_every_button_does_something(a, morning, size):
+    r = run(a, "buttons", people=who(a, "p.branch = 'East' and p.role = 'RN' and r.body->>'discipline' = 'SN'")[{390: 0, 820: 1, 1180: 2}[size[0]]:][:1], size=size); boards = {f[:-4] for f in os.listdir(os.path.join(DESIGN, "Phone")) if f.endswith(".png")}
+    assert boards <= set(r["screens"]), boards - set(r["screens"]); assert not r["dead"], r["dead"]; assert r["pressed"] > 250, r["pressed"]
+
+def test_an_aides_buttons(a, morning): r = run(a, "buttons", people=who(a, "p.role = 'AIDE'")[:1], size=(390, 844), type="AIDE", only=["VISIT", "TASKS", "REPORT", "SIGNED", "CL08", "SECT", "REVIEW", "SIGN", "CL12"]); assert not r["dead"], r["dead"]
+
+def test_a_locked_device_shows_and_keeps_nothing_readable(a, morning):
+    r = run(a, "locked", people=who(a, "p.branch = 'East' and p.role = 'PT'")[:1]); assert len(r["names"]) > 3
+    for text in (r["page"], r["kept"], r["wrong"], r["again"]):
+        assert not [n for n in r["names"] if n in text] and "Zebra words" not in text and "/field/api" not in text
+    assert not r["disk"], r["disk"]; assert "didn't match" in r["wrong"]

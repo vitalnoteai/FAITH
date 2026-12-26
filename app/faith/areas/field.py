@@ -1,12 +1,33 @@
 """What the phone, the tablet and the desk ask the server for on a visit. Everything here is JSON, and every answer is only what this person may see."""
-import json
-from flask import g, jsonify, make_response, request, send_file
+import glob, hashlib, json, os
+from flask import g, make_response, request
 from .. import adapt, engine, field, store
 from ..kernel import SAFE
 
 def routes(app, k):
     def say(body, code=200): r = make_response(json.dumps(body, default=str), code); r.headers.update({**SAFE, "Content-Type": "application/json"}); return r
     def clinician(): return g.me["role"] in field.DISC
+
+    here = os.path.join(app.static_folder, "field"); fonts = ["inter-400.woff2", "inter-700.woff2", "manrope-400.woff2", "manrope-700.woff2", "horizontal.svg", "symbol.svg"]
+    files = sorted(f"/static/field/{os.path.basename(f)}" for f in glob.glob(os.path.join(here, "*")) if not f.endswith("sw.js")) + [f"/static/{f}" for f in fonts if os.path.exists(os.path.join(app.static_folder, f))]
+    def text(body, kind): r = make_response(body); r.headers.update({**SAFE, "Content-Type": kind + "; charset=utf-8", "Cache-Control": "no-cache"}); return r
+
+    app.open_to_all |= {"field_app", "field_worker", "field_manifest"}          # the empty app. It holds no patient, and it has to open where there's no signal to sign in with
+    @app.get("/field")
+    def field_app(): return text(open(os.path.join(here, "index.html"), encoding="utf-8").read(), "text/html")
+
+    @app.get("/field/sw.js")
+    def field_worker():
+        """The part that lets the app open with no signal. Its version is made from the files it keeps, so a change to any of them is a new version."""
+        h = hashlib.sha256()
+        for f in files: h.update(open(os.path.join(app.static_folder, f.removeprefix("/static/")), "rb").read())
+        r = text(open(os.path.join(here, "sw.js"), encoding="utf-8").read().replace("VERSION", h.hexdigest()[:12]).replace("[/*FILES*/]", json.dumps(files)), "text/javascript"); r.headers["Service-Worker-Allowed"] = "/field"; return r
+
+    @app.get("/field/app.webmanifest")
+    def field_manifest(): return text(json.dumps(dict(name="FAITH", short_name="FAITH", start_url="/field", scope="/field", display="standalone", background_color="#06121f", theme_color="#0a1b2b", icons=[dict(src="/static/symbol.svg", sizes="any", type="image/svg+xml")])), "application/manifest+json")
+
+    @app.get("/field/api/me")
+    def field_me(): return say(dict(id=g.me["person_id"], name=g.me["name"], role=g.me["role"], csrf=g.me["csrf"], clinician=clinician(), agency=k.s["name"], made_up=True))
 
     @app.get("/field/words.json")
     def field_words():
