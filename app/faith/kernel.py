@@ -51,7 +51,7 @@ class Kernel:
     def may_open(self, sid): return self.live.may(sid, g.me["role"])
     def may_write(self, source): return source in access.WRITES.get(g.me["role"], {})
     def money(self): return g.me["role"] in access.SEES_MONEY
-    def fresh(self): engine.ensure(self.s)                  # call before reading store.worked()
+    def fresh(self, whole=False): engine.ensure(self.s, whole)                  # call before reading store.worked(). whole: this page shows counts over the whole agency
     def url(self, sid, **ctx):
         """The address of a screen, or None when this person can't open it or it isn't built."""
         return self.live.url(sid, **{"patientId": g.me.get("last_patient") if "patientId" not in ctx else None, **ctx}) if self.may_open(sid) else None

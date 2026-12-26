@@ -19,7 +19,7 @@ WHO = {"SN": "Nurse", "PT": "Physical therapist", "OT": "Occupational therapist"
 THERAPY = {"PT": "physical_therapy", "OT": "occupational_therapy", "ST": "speech_therapy"}
 ORDER_PAPERS = ("Home health referral order", "Visit note from the ordering office", "Hospital doctor note", "Answer from the office")
 CHART_PAPERS = ("Hospital discharge summary", "Office problem list")
-ACTIVE, ENDED, QUIET, WAITING, REVIEW = "Active", "Ended", "Not shown lately", "Waiting for the first visit", "Waiting for a reviewer"
+ACTIVE, ENDED, QUIET, WAITING, REVIEW, NOBODY = "Active", "Ended", "Not shown lately", "Waiting for the first visit", "Waiting for a reviewer", "Nobody is ordered for it"
 OVER = re.compile("Discharged|Died|Declined|Not admitted")
 SAYS_NO = re.compile(r"\b(no|not|never|denies|denied|declined|without)\W+(\w+\W+)?$")
 LABEL = re.compile("(Assessment|Interventions|Skin|Narrative|Plan of care|Coordination|Orders|Medicines): ")
@@ -88,6 +88,7 @@ def needs(p, ag):
         if v and "Interventions: " in text: did.append(seen(r, when, next(lines(text[text.index("Interventions: "):]))))
     visits = sorted((v for v in p.all("visits") if v["status"] == "done" and v["visit_type"] != "AIDE_SUP"), key=lambda v: (v["date"], v["synced_at"] or "", v.key))
     latest = {v["discipline"]: v for v in visits}; left = {v["discipline"]: v for v in visits if v["visit_type"] == "DISC_DC"}
+    r = p.one("referrals"); asked = {*((r and r["disciplines"]) or ()), *(f["discipline"] for o in p.all("orders") for f in o["frequencies"] or ()), *latest}
     st = (p.info and p.info["status"]) or ""; over = OVER.match(st) and seen(p.info, p.info.known("status"), st)
     shown = lambda need: [x for x in said.get(need, ()) if x.means == "shows"]
 
@@ -101,7 +102,7 @@ def needs(p, ag):
         ends = [x for x in mine + said.get("any", []) if x.means == "ends" and x.who in who and (not last or x.f["date"] >= last.f["date"])]
         gone = [seen(left[d], left[d]["date"], VISIT["DISC_DC"]) for d in who] if all(d in left and left[d] is latest[d] for d in who) else []
         stop = [x.f for x in ends[:1]] or gone[-1:] or ([over] if over else [])
-        state = ENDED if stop else WAITING if not any(d in latest for d in who) else ACTIVE if any(last and last.visit is latest.get(d) for d in who) else QUIET
+        state = ENDED if stop else NOBODY if asked and not asked & set(who) else WAITING if not any(d in latest for d in who) else ACTIVE if any(last and last.visit is latest.get(d) for d in who) else QUIET
         by = ends[0] if ends else last or mine[-1]
         found = spread([x.f for x in mine if x.look == "order"]) + spread([x.f for x in notes]) + spread([x.f for x in mine if x.look == "chart"]) + stop
         return found, state, last and last.visit.key, dict(person=by.by, date=by.f["date"])

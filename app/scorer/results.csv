@@ -1,0 +1,68 @@
+at,after_commit,what,note,kind,planted,caught,missed,false
+2026-12-26 13:12,9ee9893,flags,"Step 2, first run ever",aide_supervision_late,33,33,0,0
+2026-12-26 13:12,9ee9893,flags,"Step 2, first run ever",discharge_summary_late,33,33,0,0
+2026-12-26 13:12,9ee9893,flags,"Step 2, first run ever",first_visit_late,33,33,0,27
+2026-12-26 13:12,9ee9893,flags,"Step 2, first run ever",late_resumption,30,30,0,0
+2026-12-26 13:12,9ee9893,flags,"Step 2, first run ever",notice_late,33,33,0,0
+2026-12-26 13:12,9ee9893,flags,"Step 2, first run ever",order_never_signed,33,33,0,0
+2026-12-26 13:12,9ee9893,flags,"Step 2, first run ever",recertification_outside_window,31,31,0,2
+2026-12-26 13:12,9ee9893,flags,"Step 2, first run ever",therapy_check_late,30,30,0,0
+2026-12-26 13:12,9ee9893,flags,"Step 2, first run ever",transfer_recorded_late,33,33,0,0
+2026-12-26 13:12,9ee9893,only looks wrong,"Step 2, first run ever",later_start_was_ordered,30,30,0,
+2026-12-26 13:12,9ee9893,only looks wrong,"Step 2, first run ever",observation_is_not_a_transfer,24,24,0,
+2026-12-26 13:12,9ee9893,only looks wrong,"Step 2, first run ever",return_serves_as_recert,15,15,0,
+2026-12-26 13:12,9ee9893,only looks wrong,"Step 2, first run ever",signed_late_but_before_the_claim,35,35,0,
+2026-12-26 13:13,9ee9893,skilled needs,"Step 2, first run ever",catheter,34,34,0,0
+2026-12-26 13:13,9ee9893,skilled needs,"Step 2, first run ever",fits_nothing,32,32,0,0
+2026-12-26 13:13,9ee9893,skilled needs,"Step 2, first run ever",heat_treatment,32,32,0,0
+2026-12-26 13:13,9ee9893,skilled needs,"Step 2, first run ever",injection_iv,60,60,0,0
+2026-12-26 13:13,9ee9893,skilled needs,"Step 2, first run ever",maintenance_therapy,44,44,0,0
+2026-12-26 13:13,9ee9893,skilled needs,"Step 2, first run ever",managing_plan,74,74,0,0
+2026-12-26 13:13,9ee9893,skilled needs,"Step 2, first run ever",observation,286,278,8,60
+2026-12-26 13:13,9ee9893,skilled needs,"Step 2, first run ever",occupational_therapy,52,52,0,76
+2026-12-26 13:13,9ee9893,skilled needs,"Step 2, first run ever",oral_medicines,40,40,0,0
+2026-12-26 13:13,9ee9893,skilled needs,"Step 2, first run ever",ostomy,34,34,0,0
+2026-12-26 13:13,9ee9893,skilled needs,"Step 2, first run ever",oxygen,44,44,0,0
+2026-12-26 13:13,9ee9893,skilled needs,"Step 2, first run ever",physical_therapy,232,232,0,88
+2026-12-26 13:13,9ee9893,skilled needs,"Step 2, first run ever",psychiatric_nursing,32,32,0,0
+2026-12-26 13:13,9ee9893,skilled needs,"Step 2, first run ever",rehab_nursing,32,32,0,0
+2026-12-26 13:13,9ee9893,skilled needs,"Step 2, first run ever",speech_therapy,84,84,0,0
+2026-12-26 13:13,9ee9893,skilled needs,"Step 2, first run ever",teaching,265,265,0,44
+2026-12-26 13:13,9ee9893,skilled needs,"Step 2, first run ever",tube_airway,62,62,0,0
+2026-12-26 13:13,9ee9893,skilled needs,"Step 2, first run ever",wound_care,160,160,0,0
+2026-12-26 13:15,9ee9893,skilled needs,"Step 2, second run: comparing with the limits only backs up a need, and watching the response shows one",catheter,34,34,0,0
+2026-12-26 13:15,9ee9893,skilled needs,"Step 2, second run: comparing with the limits only backs up a need, and watching the response shows one",fits_nothing,32,32,0,0
+2026-12-26 13:15,9ee9893,skilled needs,"Step 2, second run: comparing with the limits only backs up a need, and watching the response shows one",heat_treatment,32,32,0,0
+2026-12-26 13:15,9ee9893,skilled needs,"Step 2, second run: comparing with the limits only backs up a need, and watching the response shows one",injection_iv,60,60,0,0
+2026-12-26 13:15,9ee9893,skilled needs,"Step 2, second run: comparing with the limits only backs up a need, and watching the response shows one",maintenance_therapy,44,44,0,0
+2026-12-26 13:15,9ee9893,skilled needs,"Step 2, second run: comparing with the limits only backs up a need, and watching the response shows one",managing_plan,74,74,0,0
+2026-12-26 13:15,9ee9893,skilled needs,"Step 2, second run: comparing with the limits only backs up a need, and watching the response shows one",observation,286,254,32,60
+2026-12-26 13:15,9ee9893,skilled needs,"Step 2, second run: comparing with the limits only backs up a need, and watching the response shows one",occupational_therapy,52,52,0,76
+2026-12-26 13:15,9ee9893,skilled needs,"Step 2, second run: comparing with the limits only backs up a need, and watching the response shows one",oral_medicines,40,40,0,0
+2026-12-26 13:15,9ee9893,skilled needs,"Step 2, second run: comparing with the limits only backs up a need, and watching the response shows one",ostomy,34,34,0,0
+2026-12-26 13:15,9ee9893,skilled needs,"Step 2, second run: comparing with the limits only backs up a need, and watching the response shows one",oxygen,44,44,0,0
+2026-12-26 13:15,9ee9893,skilled needs,"Step 2, second run: comparing with the limits only backs up a need, and watching the response shows one",physical_therapy,232,232,0,88
+2026-12-26 13:15,9ee9893,skilled needs,"Step 2, second run: comparing with the limits only backs up a need, and watching the response shows one",psychiatric_nursing,32,32,0,0
+2026-12-26 13:15,9ee9893,skilled needs,"Step 2, second run: comparing with the limits only backs up a need, and watching the response shows one",rehab_nursing,32,32,0,0
+2026-12-26 13:15,9ee9893,skilled needs,"Step 2, second run: comparing with the limits only backs up a need, and watching the response shows one",speech_therapy,84,84,0,0
+2026-12-26 13:15,9ee9893,skilled needs,"Step 2, second run: comparing with the limits only backs up a need, and watching the response shows one",teaching,265,265,0,44
+2026-12-26 13:15,9ee9893,skilled needs,"Step 2, second run: comparing with the limits only backs up a need, and watching the response shows one",tube_airway,62,62,0,0
+2026-12-26 13:15,9ee9893,skilled needs,"Step 2, second run: comparing with the limits only backs up a need, and watching the response shows one",wound_care,160,160,0,0
+2026-12-26 13:15,9ee9893,skilled needs,"Step 2, third run: comparing with the limits shows a need again, since the second run lost 32 that way",catheter,34,34,0,0
+2026-12-26 13:15,9ee9893,skilled needs,"Step 2, third run: comparing with the limits shows a need again, since the second run lost 32 that way",fits_nothing,32,32,0,0
+2026-12-26 13:15,9ee9893,skilled needs,"Step 2, third run: comparing with the limits shows a need again, since the second run lost 32 that way",heat_treatment,32,32,0,0
+2026-12-26 13:15,9ee9893,skilled needs,"Step 2, third run: comparing with the limits shows a need again, since the second run lost 32 that way",injection_iv,60,60,0,0
+2026-12-26 13:15,9ee9893,skilled needs,"Step 2, third run: comparing with the limits shows a need again, since the second run lost 32 that way",maintenance_therapy,44,44,0,0
+2026-12-26 13:15,9ee9893,skilled needs,"Step 2, third run: comparing with the limits shows a need again, since the second run lost 32 that way",managing_plan,74,74,0,0
+2026-12-26 13:15,9ee9893,skilled needs,"Step 2, third run: comparing with the limits shows a need again, since the second run lost 32 that way",observation,286,286,0,60
+2026-12-26 13:15,9ee9893,skilled needs,"Step 2, third run: comparing with the limits shows a need again, since the second run lost 32 that way",occupational_therapy,52,52,0,76
+2026-12-26 13:15,9ee9893,skilled needs,"Step 2, third run: comparing with the limits shows a need again, since the second run lost 32 that way",oral_medicines,40,40,0,0
+2026-12-26 13:15,9ee9893,skilled needs,"Step 2, third run: comparing with the limits shows a need again, since the second run lost 32 that way",ostomy,34,34,0,0
+2026-12-26 13:15,9ee9893,skilled needs,"Step 2, third run: comparing with the limits shows a need again, since the second run lost 32 that way",oxygen,44,44,0,0
+2026-12-26 13:15,9ee9893,skilled needs,"Step 2, third run: comparing with the limits shows a need again, since the second run lost 32 that way",physical_therapy,232,232,0,88
+2026-12-26 13:15,9ee9893,skilled needs,"Step 2, third run: comparing with the limits shows a need again, since the second run lost 32 that way",psychiatric_nursing,32,32,0,0
+2026-12-26 13:15,9ee9893,skilled needs,"Step 2, third run: comparing with the limits shows a need again, since the second run lost 32 that way",rehab_nursing,32,32,0,0
+2026-12-26 13:15,9ee9893,skilled needs,"Step 2, third run: comparing with the limits shows a need again, since the second run lost 32 that way",speech_therapy,84,84,0,0
+2026-12-26 13:15,9ee9893,skilled needs,"Step 2, third run: comparing with the limits shows a need again, since the second run lost 32 that way",teaching,265,265,0,44
+2026-12-26 13:15,9ee9893,skilled needs,"Step 2, third run: comparing with the limits shows a need again, since the second run lost 32 that way",tube_airway,62,62,0,0
+2026-12-26 13:15,9ee9893,skilled needs,"Step 2, third run: comparing with the limits shows a need again, since the second run lost 32 that way",wound_care,160,160,0,0

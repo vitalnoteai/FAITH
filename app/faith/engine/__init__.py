@@ -11,8 +11,9 @@ It's plain code over the records. No AI runs here. Each part of the product adds
         yield key, patient_or_None, branch_or_None, {...}
 
 Results go to worked_out, where the database lets each person see only what their job allows. They're worked out again when the
-clock moves or a record is added, and only for the patients the new records are about."""
-import functools, hashlib, importlib, json, os, time
+clock moves or a record is added, and only for the patients the new records are about. A patient's worker never looks at another
+patient, which is what makes that safe. Whole-agency counts wait until a page asks for them with ensure(s, whole=True)."""
+import functools, hashlib, importlib, itertools, json, os, time
 from collections import defaultdict, namedtuple
 from datetime import datetime, date, timedelta
 from .. import db
@@ -20,7 +21,7 @@ from .. import db
 MODULES = ["status", "needs", "windows", "payers"]        # each step adds its own module here, in the order they run
 ME = "FAITH-ENGINE"
 Row = namedtuple("Row", "key patient branch body")
-PATIENT, AGENCY, LOADED = [], [], []
+PATIENT, AGENCY, LOADED = [], [], []; TROUBLE = "not-worked-out"
 
 def works(kind):
     def keep(f): PATIENT.append((kind, f)); return f
@@ -87,32 +88,33 @@ class Agency:
     """The records that aren't about one patient, the rule library, and the people."""
     def __init__(self, now, library):
         self.now, self.today, self.rules = now, now.date(), library
-        self.loose = Patient(None, now); self.patients = {}
-    def all(self, source): return self.loose.all(source)
-    def get(self, source, key): return self.loose.get(source, key)
+        self.loose = Patient(None, now); self.patients = {}; self.read = set()          # which kinds of record the workers looked at
+    def all(self, source): self.read.add(source); return self.loose.all(source)
+    def get(self, source, key): self.read.add(source); return self.loose.get(source, key)
     def name(self, staff_id):
         s = self.get("staff", staff_id); return f"{s['first']} {s['last']}" if s else (staff_id or "")
 
-_kept = {}      # parts never change, so each one is read from the database once. Kept by database name and epoch.
+_kept = {}      # parts never change, so each one is read from the database once: {(database, epoch): (as of, highest part, {patient: [part]}, what workers read about the agency itself)}
 
 def _parts(c, name, epoch, now):
-    """Every part known by now. The clock hides later ones, so ask again for what a later clock uncovers."""
-    seen, upto, keep = _kept.get((name, epoch), (datetime(1900, 1, 1), 0, []))
+    """Every part known by now, by patient, oldest first. None holds what isn't about a patient. The clock hides later ones, so it asks again for what a later clock uncovers."""
+    seen, upto, keep, read = _kept.get((name, epoch), (datetime(1900, 1, 1), 0, {}, None))
     new = c.execute("select part_id, source, record_key, patient_id, branch, known_at, body from part where (known_at > %s or part_id > %s) and source <> 'chart-activity'", (seen, upto)).fetchall()
-    if new:
-        have = {r[1] for r in keep} if seen < now and upto else ()
-        keep = keep + [(r["known_at"], r["part_id"], r["source"], r["record_key"], r["patient_id"], r["branch"], r["body"]) for r in new if r["part_id"] not in have]
-        keep.sort(key=lambda r: (r[0], r[1]))
     if new or now > seen:
+        more = defaultdict(list)
+        for r in new: more[r["patient_id"]].append((r["known_at"], r["part_id"], r["source"], r["record_key"], r["patient_id"], r["branch"], r["body"]))
+        keep = dict(keep)
+        for pid, l in more.items():
+            old = keep.get(pid, []); have = {r[1] for r in old}; keep[pid] = sorted(old + [r for r in l if r[1] not in have], key=lambda r: r[:2])
         for k in [k for k in _kept if k[0] == name]: _kept.pop(k)
-        _kept[(name, epoch)] = (max(now, seen), max([upto] + [r["part_id"] for r in new]), keep)
+        _kept[(name, epoch)] = (max(now, seen), max([upto] + [r["part_id"] for r in new]), keep, read)
     return keep
 
 def build(parts, now, library, only=None):
     """Every patient, and the agency around them, as they stood at that moment."""
     ag = Agency(now, library); ps = ag.patients
     for known_at, _, source, key, pid, branch, body in parts:
-        if known_at > now: break
+        if known_at > now: continue
         if pid is None: ag.loose.add(source, key, branch, known_at, body)
         elif only is None or pid in only:
             p = ps.get(pid)
@@ -120,49 +122,48 @@ def build(parts, now, library, only=None):
             p.add(source, key, branch, known_at, body)
     return ag
 
-def work(ag, only=None):
-    """Runs every worker. Returns {kind: [Row]}."""
+def work(ag):
+    """Runs every worker over these patients. Returns {kind: [Row]}."""
     load(); made = defaultdict(list)
     for p in ag.patients.values():
         p.made = defaultdict(list)          # what earlier workers found about this patient, for later ones
         for kind, f in PATIENT:
-            for key, body in f(p, ag) or ():
-                r = Row(key, p.id, p.branch, body); made[kind].append(r); p.made[kind].append(r)
-    if only is None:
-        for kind, f in AGENCY:
-            for key, pid, branch, body in f(ag, made) or (): made[kind].append(Row(key, pid, branch, body))
+            try: got = [Row(key, p.id, p.branch, body) for key, body in f(p, ag) or ()]
+            except Exception as e:          # one record that doesn't read right stops this patient's own answer, never everyone's, and the chart says so
+                got, bad = [], Row(f"{p.id}:{kind}", p.id, p.branch, dict(kind=kind, what=f"{type(e).__name__}: {e}"[:300])); made[TROUBLE].append(bad)
+            made[kind] += got; p.made[kind] += got
     return made
 
-def ensure(s):
-    """Brings worked_out up to date with the clock and the records. Quick when nothing changed."""
+def ensure(s, whole=False):
+    """Brings worked_out up to date with the clock and the records. Quick when nothing changed. whole=True does the whole-agency counts too."""
     from ..rules import library
+    load(); ours, counts = [k for k, _ in PATIENT] + [TROUBLE], [k for k, _ in AGENCY]
     with db.as_person(s, ME) as c:
         ask = "select (select now_at from agency_clock) now_at, (select max(part_id) from part) top, (select max(library_id) from library) rule, w.* from worked_state w"
         st = c.execute(ask).fetchone(); v = f"{version()} {st['rule']}"      # a new version of a rule means working it all out again
-        same = lambda st: st["at_clock"] == st["now_at"] and st["upto_part"] == st["top"] and st["version"] == v
+        same = lambda st: st["at_clock"] == st["now_at"] and st["upto_part"] == st["top"] and st["version"] == v and (st["counted"] or not whole or not AGENCY)
         if same(st): return st
         c.execute("select pg_advisory_xact_lock(727)"); st = c.execute(ask).fetchone()
         if same(st): return st
-        t = time.time(); parts = _parts(c, s["db"], st["epoch"], st["now_at"]); top = st["top"]; lib = library.read(c); only = None
+        t = time.time(); keep = _parts(c, s["db"], st["epoch"], st["now_at"]); top = st["top"]; lib = library.read(c); only = None; at = (s["db"], st["epoch"]); read = _kept[at][3]
         if st["at_clock"] == st["now_at"] and st["version"] == v:
-            fresh = [r for r in parts if r[1] > st["upto_part"]]
-            if fresh and len(fresh) < 400 and all(r[4] for r in fresh): only = {r[4] for r in fresh}
-        ag = build(parts, st["now_at"], lib, None)
-        if only:
-            ag.patients = {k: p for k, p in ag.patients.items() if k in only}
-            c.execute("delete from worked_out where patient_id = any(%s) and source = any(%s)", (list(only), [k for k, _ in (load(), PATIENT)[1]]))
-            made = work(ag, only)
-            # The whole-agency counts start from every patient's lines, so read the others back
-            for kind in {k for k, _ in PATIENT}:
-                made[kind] = [Row(r["record_key"], r["patient_id"], r["branch"], r["body"]) for r in c.execute("select record_key, patient_id, branch, body from worked_out where source=%s and not patient_id = any(%s)", (kind, list(only)))] + made[kind]
-            c.execute("delete from worked_out where source = any(%s)", ([k for k, _ in AGENCY],)); ag = build(parts, st["now_at"], lib)
-            extra = [(kind, *r) for kind, f in AGENCY for r in f(ag, made) or ()]
-            rows = [(k, r.key, r.patient, r.branch, r.body) for k in {k for k, _ in PATIENT} for r in made[k] if r.patient in only] + extra
-        else:
-            c.execute("delete from worked_out"); made = work(ag)
-            rows = [(k, r.key, r.patient, r.branch, r.body) for k, l in made.items() for r in l]
-        for i in range(0, len(rows), 5000):
-            a = list(zip(*[(r[0], r[1], r[2], r[3], json.dumps(r[4], default=str)) for r in rows[i:i + 5000]]))
-            c.execute("insert into worked_out (source, record_key, patient_id, branch, body, at_clock) select s, k, p, b, j::jsonb, %s from unnest(%s::text[], %s::text[], %s::text[], %s::text[], %s::text[]) x(s, k, p, b, j)", (st["now_at"], *map(list, a)))
-        c.execute("update worked_state set at_clock=%s, upto_part=%s, version=%s, seconds=%s", (st["now_at"], top, v, round(time.time() - t, 2)))
+            fresh = c.execute("select part_id, patient_id, source from part where part_id > %s and source <> 'chart-activity'", (st["upto_part"],)).fetchall()
+            loose = {r["source"] for r in fresh if not r["patient_id"]}          # a change to the agency itself only matters when some worker reads it
+            if len(fresh) < 400 and (not loose or read is not None and not loose & read): only = {r["patient_id"] for r in fresh if r["patient_id"]}
+        ag = build(itertools.chain(keep.get(None, ()), *(l for p, l in keep.items() if p and (only is None or p in only))), st["now_at"], lib)
+        if only is None: c.execute("delete from worked_out")
+        elif only: c.execute("delete from worked_out where patient_id = any(%s) and source = any(%s)", (list(only), ours))
+        made = work(ag); _kept[at] = (*_kept[at][:3], (read or set()) | ag.read if only is not None else ag.read)
+        rows = [(k, r.key, r.patient, r.branch, r.body) for k, l in made.items() for r in l]
+        def save(rows):
+            for i in range(0, len(rows), 5000):
+                a = list(zip(*[(r[0], r[1], r[2], r[3], json.dumps(r[4], default=str)) for r in rows[i:i + 5000]]))
+                c.execute("insert into worked_out (source, record_key, patient_id, branch, body, at_clock) select s, k, p, b, j::jsonb, %s from unnest(%s::text[], %s::text[], %s::text[], %s::text[], %s::text[]) x(s, k, p, b, j)", (st["now_at"], *map(list, a)))
+        save(rows)
+        if whole and AGENCY:
+            if only is not None:
+                made = defaultdict(list); ag = build(itertools.chain(*keep.values()), st["now_at"], lib)
+                for r in c.execute("select source, record_key, patient_id, branch, body from worked_out where source = any(%s)", (ours,)): made[r["source"]].append(Row(r["record_key"], r["patient_id"], r["branch"], r["body"]))
+            c.execute("delete from worked_out where source = any(%s)", (counts,)); save([(kind, *r) for kind, f in AGENCY for r in f(ag, made) or ()])
+        c.execute("update worked_state set at_clock=%s, upto_part=%s, version=%s, seconds=%s, counted=%s", (st["now_at"], top, v, round(time.time() - t, 2), whole))
         return dict(st, seconds=round(time.time() - t, 2), only=only)

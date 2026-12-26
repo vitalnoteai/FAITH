@@ -59,12 +59,14 @@ def score_flags(s, only=None, show=None):
     return table, quiet, seconds
 
 def score_needs(s):
-    rows, seconds = found(s); got = defaultdict(set)
+    """An extra need isn't always a mistake. The key lists what each patient came for, so this also counts how many extras rest on an order or a referral and on a visit that was made."""
+    rows, seconds = found(s); got = defaultdict(set); behind = {(r["patient_id"], r["body"]["kind"]): {f["source"] for f in r["body"]["findings"]} for r in rows if r["source"] == "skilled-need-on-a-patient"}
+    stands = lambda p, n: bool(behind.get((p, n), set()) & {"orders", "referrals"}) and bool(behind.get((p, n), set()) & {"documents", "visits"})
     for r in rows:
-        if r["source"] == "skilled-need-on-a-patient": got[r["patient_id"]].add(r["body"]["need"])
+        if r["source"] == "skilled-need-on-a-patient": got[r["patient_id"]].add(r["body"]["kind"])
     truth = {k["patient_id"]: set(k["skilled_needs"]) for k in lines("patient-truth.jsonl")}; kinds = sorted(set().union(*truth.values(), *got.values())); table = []
     for n in kinds:
-        real = {p for p, t in truth.items() if n in t}; g = {p for p in got if n in got[p]}; table.append(dict(kind=n, planted=len(real), caught=len(real & g), missed=len(real - g), false=len(g - real)))
+        real = {p for p, t in truth.items() if n in t}; g = {p for p in got if n in got[p]}; table.append(dict(kind=n, planted=len(real), caught=len(real & g), missed=len(real - g), false=len(g - real), extras_with_an_order_and_a_note=len([p for p in g - real if stands(p, n)])))
     exact = sum(truth[p] == got.get(p, set()) for p in truth); return table, exact, len(truth), seconds
 
 def show_table(rows):

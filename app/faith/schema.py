@@ -82,7 +82,7 @@ create policy added on part for insert with check (known_at = (select now_at fro
 -- What the engine works out for the day the clock shows. It's thrown away and worked out again, so nothing here is anyone's record.
 create table worked_out (source text not null, record_key text not null, patient_id text, branch text, body jsonb not null, at_clock timestamp not null, primary key (source, record_key));
 create index on worked_out (patient_id, source);
-create table worked_state (only_one boolean primary key default true check (only_one), at_clock timestamp, upto_part bigint not null default 0, epoch int not null default 0, version text not null default '', seconds numeric);
+create table worked_state (only_one boolean primary key default true check (only_one), at_clock timestamp, upto_part bigint not null default 0, epoch int not null default 0, version text not null default '', seconds numeric, counted boolean not null default false);          -- counted: whether the whole-agency counts are up to date too
 insert into worked_state default values;
 alter table worked_out enable row level security;
 create policy seen on worked_out for select using (
@@ -122,7 +122,8 @@ create function set_clock(t timestamp) returns void language plpgsql security de
 begin if (me()).role is distinct from 'Founder' then raise exception 'Only the founder moves the clock'; end if; update agency_clock set now_at = t; end $$;
 create function join_team(p_staff text, p_patient text) returns void language plpgsql security definer set search_path = public as $$
 begin
-  if not exists (select 1 from write_rule where role = (me()).role and source = 'visits' and scope <> 'mine') then raise exception 'Only the people who schedule put someone on a care team'; end if;
+  if not exists (select 1 from write_rule where role = (me()).role and source = 'visits' and (scope = 'all' or scope = 'branch'
+    and exists (select 1 from part where source = 'patients' and patient_id = p_patient and branch = (me()).branch))) then raise exception 'Only the people who schedule for this branch put someone on a care team'; end if;
   insert into care_team select p_staff, p_patient, now_at from agency_clock on conflict (staff_id, patient_id) do update set from_at = least(care_team.from_at, excluded.from_at);
 end $$;
 create function ai_spend(p_what text, p_model text, p_cost numeric, p_month text) returns text language plpgsql security definer set search_path = public as $$

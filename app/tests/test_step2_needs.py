@@ -95,6 +95,7 @@ def test_what_fits_nothing_goes_to_a_person(at):
 SAYS = """order|observation|SN for skilled observation and assessment of cardiac status.
 note|observation|Notified Dr. Cole of new leg swelling and shortness of breath.
 note|observation|Pulse 118 and irregular, above the ordered call limit.
+order|observation|Begin a new heart medicine and watch her response.
 order|teaching|Instruct patient and daughter in low salt diet.
 note|teaching|Showed her how to use the inhaler with a spacer.
 order|managing_plan|RN management and evaluation of the plan of care.
@@ -153,6 +154,15 @@ def test_each_need_is_followed_by_itself():
     b = made_up([("2026-06-02", "SN", "Wound 2 x 3 cm, not closed. Next: pack the wound.")]); assert b["wound_care"]["state"] == "Active"
     b = made_up([("2026-06-02", "SN", "Packed the wound."), ("2026-06-05", "SN", "Checked vital signs. Next: wound packed again Friday.")]); assert b["wound_care"]["state"] == "Not shown lately"
     b = made_up([("2026-06-02", "SN", "Sat with him.")], "Purpose: a nurse to sit with him while the family works."); assert list(b) == ["fits_nothing"] and b["fits_nothing"]["state"] == "Waiting for a reviewer"
+
+def test_a_need_nobody_is_ordered_for_says_so():
+    """An order that asks for nursing work and sends only a therapist. It isn't waiting for a visit, because none is coming."""
+    now = datetime(2026, 6, 16, 10); p = engine.Patient("X", now); add = lambda s, k, **b: p.add(s, k, "North", now, b)
+    add("patients", "X", first="Ann", last="Bell", status=None); add("referrals", "R", received_at="2026-06-01T09:00", reason="hip fracture repair", disciplines=["PT"])
+    add("orders", "O1", kind="Plan of care", taken="2026-06-02", text="PT to evaluate and treat. Purpose: check the incision and teach the new blood thinner.", frequencies=[dict(discipline="PT", visits_a_week=2, weeks=4)])
+    go = lambda: {b["kind"]: b["state"] for _, b in N.needs(p, engine.Agency(now, library.starting()))}
+    assert go() == {"observation": N.NOBODY, "teaching": N.NOBODY, "physical_therapy": "Waiting for the first visit"}
+    add("orders", "O2", kind="Change of plan", taken="2026-06-03", text="Add nursing.", frequencies=[dict(discipline="SN", visits_a_week=1, weeks=2)]); assert go()["teaching"] == "Waiting for the first visit"
 
 def test_a_nurse_sees_her_patients_and_a_scheduler_sees_none(a, staff):
     engine.ensure(a); nurse, desk = staff("RN").row, staff("Scheduler").row

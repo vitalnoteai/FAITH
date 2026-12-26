@@ -1,0 +1,47 @@
+"""Working out only what changed has to give the same answer as working out everything, and it has to be quick."""
+# parallel: 4
+import json, time
+from faith import db, engine, store
+
+def everything(a):
+    with db.connect(a, "owner") as c: return {(r["source"], r["record_key"]): (r["patient_id"], r["branch"], json.dumps(r["body"], sort_keys=True)) for r in c.execute("select source, record_key, patient_id, branch, body from worked_out").fetchall()}
+
+def test_one_change_reworks_one_patient_and_matches_a_full_run(a):
+    engine.ensure(a); was = everything(a); took = []
+    with db.connect(a, "owner") as c:
+        stays = c.execute("select patient_id p, record_key k from record where source='hospital-stays' and first_known <= '2026-06-15 23:59' order by record_key limit 3").fetchall()
+        orders = c.execute("select patient_id p, record_key k from record where source='orders' and body->>'signed' is null and first_known <= '2026-06-15 23:59' order by record_key limit 3").fetchall()
+    for src, r, body in [("hospital-stays", r, {"to": "2026-06-14", "expected_back": True}) for r in stays] + [("orders", r, {"signed": "2026-06-15"}) for r in orders]:
+        with db.as_person(a, "FAITH-ENGINE") as c: store.put(c, src, r["k"], body, r["p"], why="A test")
+        t = time.time(); done = engine.ensure(a); took.append(time.time() - t); assert done["only"] == {r["p"]}
+    quick = everything(a); assert quick != was
+    with db.connect(a, "owner") as c: c.execute("update worked_state set version = 'old'")
+    engine._kept.clear(); engine.ensure(a); assert everything(a) == quick
+    print([round(x, 2) for x in took]); assert sorted(took)[len(took) // 2] < 0.6
+
+def test_a_change_to_the_agency_reworks_everyone_only_when_a_worker_reads_it(a):
+    engine.ensure(a); engine._kept.clear()
+    with db.connect(a, "owner") as c: c.execute("update worked_state set version = 'old'")
+    engine.ensure(a)
+    with db.as_person(a, "FAITH-ENGINE") as c: store.put(c, "vendor-notices", "T1", {"note": "nothing reads this"}, why="A test")
+    assert engine.ensure(a)["only"] == set()
+    with db.as_person(a, "FAITH-ENGINE") as c: store.put(c, "payers", "PAY-1", {"name": "Medicare"}, why="A test")
+    assert engine.ensure(a)["only"] is None
+
+def test_one_bad_record_never_stops_anyone_else(a, cody):
+    """A stay with no day it began. That patient's chart says so, and everyone else's dates are where they were."""
+    engine.ensure(a); was = everything(a); assert not [k for k in was if k[0] == engine.TROUBLE]
+    with db.connect(a, "owner") as c: pid = c.execute("select patient_id p from record where source='visits' and body->>'visit_type'='SOC' and first_known < '2026-06-01' order by record_key limit 1").fetchone()["p"]
+    with db.as_person(a, "FAITH-ENGINE") as c: store.put(c, "hospital-stays", "BAD-1", {"kind": "Inpatient"}, pid, why="A test")
+    engine.ensure(a); now = everything(a); assert [k for k in now if k[0] == engine.TROUBLE] == [(engine.TROUBLE, f"{pid}:clock")]
+    assert {k: v for k, v in was.items() if v[0] != pid} == {k: v for k, v in now.items() if v[0] != pid} and "couldn't work out part of this chart" in cody.text(f"/patients/{pid}").replace("&#39;", "'")
+    with db.as_person(a, "FAITH-ENGINE") as c: store.put(c, "hospital-stays", "BAD-1", {"from": "2026-06-10", "to": "2026-06-12"}, pid, why="A test")
+    engine.ensure(a); assert not [k for k in everything(a) if k[0] == engine.TROUBLE]
+
+def test_counts_wait_until_asked(a, monkeypatch):
+    engine.load(); ran = []
+    def count(ag, made): ran.append(1); yield "all", None, None, {"clocks": len(made["clock"]), "patients": len(ag.patients)}
+    monkeypatch.setattr(engine, "AGENCY", [("patient-day-count", count)]); engine.ensure(a); assert not ran
+    engine.ensure(a, whole=True); engine.ensure(a, whole=True); assert len(ran) == 1
+    with db.connect(a, "owner") as c: b = c.execute("select body from worked_out where source = 'patient-day-count'").fetchone()["body"]; n = c.execute("select count(*) n from worked_out where source = 'clock'").fetchone()["n"]; c.execute("delete from worked_out where source = 'patient-day-count'")
+    assert b == {"clocks": n, "patients": 1000} or b["clocks"] == n and b["patients"] > 900

@@ -5,7 +5,7 @@ WORKDIR /srv
 COPY app/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY app/faith ./app/faith
-COPY registers/DATA-CONTRACTS.csv registers/VISIT-TYPES.csv ./registers/
+COPY registers/DATA-CONTRACTS.csv registers/VISIT-TYPES.csv registers/SKILLED-NEEDS.csv registers/SOURCES.csv ./registers/
 # Three folders of made-up data. The answer key and the exam never go in the package.
 COPY data/made-up-agency/agency ./data/made-up-agency/agency
 COPY data/made-up-agency/patients ./data/made-up-agency/patients

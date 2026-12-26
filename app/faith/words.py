@@ -26,6 +26,7 @@ def nice_day(v):
     return d.strftime("%b %-d, %Y")
 
 def short_day(v): return nice_day(v).rsplit(",", 1)[0]
+def a(t): return f"{'an' if t[:1].lower() in 'aeiou' else 'a'} {t}"
 
 def visit(b):
     """Title, line under it, tag, tone."""

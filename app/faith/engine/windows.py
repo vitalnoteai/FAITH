@@ -12,7 +12,11 @@ One row for each thing that starts a clock. The words for where it stands:
     can't tell    the record or the library doesn't settle it. choices holds the answers and FAITH marks none
 
 A close call carries choices. pick is the one the rule points to, and confirm stays true until the record shows a person decided:
-the next visit or note settles it, or the hospital stay's confirmed field lists the choice a clinician made. The clocks follow that choice.
+the next visit or note settles it, or a clinician picks. settles says which record holds the answer, in its confirmed field, and what to
+write in front of it. The last answer given counts, so a person can change their mind. The clocks follow it.
+
+asks is a question about how the agency works and not about this patient. One answer settles it for everyone, so a list of work shows the
+question once, with how many patients wait on it, and never a line for each of them.
 
 When only the day is known, hours are counted from that day and end with the last day they could reach."""
 import re
@@ -26,6 +30,7 @@ from ..words import VISIT, DISCIPLINE, short_day
 
 SKILLED, THERAPY = ("SN", "PT", "OT", "ST"), ("PT", "OT", "ST")
 ROUTINE = {"SN": ("NURSE", ["RN", "LPN"]), "PT": ("THERAPY", ["PT", "PTA"]), "OT": ("THERAPY", ["OT", "COTA"]), "ST": ("THERAPY", ["ST"]), "AIDE": ("AIDE", ["AIDE"]), "MSW": ("MSW", ["MSW"])}
+ASKS = dict(oversight="How often does someone have to check on an assistant's work?", photo="Where does the agency keep wound photos?", week="When a discipline starts partway through a week, does that week count in full?")
 HELPERS = {"LPN": ("a practical nurse", "RN"), "PTA": ("a physical therapy assistant", "PT"), "COTA": ("an occupational therapy assistant", "OT")}
 FACE = ("Visit note from the ordering office", "Hospital doctor note")
 WORDS = {"SN": "nurs", "PT": "physical|therapy visit", "OT": "occupational|therapy visit", "ST": "speech|therapy visit", "AIDE": "aide", "MSW": "social"}
@@ -42,7 +47,10 @@ LEFT = ("Transfer, not discharged. The patient is expected back, or nobody is su
 BOTH = ("One visit is both the resumption and the recertification", "Two visits: resume now, and recertify in its own window")
 AGAIN = ("A new start of care", "Resume the old care")
 
-def said(stay, choices): return next((c for c in stay["confirmed"] or () if c in choices), None)
+PART = ("Count it in full and write up what's short", "Count from the first visit, so nothing is short")
+COVER = ("The order is somewhere else. Add it", "Ask the doctor's office for an order", "Keep the visit off the claim")
+
+def said(rec, choices, first=""): return next((c for x in reversed(rec["confirmed"] or ()) for c in choices if x == first + c), None)
 def shift(d, n): return add(d, n, "days").date()
 def timed(v): return not isinstance(v, str) or "T" in v
 def many(n, word): return f"{n} {word}" + ("" if n == 1 else "s")
@@ -154,7 +162,7 @@ class Book:
                 if back is None or a <= back: return s
 
     # One row
-    def row(b, key, limit, began, start, *, opened_by, name=None, code=None, point=None, due=0, opens=None, done=None, closed=None, state=None, who=None, owner=None, more="", based=(), choices=(), pick=None, confirm=False, late=None, did="it was done", why=None, **extra):
+    def row(b, key, limit, began, start, *, opened_by, name=None, code=None, point=None, due=0, opens=None, done=None, closed=None, state=None, who=None, owner=None, more="", based=(), choices=(), pick=None, confirm=False, late=None, did="it was done", why=None, settles=None, **extra):
         """began says what started the clock, in words that finish with a day. closed says what ended the need for it, or is
         (day, words), which counts only when that day came before the limit did."""
         r = b.rule(limit, start) if limit else None; k = b.kind(code, start) if code else None
@@ -169,7 +177,7 @@ class Book:
             tail = f"{did} {says(done)}" if done else closed if state == "closed" else "nothing shows it was done" if state == "overdue" else "it isn't done yet"
             why = f"{began}. No version of the rule covers that day, so FAITH can't tell when it's due." if limit and due is None else f"{began}, so {length}, and {tail}."
         b.rows.append((f"{b.p.id}:{key}", dict(limit=limit or "", visit_type=code, point=point, name=name or (k.name if k else r.name), opened_by=opened_by, opened_at=text(start), opens_on=text(opens), due=text(due), done_at=text(done), state=state, late_by=left,
-            who=who if who is not None else (r and r.data.get("who")) or (k.who if k else []), owner=owner or "", if_late=late or (k and k.late) or (r.says if r else ""), why=why + (" " + more if more else "") + (k.missing if k else ""), based_on=src(*based), choices=list(choices), pick=pick, confirm=confirm, **extra)))
+            who=who if who is not None else (r and r.data.get("who")) or (k.who if k else []), owner=owner or "", if_late=late or (k and k.late) or (r.says if r else ""), why=why + (" " + more if more else "") + (k.missing if k else ""), based_on=src(*based), choices=list(choices), pick=pick, confirm=confirm, settles=[settles[0].source, settles[0].key, settles[1]] if settles and choices else None, **extra)))
 
     # The eight points
     def first_visit(b):
@@ -198,22 +206,24 @@ class Book:
               why=f"{began}, so the visit has to fall between {short_day(a)} and {short_day(z)}, and " + (f"it was {short_day(hit['dated'])}." if hit else "none in the record does.") + out + " This checks the date. Whether it was about the reason for home health is a separate check.")
 
     def stay(b, s):
-        r, ep, k = s.rec, s.ep, s.rec.key; learned = f"The agency learned {short_day(s.knew)} of a hospital stay that began {short_day(s.start)}"; away = "The patient went to the hospital"
+        r, ep, k = s.rec, s.ep, s.rec.key; mine = (r, ""); learned = f"The agency learned {short_day(s.knew)} of a hospital stay that began {short_day(s.start)}"; away = "The patient went to the hospital"
+        if s.counts and said(r, STAY): b.row(f"hospital:{k}", "transfer-stay", learned, s.start, opened_by="Hospital stay", name="Is this stay a transfer?", code=None, due=None, state="closed", who=["RN", "PT", "OT", "ST"], owner=b.manager, based=[r], choices=STAY, pick=STAY[1], settles=mine, why=f"In the hospital {short_day(s.start)}. A clinician decided it's a transfer.")
         if not s.counts:
             seen = next((d for d in b.paper("Coordination note") if day(d["dated"]) >= s.start and "observation" in (d["text"] or "")), None) if s.counts is False else None
             what = f"{s.why}. FAITH can't tell if it counts as a transfer." + (f" If it does, a resumption visit is due by {says(b.due('resumption', r['to']))}." if s.back else "") if s.counts is None else f"{s.why} isn't a transfer. No transfer record and no resumption visit is due."
-            return b.row(f"hospital:{k}", "transfer-stay", learned, s.start, opened_by="Hospital stay", name="Is this stay a transfer?", code=None, due=None, state="closed" if s.counts is False else "can't tell", who=["RN", "PT", "OT", "ST"], owner=b.manager, based=[r, seen], confirm=not (seen or said(r, STAY)), choices=STAY, pick=None if s.counts is None else STAY[0],
+            return b.row(f"hospital:{k}", "transfer-stay", learned, s.start, opened_by="Hospital stay", name="Is this stay a transfer?", code=None, due=None, state="closed" if s.counts is False else "can't tell", who=["RN", "PT", "OT", "ST"], owner=b.manager, based=[r, seen], confirm=not (seen or said(r, STAY)), choices=STAY, pick=None if s.counts is None else STAY[0], settles=mine,
                 why=f"In the hospital {short_day(s.start)}" + (f" to {short_day(s.back)}" if s.back else " and not home yet") + ". " + what + (f" The nurse wrote it up {short_day(seen['dated'])}." if seen else ""))
         a, told = s.record, said(r, LEFT); open_ = not a and r["expected_back"] is None; code, point = ("TRANSFER_DC", "7") if s.gone else ("TRANSFER", "6")
-        b.row(f"transfer:{k}", "transfer-record", learned, s.knew, opened_by=away, code=code, point=point, done=a and a["completed"], owner=(a and a["staff_id"]) or b.manager, based=[r, a], confirm=open_ and not told, choices=LEFT if open_ else (), pick=(told or LEFT[0]) if open_ else None)
+        b.row(f"transfer:{k}", "transfer-record", learned, s.knew, opened_by=away, code=code, point=point, done=a and a["completed"], owner=(a and a["staff_id"]) or b.manager, based=[r, a], confirm=open_ and not told, choices=LEFT if open_ else (), pick=(told or LEFT[0]) if open_ else None, settles=mine)
         d = next((d for d in b.paper("Transfer summary") if day(d["dated"]) >= s.start), None)
         b.row(f"transfer-summary:{k}", "transfer-summary", learned, s.knew, opened_by=away, name="Transfer summary to the facility", code=code, done=d and d["dated"], owner=b.manager, based=[r, d], did="it was sent")
         if not s.back: return
         home = f"Home {short_day(s.back)}"; w = b.period(ep, s.start) if ep.rule else None
         if s.over or s.gone:
             v = next((e.first for e in b.eps if e.soc >= s.back), None); told = said(r, AGAIN)
-            return b.row(f"first-visit:{k}", "first-visit", home, r["to"], opened_by="Home after that care had ended", name="New start of care", code="SOC", point="1", done=v and v["start"], owner=(v or ep.first)["staff_id"], based=[r, v], choices=AGAIN, pick=told or AGAIN[0], confirm=not (v or told),
-                more=(f"The stay ran past {short_day(w.last)}, day {ep.rule['last_day']} of the period, counted from the start on {short_day(ep.soc)}" if s.over else "The patient wasn't expected back, so the transfer closed the old care") + ". This is a new start of care and not a resumption.")
+            odd = dict(state="can't tell") if told == AGAIN[1] and not v else {}
+            return b.row(f"first-visit:{k}", "first-visit", home, r["to"], opened_by="Home after that care had ended", name="New start of care", code="SOC", point="1", done=v and v["start"], owner=(v or ep.first)["staff_id"], based=[r, v], choices=AGAIN, pick=told or AGAIN[0], confirm=not (v or told), settles=mine, **odd,
+                more=("A clinician chose to resume the old care, and the rule says it can't be. The patient care manager has to settle it. " if odd else "") + (f"The stay ran past {short_day(w.last)}, day {ep.rule['last_day']} of the period, counted from the start on {short_day(ep.soc)}" if s.over else "The patient wasn't expected back, so the transfer closed the old care") + ". This is a new start of care and not a resumption.")
         nxt = next((x for x in ep.stays if x.start > s.start and x.counts), None); late = day(s.knew) > s.back; start = s.knew if late else r["to"]
         a = next((a for a in b.tested(ep, 3) if day(a["completed"]) >= s.back and (not nxt or day(a["completed"]) <= nxt.start)), None); o = next((o for o in b.orders if o["kind"] == "Resume care" and day(o["taken"]) >= s.start and START_ON.search(o["text"] or "")), None)
         named = o and START_ON.search(o["text"])[1]; extra = dict(opens=day(named), due=day_end(named), why=f"{home}, and the order names {short_day(named)} to resume, " + (f"and it was done {short_day(a['completed'])}." if a else "so that's the day it's due.")) if named else {}
@@ -223,19 +233,19 @@ class Book:
             if w.first <= s.back <= w.last: pick = BOTH[0]; more = f"Home on day {n}, so one visit can be both the resumption and the recertification. " + more
             elif due and s.back < w.first <= due.date(): pick = BOTH[1]; more = f"Home on day {n}, before the window opens, so both are due. " + more
         settled = told or a and (a["serves_as_recertification"] or pick == BOTH[1])
-        b.row(f"resumption:{k}", "resumption", f"{home}, and the agency learned {short_day(s.knew)}" if late else home, start, opened_by="Home from the hospital", code="ROC", point="3", done=a and a["completed"], closed=over, owner=(a or ep.first)["staff_id"], based=[r, a, o if named else None], choices=BOTH if pick else (), pick=pick and (told or pick), confirm=bool(pick and not settled), more=more, **extra)
+        b.row(f"resumption:{k}", "resumption", f"{home}, and the agency learned {short_day(s.knew)}" if late else home, start, opened_by="Home from the hospital", code="ROC", point="3", done=a and a["completed"], closed=over, owner=(a or ep.first)["staff_id"], based=[r, a, o if named else None], choices=BOTH if pick else (), pick=pick and (told or pick), confirm=bool(pick and not settled), settles=mine, more=more, **extra)
 
     def recertify(b, ep):
         """One window for each period while care goes on. An assessment outside the window either comes late or doesn't count."""
         if not ep.rule: return b.row(f"recertification:{ep.soc}", "recertification", f"Care started {short_day(ep.soc)}", ep.soc, opened_by="Start of care", code="RECERT", point="4", based=[ep.first])
-        tests = b.tested(ep, 4, 3); told = next((t for s in ep.stays for t in [said(s.rec, BOTH)] if t), None); left = [a for a in tests if a["reason"] == 4 or a["serves_as_recertification"]]; orders = [o for o in b.orders if o["kind"] == "Recertification" and ep.soc <= day(o["taken"]) and (not ep.next or day(o["taken"]) < ep.next)]; d = ep.soc
+        tests = b.tested(ep, 4, 3); told = next((t for s in ep.stays for t in [said(s.rec, BOTH)] if t), None); stay = next((s.rec for s in reversed(ep.stays) if s.counts), None); left = [a for a in tests if a["reason"] == 4 or a["serves_as_recertification"]]; orders = [o for o in b.orders if o["kind"] == "Recertification" and ep.soc <= day(o["taken"]) and (not ep.next or day(o["taken"]) < ep.next)]; d = ep.soc
         while d <= b.today and (ep.end is None or d <= ep.end):
             w = b.period(ep, d); after = shift(w.first, ep.rule["period_days"]); a = next((a for a in left if w.first <= day(a["completed"]) <= w.last), None) or next((a for a in left if w.last < day(a["completed"]) < after), None); early = next((a for a in left if w.starts <= day(a["completed"]) < w.first), None) if not a else None
             left = [x for x in left if x is not a and x is not early]
             over = b.ended(ep) if ep.end and ep.end <= w.last else None; more = "The count is always from the first start of care, and a hospital stay never moves it."; extra = {}
             near = next((x for x in tests if x["reason"] == 3 and w.first <= day(x["completed"]) <= w.last), None) if not a else None
             if near and told: a, near = near if told == BOTH[0] else None, None
-            if near and not over: extra = dict(state="can't tell", choices=BOTH, confirm=True); more = f"The resumption visit on {short_day(near['completed'])} fell inside the window and doesn't say if it's also the recertification."
+            if near and not over: extra = dict(state="can't tell", choices=BOTH, confirm=True, settles=(stay, "") if stay else None); more = f"The resumption visit on {short_day(near['completed'])} fell inside the window and doesn't say if it's also the recertification."
             if early: more = f"The one done {short_day(early['completed'])} came {many((w.first - day(early['completed'])).days, 'day')} before the window opened, so it doesn't count. " + more
             may = b.kind("RECERT", w.last).who
             if a and may and a["role"] and a["role"] not in may: more = f"It was done by {HELPERS.get(a['role'], ('someone in the role ' + a['role'],))[0]}, who may not do it, so someone who may has to do it. " + more
@@ -330,7 +340,7 @@ class Book:
             v = next((v for v in ep.done if v["role"] == role), None)
             if not v: continue
             seen = [x for x in ep.done if "OVERSIGHT" in kinds(x) and x["role"] == by]; last = seen[-1] if seen else None
-            b.row(f"oversight:{role}:{on(v)}", "", "", v["date"], opened_by=f"{who[0].upper() + who[1:]} made a visit", name=f"Oversight of {who}", code="OVERSIGHT", state="closed" if ep.end else "can't tell", who=[by], owner=(last or ep.first)["staff_id"], based=[v, last],
+            b.row(f"oversight:{role}:{on(v)}", "", "", v["date"], opened_by=f"{who[0].upper() + who[1:]} made a visit", name=f"Oversight of {who}", code="OVERSIGHT", state="closed" if ep.end else "can't tell", asks=None if ep.end else ASKS["oversight"], who=[by], owner=(last or ep.first)["staff_id"], based=[v, last],
                   why=f"{who[0].upper() + who[1:]} has visited since {short_day(v['date'])}. " + (f"The last oversight on record was {short_day(last['date'])}. " if last else "No oversight visit is on record. ") + (f"It ended because {b.ended(ep)}." if ep.end else "How often it's due comes from state law and the agency's policy, and neither is on file, so FAITH can't tell."))
 
     def not_made(b):
@@ -353,7 +363,7 @@ class Book:
                 z = shift(a, 6)
                 if a > b.today or ep.end and ep.end < a or left and left < a: break
                 if not n: continue
-                got, wrote, loose = ([v for v in mine if v["status"] == s and a <= on(v) <= z] for s in ("done", "missed", "scheduled")); loose = [v for v in loose if on(v) < b.today]; short = n - len(got); run += len(got) + len(wrote) - n; over = b.today > z; state = closed = None; more, choices = "", []
+                got, wrote, loose = ([v for v in mine if v["status"] == s and a <= on(v) <= z] for s in ("done", "missed", "scheduled")); loose = [v for v in loose if on(v) < b.today]; short = n - len(got); run += len(got) + len(wrote) - n; over = b.today > z; state = closed = told = None; more, choices = "", []
                 s = b.held(ep, a, z) if short > 0 else None
                 if short <= 0: at = got[n - 1]["start"] or got[n - 1]["date"]
                 else:
@@ -364,12 +374,14 @@ class Book:
                     elif len(wrote) >= short: closed = f"{len(wrote)} {'was' if len(wrote) == 1 else 'were'} missed and written up"
                     elif over and not loose and run >= 0: state = "done on time"; at = got[-1]["date"] if got else z.isoformat(); more = "The weeks before had more than ordered, so none is short since the order began."
                     elif over and not loose and first and got and on(got[0]) > a and d != ep.first["discipline"]:
-                        state = "can't tell"; more = f"{name} visits began partway through that week, on {short_day(on(got[0]))}, and the order doesn't say if a part week counts in full."; choices = ["Count it in full and write up what's short", "Count from the first visit, so nothing is short"]
+                        choices = PART; told = said(o, PART, f"{d} {a}: "); more = f"{name} visits began partway through that week, on {short_day(on(got[0]))}, and the order doesn't say if a part week counts in full."
+                        if told: more += " A clinician decided " + ("it counts in full." if told == PART[0] else "to count from the first visit.")
+                        if told != PART[0]: state = "closed" if told else "can't tell"
                 for x in b.orders:
                     if x["kind"] == "Change of plan" and a <= day(x["taken"]) <= z and "visit" in x["text"] and (re.search(WORDS[d], x["text"].lower()) or d in SKILLED and not re.search("|".join(WORDS.values()), x["text"].lower())): more += f" An order on {short_day(x['taken'])} says: {x['text']} FAITH hasn't counted that in."
                 if loose: more = f"The visit on {' and '.join(short_day(v['date']) for v in loose)} has no note and no reason. " + more
                 tail = f"{len(got)} {'was' if len(got) == 1 else 'were'} made" + (f", {closed}" if closed else ", and nothing says why the rest weren't" if over and not at and not state else "")
-                b.row(f"visits:{d}:{a}", "", "", a, opened_by=f"Order for {n} a week", name=f"{name} visits, week of {short_day(a)}", code=ROUTINE[d][0], who=ROUTINE[d][1], opens=a, due=day_end(z), done=at, closed=closed, state=state, owner=(got or mine or [ep.first])[-1]["staff_id"], based=[o, *got, *wrote, *loose], choices=choices, confirm=bool(choices), more=more.strip(),
+                b.row(f"visits:{d}:{a}", "", "", a, opened_by=f"Order for {n} a week", name=f"{name} visits, week of {short_day(a)}", code=ROUTINE[d][0], who=ROUTINE[d][1], opens=a, due=day_end(z), done=at, closed=closed, state=state, owner=(got or mine or [ep.first])[-1]["staff_id"], based=[o, *got, *wrote, *loose], choices=choices, pick=told, confirm=bool(choices and not told), asks=ASKS["week"] if choices and not told else None, settles=(o, f"{d} {a}: "), more=more.strip(),
                       why=f"The order asks for {n} in the week of {short_day(a)} to {short_day(z)}, and {tail}.", ordered=str(n), made=str(len(got)), missed=str(len(wrote))); first = False
             end = b.last_ordered(ep, d); past = [v for v in done if end and on(v) > end]
             if past: b.row(f"visits:{d}:after-{end}", "", "", past[0]["date"], opened_by="The ordered weeks ran out", name=f"{name} visits after the ordered weeks", code=ROUTINE[d][0], who=ROUTINE[d][1], state="can't tell", owner=past[-1]["staff_id"], based=[weeks[-1][2], *past], why=f"The ordered weeks ended {short_day(end)}, and {many(len(past), 'visit')} came after. No order on file says how many a week from then on, so FAITH can't tell if they match.", ordered="", made=str(len(past)), missed="")
@@ -378,8 +390,8 @@ class Book:
         orders = [(o, m) for o in b.orders if (m := AS_NEEDED.search(o["text"] or "")) and ep.soc <= day(o["taken"])]; used = defaultdict(int)
         for v in ep.done:
             if v["visit_type"] != "PRN": continue
-            o, m = next(((o, m) for o, m in reversed(orders) if day(o["taken"]) <= on(v)), (None, None)); n = m and (int(m[1]) if m[1].isdigit() else NUMBER.get(m[1])); used[o and o.key] += 1; k = used[o and o.key]; ok = bool(n and k <= n)
-            b.row(f"as-needed:{v.key}", "as-needed-orders", "", v["date"], opened_by="As-needed visit made", code="PRN", due=None, done=v["start"] or v["date"], state="done on time" if ok else "can't tell", owner=v["staff_id"], based=[v, o], choices=[] if ok else ["The order is somewhere else. Add it", "Ask the doctor's office for an order", "Keep the visit off the claim"], confirm=not ok, ordered=str(n or ""), made=str(k), missed="",
+            o, m = next(((o, m) for o, m in reversed(orders) if day(o["taken"]) <= on(v)), (None, None)); n = m and (int(m[1]) if m[1].isdigit() else NUMBER.get(m[1])); used[o and o.key] += 1; k = used[o and o.key]; ok = bool(n and k <= n); told = None if ok else said(v, COVER)
+            b.row(f"as-needed:{v.key}", "as-needed-orders", "", v["date"], opened_by="As-needed visit made", code="PRN", due=None, done=v["start"] or v["date"], state="done on time" if ok else "closed" if told == COVER[2] else "can't tell", owner=v["staff_id"], based=[v, o], choices=[] if ok else COVER, pick=told, confirm=not ok and not told, settles=(v, ""), more=f"Decided: {told[0].lower() + told[1:]}." if told else "", ordered=str(n or ""), made=str(k), missed="",
                   why=f"The order of {short_day(o['taken'])} allows {n}" + (f" for {m[2]}" if m[2] else "") + f", and the one on {short_day(v['date'])} was number {k}" + ("." if ok else ", so it's outside the order.") if o else f"An as-needed visit was made {short_day(v['date'])}, and no order on file allows one, so FAITH can't tell what covers it.")
 
     def leaving(b, ep):
@@ -406,7 +418,7 @@ class Book:
         seen = [(day(d["dated"]), m[1], d) for d in b.papers if (d["kind"] or "").startswith("Visit note,") and (m := SKIN.search(d["text"] or "")) and ep.soc <= day(d["dated"]) and (not ep.next or day(d["dated"]) < ep.next)]; seen.sort(key=lambda x: x[0]); open_ = [x for x in seen if WOUND.search(x[1])]
         if not open_: return
         first, last = open_[0], open_[-1]; healed = next((x for x in seen if x[0] > last[0]), None); pics = sorted(day(d["dated"]) for d in b.paper("Wound photo") if ep.soc <= day(d["dated"]) and (not ep.next or day(d["dated"]) < ep.next)); name = "Wound photo"; stop = f"the wound had closed by {short_day(healed[0])}" if healed else b.ended(ep) if ep.end else None; who = dict(name=name, who=["RN", "PT"], owner=ep.first["staff_id"])
-        if not pics: return b.row(f"wound-photo:{first[0]}", "wound-photo", "", first[0], opened_by="A wound in the visit note", due=None, state="closed" if stop else "can't tell", based=[first[2], last[2]], why=f"The visit note of {short_day(first[0])} describes a wound, and the policy asks for a photo each week. " + (f"It ended because {stop}. " if stop else "") + "The record holds no photo of it, and FAITH can't see the work device, so it can't tell if they were taken.", **who)
+        if not pics: return b.row(f"wound-photo:{first[0]}", "wound-photo", "", first[0], opened_by="A wound in the visit note", due=None, state="closed" if stop else "can't tell", asks=None if stop else ASKS["photo"], based=[first[2], last[2]], why=f"The visit note of {short_day(first[0])} describes a wound, and the policy asks for a photo each week. " + (f"It ended because {stop}. " if stop else "") + "The record holds no photo of it, and FAITH can't see the work device, so it can't tell if they were taken.", **who)
         for i, d in enumerate([first[0]] + pics):
             nxt = next((x for x in pics if x > d or i == 0 and x >= d), None)
             b.row(f"wound-photo:{d}" + ("" if i else ":first"), "wound-photo", f"The last photo was {short_day(d)}" if i else f"A wound was first described {short_day(d)}", d, opened_by="Wound photo taken" if i else "A wound in the visit note", done=nxt, closed=(healed[0], stop) if healed else b.over(ep), based=[first[2] if not i else next(x for x in b.paper(name) if day(x["dated"]) == d)], **who)

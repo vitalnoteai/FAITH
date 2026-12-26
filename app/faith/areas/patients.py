@@ -1,8 +1,10 @@
 """The patient list, one patient's chart, and everything that ever happened to them. OP09, CL01 and CL03."""
+import re
 from datetime import datetime, timedelta
 from urllib.parse import urlencode
+import psycopg
 from flask import request, abort, g
-from .. import access, people, store, words
+from .. import access, engine, people, store, words
 from ..kernel import OFFICE_LEAD
 from ..screens import ALL
 from ..ui import desk as d, care as v
@@ -11,14 +13,26 @@ from ..ui.html import j, el
 TEAM = {"SN": "RN", "PT": "PT", "OT": "OT", "ST": "ST", "AIDE": "Aide", "MSW": "MSW"}
 CLOCK = {"overdue": ("red", "Late"), "can't tell": ("violet", "Your call"), "due soon": ("warn", "Due soon"), "open": ("cyan", "Open"), "done late": ("warn", "Done late"), "done on time": ("mint", "On time"), "closed": ("mute", "Closed")}
 WORRY = ("overdue", "can't tell", "due soon")
+def presses(b): return not b.get("asks") and (b["state"] in WORRY or b.get("confirm"))          # what needs someone on this patient. A question for the whole agency isn't one
 
 def when(t):
     """A date or a time, the way a person says it."""
     t = datetime.fromisoformat(t) if isinstance(t, str) else t
     return f"{t:%b %-d}" + ("" if (t.hour, t.minute) in ((0, 0), (23, 59)) else f", {t:%-I:%M %p}")
 
+DECIDES = {"RN", "PT", "OT", "ST", "Patient care manager", "Director of nursing"}          # who may settle a close call (HH-656). The database checks that the patient is theirs
+def call_id(b): return "call-" + re.sub(r"\W+", "-", f"{b['limit']}-{b['opened_at']}-{b['name']}").lower()
+def decide(b, tone=""):
+    """The button that opens a close call, for someone who may settle it."""
+    return d.btn("Decide" if b.get("confirm") else "Change the answer", tone=tone, open=call_id(b)) if b.get("settles") and g.me["role"] in DECIDES else ""
+def call_sheet(pid, b):
+    """The choices, with the one the rule points to already marked. When FAITH can't tell, none is."""
+    options = [el("label", el("input", type="radio", name="choice", value=c, required=True, checked=c == b.get("pick")), d.sub(c, "What the rule points to" if b.get("confirm") and c == b.get("pick") else "What was decided" if c == b.get("pick") else ""), cls="choice") for c in b["choices"]]
+    return d.dialog(call_id(b), b["name"], d.form(f"/patients/{pid}/close-call", d.txt(b["why"], ""), d.note("FAITH can't tell which one", "The record doesn't settle it, so nothing is marked.", "violet") if not b.get("pick") else "", *options, d.say("why", "Why", rows=2, hint="Only if there's something the record doesn't say"), save="That's the one", call="|".join(b["settles"]), name=b["name"]))
+
 def clock_line(b):
     tone, tag = CLOCK.get(b["state"], ("cyan", b["state"].capitalize()))
+    if b.get("choices"): return d.row(d.sub(b["name"], b["why"]), d.flex(d.tag("Your call" if b.get("confirm") else "Decided" if b.get("pick") else tag, "violet" if b.get("confirm") else "mint" if b.get("pick") else tone), decide(b)))
     return d.row(d.sub(b["name"], (f"Was due {when(b['due'])}. {b['late_by']} late" if b["state"] == "overdue" and b.get("late_by") else f"Due {when(b['due'])}") if b.get("due") else b.get("why", "")), d.tag(tag, tone))
 
 class Chart:
@@ -68,7 +82,7 @@ def routes(app, k):
             now = k.now(c); every = people.roster(c); needle = " ".join(q.lower().replace(",", " ").split()); today = now.date().isoformat()
             clocks = {}
             for r in store.worked(c, "clock"):
-                if r["body"]["state"] in WORRY: clocks.setdefault(r["patient"], []).append(r["body"])
+                if r["body"]["state"] in WORRY and presses(r["body"]): clocks.setdefault(r["patient"], []).append(r["body"])
             seen = {r["patient"]: r["body"] for r in store.worked(c, "patient-visits")}
             ours = {r["patient_id"] for r in c.execute("select patient_id from care_team where staff_id = %s", (g.me["person_id"],))} if mine else ()
             found = [r for r in every if all(w in f"{r['first']} {r['last']} {r['id']} {r['born']}".lower() for w in needle.split()) and (not mine or r["id"] in ours or (not ours and r["branch"] == g.me["branch"])) and (not active or r["status"] in people.HERE)]
@@ -89,7 +103,7 @@ def routes(app, k):
                 worst = min(cl, key=lambda b: WORRY.index(b["state"])); tone, tag = CLOCK[worst["state"]]; return d.tag(tag, tone)
             return d.tag(r["status"], people.TONE.get(r["status"], "mute"))
         rows = [d.R(el("a", f"{r['first']} {r['last']}", href=opens(r["id"])), r["id"], " · ".join(TEAM.get(t, t) for t in ("SN", "PT", "OT", "ST", "MSW", "AIDE") if t in ((seen.get(r["id"]) or {}).get("team") or ())) or "None yet", next_(r), state(r), on=sel and r["id"] == sel["id"], data_href=here(sel=r["id"])) for r in shown]
-        late = {pid for pid, cl in clocks.items() if any(b["state"] in ("overdue", "can't tell") for b in cl)}; live = [r for r in every if r["status"] in people.HERE]; away = [r for r in every if r["status"] == "In the hospital"]
+        late = {pid for pid, cl in clocks.items() if any(b["state"] == "overdue" for b in cl)}; live = [r for r in every if r["status"] in people.HERE]; away = [r for r in every if r["status"] == "In the hospital"]
         top = d.stats(("On service", f"{len(live):,}", g.me["branch"] + " branch" if g.me["branch"] and g.me["branch"] != "All" else "Every branch", "", here(active="yes", p="", sel="")), ("New this week", sum(r["week"] for r in every), "Referred in the last 7 days", "cyan"),
                       ("Past a date", len(late & {r["id"] for r in live}), "Something is late", "warn"), ("In the hospital", len(away), "Known to the agency", "violet"))
         look = el("form", d.wrap("personSearch", d.icon("search", 22), el("input", type="search", name="q", value=q, placeholder="Name, birth date or number", aria_label="Name, birth date or number")), *[el("input", type="hidden", name=n, value=y) for n, y in (("team", "mine" if mine else ""), ("active", "yes" if active else ""), ("for", then)) if y], method="get", action="/patients")
@@ -132,9 +146,26 @@ def routes(app, k):
             store.put(c, "patients", pid, {field: value}, pid, why=f"Changed {field} on {pid}"); k.note(c, "changed", "Patient " + field, pid, was=was.get(field), now=value)
         return k.back(f"{field.capitalize()} saved. The old one is still in the timeline.", to=f"/patients/{pid}")
 
+    @k.change("/patients/<pid>/close-call", only=DECIDES)
+    def close_call(pid):
+        """A clinician settles what the record doesn't. Only a choice FAITH offered counts, on a call that's really open on this patient."""
+        k.fresh(); f = request.form
+        with k.seen() as c:
+            b = next((r["body"] for r in store.worked(c, "clock", pid) if r["body"].get("settles") and "|".join(r["body"]["settles"]) == f.get("call") and r["body"]["name"] == f.get("name")), None)
+            if not b: return k.refuse("A close call that isn't open", pid, 404)
+            if f.get("choice") not in b["choices"]: return k.back("Pick one of the choices first.", to=f"/patients/{pid}")
+            source, key, first = b["settles"]; was = store.get(c, source, key)
+            if not was: return k.refuse("A close call on a record that isn't yours", pid)
+            try:
+                with c.transaction(): store.put(c, source, key, {"confirmed": [*(was.get("confirmed") or []), first + f["choice"]]}, pid, why=(f.get("why", "").strip() or f"{b['name']}: {f['choice']}")[:200])
+            except psycopg.errors.InsufficientPrivilege: return k.refuse("Settle a close call for a patient who isn't yours", pid)
+            k.note(c, "changed", "Settled a close call", pid, was=b.get("pick") if not b.get("confirm") else None, now=f["choice"], why=f.get("why", "").strip() or None)
+        return k.back("Decided. Every date that hangs on it has moved.", to=f"/patients/{pid}")
+
 def overview(k, x):
     k.fresh(); today = x.now.date().isoformat(); h = x.head
-    with k.seen() as c: clocks = [r["body"] for r in store.worked(c, "clock", x.pid)]; needs = [r["body"] for r in store.worked(c, "skilled-need-on-a-patient", x.pid)]
+    with k.seen() as c: clocks = [r["body"] for r in store.worked(c, "clock", x.pid)]; needs = [r["body"] for r in store.worked(c, "skilled-need-on-a-patient", x.pid)]; bad = store.worked(c, engine.TROUBLE, x.pid)
+    broken = d.note("FAITH couldn't work out part of this chart", "A record here doesn't read right, so the dates or needs below may be missing. Check them by hand, and tell whoever looks after FAITH at your agency.", "red") if bad else ""
     # Today's care: each visit today, or the last one made
     now_ = [b for b in x.visits if b["date"] == today]; past = [b for b in x.visits if b["date"] < today]
     notes = {r["record_key"]: r["body"] for r in x.by.get("documents", [])}; cards = []
@@ -147,7 +178,8 @@ def overview(k, x):
     else: care = d.stack(*cards) if cards else d.txt("No visits yet.")
     # The plan: each skilled need with what last showed it, then the goals
     tones = {"Active": "cyan", "Ended": "mint"}; kinds = {r["need"]: r["name"] for r in words.NEEDS}; lead = {"SN": "Nurse", "PT": "Physical therapy", "OT": "Occupational therapy", "ST": "Speech therapy"}
-    rows = [[kinds.get(n["kind"], n["kind"]), f"Shown {words.short_day(n['last_shown'])}" if n.get("last_shown") else "Not shown yet", lead.get(n.get("discipline"), n.get("discipline") or ""), d.tag(n["state"], tones.get(n["state"], "warn"))] for n in needs]
+    made = {r["record_key"]: r["body"]["date"] for r in x.by.get("visits", [])}
+    rows = [[kinds.get(n["kind"], n["kind"]), f"Shown {words.short_day(made[n['last_shown']])}" if n.get("last_shown") in made else "Not shown yet", lead.get(n.get("discipline"), n.get("discipline") or ""), d.tag(n["state"], tones.get(n["state"], "warn"))] for n in needs]
     rows += [[goal, "Plan of care", "The team", d.tag("Goal", "violet")] for goal in x.goals()]
     signed = ("Signed " + words.short_day(x.plan["signed"]) if x.plan.get("signed") else "Needs signature") if x.plan else ""
     # In the patient's own words
@@ -155,18 +187,18 @@ def overview(k, x):
     told = (last["text"], f"By {last['way'].lower()}") if last and last["direction"] == "In" else (last["answer"], f"{last['text'].rstrip('.')}, by {last['way'].lower()}") if last else None
     voice = d.stack(*([el("div", f"“{told[0]}”", cls="strong"), v.muted(f"{told[1]}  ·  {when(last['at'])}")] if told else [d.txt("Nothing from the patient on file yet.")]),
         d.row("Phone", h["phone"]), d.row("Texting", h.get("texting") or "Not asked"), d.row("Language", h["language"] + (", needs an interpreter" if h.get("needs_interpreter") else "")), d.row("Helper at home", h.get("helper") or "None listed"), d.row("Lives", h.get("lives") or ""))
-    worry = sorted((b for b in clocks if b["state"] in WORRY), key=lambda b: (WORRY.index(b["state"]), b.get("due") or ""))
+    worry = sorted((b for b in clocks if presses(b)), key=lambda b: (WORRY.index(b["state"]) if b["state"] in WORRY else 1, b.get("due") or ""))
     waiting = d.note(f"{len(x.unsigned)} order{'' if len(x.unsigned) == 1 else 's'} waiting on a signature", "Oldest was taken " + words.short_day(min(r["body"]["taken"] for r in x.unsigned)) + ".", "warn") if x.unsigned else ""
-    attention = d.stack(*[d.note(b["name"], b["why"], CLOCK[b["state"]][0]) for b in worry[:3]], waiting, d.txt("Nothing is late or waiting.") if not worry and not waiting else "", d.btn("See every date", open="dates") if clocks else "")
+    attention = d.stack(*[d.stack(d.note(b["name"], b["why"], "violet" if b.get("confirm") else CLOCK[b["state"]][0]), decide(b)) for b in worry[:3]], waiting, d.txt("Nothing is late or waiting.") if not worry and not waiting else "", d.btn("See every date", open="dates") if clocks else "")
     dates = d.dialog("dates", "Every date for " + h["first"], d.stack(*[clock_line(b) for b in sorted(clocks, key=lambda b: (b["state"] not in WORRY, b.get("due") or ""))] or [d.txt("No dates are running.")]))
     changes = [d.dialog("change-" + f, f"Change the {f}", d.form(f"/patients/{x.pid}/change", d.say("value", f"New {f}", value="", need=True, hint=f"Now: {h.get(f)}"), field=f)) for f in sorted(access.MAY_CHANGE.get(g.me["role"], ()))]
     about = [("Born", f"{words.nice_day(h['birth_date'])}, age {h['age']}"), ("Address", (h.get("address") or "").replace(" (made up)", "")), ("Insurance", x.names.get(h["payer_id"], h["payer_id"])), ("Allergies", h.get("allergies")), ("Home hazards", h.get("home_hazards")), ("Advance directive", h.get("advance_directive")), ("Diagnoses", "; ".join(q["words"] for q in (x.plan or {}).get("diagnoses") or []))]
     who = d.dialog("about", "About " + h["first"], d.stack(d.rows((a, b) for a, b in about if b), d.flex(*[d.btn(f"Change the {c_}", open="change-" + c_) for c_ in sorted(access.MAY_CHANGE.get(g.me["role"], ()))], style="flex-wrap:wrap")))
-    body = j(x.strip(d.btn("Open chart", open="records")), d.cols(1.7, 1,
+    body = j(x.strip(d.btn("Open chart", open="records")), broken, d.cols(1.7, 1,
         j(d.panel("Today’s care" if now_ else "Last visit", care, f"{x.now:%b %-d}"), d.flush("Care plan", d.table(["What it's for", "Last evidence", "Responsibility", "Status"], rows, empty="No plan of care yet."), signed)),
         j(d.panel("Patient voice", voice, when(last["at"]).split(",")[0] if last else ""), d.panel("Needs attention", attention, f"{len(worry) + bool(waiting)} open"))))
     tools = [d.btn("Timeline", f"/patients/{x.pid}/timeline") if k.may_open("CL03") else "", d.btn(f"About {h['first']}", open="about"), d.btn("Visits", f"/patients/{x.pid}?tab=records&show=visits", "primary") if "visits" in x.by else ""]
-    return k.desk("CL01", body, actions=tools, dialogs=[x.records(), dates, who, *changes])
+    return k.desk("CL01", body, actions=tools, dialogs=[x.records(), dates, who, *changes, *[call_sheet(x.pid, b) for b in clocks if decide(b)]])
 
 def timeline_days(k, x, upto=None):
     """Every part of the record in the order the agency learned it: [(day, [(part, words)])], newest day first."""
