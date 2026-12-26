@@ -30,7 +30,7 @@ ANY = r"(?:\d[\d.,/]*|" + "|".join(sorted(ONES + TENS, key=len, reverse=True)) +
 def cue(words):
     """One row of a list as a pattern both languages read the same way."""
     first = words.startswith("^"); out = ""
-    word = lambda w: "(?:" + "|".join(re.sub(r"([.+?()\[\]{}|\\$^])", r"\\\1", x).replace("*", r"\w*").replace("#", ANY) for x in w.split("/")) + ")"
+    word = lambda w: "(?:" + "|".join(re.sub(r"([.+?()\[\]{}|\\$^])", r"\\\1", x).replace("*", r"\w*").replace("#", ANY).replace("&", r"\d+/\d+") for x in w.split("/")) + ")"
     for w in words.lstrip("^").lower().split(): out += r"(?:(?!no\b|not\b|never\b|until\b)[\w.,'/-]+[^\w]+){0,8}?" if w == "..." else word(w) + r"[^\w]+"
     return (FIRST if first else r"(?<![\w])") + out.removesuffix(r"[^\w]+") + r"(?![\w])"
 
@@ -41,7 +41,7 @@ def patterns(join, hes, fix, hold, end):
     """The longer patterns, put together once here so the device never has to build its own."""
     any_of = lambda l: "|".join(sorted((w.replace(" ", r"[\s,]+") for w in l), key=len, reverse=True)); j, h, f = any_of(join + hes), any_of(hes), any_of(fix); small = r"(?:the|a|an|it's|its|like|about)?[\s]*"
     return dict(gap=rf"(?:[\s]*,[\s]*|[\s]+)(?:(?:{j})(?![\w'])[\s,]*)*", lead=rf"^[\s,;]*(?:(?:{j})(?![\w'])[\s,]*)*", um=rf"(?<![\w'])(?:{h})(?![\w'])[\s,]*", only_um=rf"^(?:(?:{h}) ?)+$",
-                holds=rf"(?<![\w'])(?:{'|'.join(hold)})$", ends=rf"(?<![\w'])(?:{'|'.join(end)})$", spoken=rf"(?<![\w']){RUN}(?![\w'])", fixed=rf"(?<!\w)(?:no|{f})(?!\w)", value=rf"{VALUE}(?![\w])", day=rf"^(?:{DAYS})$", nth=rf"^(?:{NTH})$",
+                holds=rf"(?<![\w'])(?:{'|'.join(hold)})$", ends=rf"(?<![\w'])(?:{'|'.join(end)})$", spoken=rf"(?<![\w']){RUN}(?![\w'])", fixed=rf"(?<!\w)(?:no|{f})(?!\w)", value=rf"{VALUE}(?![\w])", day=rf"^(?:{DAYS})$", nth=rf"^(?:{NTH})$", mine=r"(?:i|we|i'm|we're|i've|we've|i'll|we'll|i'd|we'd)(?![\w'])",
                 fix=rf"(?<![\w.]){VALUE}(?![\w])(?:(?:[^\w.]+{UNITS})?[^\w]*(?:{h}|[^\w])*(?:{f})[^\w]+|[^\w.]+(?:(?:{h})[^\w]+)*no[^\w]+){small}(?={VALUE}(?![\w]))")
 
 @functools.lru_cache(1)
@@ -106,7 +106,7 @@ def starts(words):
     out = []
     for w in words.lstrip("^").lower().split()[0].split("/"):
         m = re.match(r"\w{1,3}", w)
-        if "#" in w or not m or len(m[0]) < 3 and w[len(m[0]):len(m[0]) + 1] == "*": return []
+        if "#" in w or "&" in w or not m or len(m[0]) < 3 and w[len(m[0]):len(m[0]) + 1] == "*": return []
         out.append(m[0])
     return sorted(set(out))
 
@@ -148,8 +148,8 @@ def fixes(text):
         else: at = m.start() + len(a)
 
 def gap_at(text):
-    """Where the first comma is, so a list can be told from separate facts."""
-    i = text.find(","); return i if i > 0 else len(text)
+    """Where the first comma or colon is, so a list can be told from separate facts."""
+    i = min((x for x in (text.find(","), text.find(":")) if x > 0), default=len(text)); return i
 
 def pieces(text, stops=False):
     """Speech has no full stops. Each place a new fact could start is tried, and it's cut where the two sides speak for different sections."""
@@ -161,7 +161,7 @@ def pieces(text, stops=False):
         before = text[at[-1][1]:m.start()]
         if not (joined or "," in m[0] or opens) or rx(l["holds"]).search(before) and not (joined and rx(l["ends"]).search(before)): continue
         strong = joined and not rx(l["only_um"]).search(said); at.append((m.start(), m.end())); joins.append(joined)
-        extra.append(-3 if strong else 0 if joined else 3 if opens and stops else 0 if opens else 6 if listing else 3)          # a comma alone is often a list, and "and then" is nearly always a new fact
+        extra.append(-3 if strong else -3 if opens and rx(l["mine"]).match(text, m.end()) else 0 if joined else 6 if opens and listing and ":" in text else 3 if opens and stops else 0 if opens else 6 if listing else 3)          # a comma alone is often a list, "and then" is nearly always a new fact, and so is "I" or "we" with a verb
     if len(at) == 1: return [(0, len(text))]
     at = at[:40]; cost = SPLIT if len(text.split()) > 12 else 8; best = [(0, None, None)] + [None] * len(at); ends = [a for a, _ in at[1:]] + [len(text)]
     for j in range(1, len(at) + 1):

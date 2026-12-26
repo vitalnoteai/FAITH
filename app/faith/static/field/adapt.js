@@ -48,7 +48,7 @@ function index() {
   L.words.forEach((row, i) => {
     const keys = new Set(); let all = false;
     for (const w of row[4].replace(/^\^+/, "").toLowerCase().trim().split(/\s+/)[0].split("/")) {
-      const m = /^\w{1,3}/.exec(w); if (w.includes("#") || !m || (m[0].length < 3 && w[m[0].length] === "*")) { all = true; break; } keys.add(m[0]);
+      const m = /^\w{1,3}/.exec(w); if (w.includes("#") || w.includes("&") || !m || (m[0].length < 3 && w[m[0].length] === "*")) { all = true; break; } keys.add(m[0]);
     }
     if (all) ALWAYS.push(i); else for (const k of keys) BY.has(k) ? BY.get(k).push(i) : BY.set(k, [i]);
   });
@@ -83,12 +83,12 @@ export const clean = (text) => keep(CLEAN, text, () => {
 });
 
 function pieces(text, stops) {
-  let at_ = [[0, 0]], extra = [0], joins = [false]; const taken = fixes(text), comma = text.indexOf(","), listing = place(clean(text.slice(0, comma > 0 ? comma : text.length)))[1] >= 10;
+  let at_ = [[0, 0]], extra = [0], joins = [false]; const taken = fixes(text), first = Math.min(...[text.indexOf(","), text.indexOf(":")].filter((x) => x > 0), text.length), listing = place(clean(text.slice(0, first)))[1] >= 10;
   for (const m of text.matchAll(new RegExp(L.gap, "gi"))) {
     const s = m.index, e = s + m[0].length; if (e >= text.length || s <= at_[at_.length - 1][1] || taken.some(([a, b]) => a < e && e <= b)) continue;
     const said = m[0].replace(/[\s,]+/g, " ").trim().toLowerCase(), joined = !!said && said !== "and" && said !== "so", opens = !!at(L.opens, text, e), before = text.slice(at_[at_.length - 1][1], s);
     if (!(joined || m[0].includes(",") || opens) || (rx(L.holds).test(before) && !(joined && rx(L.ends).test(before)))) continue;
-    at_.push([s, e]); joins.push(joined); extra.push(joined && !rx(L.only_um).test(said) ? -3 : joined ? 0 : opens && stops ? 3 : opens ? 0 : listing ? 6 : 3);
+    at_.push([s, e]); joins.push(joined); extra.push(joined && !rx(L.only_um).test(said) ? -3 : opens && at(L.mine, text, e) ? -3 : joined ? 0 : opens && listing && text.includes(":") ? 6 : opens && stops ? 3 : opens ? 0 : listing ? 6 : 3);
   }
   if (at_.length === 1) return [[0, text.length]];
   at_ = at_.slice(0, 40); const cost = words(text) > 12 ? L.split : 8, n = at_.length, best = [[0, null, null]], ends = [...at_.slice(1).map((x) => x[0]), text.length];
