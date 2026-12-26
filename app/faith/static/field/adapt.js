@@ -183,3 +183,33 @@ export function ask(got, visit) {
   const pos = (s) => { const i = L.sections.indexOf(s); return i < 0 ? 5 : i; };
   return out.map((q, i) => [q, i]).sort((a, b) => a[0].order - b[0].order || pos(a[0].section) - pos(b[0].section) || a[1] - b[1]).map((x) => x[0]);
 }
+
+export function draft(entries, say = {}, visit = {}) {
+  const get = (k, d) => say[k] || d, placed = get("placed", {}), picked = get("picked", {}), opened = get("opened", {}), struck = get("struck", []), has = (o, k) => Object.prototype.hasOwnProperty.call(o, k); visit = { ...visit, not_done: get("not_done", {}) };
+  const keep = entries.filter((e) => !struck.includes(e.n)), got = sort(keep, visit), dropped = got.dropped, two = [], when = Object.fromEntries(keep.map((e) => [e.n, e.at || ""])); let rest = got.unsorted, lines = [];
+  for (const q of got.two) {
+    if (!has(picked, q.what)) { two.push(q); continue; }
+    const want = picked[q.what], p = L.things.find((x) => x[0] === q.what)[1];
+    for (const l of q.lines) {
+      const here = new Set([...plain(l.text).matchAll(new RegExp(p, "gi"))].map((m) => m[1]).filter((v) => q.values.includes(v)));
+      if (here.size === 1 && here.has(want)) got.lines.push(l);
+      else if (here.has(want)) rest.push({ n: l.n[0], from: l.from, to: l.to, text: l.text });
+      else dropped.push({ n: l.n[0], said: [...here].sort().join(", "), kept: want, words: l.text });
+    }
+  }
+  const num = (l) => (Array.isArray(l.n) ? l.n[0] : l.n);
+  for (const l of [...got.lines, ...rest]) {
+    const to = placed[`${num(l)}:${l.from}`];
+    if (to === "out") dropped.push({ n: num(l), said: l.text, kept: "", words: l.text });
+    else if (L.sections.includes(to) && !l.section) lines.push({ section: to, text: up(l.text), n: [l.n], origin: "unknown", why: "placed by the clinician", maybe: null, sure: true, parts: [[l.from, l.to]], from: l.from, to: l.to, moved: true });
+    else if (L.sections.includes(to)) lines.push({ ...l, section: to, why: "placed by the clinician", maybe: null, sure: true, moved: true });
+    else if (l.section) lines.push(l);
+  }
+  rest = rest.filter((u) => !has(placed, `${u.n}:${u.from}`)); const pos = (s) => L.sections.indexOf(s), at_ = (l, s) => l.section === s;
+  lines = lines.map((l, i) => [l, i]).sort(([a, i], [b, j]) => pos(a.section) - pos(b.section) || a.n[0] - b.n[0] || a.from - b.from || i - j).map((x) => x[0]);
+  const note = { lines, unsorted: rest, dropped, two }; note.questions = ask(note, visit);
+  const show = L.sections.filter((s) => needed(visit).includes(s) || lines.some((l) => at_(l, s)) || two.some((q) => q.lines.some((l) => at_(l, s)))), seen = (s) => !!opened[s] && lines.every((l) => !at_(l, s) || opened[s] >= when[l.n[0]]);
+  note.sections = show.map((s) => ({ section: s, n: lines.filter((l) => at_(l, s)).length, opened: seen(s), answer: visit.not_done[s] || "", asks: note.questions.filter((q) => q.section === s).length }));
+  note.left = [...(rest.length ? [{ kind: "unsorted", section: "", n: rest.length }] : []), ...note.questions.filter((q) => ["two", "empty", "need"].includes(q.kind)).map((q) => ({ kind: q.kind, section: q.section, n: 1 })), ...note.sections.filter((s) => !s.opened).map((s) => ({ kind: "open", section: s.section, n: 1 }))];
+  return note;
+}

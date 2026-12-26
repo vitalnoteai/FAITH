@@ -18,7 +18,7 @@ from collections import defaultdict, namedtuple
 from datetime import datetime, date, timedelta
 from .. import db
 
-MODULES = ["status", "needs", "windows", "payers"]        # each step adds its own module here, in the order they run
+MODULES = ["status", "needs", "windows", "payers", "visits"]        # each step adds its own module here, in the order they run
 ME = "FAITH-ENGINE"
 Row = namedtuple("Row", "key patient branch body")
 PATIENT, AGENCY, LOADED = [], [], []; TROUBLE = "not-worked-out"

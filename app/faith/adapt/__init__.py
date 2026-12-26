@@ -5,8 +5,9 @@ static/field/adapt.js does exactly the same on the device, from the same lists, 
 the words, and a nurse can read and correct them. In them a/b is either word, * is any ending, # is any number, ... is up to eight
 words that don't say no, and ^ means the fact starts that way. A test runs both over every made-up visit and finds no difference.
 
-    lines, unsorted, dropped, two = the parts of sort(entries, visit)
-    questions = ask(sorted, visit)"""
+    sort(entries, visit)            their facts in sections: lines, unsorted, dropped and two
+    ask(sorted, visit)              the questions
+    draft(entries, say, visit)      the note as it stands, with what the clinician placed, picked, answered and opened, and what's left before a signature"""
 import csv, functools, hashlib, json, os, re
 from ..rules.library import HERE
 
@@ -270,3 +271,32 @@ def ask(got, visit):
     for r in visit.get("rules") or ():
         if r["section"] not in no and not (r.get("met") and any(rx(r["met"]).search(plain(l["text"])) for l in lines)): add("rule", r["section"], r["why"], row=r, rule=r.get("rule"))
     return sorted(out, key=lambda q: (q["order"], SECTIONS.index(q["section"]) if q["section"] in SECTIONS else 5))
+
+MUST = ("two", "empty", "need")          # these need an answer before a signature. The other questions can stand, and the section shows as thin
+
+def draft(entries, say=None, visit=None):
+    """The note as it stands. say is what the clinician did with it, and nothing in it is a word for the note:
+    placed {"3:0": a section, or "out"} by entry number and where the fact starts, picked {thing: value}, not_done {section: reason}, opened {section: time}, struck [entry numbers]."""
+    say, visit = say or {}, dict(visit or {}, not_done=(say or {}).get("not_done") or {}); placed, picked, opened, struck = (say.get(k) or {} for k in ("placed", "picked", "opened", "struck"))
+    kept = [e for e in entries if e["n"] not in struck]; got = sort(kept, visit); lines, dropped, two, rest = [], got["dropped"], [], got["unsorted"]; when = {e["n"]: e.get("at") or "" for e in kept}
+    for q in got["two"]:
+        if q["what"] not in picked: two.append(q); continue
+        rx_ = rx(dict(THINGS)[q["what"]])
+        for l in q["lines"]:
+            has = set(m[1] for m in rx_.finditer(plain(l["text"]))) & set(q["values"])
+            if has == {picked[q["what"]]}: got["lines"].append(l)
+            elif picked[q["what"]] in has: rest.append(dict(n=l["n"][0], **{"from": l["from"], "to": l["to"]}, text=l["text"]))          # both numbers in one breath. They say it again, or place it
+            else: dropped.append(dict(n=l["n"][0], said=", ".join(sorted(has)), kept=picked[q["what"]], words=l["text"]))
+    for l in got["lines"] + rest:
+        to = placed.get(f"{l['n'][0] if isinstance(l['n'], list) else l['n']}:{l['from']}")
+        if to == "out": dropped.append(dict(n=l["n"][0] if isinstance(l["n"], list) else l["n"], said=l["text"], kept="", words=l["text"]))
+        elif to in SECTIONS and "section" not in l: lines.append(dict(section=to, text=l["text"][0].upper() + l["text"][1:], n=[l["n"]], origin="unknown", why="placed by the clinician", maybe=None, sure=True, parts=[[l["from"], l["to"]]], **{"from": l["from"], "to": l["to"]}, moved=True))
+        elif to in SECTIONS: lines.append(dict(l, section=to, why="placed by the clinician", maybe=None, sure=True, moved=True))
+        elif "section" in l: lines.append(l)
+    rest = [u for u in rest if f"{u['n']}:{u['from']}" not in placed]
+    lines.sort(key=lambda l: (SECTIONS.index(l["section"]), l["n"][0], l["from"])); note = dict(lines=lines, unsorted=rest, dropped=dropped, two=two); note["questions"] = ask(note, visit)
+    show = [s for s in SECTIONS if s in needed(visit) or any(l["section"] == s for l in lines) or any(l["section"] == s for q in two for l in q["lines"])]
+    seen = lambda s: bool(opened.get(s)) and all(opened[s] >= when[l["n"][0]] for l in lines if l["section"] == s)          # a line added after they looked has to be looked at too
+    note["sections"] = [dict(section=s, n=sum(l["section"] == s for l in lines), opened=seen(s), answer=visit["not_done"].get(s) or "", asks=sum(q["section"] == s for q in note["questions"])) for s in show]
+    note["left"] = ([dict(kind="unsorted", section="", n=len(rest))] if rest else []) + [dict(kind=q["kind"], section=q["section"], n=1) for q in note["questions"] if q["kind"] in MUST] + [dict(kind="open", section=s["section"], n=1) for s in note["sections"] if not s["opened"]]
+    return note

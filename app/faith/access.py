@@ -19,7 +19,7 @@ EVERYTHING = sorted(set(CLINICAL + WATCH + PLACES + PEOPLE + DESK + MONEY + BOOK
 # LIKE[kind] = that record. A step that adds a kind adds its line here, and nobody sees the kind until it does.
 LIKE = {**{k: "assessments" for k in "window skilled-need-on-a-patient need-line function-comparison note-section note-line note-version visit-entry finding option earlier-work fact".split()},
         **{k: "patients" for k in "contact emergency visit-time confirmation episode clock".split()}, **{k: "patient-messages" for k in "message conversation communication-event".split()},
-        **{k: "referrals" for k in "referral referral-check".split()}, "promise": "promises", "outside-request": "faxes", "coverage": "on-call", "plan-answer": "authorizations", "patient-day": "patients", "not-worked-out": "patients", "patient-visits": "visits"}
+        **{k: "referrals" for k in "referral referral-check".split()}, "promise": "promises", "outside-request": "faxes", "coverage": "on-call", "plan-answer": "authorizations", "patient-day": "patients", "not-worked-out": "patients", "patient-visits": "visits", "aide-tasks": "visits", "aide-plan": "visits", "mismatch-visit": "assessments", "brief": "assessments", "reading": "assessments"}
 LEADS_ONLY = "rule permission action result prediction connection translation match protection cause ai-call agency-setting".split()
 
 def g(scope, *lists):

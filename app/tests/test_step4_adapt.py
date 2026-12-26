@@ -22,15 +22,22 @@ def visits(branch):
     return [dict(id=r["visit_id"], patient=r["patient_id"], entries=r["entries"], visit=dict(type=r["visit_type"], discipline=WHO[r["role"]], sections=need[r["visit_type"]], diagnoses=dx[r["patient_id"]])) for r in map(json.loads, open(os.path.join(DATA, f"{branch}-visit-entries.jsonl"), encoding="utf-8"))]
 def nurse(text, kind="NURSE", who="SN", **v): return adapt.sort([dict(n=1, text=text)], dict(type=kind, discipline=who, sections=need[kind], **v)), dict(type=kind, discipline=who, sections=need[kind], **v)
 
+def said(r, i):
+    """Something a clinician could have done with this note, different for each visit: placed a fact, thrown one out, picked a number, said a section wasn't done, opened some and struck an entry."""
+    got = adapt.sort(r["entries"], r["visit"]); spot = [f"{l['n'][0]}:{l['from']}" for l in got["lines"]]; loose = [f"{u['n']}:{u['from']}" for u in got["unsorted"]]; secs = r["visit"]["sections"]; last = max((e.get("at") or "" for e in r["entries"]), default="")
+    return dict(placed={**{k: adapt.SECTIONS[(i + j) % 10] for j, k in enumerate(spot[i % 5::7])}, **{k: "out" if (i + j) % 3 else "narrative" for j, k in enumerate(loose)}, **({spot[-1]: "out"} if i % 4 == 1 and spot else {})}, picked={q["what"]: q["values"][i % 2] for q in got["two"][: i % 3]},
+        not_done={secs[i % len(secs)]: "She asked to stop"} if i % 6 == 2 and secs else {}, opened={s: last if (i + j) % 5 else "" for j, s in enumerate(secs[: i % 11])}, struck=[r["entries"][0]["n"]] if i % 9 == 4 else [])
+
 def every_visit(branch, tmp):
     """Sorted on the server and on the device, and the two are the same down to the letter. No word goes missing, and each fact is where the finished note has it."""
-    rows = visits(branch); words = tmp / "words.json"; words.write_text(json.dumps(adapt.lists()))
-    p = subprocess.run(["node", os.path.join(HERE, "adapt", "run.mjs"), os.path.abspath(JS), str(words)], input="\n".join(json.dumps(dict(entries=r["entries"], visit=r["visit"])) for r in rows), capture_output=True, text=True); assert p.returncode == 0, p.stderr[-800:]
+    rows = visits(branch); did = [None if i % 3 else said(r, i // 3) for i, r in enumerate(rows)]          # the note as a clinician would leave it, on every third visit; words = tmp / "words.json"; words.write_text(json.dumps(adapt.lists()))
+    p = subprocess.run(["node", os.path.join(HERE, "adapt", "run.mjs"), os.path.abspath(JS), str(words)], input="\n".join(json.dumps(dict(entries=r["entries"], visit=r["visit"], say=did[i])) for i, r in enumerate(rows)), capture_output=True, text=True); assert p.returncode == 0, p.stderr[-800:]
     device = p.stdout.splitlines(); assert len(device) == len(rows)
     note = {d["visit_id"]: d["text"] for d in map(json.loads, open(os.path.join(DATA, f"{branch}-documents.jsonl"), encoding="utf-8")) if d["kind"].startswith("Visit note, ")}; right = total = 0
     small = bag("um uh okay so alright let me see and then also no wait")
-    for r, d in zip(rows, device):
-        got = adapt.sort(r["entries"], r["visit"]); assert json.loads(json.dumps([got, adapt.ask(got, r["visit"])])) == json.loads(d), r["id"]
+    for r, d, say in zip(rows, device, did):
+        got = adapt.sort(r["entries"], r["visit"]); note_ = say and adapt.draft(r["entries"], say, r["visit"]); assert json.loads(json.dumps([got, adapt.ask(got, r["visit"])] + [note_] * bool(say))) == json.loads(d), r["id"]
+        assert not say or not {(l["n"][0], l["from"]) for l in note_["lines"]} & {(int(k.split(":")[0]), int(k.split(":")[1])) for k, s in say["placed"].items() if s == "out"} and not [l for l in note_["lines"] if l["n"][0] in say["struck"]], r["id"]
         out = got["lines"] + [l for q in got["two"] for l in q["lines"]] + got["unsorted"]; lost = bag(" ".join(e["text"] for e in r["entries"])) - bag(" ".join(l["text"] for l in out)) - bag(" ".join(x["words"] for x in got["dropped"]))
         assert not set(lost) - set(small), (r["id"], lost)
         for l in got["lines"]: assert l["origin"] in ("seen", "measured", "done", "told", "carried", "unknown") and (l["origin"] != "carried" or l["first_dated"]) and l["n"], (r["id"], l)
@@ -89,6 +96,16 @@ def test_two_numbers_and_no_correction_is_a_question_and_neither_goes_in():
     got, v = nurse("Weight 165 pounds. Taught low salt meals. Weight 156 pounds"); q = [x for x in adapt.ask(got, v) if x["kind"] == "two"]
     assert q and q[0]["values"] == ["165", "156"] and not [l for l in got["lines"] if "eight 1" in l["text"]] and len(got["two"][0]["lines"]) == 2
     for fine in ("BP 138/76 sitting. BP 120/70 standing", "Pain 5 before the walk. Pain 3 after the walk", "Oxygen 95% on room air. Oxygen 88% after walking"): assert not nurse(fine)[0]["two"], fine
+
+def test_what_the_clinician_does_with_the_note_stands_and_nothing_can_be_signed_unseen():
+    at = lambda m: f"2026-06-15T10:{m:02}"; v = dict(type="NURSE", discipline="SN", sections=need["NURSE"]); e = [dict(n=1, at=at(1), text="BP 138/76 pulse 80. Weight 165 pounds"), dict(n=2, at=at(2), text="Weight 156 pounds"), dict(n=3, at=at(3), text="Zebra on the porch"), dict(n=4, at=at(4), text="Taught low salt meals")]
+    d = adapt.draft(e, {}, v); kinds = lambda d: Counter(x["kind"] for x in d["left"]); assert kinds(d)["two"] == 1 and kinds(d)["unsorted"] == 1 and kinds(d)["open"] == len(d["sections"]) and not any("Weight" in l["text"] for l in d["lines"])
+    u = d["unsorted"][0]; d = adapt.draft(e, dict(picked={"weight": "156"}, placed={f"{u['n']}:{u['from']}": "narrative"}), v)
+    assert [l["text"] for l in d["lines"] if "eight 1" in l["text"]] == ["Weight 156 pounds"] and [x["said"] for x in d["dropped"]] == ["165"] and [l["origin"] for l in d["lines"] if l["section"] == "narrative" and "Zebra" in l["text"]] == ["unknown"] and not kinds(d)["two"] and not kinds(d)["unsorted"]
+    empty = [s["section"] for s in d["sections"] if not s["n"]] + ["narrative"]; say = dict(picked={"weight": "156"}, placed={f"{u['n']}:{u['from']}": "out"}, not_done={s: "Not needed today" for s in empty}, opened={s: at(5) for s in adapt.SECTIONS}); d = adapt.draft(e, say, v)
+    assert not d["left"] and "Zebra on the porch" in [x["words"] for x in d["dropped"]], d["left"]
+    d = adapt.draft(e + [dict(n=5, at=at(6), text="Breathing 18")], say, v); assert [x for x in d["left"]] == [dict(kind="open", section="vital_signs", n=1)]          # added after they looked, so that section has to be looked at again
+    d = adapt.draft(e, dict(say, struck=[4]), v); assert not [l for l in d["lines"] if "salt" in l["text"]]
 
 def test_real_speech_lands_where_a_clinician_would_put_it():
     """Written by someone who couldn't see the lists, and used to improve them since. The honest first scores are in scorer/results.csv."""
