@@ -54,6 +54,7 @@ def test_no_sound_is_taken_unless_the_clinician_asks(a, morning):
 def test_every_screen_opens_and_every_button_does_something(a, morning, size):
     r = run(a, "buttons", people=who(a, "p.branch = 'East' and p.role = 'RN' and r.body->>'discipline' = 'SN'")[{390: 0, 820: 1, 1180: 2}[size[0]]:][:1], size=size); boards = {f[:-4] for f in os.listdir(os.path.join(DESIGN, "Phone")) if f.endswith(".png")}
     assert boards <= set(r["screens"]), boards - set(r["screens"]); assert not r["dead"], r["dead"]; assert r["pressed"] > 250, r["pressed"]
+    assert "Already in your note" in r["boxes"] and "Lungs clear" in r["boxes"], r["boxes"][:300]
 
 def test_an_aides_buttons(a, morning): r = run(a, "buttons", people=who(a, "p.role = 'AIDE'")[:1], size=(390, 844), type="AIDE", only=["VISIT", "TASKS", "REPORT", "SIGNED", "CL08", "SECT", "REVIEW", "SIGN", "CL12"]); assert not r["dead"], r["dead"]
 
@@ -71,5 +72,5 @@ def test_a_whole_visit_from_a_desk_and_every_button_there(a, morning):
     r = run(a, "desk", people=login[:1], visit=v["v"], pages=pages, whole=True, arrived="08:05", left="08:52", signs=dict(measured="08:12", sys="122", dia="76", pulse="74", spo="97", temp="98.1", rr="16", pain="2"), report="I made it to the porch. I want to walk to the garden again.", observed="Walked from the chair to the doorway with a walker. Lungs clear, no swelling in the feet",
             narrative="Taught the water pill and when to call. She could say back two of three points. Skilled nurse needed to judge the response to the new dose. Next visit check the weight log", said="Blood pressure 122/76", answer="Nothing new today")
     assert "Signed 8:52 AM" in r["did"]["after"] and "Unsigned" in r["did"]["before"], r["did"]; assert r["did"]["stored"] == dict(local=r["did"]["stored"]["local"], bases=[], caches=[]) and not [x for x in r["did"]["stored"]["local"] if "MU-" in x], r["did"]["stored"]          # a desk keeps nothing on the computer
-    assert not r["dead"], r["dead"]; assert r["pressed"] > 100 and all(r["ids"].values()), r["ids"]; e = kept(a, "visit-entries")[v["v"]]["entries"]; note = max((x for x in kept(a, "note-version").values() if x["visit"] == v["v"] and x.get("signed_by")), key=lambda x: x["signed_at"])
-    assert '"I made it to the porch. I want to walk to the garden again."' in " ".join(x["text"] for x in note["lines"]["lines"]) and any("122/76" in x["text"] for x in e)
+    assert not r["dead"], r["dead"]; assert r["pressed"] > 100 and all(r["ids"].values()), r["ids"]; e = kept(a, "visit-entries")[v["v"]]["entries"]; note = max((x for x in kept(a, "note-version").values() if x["visit"] == v["v"] and x.get("signed_by")), key=lambda x: x["signed_at"]); lines = kept(a, "note-line")
+    assert '"I made it to the porch. I want to walk to the garden again."' in " ".join(lines[i]["sentence"] for i in note["lines"]["ids"]) and any("122/76" in x["text"] for x in e)

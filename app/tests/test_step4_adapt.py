@@ -30,7 +30,8 @@ def said(r, i):
 
 def every_visit(branch, tmp):
     """Sorted on the server and on the device, and the two are the same down to the letter. No word goes missing, and each fact is where the finished note has it."""
-    rows = visits(branch); did = [None if i % 3 else said(r, i // 3) for i, r in enumerate(rows)]          # the note as a clinician would leave it, on every third visit; words = tmp / "words.json"; words.write_text(json.dumps(adapt.lists()))
+    rows = visits(branch); words = tmp / "words.json"; words.write_text(json.dumps(adapt.lists()))
+    did = [None if i % 3 else said(r, i // 3) for i, r in enumerate(rows)]          # the note as a clinician would leave it, on every third visit
     p = subprocess.run(["node", os.path.join(HERE, "adapt", "run.mjs"), os.path.abspath(JS), str(words)], input="\n".join(json.dumps(dict(entries=r["entries"], visit=r["visit"], say=did[i])) for i, r in enumerate(rows)), capture_output=True, text=True); assert p.returncode == 0, p.stderr[-800:]
     device = p.stdout.splitlines(); assert len(device) == len(rows)
     note = {d["visit_id"]: d["text"] for d in map(json.loads, open(os.path.join(DATA, f"{branch}-documents.jsonl"), encoding="utf-8")) if d["kind"].startswith("Visit note, ")}; right = total = 0

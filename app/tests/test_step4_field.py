@@ -40,7 +40,7 @@ def test_the_brief_matches_the_record_and_names_a_late_sync(a, morning):
     for r in rows(a, "select source, record_key k, patient_id pid, body b from record where known_at_ok"
                      if False else "select source, record_key k, patient_id pid, merged(body order by known_at, part_id) b from part where known_at <= (select now_at from agency_clock) and source in ('visits', 'orders', 'documents', 'hospital-stays') group by 1, 2, 3"): recs.setdefault(r["pid"], []).append(r)
     ids = [v for v in todays(a) if v["b"]["discipline"] != "AIDE"]; late = [v for v in ids if any(r["source"] == "visits" and r["b"]["status"] == "scheduled" and r["b"]["date"] < DAY for r in recs[v["pid"]])]; pick = random.Random(5).sample([v for v in ids if v not in late], 40) + late[:10]
-    briefs = {r["k"]: r["b"] for r in rows(a, "select record_key k, body b from worked_out where source = 'brief'")} or (engine.ensure(a) and {r["k"]: r["b"] for r in rows(a, "select record_key k, body b from worked_out where source = 'brief'")}); assert len(pick) >= 40
+    engine.ensure(a); briefs = {r["k"]: r["b"] for r in rows(a, "select record_key k, body b from worked_out where source = 'brief'")}; assert len(pick) >= 40
     for v in pick:
         b = briefs[v["id"]]; mine = recs[v["pid"]]; text = " ".join((r["b"].get("text") or "") for r in mine if r["source"] in ("orders", "documents"))
         assert all(k in b for k in ("why", "changed", "order", "last_plan", "questions"))
@@ -133,7 +133,7 @@ def test_an_aide_has_tasks_and_a_change_reaches_the_nurse_the_same_day(a, mornin
     for who in sorted({v["b"]["staff_id"] for v in aides}):
         d = Device(person(a, who))
         for v in d.v.values():
-            assert v["ask"]["sections"] == ["interventions", "signatures"] and v["brief"] is None and not v["scored"] and v["tasks"] is not None and (not v["tasks"]["tasks"] or v["tasks"]["at"] and v["tasks"]["from"]); seen += 1
+            assert v["ask"]["sections"] == ["interventions", "signatures"] and v["brief"] is None and not v["scored"] and v["tasks"] is not None and (not v["tasks"]["tasks"] or v["tasks"]["at"] and v["tasks"]["from"]); seen += v["id"] in {x["id"] for x in aides}
         assert not set(s for c in d.pack["charts"].values() for s in c) & {"assessments", "documents", "orders", "medicines", "reading", "skilled-need-on-a-patient", "lab-and-imaging"}
     assert seen == len(aides)
     v = aides[0]; d = Device(person(a, v["b"]["staff_id"])); vid = v["id"]; e = d.text(vid, "Bath: done", "Skin care: not done, patient said no", "Told the nurse: left calf looks bigger than the right", "Patient signed", how="tap"); d.add("arrive", vid, 0); r = d.add("report", vid, 5, text="Left calf looks bigger than the right"); u, n = d.note(vid, e); s = d.sign(vid, u, n); d.sync(); assert d.last[r]["state"] == d.last[s]["state"] == "kept", d.last

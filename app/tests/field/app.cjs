@@ -74,6 +74,7 @@ const SCENARIOS = {
     await open(); const x = await new Device(S.people[0], 'b' + S.size[0], S.size).start(); await x.signIn(); const p = x.p, dead = [], ids = {}; let pressed = 0
     const [v, pid] = await x.run((y, { d }) => { const v = d.visits().find((v) => v.may_open && (!y || v.type === y)); return [v.id, v.patient] }, S.type || null); await x.run(async (y, { d }) => { const w = d.work(y); if (!d.arrived(d.visit(y))) { w.arrived = d.now(); await d.post('arrive', y) } if (!w.entries.length) { await d.enter(y, 'Lungs clear. Changed the dressing on the right heel'); await d.enter(y, 'Blood pressure 138/76, no wait, 128/76') } }, v)
     const screens = await x.run((y, { d, k }) => Object.keys(k.views)), where = await x.run((y, { d }) => ({ msg: d.it.pack.inbox.find((i) => i.kind === 'message')?.id, bad: d.it.pack.inbox.find((i) => i.kind === 'mismatch')?.id }))
+    await x.go('ASSESS/' + v); const boxes = await p.textContent('.content')          // what was said into the note has to show beside the empty boxes
     const LOOK = () => { const s = document.querySelector('#sheet'); return JSON.stringify([location.href, document.querySelector('#app').innerHTML, s.open, s.innerHTML, document.querySelector('#toast').textContent, document.documentElement.style.fontSize]) }
     for (const id of screens) {
       if (S.only && !S.only.includes(id)) continue; const arg = ['FD01', 'WEEK', 'PATIENTS', 'INBOX', 'MORE', 'INDEX', 'SYNC'].includes(id) ? '' : id === 'THREAD' ? where.msg : id === 'CONFLICT' ? where.bad : id === 'SECT' ? v + '/assessment' : id.startsWith('CL') && !['CL08', 'CL12'].includes(id) ? pid : v, home = id + (arg ? '/' + arg : ''); ids[id] = 0
@@ -86,7 +87,7 @@ const SCENARIOS = {
         if (now === was && !r[1]) dead.push([id, r[0]]); if (await p.locator('.gate').count()) { await p.fill('[data-key=code]', CODE); await p.click('.gate .action.primary'); await p.waitForSelector('.status') }
         const inner = await p.evaluate(() => document.querySelector('#sheet').open ? [...document.querySelectorAll('#sheet button')].length : 0); for (let j = 0; j < inner; j++) { if (j) { await fresh(); await p.evaluate(press, i); await wait(40) } const w2 = await p.evaluate(LOOK), t2 = await p.evaluate((j) => { const b = document.querySelectorAll('#sheet button')[j]; if (!b) return null; const t = (b.getAttribute('aria-label') || b.textContent).trim(); if (/^Sign( out| in)?$|Sign the correction/.test(t)) return ''; b.click(); return t }, j); if (!t2) continue; await wait(60); if (await p.evaluate(LOOK) === w2) { await wait(500); if (await p.evaluate(LOOK) === w2) dead.push([id, `${r[0]} > ${t2.slice(0, 40)}`]) } pressed++ }
       }
-    } await x.stop(); await close(); return { dead, pressed, ids, screens }
+    } await x.stop(); await close(); return { dead, pressed, ids, screens, boxes }
   },
   /** The desktop half. One visit done from start to signature on the screens themselves, then every button on every one of them, one at a time from a fresh page. */
   async desk() {

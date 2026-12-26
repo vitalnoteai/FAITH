@@ -48,7 +48,7 @@ add('WEEK', 'My schedule', () => {
 add('STOP', 'Schedule details', (x) => {
   const o = x.v ? { id: x.v.id, who: d.name(x.v.patient), patient: x.v.patient, name: x.v.name, start: x.v.start, end: x.v.end, status: status(x.v)[0], c: status(x.v)[1] } : state.other; if (!o) return hint('Pick a visit from the schedule', '', 'cyan')
   return stack(card(tag(x.v ? o.status : o.status === 'done' ? 'Done' : o.status === 'missed' ? 'Not made' : 'To do', o.c || (o.status === 'done' ? 'mint' : 'amber')), lg(o.who), lead(o.name), row('Time', o.start ? `${d.hm(o.start)}${o.end ? ' to ' + d.hm(o.end) : ''}` : 'Not set'), row('Clinician', me())),
-    x.v && !x.v.may_open ? hint('You can\'t open this visit', x.v.why_not) : hint('Schedule only', 'The note from this visit is in the chart.', 'cyan'), x.v && !x.v.may_open ? row('Who may do it', x.v.who_may) : '', btn('Open the chart', to('CL01', o.patient)))
+    x.v && !x.v.may_open ? hint('You can\'t open this visit', x.v.why_not) : hint('Schedule only', x.v && !d.leftAt(x.v) && !d.missed(x.v) ? d.arrived(x.v) ? 'You\'re still in this visit. Your note is under Today.' : 'You check in from Today when you get there.' : o.status === 'missed' || o.status === 'Not made' ? 'This visit wasn\'t made. The reason is in the chart.' : o.status === 'scheduled' ? 'Nothing is written for this visit yet.' : 'The note from this visit is in the chart.', 'cyan'), x.v && !x.v.may_open ? row('Who may do it', x.v.who_may) : '', btn('Open the chart', to('CL01', o.patient)))
 }, 'Return to schedule', () => show('FD01'))
 
 // ---- Before the door
@@ -61,7 +61,7 @@ add('PREP', 'Visit details', (x) => {
     k?.plan ? hint('This plan', k.plan.words, 'cyan') : '',
     section('Visit agreement', row('Chart updated', d.age(d.it.pack.now)), row('On the schedule since', w ? d.day(w.learned) : 'Not known'), row('Confirmed with the patient', v.confirmed ? d.age(v.confirmed) : 'Not on record')),
     btn('This visit isn\'t happening', to('MISSED', x), 'plain'))
-}, 'Check in', (x) => show(d.arrived(x.v) ? to('VISIT', x) : to('ARRIVAL', x)))
+}, (x) => d.arrived(x.v) ? 'Back to the visit' : 'Check in', (x) => show(d.arrived(x.v) ? to('VISIT', x) : to('ARRIVAL', x)))
 const clock = () => d.now().slice(11, 16)
 add('ARRIVAL', 'Check in', (x) => x.v.may_open ? stack(card(b(`${kindOf(x.v)} · ${d.name(x.v.patient)}`), field('Arrival time', 'arrivalTime', clock(), 'time'), muted(d.long(x.v.date))), choice('Two identifiers verified?', 'idok', ['Yes', 'No']), choice('Ready for the visit?', 'ready', ['Yes', 'No']), val('idok') === 'No' || val('ready') === 'No' ? hint('Pause check-in', 'Keep care unstarted and call the care manager.') : muted('Confirm both answers before opening the visit.')) : hint('You can\'t open this visit', x.v.why_not),
   'Record arrival', async (x) => {
@@ -102,9 +102,12 @@ add('VISIT', (x) => x.v.name, (x) => {
 
 // Numbers somebody could mistype. These catch a slipped finger and nothing else. What a reading means is the clinician's to say.
 const SIGNS = [['sys', 'Systolic · mmHg', 40, 300], ['dia', 'Diastolic · mmHg', 20, 200], ['pulse', 'Pulse · bpm', 20, 250], ['spo', 'SpO₂ · %', 40, 100], ['temp', 'Temp · °F', 80, 110], ['rr', 'Resp. / min', 4, 70], ['pain', 'Pain · 0 to 10', 0, 10], ['weight', 'Weight · pounds', 20, 900]]
+/** What the clinician already said or wrote about these parts, outside this page's own boxes. An empty box beside "Saved" would look like a lost reading. */
+export const already = (id, ...parts) => { const mine = new Set(Object.values(d.work(id).form).map((f) => f.n)); return d.note(id).lines.filter((l) => parts.includes(l.section) && !l.n.some((n) => mine.has(n))).map((l) => l.text.replace(/[.]?$/, '.')).join(' ') }
+const inNote = (x, ...parts) => { const t = already(x.v.id, ...parts); return t ? hint('Already in your note', t, 'mint') : '' }
 add('VITALS', 'Vital signs', (x) => {
   const f = (k) => field(SIGNS.find((s) => s[0] === k)[1], k, '', 'number', 'data-form'), old = (d.chart(x.v.patient)?.reading || []).filter((r) => r.values.bp).at(-1), L = d.work(x.v.id).form
-  return stack(field('Measured at', 'measured', clock(), 'time'), grid(f('sys'), f('dia')), grid(f('pulse'), f('spo')), grid(f('temp'), f('rr')), grid(f('pain'), f('weight')), old ? muted(`Last time, ${d.day(old.date)}: ${old.values.bp}, pulse ${old.values.pulse}, oxygen ${old.values.oxygen}%${old.values.pain != null ? `, pain ${old.values.pain}` : ''}.`) : muted('No earlier reading is on this device.'), muted('Leave a box empty if you didn\'t take it. Empty never turns into zero.'), L.signs || L.pain || L.weight ? tag('Saved on this device', 'mint') : btn('Vital signs weren\'t taken', () => skip(x, 'vital_signs', 'Why weren\'t they taken?'), 'plain'))
+  return stack(inNote(x, 'vital_signs'), field('Measured at', 'measured', clock(), 'time'), grid(f('sys'), f('dia')), grid(f('pulse'), f('spo')), grid(f('temp'), f('rr')), grid(f('pain'), f('weight')), old ? muted(`Last time, ${d.day(old.date)}: ${old.values.bp}, pulse ${old.values.pulse}, oxygen ${old.values.oxygen}%${old.values.pain != null ? `, pain ${old.values.pain}` : ''}.`) : muted('No earlier reading is on this device.'), muted('Leave a box empty if you didn\'t take it. Empty never turns into zero.'), L.signs || L.pain || L.weight ? tag('Saved on this device', 'mint') : btn('Vital signs weren\'t taken', () => skip(x, 'vital_signs', 'Why weren\'t they taken?'), 'plain'))
 }, 'Save vital signs', async (x) => { const no = await saveSigns(x.v.id, val, val('measured', clock())); if (no) return toast(no.says); show(place('ASSESS', x)); toast('Readings saved on this device.') })
 /** Checks the readings, then writes them down as the clinician's own entries. The phone and the desk both come here. Gives back what's wrong, or nothing. */
 export async function saveSigns(id, get, at) {
@@ -128,7 +131,7 @@ export const sentences = SENTENCE, tests = TESTS
 const CHANGE = { Better: 'Better than last visit', Same: 'Same as last visit', Worse: 'Worse than last visit', 'Can\'t tell': 'Can\'t tell if anything changed since last visit' }
 add('ASSESS', (x) => ['PT', 'OT', 'ST'].includes(x.v.discipline) ? 'Tests and function' : x.v.discipline === 'MSW' ? 'What you talked about' : 'Assessment', (x) => {
   const T = TESTS[x.v.discipline] || [], old = (d.chart(x.v.patient)?.reading || []).filter((r) => r.values.walked).at(-1)
-  return stack(choice('Change since last visit', 'change', Object.keys(CHANGE).slice(0, 3)), T.map(([k, l, a]) => a === 'number' ? field(l, k, '', 'number') : choice(l, k, a)), x.v.discipline === 'PT' && old ? muted(`Last time, ${d.day(old.date)}: walked ${old.values.walked} feet.`) : '',
+  return stack(inNote(x, 'assessment', 'skin'), choice('Change since last visit', 'change', Object.keys(CHANGE).slice(0, 3)), T.map(([k, l, a]) => a === 'number' ? field(l, k, '', 'number') : choice(l, k, a)), x.v.discipline === 'PT' && old ? muted(`Last time, ${d.day(old.date)}: walked ${old.values.walked} feet.`) : '',
     area('Patient\'s words', 'report', '', 3, 'placeholder="What they said, the way they said it"'), area(T.length ? 'What you did and how they responded' : x.v.discipline === 'MSW' ? 'What you found and what you arranged' : 'Observed today', 'observed', '', 4, 'placeholder="What you saw for yourself"'), muted('Record only what you observed. Anything left open comes back as a question.'), d.note(x.v.id).lines.length ? btn('See it in the note', to('CL08', x)) : '')
 }, 'Save assessment', async (x) => { const no = await saveAssessment(x.v, val); if (no) return toast(no.says); show(to('VISIT', x)); toast('Assessment saved on this device.') })
 export async function saveAssessment(v, get) {

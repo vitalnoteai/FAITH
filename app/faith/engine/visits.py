@@ -129,7 +129,7 @@ def waiting(p, ag):
     try: from .referral import brief as intake
     except ImportError: return []
     if any(v["discipline"] != "AIDE" for v in made(p)): return []
-    return [fact(q["words"], q["from"], q["at"]) for _, b in intake(p, ag) for q in b["open_questions"]]
+    return [dict(fact(q["words"], q["from"], q["at"]), record=["referrals", rid]) for rid, b in intake(p, ag) for q in b["open_questions"]]          # what a packet doesn't say has no page of its own, so it points at the referral
 
 # ---- What was measured
 

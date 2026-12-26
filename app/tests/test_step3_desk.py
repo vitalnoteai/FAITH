@@ -62,13 +62,27 @@ def tidy(a):
     with db.connect(a, "owner") as c: top = c.execute("select max(batch_id) b from batch").fetchone()["b"]; team = {(r["staff_id"], r["patient_id"]) for r in c.execute("select staff_id, patient_id from care_team")}
     yield
     with db.connect(a, "owner") as c:
-        c.execute("delete from part where batch_id > %s", (top,)); c.execute("update worked_state set version = 'none'")
+        c.execute("delete from device_sent where visit in (select record_key from part where batch_id > %s and source = 'visits')", (top,)); c.execute("delete from part where batch_id > %s", (top,)); c.execute("update worked_state set version = 'none'")
         for r in c.execute("select staff_id, patient_id from care_team").fetchall():
             if (r["staff_id"], r["patient_id"]) not in team: c.execute("delete from care_team where staff_id = %s and patient_id = %s", (r["staff_id"], r["patient_id"]))
 @pytest.fixture
 def june(cody): clock(cody, "2026-06-02", "13:05"); return cody
 
 # HH-727, the front half: from the packet to the first visit, with no hands on the database
+def test_HH_727_the_patient_from_the_packet_is_on_the_nurses_phone_and_gets_charted(a, june, staff):
+    """The half that step 4 adds: on the day, the visit is on that nurse's device with the brief, the note is signed there, and it's in the chart the office opens."""
+    from conftest import Person
+    from device import Device, GOOD
+    from faith import adapt
+    desk = staff("Intake nurse", "North"); rid = drop(desk, practice()).headers["Location"].split("/")[-1]; pid = rid.removeprefix("RFL-")
+    if not (one(a, "referrals", rid) or {}).get("first_visit_id"): desk.post(f"/operations/referrals/{rid}/accept", slot=next(x for x in slots(desk.text(f"/operations/referrals/{rid}")) if not x.endswith("2026-06-02")))
+    vid = one(a, "referrals", rid)["first_visit_id"]; v = one(a, "visits", vid)
+    with db.connect(a, "owner") as c: login = c.execute("select login from person where person_id = %s", (v["staff_id"],)).fetchone()["login"]; other = c.execute("select login from person where role = 'RN' and person_id <> %s and branch = 'South' limit 1", (v["staff_id"],)).fetchone()["login"]
+    clock(june, v["date"], "08:30"); d = Device(Person(a, login, a["staff_password"])); assert vid in d.v, (v, d.pack["now"], d.pack["me"], list(d.v)); assert d.v[vid]["may_open"] and d.v[vid]["patient"] == pid and pid in d.pack["charts"] and any(x["id"] == pid and x["name"] == "Virgil Stonebraker" for x in d.pack["patients"]) and vid not in Device(Person(a, other, a["staff_password"])).v
+    assert d.v[vid]["scored"] and d.v[vid]["brief"]["why"]["words"]          # a first visit asks for the ten scores, and the brief says why home health
+    d.add("arrive", vid, 0, identified=True); e = d.text(vid, *GOOD[d.v[vid]["discipline"]]); d.add("scores", vid, 20, items={k: 4 for k in d.v[vid]["scale"]["items"]}); u, n = d.note(vid, e, not_done={q["section"]: "Nothing to add today" for q in adapt.draft(e, {}, d.v[vid]["ask"])["questions"] if q["kind"] != "two"}); s = d.sign(vid, u, n); d.add("leave", vid, 60); d.sync(); got = d.last[s]; assert got["state"] == "kept", str((got, d.last[u]))
+    clock(june, v["date"], "17:00"); done = one(a, "visits", vid); assert done["status"] == "done" and one(a, "documents", got["document"])["text"] and "Pain 2 of 10" in desk.text(f"/patients/{pid}/sources/{got['document']}") + one(a, "documents", got["document"])["text"]
+
 def test_HH_727_a_dropped_packet_becomes_a_patient_with_a_first_visit(a, june, staff):
     desk = staff("Intake nurse", "North"); r = drop(desk, practice()); rid = r.headers["Location"].split("/")[-1]; pid = rid.removeprefix("RFL-")
     assert r.status_code == 302 and pid == f"MU-{count(a, '''select max(substring(record_key from 4)::int) n from part where source = 'patients' '''):04d}" and int(pid[3:]) > 1000

@@ -21,7 +21,7 @@ def mine(c, ctx=None):
     today = [r for r in people.on_day(c, now.date(), me) if not pid or r["patient_id"] == pid]
     for test in (lambda b: b.get("arrived") and not b.get("left"), lambda b: b["status"] == "scheduled", lambda b: True):
         if got := next((r["record_key"] for r in today if test(r["body"])), None): return got
-    if pid: old = [(r["body"]["date"], r["record_key"]) for r in store.find(c, "visits", pid) if r["body"].get("staff_id") == me and r["body"]["date"] <= day]
+    if pid: old = [(r["body"]["date"], r["key"]) for r in store.find(c, "visits", pid) if r["body"].get("staff_id") == me and r["body"]["date"] <= day]
     else: old = [(b["date"], r["visit"]) for r in c.execute("select visit from my_notes()") if (b := store.get(c, "visits", r["visit"])) and b["date"] <= day]
     return max(old)[1] if old else None
 
