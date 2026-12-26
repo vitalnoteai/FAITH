@@ -81,6 +81,9 @@ create policy seen on part for select using (
   and exists (select 1 from access_rule a where a.role = (select (me()).role) and a.source = part.source and (a.scope = 'all'
     or (a.scope = 'branch' and part.branch = (select (me()).branch))
     or (a.scope = 'mine' and part.patient_id in (select t.patient_id from care_team t where t.staff_id = (select (me()).person_id) and t.from_at <= (select now_at from agency_clock))))));
+-- A message can always be read by the one it was sent to and the one who sent it, whatever their job. Nobody else gains anything from this.
+create policy to_me on part for select using (source = 'message' and known_at <= (select now_at from agency_clock) and part_id not in (select part_id from set_aside)
+  and (select (me()).person_id) in (body->'to'->>'person', body->'about'->>'sent_by'));
 create policy added on part for insert with check (known_at = (select now_at from agency_clock)
   and exists (select 1 from write_rule a where a.role = (select (me()).role) and a.source = part.source and (a.scope = 'all'
     or (a.scope = 'branch' and part.branch = (select (me()).branch))

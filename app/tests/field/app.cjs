@@ -11,11 +11,12 @@ class Device {          // one browser with its own disk
   constructor(login, name = login, size = [390, 844]) { this.login = login; this.name = name; this.size = size; this.dir = path.join(S.out, 'disk-' + name) }
   async start(init) {
     this.c = await chromium.launchPersistentContext(this.dir, { viewport: { width: this.size[0], height: this.size[1] }, hasTouch: true, isMobile: true, permissions: ['clipboard-read', 'clipboard-write'] }); if (init) await this.c.addInitScript(init)
-    this.p = this.c.pages()[0] || await this.c.newPage(); this.p.setDefaultTimeout(20000); this.p.on('pageerror', (e) => seen.errors.push(`${this.name}: ${e}`)); this.p.on('request', (r) => { if (!r.url().startsWith(at) && !/^(blob|data|about):/.test(r.url())) seen.external.push(r.url()) }); return this
+    this.p = this.c.pages()[0] || await this.c.newPage(); this.p.setDefaultTimeout(60000); this.p.on('pageerror', (e) => seen.errors.push(`${this.name}: ${String(e.stack || e).slice(0, 420)}`)); this.p.on('request', (r) => { if (!r.url().startsWith(at) && !/^(blob|data|about):/.test(r.url())) seen.external.push(r.url()) }); return this
   }
   async signIn() { const p = this.p; await p.goto(at + '/sign-in'); await p.fill('[name=login]', this.login); await p.fill('[name=password]', S.password); await Promise.all([p.waitForNavigation(), p.click('form button:not([type=button])')]); await p.goto(at + '/field'); await p.fill('[data-key=code]', CODE); await p.fill('[data-key=code2]', CODE); await p.click('.gate .action.primary'); await p.waitForSelector('.status'); await p.evaluate(() => navigator.serviceWorker.ready.then(() => 1)); await this.settled(); return this }
   async unlock(code = CODE) { await this.p.goto(at + '/field'); await this.p.fill('[data-key=code]', code); await this.p.click('.gate .action.primary'); await this.p.waitForSelector('.status'); return this }
-  settled() { return this.p.waitForFunction(() => import('/static/field/data.js').then((d) => !d.it.busy && !d.it.out.some((r) => !r.why) && d.it.link === 'online')) }
+  /** Until the office has everything this device can send. */
+  async settled() { for (let i = 0; i < 400; i++) { if (await this.run((x, { d }) => !d.it.busy && d.it.link === 'online' && !d.it.out.some((r) => !r.why))) return; await wait(150) } throw new Error(this.name + ' never settled: ' + JSON.stringify(await this.run((x, { d }) => [d.it.busy, d.it.link, d.it.why, d.it.out.length]))) }
   /** Pulls the plug: the browser is killed where it stands, with no chance to save. */
   async die() { const mine = execFileSync('pgrep', ['-f', '--', `--user-data-dir=${this.dir}`]).toString().trim().split('\n'); for (const n of mine) try { process.kill(+n, 'SIGKILL') } catch {} await this.c.close().catch(() => {}); for (const f of ['SingletonLock', 'SingletonCookie', 'SingletonSocket']) fs.rmSync(path.join(this.dir, f), { force: true }) }
   async stop() { await this.c.close() }

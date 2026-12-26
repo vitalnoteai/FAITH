@@ -251,7 +251,7 @@ def got_it(x, b, at, uid):
     m = store.get(x.c, "message", str(b.get("message") or "")); did = b.get("did")
     if not m or (m.get("to") or {}).get("person") != x.me["person_id"]: raise No("This message wasn't sent to you.")
     if did not in ("seen", "taken", "can't"): raise No("Say you have it, or that you can't take it.")
-    x.put("message", b["message"], dict(received_at=m.get("received_at") or at, **(dict(acknowledged_at=at) if did == "taken" else {})), "Read a message")
+    x.put("message", b["message"], dict(to=m["to"], about=m.get("about"), received_at=m.get("received_at") or at, **(dict(acknowledged_at=at) if did == "taken" else {})), "Read a message")
     back = (m.get("about") or {}).get("sent_by"); t = (b.get("words") or "").strip()
     if (did == "can't" or t) and back: x.put("message", uid, dict(message_id=uid, about=dict(visit=(m.get("about") or {}).get("visit"), patient=x.pid, kind="Can't take it" if did == "can't" else "An answer", answers=b["message"], sent_by=x.me["person_id"], sent_by_name=f"{x.me['name']}, {x.me['role']}"), to=dict(person=back, seat="Whoever asked", name=x.k.names(x.c).get(back)), why_them="They asked", why_now="They're waiting on it.", words=t or "I can't take this one.", where="Inbox", made_at=at, was_it_needed="not known yet", after_hours=False), "An answer")
     return dict(did=did)

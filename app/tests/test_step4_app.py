@@ -7,7 +7,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from device import GOOD
 from faith import db, field
 
-HERE = os.path.dirname(os.path.abspath(__file__)); DAY = "2026-06-15"; DESIGN = os.path.join(HERE, "..", "..", "docs", "design", "faith", "1.1-clinician", "boards")
+HERE = os.path.dirname(os.path.abspath(__file__)); DAY = os.environ.get("FAITH_DAY", "2026-06-15"); DESIGN = os.path.join(HERE, "..", "..", "docs", "design", "faith", "1.1-clinician", "boards")
 def rows(a, sql, *v):
     with db.connect(a, "owner") as c: return c.execute(sql, v).fetchall()
 def run(a, scenario, limit=1500, **more):
@@ -27,10 +27,11 @@ def test_a_whole_day_in_the_west_with_no_signal_and_two_dead_batteries(a, mornin
     r = run(a, "offline", people=people); did = [v for d in r for v in d["did"] if "shut" not in v]; assert len(did) >= 45, len(did)
     for d in r: assert d["half"] and d["waited"]["link"] == "offline" and "Offline" in d["waited"]["says"] and d["waited"]["n"] >= sum(len(v["entries"]) + 4 for v in d["did"] if "shut" not in v) and not d["refused"], (d["login"], d["waited"], d["refused"])
     got = {}          # what the office has, straight from its own tables
-    for x in rows(a, "select uid, state, visit_id, person_id, count(*) over (partition by uid) n from device_sent"): got[x["uid"]] = x
-    entries = {x["id"]: x["b"]["entries"] for x in rows(a, "select record_key id, body b from record where source = 'visit-entries'")}; visits = {x["id"]: x["b"] for x in rows(a, "select record_key id, body b from record where source = 'visits'")}
+    for x in rows(a, "select uid, count(*) over (partition by uid) n from device_sent"): got[x["uid"]] = x
+    entries = {x["id"]: x["b"]["entries"] for x in rows(a, "select record_key id, body b from record where source = 'visit-entries'")}; raw = {}
+    for x in rows(a, "select record_key uid, body->>'visit' v, count(*) n from part where source = 'visit-entry' group by 1, 2"): raw.setdefault(x["v"], {})[x["uid"]] = x["n"]; visits = {x["id"]: x["b"] for x in rows(a, "select record_key id, body b from record where source = 'visits'")}
     for v in did:
-        mine = [(e["uid"], e["text"]) for e in entries[v["id"]]]; assert mine == [(e["uid"], e["text"]) for e in v["entries"]], v["id"]          # every word, once, in order
+        assert [e["text"] for e in entries[v["id"]]] == [e["text"] for e in v["entries"]] and raw[v["id"]] == {e["uid"]: 1 for e in v["entries"]}, v["id"]          # every word, once, in order
         assert visits[v["id"]]["arrived"] == v["arrived"] and visits[v["id"]]["left_at"] == v["left"], v["id"]; assert all(got[e["uid"]]["n"] == 1 for e in v["entries"])
     signed = {x["id"]: x["b"] for x in rows(a, "select record_key id, body b from record where source = 'note-version'")}
     for v in did: assert signed[v["version"]]["signed_by"] and signed[v["version"]]["lines"]["checksum"] == field.checksum([dict(section=s, text=t) for s, t in v["lines"]]), v["id"]

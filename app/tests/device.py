@@ -6,7 +6,7 @@ class Device:
     def __init__(self, person, name="phone"): self.p, self.name, self.n, self.out, self.pack = person, name, itertools.count(1), [], None; self.refresh()
     def refresh(self): self.pack = self.p.c.get("/field/api/pack").get_json(); self.v = {v["id"]: v for v in self.pack["visits"]}; return self
     def at(self, m): return f"{self.pack['now'][:11]}{9 + m // 60:02}:{m % 60:02}:00"
-    def add(self, kind, visit, m=0, uid=None, **body): uid = uid or f"{self.name}-{kind}-{visit}-{next(self.n):04}"; self.out.append(dict(uid=uid, kind=kind, visit=visit, at=self.at(m), body=body)); return uid
+    def add(self, what, on, m=0, uid=None, **body): uid = uid or f"{self.name}-{what}-{on}-{next(self.n):04}"; self.out.append(dict(uid=uid, kind=what, visit=on, at=self.at(m), body=body)); return uid
     def sync(self, again=False):
         r = self.p.c.post("/field/api/sync", json=dict(device=self.name, batch=self.out), headers={"X-Csrf": self.p.csrf}).get_json()["got"]; self.last = {x["uid"]: x for x in r}
         if not again: self.out = [e for e in self.out if self.last[e["uid"]]["state"] == "refused"]

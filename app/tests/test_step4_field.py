@@ -1,7 +1,7 @@
 """HH-625, 626, 630, 631, 633, 635 to 638, 641 to 643, 646 to 648 and 650: a visit from the device to the signed note and the chart.
 # parallel: 4
 The visits are made up and so are the words. The device here sorts with the same core the phone runs."""
-import json, os, random, re, sys
+import json, os, random, re, subprocess, sys
 from datetime import date, datetime, timedelta
 import pytest
 sys.path.insert(0, os.path.dirname(__file__))
@@ -200,3 +200,29 @@ def test_what_doesnt_match_in_the_visits_is_one_item_each_with_its_words(a, morn
     for r in got:
         b = r["b"]; assert b["sentence"] and b["who"] and b["closes_with"] and set(b["four_voices"]) == {"documentation", "order", "clinician", "twins"} and all(v.get("blank") or v["says"] and v["from"] and v["at"] for v in b["four_voices"].values())
         for q in re.findall(r"“(.+?)”", b["sentence"]): assert q in text[r["pid"]], b["sentence"]          # their words are in the chart, letter for letter
+
+def test_a_question_goes_to_one_person_and_stays_with_the_asker_until_its_taken(a, morning):
+    v, d = nurse_visit(a); pid = v["pid"]; team = d.pack["charts"][pid]["team"]; m = next(x for x in team if x["id"] and x["id"] != v["b"]["staff_id"]); assert "$" not in json.dumps(team)
+    u = d.add("ask", pid, 5, to=m["id"], words="Please check the stairs on Friday", kind="Handoff", due="4:00 PM, Jun 15", visit=v["id"]); no = d.add("ask", pid, 6, to="EMP-999", words="Anyone?"); d.sync(); assert d.last[u]["state"] == "kept" and d.last[no]["state"] == "refused" and "care" in d.last[no]["why"]
+    d.refresh(); mine = next(x for x in d.pack["sent"] if x["id"] == u); assert mine["to"].startswith(m["name"]) and not mine["taken"] and not any(x["id"] == u for x in d.pack["inbox"])
+    o = Device(person(a, m["id"]), "other"); got = next(x for x in o.pack["inbox"] if x["id"] == u); assert got["words"] == "Please check the stairs on Friday" and got["patient"] == pid and got["due"]
+    o.add("got", pid, 7, message=u, did="taken", words="I have it. I'll go at noon"); o.sync(); d.refresh(); assert next(x for x in d.pack["sent"] if x["id"] == u)["taken"] and any("noon" in x["words"] for x in d.pack["inbox"])
+    s = d.add("got", pid, 8, message=u, did="taken"); d.sync(); assert d.last[s]["state"] == "refused"          # it wasn't sent to the one who asked
+    aide = next((x for vv in todays(a) for x in [next((m for m in Device(person(a, vv["b"]["staff_id"])).pack["charts"].get(vv["pid"], {}).get("team", ()) if m["role"] == "AIDE"), None)] if x and vv["b"]["role"] == "RN"), None); assert aide          # an aide can be asked too, and reads that one message and no other
+    vv = next(vv for vv in todays(a) if vv["b"]["role"] == "RN" and any(m["id"] == aide["id"] for m in Device(person(a, vv["b"]["staff_id"])).pack["charts"].get(vv["pid"], {}).get("team", ()))); r = Device(person(a, vv["b"]["staff_id"]), "nurse"); w = r.add("ask", vv["pid"], 1, to=aide["id"], words="Skip the shower today", kind="Handoff"); r.add("ask", vv["pid"], 2, to=None, words="Between the nurse and the manager"); r.sync(); assert r.last[w]["state"] == "kept"
+    h = Device(person(a, aide["id"]), "aide"); assert {x["words"] for x in h.pack["inbox"] if x["kind"] == "message" and x["patient"] == vv["pid"]} - {"Please check the stairs on Friday"} == {"Skip the shower today"}; h.add("got", vv["pid"], 3, message=w, did="taken"); h.sync(); r.refresh(); assert next(x for x in r.pack["sent"] if x["id"] == w)["taken"]
+    stranger = next(r["login"] for r in rows(a, "select login, person_id from person where role = 'RN' order by person_id") if pid not in [p["id"] for p in Device(Person(a, r["login"], a["staff_password"])).pack["patients"]]); q = Device(Person(a, stranger, a["staff_password"]), "far"); z = q.add("ask", pid, 9, to=m["id"], words="Hello"); q.sync(); assert q.last[z]["state"] == "refused"
+
+def test_a_correction_goes_beside_the_note_and_only_the_author_can_make_it(a, morning):
+    v, d = nurse_visit(a); pid = v["pid"]; mine = next(x for x in d.pack["charts"][pid]["documents"] if x.get("visit_id") and x["author"].startswith(d.pack["me"]["name"] + ",")); other = [x for x in d.pack["charts"][pid]["documents"] if x.get("visit_id") and not x["author"].startswith(d.pack["me"]["name"] + ",")]
+    was = rows(a, "select body from record where source = 'documents' and record_key = %s", mine["key"])[0]["body"]; text = mine["text"] + "\nThe heel is on the left."; bare = d.add("amend", pid, 1, document=mine["key"], text=text, why=""); same = d.add("amend", pid, 2, document=mine["key"], text=mine["text"], why="Checking"); ok = d.add("amend", pid, 3, document=mine["key"], text=text, why="Wrong side in the first note"); no = other and d.add("amend", pid, 4, document=other[0]["key"], text="Changed", why="Mine now"); d.sync()
+    assert d.last[bare]["state"] == d.last[same]["state"] == "refused" and d.last[ok]["state"] == "kept" and (not no or d.last[no]["state"] == "refused" and "signed" in d.last[no]["why"])
+    new = rows(a, "select body from record where source = 'documents' and record_key = %s", d.last[ok]["document"])[0]["body"]; assert new["replaces"] == mine["key"] and new["correction_reason"] and new["text"] == text and rows(a, "select body from record where source = 'documents' and record_key = %s", mine["key"])[0]["body"]["text"] == was["text"]
+
+def test_the_sentences_the_app_writes_land_in_the_right_part():
+    """The app turns a tapped test into a plain sentence. Each one has to sort to what was found, or a measurement would read like something the therapist did."""
+    js = open(os.path.join(os.path.dirname(__file__), "..", "faith", "static", "field", "visit.js")).read(); help_, tests, says = re.search(r"const HELP = \[.*?\]", js)[0], *re.search(r"const TESTS = (\{.*?\n\})\nconst SENTENCE = (\{.*?\})\nexport", js, re.S).groups()
+    code = help_ + ";const T=" + tests + ",S=" + says + """;const out=[];for(const [d,l] of Object.entries(T))for(const [k,,a] of l)for(const v of Array.isArray(a)?a:['7']){const g={walk:'120',[k]:v};out.push([d,(S[k]||S.walk)(g)])};console.log(JSON.stringify(out))"""
+    said = json.loads(subprocess.run(["node", "-e", code], capture_output=True, text=True, check=True).stdout); assert len(said) > 30; lib = library.starting()
+    for d, s in said:
+        n = adapt.draft([dict(n=1, at=DAY + "T09:00:00", how="tap", text=s)], {}, field.asks(dict(visit_type="THERAPY", discipline=d, role=d, date=DAY), lib)); assert [(x["section"], x["text"], x["origin"]) for x in n["lines"]] == [("assessment", s, "measured")] and not n["unsorted"], (s, n["lines"], n["unsorted"])
