@@ -17,6 +17,7 @@ THINGS = (("blood pressure", r"blood pressure (\d+/\d+)"), ("pulse", r"\bpulse (
 WHEN = r"\b(?:sitting|standing|lying|at rest|after \w+|before \w+|during|after|on \w+ liters?|on \d+ liters?|on room air|left arm|right arm|with \w+|this morning|yesterday|last \w+|uneven|apical|again|recheck\w*|repeat\w*)"
 NEXT = r"[.;]|, (?=blood|pulse|breathing|temp|oxygen|weight|sugar|pain)"
 CLOSE = 2          # another section within this much is offered as one tap
+SURE, LONG = 9, 16          # with less behind it than this, or more words, ADAPT says it isn't sure where the line goes. Measured on fresh speech: it marks 7 of 10 wrong ones and 4 of 10 right ones
 ENOUGH, SPLIT = 4, 5          # a fact needs this much behind it to be placed, and a cut has to add more than this
 FIRST = r"^(?:(?:i|we|she|he|they|rn|nurse|patient|therapist|aide|then|and|but|so|just|have|has|had|also|today|was|were|again)[^\w]+){0,3}"
 ONES = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(); TENS = "twenty thirty forty fifty sixty seventy eighty ninety".split()
@@ -48,7 +49,7 @@ def patterns(join, hes, fix, hold, end):
 def lists():
     """Everything both languages need, as plain data. The version is a checksum, so a device can tell when its copy is old."""
     phrases = read("adapt-phrases.csv"); of = lambda k: [r["words"] for r in phrases if r["kind"] == k]
-    out = dict(sections=list(SECTIONS), title=TITLE, enough=ENOUGH, split=SPLIT, close=CLOSE,
+    out = dict(sections=list(SECTIONS), title=TITLE, enough=ENOUGH, split=SPLIT, close=CLOSE, sure=SURE, long=LONG,
                words=[[r["section"], cue(r["words"]), int(r["weight"]), r["origin"], r["words"]] for r in read("adapt-words.csv") if int(r["weight"]) > 0],
                **{"not": [[r["section"], cue(r["words"]), int(r["weight"])] for r in read("adapt-words.csv") if int(r["weight"]) < 0]},
                short={r["short"]: r["full"] for r in read("adapt-short.csv")},
@@ -214,7 +215,7 @@ def sort(entries, visit=None):
             if last and not e.get("section") and (score < ENOUGH or few and matches("attach", plain(words)) and score < 9 or few and score == 4):
                 last["text"] += ". " + words[0].upper() + words[1:]; last["to"] = b; last["parts"].append([a, b]); continue
             if score < ENOUGH: unsorted.append(dict(n=e["n"], **{"from": a, "to": b}, text=words)); last = None; continue
-            last = dict(section=section, text=words[0].upper() + words[1:], n=[e["n"]], origin=known(section, origin, words), why=why, maybe=maybe, parts=[[a, b]], **{"from": a, "to": b}); lines.append(last)
+            last = dict(section=section, text=words[0].upper() + words[1:], n=[e["n"]], origin=known(section, origin, words), why=why, maybe=maybe, sure=score >= SURE and not maybe and len(words.split()) <= LONG, parts=[[a, b]], **{"from": a, "to": b}); lines.append(last)
             if last["origin"] == "carried": last["first_dated"] = (re.search(r"\d{4}-\d\d-\d\d", words) or [visit.get("listed_on")])[0]
             if last["origin"] == "carried" and not last["first_dated"]: last["origin"] = "unknown"          # a carried line with no date can't stand (HH-629)
     two = twice(lines); held = {id(l) for q in two for l in q["lines"]}

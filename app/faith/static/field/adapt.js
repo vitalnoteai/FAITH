@@ -135,7 +135,7 @@ export function sort(entries, visit = {}) {
       const few = words(said) <= 5;
       if (last && !e.section && (score < L.enough || (few && matches("attach", plain(said)) && score < 9) || (few && score === 4))) { last.text += ". " + up(said); last.to = b; last.parts.push([a, b]); continue; }
       if (score < L.enough) { unsorted.push({ n: e.n, from: a, to: b, text: said }); last = null; continue; }
-      last = { section, text: up(said), n: [e.n], origin: known(section, origin, said), why, maybe, parts: [[a, b]], from: a, to: b }; lines.push(last);
+      last = { section, text: up(said), n: [e.n], origin: known(section, origin, said), why, maybe, sure: score >= L.sure && !maybe && words(said) <= L.long, parts: [[a, b]], from: a, to: b }; lines.push(last);
       if (last.origin === "carried") { const m = /\d{4}-\d\d-\d\d/.exec(said); last.first_dated = m ? m[0] : visit.listed_on || null; if (!last.first_dated) last.origin = "unknown"; }
     }
   }
