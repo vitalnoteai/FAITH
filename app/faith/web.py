@@ -5,7 +5,7 @@ from flask import Flask, request, redirect, abort, g
 from . import settings, db, access
 from .kernel import Kernel
 
-AREAS = ["base", "touch", "today", "patients", "rules", "field", "account"]        # each step adds the areas it builds
+AREAS = ["base", "touch", "today", "patients", "rules", "field", "visit", "account"]        # each step adds the areas it builds
 from .areas.base import fails    # tests clear this between sign-ins
 
 def make(slug=None):

@@ -82,8 +82,10 @@ export const clean = (text) => keep(CLEAN, text, () => {
   return t.replace(rx(L.um, "gi"), "").replace(/\s+/g, " ").replace(/\s+([,.;:])/g, "$1").replace(/^[ ,;]+|[ ,;]+$/g, "");
 });
 
+/** Where someone's own words are quoted. A quote stays whole, so half of what a patient said never lands somewhere else. */
+const quoted = (text) => [...text.matchAll(/(?<![^\s(])["\u201c](?=\w)[^"\u201d\n]*["\u201d]/g)].map((m) => [m.index, m.index + m[0].length]);
 function pieces(text, stops) {
-  let at_ = [[0, 0]], extra = [0], joins = [false]; const taken = fixes(text), first = Math.min(...[text.indexOf(","), text.indexOf(":")].filter((x) => x > 0), text.length), listing = place(clean(text.slice(0, first)))[1] >= 10;
+  let at_ = [[0, 0]], extra = [0], joins = [false]; const taken = [...fixes(text), ...quoted(text)], first = Math.min(...[text.indexOf(","), text.indexOf(":")].filter((x) => x > 0), text.length), listing = place(clean(text.slice(0, first)))[1] >= 10;
   for (const m of text.matchAll(new RegExp(L.gap, "gi"))) {
     const s = m.index, e = s + m[0].length; if (e >= text.length || s <= at_[at_.length - 1][1] || taken.some(([a, b]) => a < e && e <= b)) continue;
     const said = m[0].replace(/[\s,]+/g, " ").trim().toLowerCase(), joined = !!said && said !== "and" && said !== "so", opens = !!at(L.opens, text, e), before = text.slice(at_[at_.length - 1][1], s);
@@ -107,8 +109,8 @@ function pieces(text, stops) {
 }
 
 export function split(text) {
-  const hard = []; let from = 0;
-  for (const m of text.matchAll(/[.!?](?=\s|$)|[;\n]/g)) { if (m[0] === "." && rx(L.title).test(text.slice(from, m.index))) continue; hard.push([from, m.index]); from = m.index + 1; }
+  const hard = [], said = quoted(text); let from = 0;
+  for (const m of text.matchAll(/[.!?](?=\s|$)|[;\n]|(?<=[.!?])["\u201d](?=\s|$)/g)) { if (said.some(([a, b]) => a < m.index && m.index < b - 1) || m[0] === "." && rx(L.title).test(text.slice(from, m.index))) continue; hard.push([from, /["\u201d]/.test(m[0]) ? m.index + 1 : m.index]); from = m.index + 1; }
   hard.push([from, text.length]);
   const trim = ([a, b]) => { const t = text.slice(a, b); return [a + at(L.lead, t, 0)[0].length, b - /[\s,;]*$/.exec(t)[0].length]; };
   return hard.map(trim).filter(([a, b]) => a < b).flatMap(([a, b]) => pieces(text.slice(a, b), hard.length > 2).map(([i, j]) => trim([a + i, a + j]))).filter(([a, b]) => a < b && /\w/.test(text.slice(a, b)));

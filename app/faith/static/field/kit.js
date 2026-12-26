@@ -34,7 +34,7 @@ export const area = (l, k, v = '', rows = 3, extra = '') => h(`<label>${t(l)}<te
 export const choice = (l, k, a, v, then) => col(l ? b(l) : '', div('choice', a.map((x) => { const [val_, name] = Array.isArray(x) ? x : [x, x], on = val(k, v) === val_; return tap(name, () => { set(k, val_); then ? then(val_) : refresh() }, on ? 'active' : '', '', `aria-pressed="${on}"`) })))
 
 let notice
-export function toast(s) { $('toast').textContent = s; clearTimeout(notice); notice = setTimeout(() => { $('toast').textContent = '' }, Math.max(3100, s.length * 55)) }
+export function toast(s) { const n = $('toast') || $('snack'); n.textContent = s; clearTimeout(notice); notice = setTimeout(() => { n.textContent = '' }, Math.max(3100, s.length * 55)) }
 export const closeSheet = () => { if ($('sheet').open) $('sheet').close() }
 export function sheet(title, ...x) { $('sheet').innerHTML = t(stack(between(h(`<h2 id="sheetTitle">${t(title)}</h2>`), square('close', closeSheet, 'Close')), ...x)); if (!$('sheet').open) $('sheet').showModal() }
 export const ask = (title, says, label, f) => sheet(title, lead(says), btn(label, f, 'primary'), btn('Cancel', closeSheet, 'plain'))

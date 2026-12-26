@@ -7,7 +7,7 @@ export const to = (p, x) => `${p}/${typeof x === 'string' ? x : x.v.id}`
 export const NAMES = () => d.it.pack.sections, ICON = { vital_signs: 'activity', assessment: 'clip', skin: 'user', diagnoses: 'file', medicines: 'meds', interventions: 'check', plan_of_care: 'home', orders: 'file', narrative: 'note', signatures: 'edit', aide_plan: 'users', coordination: 'message', supplies: 'layers', incidents: 'alert' }
 const ORIGIN = { seen: 'You saw it', measured: 'You measured it', done: 'You did it', told: 'The patient told you', carried: 'Carried forward', unknown: 'How it\'s known isn\'t clear' }
 export const origin = (l) => l.origin === 'carried' ? `Carried forward from ${d.day(l.first_dated)}` : l.moved && l.origin === 'unknown' ? 'You placed it here' : ORIGIN[l.origin]
-const LONG = { RN: 'Registered nurse', LPN: 'Practical nurse', PT: 'Physical therapist', PTA: 'Physical therapy assistant', OT: 'Occupational therapist', COTA: 'Occupational therapy assistant', ST: 'Speech therapist', MSW: 'Social worker', AIDE: 'Home health aide' }
+export const LONG = { RN: 'Registered nurse', LPN: 'Practical nurse', PT: 'Physical therapist', PTA: 'Physical therapy assistant', OT: 'Occupational therapist', COTA: 'Occupational therapy assistant', ST: 'Speech therapist', MSW: 'Social worker', AIDE: 'Home health aide' }
 export const kindOf = (v) => v.type === 'AIDE' ? 'Aide visit' : { SN: 'Skilled nursing', PT: 'Physical therapy', OT: 'Occupational therapy', ST: 'Speech therapy', MSW: 'Social work' }[v.discipline] || v.name
 export const me = () => { const m = d.person(); return `${m.name}, ${m.role === 'AIDE' ? 'aide' : m.role}` }
 export const status = (v) => d.missed(v) ? ['Not made', 'amber'] : d.leftAt(v) || v.status === 'done' && !d.arrived(v) ? ['Departed', 'mint'] : d.arrived(v) ? ['In visit', 'mint'] : v.may_open ? ['To do', 'cyan'] : ['Not yours to open', 'amber']
@@ -105,13 +105,15 @@ const SIGNS = [['sys', 'Systolic · mmHg', 40, 300], ['dia', 'Diastolic · mmHg'
 add('VITALS', 'Vital signs', (x) => {
   const f = (k) => field(SIGNS.find((s) => s[0] === k)[1], k, '', 'number', 'data-form'), old = (d.chart(x.v.patient)?.reading || []).filter((r) => r.values.bp).at(-1), L = d.work(x.v.id).form
   return stack(field('Measured at', 'measured', clock(), 'time'), grid(f('sys'), f('dia')), grid(f('pulse'), f('spo')), grid(f('temp'), f('rr')), grid(f('pain'), f('weight')), old ? muted(`Last time, ${d.day(old.date)}: ${old.values.bp}, pulse ${old.values.pulse}, oxygen ${old.values.oxygen}%${old.values.pain != null ? `, pain ${old.values.pain}` : ''}.`) : muted('No earlier reading is on this device.'), muted('Leave a box empty if you didn\'t take it. Empty never turns into zero.'), L.signs || L.pain || L.weight ? tag('Saved on this device', 'mint') : btn('Vital signs weren\'t taken', () => skip(x, 'vital_signs', 'Why weren\'t they taken?'), 'plain'))
-}, 'Save vital signs', async (x) => {
-  const g = {}; for (const [k, name, lo, hi] of SIGNS) { const s = String(val(k)).trim(); if (!s) continue; const n = +s; if (!Number.isFinite(n) || n < lo || n > hi) return toast(`Check ${name.split(' · ')[0].toLowerCase()}. ${s} looks like a slip.`); g[k] = s }
-  if (!g.sys !== !g.dia) return toast('Blood pressure needs both numbers.'); if (!Object.keys(g).length) return toast('Nothing is entered yet.')
-  const t = [g.sys && `Blood pressure ${g.sys}/${g.dia}`, g.pulse && `pulse ${g.pulse}`, g.rr && `breathing ${g.rr}`, g.temp && `temperature ${g.temp}`, g.spo && `oxygen ${g.spo}%`].filter(Boolean).join(', '), id = x.v.id
-  if (t) await d.enter(id, t[0].toUpperCase() + t.slice(1), 'type', 'signs'); if (g.pain) await d.enter(id, `Pain ${g.pain} of 10`, 'type', 'pain'); if (g.weight) await d.enter(id, `Weight ${g.weight} pounds`, 'type', 'weight')
-  show(place('ASSESS', x)); toast('Readings saved on this device.')
-})
+}, 'Save vital signs', async (x) => { const no = await saveSigns(x.v.id, val, val('measured', clock())); if (no) return toast(no.says); show(place('ASSESS', x)); toast('Readings saved on this device.') })
+/** Checks the readings, then writes them down as the clinician's own entries. The phone and the desk both come here. Gives back what's wrong, or nothing. */
+export async function saveSigns(id, get, at) {
+  const g = {}; for (const [k, name, lo, hi] of SIGNS) { const s = String(get(k) ?? '').trim(); if (!s) continue; const n = +s; if (!Number.isFinite(n) || n < lo || n > hi) return { key: k, says: `Check ${name.split(' · ')[0].toLowerCase()}. ${s} looks like a slip.` }; g[k] = s }
+  if (!g.sys !== !g.dia) return { key: g.sys ? 'dia' : 'sys', says: 'Blood pressure needs both numbers.' }; if (!Object.keys(g).length) return { key: 'sys', says: 'Nothing is entered yet.' }
+  const t = [g.sys && `Blood pressure ${g.sys}/${g.dia}`, g.pulse && `pulse ${g.pulse}`, g.rr && `breathing ${g.rr}`, g.temp && `temperature ${g.temp}`, g.spo && `oxygen ${g.spo}%`].filter(Boolean).join(', ') + takenAt(at)
+  for (const [key, says] of [['signs', g.sys || g.pulse || g.rr || g.temp || g.spo ? t[0].toUpperCase() + t.slice(1) : ''], ['pain', g.pain && `Pain ${g.pain} of 10`], ['weight', g.weight && `Weight ${g.weight} pounds`]]) { const old = d.work(id).form[key]; if (says) await d.enter(id, says, 'type', key); else if (old) await d.takeOut(id, old.n, key) }
+}
+export const takenAt = (t) => t ? `, taken at ${d.hm('T' + t)}` : '', LIMITS = SIGNS
 export function skip(x, s, q) { state.skip = ''; sheet(q || 'It wasn\'t done', area('Why, in your own words', 'skip', '', 3), btn('Save the reason', async () => { const t = (state.skip || val('skip')).trim(); if (!t) return toast('A reason goes in the note.'); await d.decide(x.v.id, 'not_done', s, t); set('skip', ''); refresh(); toast('The note will say it wasn\'t done, and why.') }, 'primary'), btn('Cancel', closeSheet, 'plain')) }
 
 // What a therapist or a social worker measures. Each one turns into the same sentence every time, made only of what was tapped or typed.
@@ -123,19 +125,28 @@ const TESTS = {
 }
 const SENTENCE = { walk: (g) => `Walked ${g.walk} feet${g.aid ? g.aid === 'nothing' ? ' with no device' : ' with ' + g.aid : ''}${g.help ? `${g.aid ? ' and' : ' with'} ${g.help}` : ''}`, tug: (g) => `Timed Up and Go ${g.tug} seconds`, steps: (g) => `Climbed ${g.steps} steps`, upper: (g) => `Dressed the upper body with ${g.upper}`, lower: (g) => `Dressed the lower body with ${g.lower}`, bath: (g) => `Bathed with ${g.bath}`, toilet: (g) => `Used the toilet with ${g.toilet}`, swallow: (g) => `Swallowed safely ${g.swallow} of 10 times`, named: (g) => `Found the word ${g.named} of 10 times` }
 export const sentences = SENTENCE, tests = TESTS
-const CHANGE = { Better: 'Better than last visit', Same: 'Same as last visit', Worse: 'Worse than last visit' }
+const CHANGE = { Better: 'Better than last visit', Same: 'Same as last visit', Worse: 'Worse than last visit', 'Can\'t tell': 'Can\'t tell if anything changed since last visit' }
 add('ASSESS', (x) => ['PT', 'OT', 'ST'].includes(x.v.discipline) ? 'Tests and function' : x.v.discipline === 'MSW' ? 'What you talked about' : 'Assessment', (x) => {
   const T = TESTS[x.v.discipline] || [], old = (d.chart(x.v.patient)?.reading || []).filter((r) => r.values.walked).at(-1)
-  return stack(choice('Change since last visit', 'change', Object.keys(CHANGE)), T.map(([k, l, a]) => a === 'number' ? field(l, k, '', 'number') : choice(l, k, a)), x.v.discipline === 'PT' && old ? muted(`Last time, ${d.day(old.date)}: walked ${old.values.walked} feet.`) : '',
+  return stack(choice('Change since last visit', 'change', Object.keys(CHANGE).slice(0, 3)), T.map(([k, l, a]) => a === 'number' ? field(l, k, '', 'number') : choice(l, k, a)), x.v.discipline === 'PT' && old ? muted(`Last time, ${d.day(old.date)}: walked ${old.values.walked} feet.`) : '',
     area('Patient\'s words', 'report', '', 3, 'placeholder="What they said, the way they said it"'), area(T.length ? 'What you did and how they responded' : x.v.discipline === 'MSW' ? 'What you found and what you arranged' : 'Observed today', 'observed', '', 4, 'placeholder="What you saw for yourself"'), muted('Record only what you observed. Anything left open comes back as a question.'), d.note(x.v.id).lines.length ? btn('See it in the note', to('CL08', x)) : '')
-}, 'Save assessment', async (x) => {
-  const id = x.v.id, g = {}; for (const [k, , a] of TESTS[x.v.discipline] || []) { const s = String(val(k)).trim(); if (s) { if (a === 'number' && !(+s >= 0 && +s < 10000)) return toast('Check the number. It looks like a slip.'); if (/swallow|named/.test(k) && +s > 10) return toast('That one is out of 10.'); g[k] = s } }
-  const change = val('change'), says = val('report').trim(), saw = val('observed').trim(); if (!change && !says && !saw && !Object.keys(g).length) return toast('Nothing is entered yet.')
-  if (g.aid && !g.walk || g.help && !g.walk && x.v.discipline === 'PT') return toast('How far did they walk?')
-  for (const [k, f] of Object.entries(SENTENCE)) if (g[k]) await d.enter(id, f(g), 'tap', 'test:' + k)
-  if (saw) await d.enter(id, saw, 'type', 'observed'); if (says) await d.enter(id, `Patient says "${says.replaceAll('"', '\'')}"`, 'type', 'report'); if (change) await d.enter(id, CHANGE[change], 'tap', 'change')
-  show(to('VISIT', x)); toast('Assessment saved on this device.')
-})
+}, 'Save assessment', async (x) => { const no = await saveAssessment(x.v, val); if (no) return toast(no.says); show(to('VISIT', x)); toast('Assessment saved on this device.') })
+export async function saveAssessment(v, get) {
+  const id = v.id, g = {}, had = d.work(id).form; for (const [k, , a] of TESTS[v.discipline] || []) { const s = String(get(k) ?? '').trim(); if (s) { if (a === 'number' && !(+s >= 0 && +s < 10000)) return { key: k, says: 'Check the number. It looks like a slip.' }; if (/swallow|named/.test(k) && +s > 10) return { key: k, says: 'That one is out of 10.' }; g[k] = s } }
+  const change = get('change'), says = String(get('report') ?? '').trim(), saw = String(get('observed') ?? '').trim(); if (!change && !says && !saw && !Object.keys(g).length) return { key: 'observed', says: 'Nothing is entered yet.' }
+  if (g.aid && !g.walk || g.help && !g.walk && v.discipline === 'PT') return { key: 'walk', says: 'How far did they walk?' }
+  for (const [k, f] of Object.entries(SENTENCE)) if (g[k]) await d.enter(id, f(g), 'tap', 'test:' + k); else if (had['test:' + k]) await d.takeOut(id, had['test:' + k].n, 'test:' + k)
+  for (const [key, t, how] of [['observed', saw, 'type'], ['report', says && `Patient says "${says.replaceAll('"', '\'')}"`, 'type'], ['change', change && CHANGE[change], 'tap']]) if (t) await d.enter(id, t, how, key); else if (had[key]) await d.takeOut(id, had[key].n, key)
+}
+/** What's in the boxes, read back out of the entries they made. A page that opens later starts from here. */
+export function boxes(id) {
+  const f = d.work(id).form, out = {}, T = (k) => f[k]?.text || '', pick = (k, r, ...to_) => { const m = r.exec(T(k)); if (m) to_.forEach((y, i) => { if (m[i + 1]) out[y] = m[i + 1] }) }
+  pick('signs', /blood pressure (\d+)\/(\d+)/i, 'sys', 'dia'); pick('signs', /pulse (\d+)/i, 'pulse'); pick('signs', /breathing (\d+)/i, 'rr'); pick('signs', /temperature ([\d.]+)/i, 'temp'); pick('signs', /oxygen (\d+)/i, 'spo'); pick('pain', /(\d+)/, 'pain'); pick('weight', /([\d.]+)/, 'weight')
+  const t = /taken at (\d+):(\d\d) ([AP])M/.exec(T('signs')); if (t) out.measured = `${String(+t[1] % 12 + (t[3] === 'P' ? 12 : 0)).padStart(2, '0')}:${t[2]}`
+  if (T('observed')) out.observed = T('observed'); pick('report', /^Patient says "([^]*)"$/, 'report'); out.change = Object.keys(CHANGE).find((k) => CHANGE[k] === T('change')) || ''
+  pick('test:walk', /^Walked (\d+) feet(?: with (no device|a cane|a walker))?(?: (?:and|with) (.+))?$/, 'walk', 'aid', 'help'); if (out.aid === 'no device') out.aid = 'nothing'
+  for (const k of ['tug', 'steps', 'swallow', 'named']) pick('test:' + k, /(\d[\d.]*)/, k); for (const k of ['upper', 'lower', 'bath', 'toilet']) pick('test:' + k, / with (.+)$/, k); return out
+}
 
 const taskCard = (v) => section('Today\'s tasks', v.tasks?.tasks.length ? v.tasks.tasks.map((t) => told('clip', t, `Assigned · ${v.tasks.from}, ${d.age(v.tasks.at)}`)) : told('alert', 'No tasks are written down', 'Call the nurse before you start.', 'amber'))
 add('TASKS', 'Today\'s tasks', (x) => {
@@ -146,10 +157,12 @@ const task = async (x, t, says) => { await d.enter(x.v.id, says, 'tap', 'task:' 
 add('REPORT', 'Something changed', (x) => { const w = d.work(x.v.id); return stack(lead('Tell the nurse what\'s different today. Skin, swelling, pain, breathing, eating, mood, a fall, anything that isn\'t how it usually is.'), area('What you noticed', 'noticed', '', 4, 'placeholder="Left calf looks bigger than the right"'), micRow('noticed'), w.told ? hint('Sent to the nurse', `“${w.told}”`, 'mint') : '', hint('If it can\'t wait, call', 'Trouble breathing, chest pain, a bad fall or bleeding that won\'t stop is 911 first, then the office.', 'red')) },
   'Send it to the nurse', async (x) => { const t = val('noticed').trim(); if (!t) return toast('Say what changed.'); const w = d.work(x.v.id); w.told = t; await d.post('report', x.v.id, { text: t }); await d.enter(x.v.id, `Told the nurse: ${t[0].toLowerCase()}${t.slice(1)}`, 'type', 'report:' + t.slice(0, 20)); set('noticed', ''); show(to('VISIT', x)); toast(navigator.onLine && !d.it.paused ? 'On its way to the nurse.' : 'Saved. It goes to the nurse as soon as there\'s signal. If it can\'t wait, call.') })
 add('SIGNED', 'Patient\'s signature', (x) => stack(choice('What happened?', 'sig', [['Patient signed', 'Patient signed'], ['other', 'Someone signed for them'], ['none', 'Nobody could sign']]), val('sig') === 'other' ? field('Who signed?', 'sigWho', '', 'text', 'placeholder="Name, and who they are"') : val('sig') === 'none' ? field('Why not?', 'sigWhy') : '', muted('This records what happened. The signature itself is taken where your agency takes it now.')),
-  'Save', async (x) => {
-    const s = val('sig'), id = x.v.id; if (!s) return toast('Pick what happened.'); if (s === 'none') { if (!val('sigWhy').trim()) return toast('Say why.'); const f = d.work(id).form.sig; if (f) await d.takeOut(id, f.n, 'sig'); await d.decide(id, 'not_done', 'signatures', val('sigWhy').trim()) } else { if (s === 'other' && !val('sigWho').trim()) return toast('Say who signed.'); await d.decide(id, 'not_done', 'signatures'); await d.enter(id, s === 'other' ? `Signed for the patient by ${val('sigWho').trim()}` : s, 'tap', 'sig') }
-    show(to('VISIT', x)); toast('Saved on this device.')
-  })
+  'Save', async (x) => { const no = await saveSignature(x.v.id, val); if (no) return toast(no.says); show(to('VISIT', x)); toast('Saved on this device.') })
+export async function saveSignature(id, get) {
+  const s = get('sig'), who = String(get('sigWho') ?? '').trim(), why = String(get('sigWhy') ?? '').trim(); if (!s) return { says: 'Pick what happened.' }
+  if (s === 'none') { if (!why) return { key: 'sigWhy', says: 'Say why.' }; const f = d.work(id).form.sig; if (f) await d.takeOut(id, f.n, 'sig'); return void await d.decide(id, 'not_done', 'signatures', why) }
+  if (s === 'other' && !who) return { key: 'sigWho', says: 'Say who signed.' }; await d.decide(id, 'not_done', 'signatures'); await d.enter(id, s === 'other' ? `Signed for the patient by ${who}` : s, 'tap', 'sig')
+}
 add('MARA', 'Care decision', (x) => stack(card(field('What was it?', 'what', '', 'text', 'placeholder="The dressing change"'), field('When', 'decisionTime', clock(), 'time')), choice('What did they decide?', 'decision', ['Done', 'Declined', 'Put off'], 'Declined'), area('Patient\'s words', 'maraWords', '', 3), val('decision', 'Declined') === 'Done' ? hint('Write what you did in the note', 'This page is for care that didn\'t happen.', 'cyan') : hint('The order still stands', 'Saying no today doesn\'t change the order. The note keeps their words, and a later try gets its own entry.'), d.chart(x.v.patient)?.['mismatch-visit']?.some((m) => m.state === 'open') ? btn('Compare entries', to('CONFLICT', d.chart(x.v.patient)['mismatch-visit'].find((m) => m.state === 'open').key)) : ''),
   'Save the decision', async (x) => {
     const w = val('what').trim(), s = val('decision', 'Declined'); if (s === 'Done') return show(to('CL08', x)); if (!w) return toast('Say what it was.')
@@ -158,7 +171,7 @@ add('MARA', 'Care decision', (x) => stack(card(field('What was it?', 'what', '',
 
 // ---- The note
 export function micRow(key) { return canListen() ? tap([icon('mic', 22), state.listening === key ? 'Microphone on. Tap to stop' : 'Dictate'], () => listen(key, (words_) => set(key, `${val(key)}${val(key) && !/\s$/.test(val(key)) ? ' ' : ''}${words_}`)), 'action mic' + (state.listening === key ? ' on' : '')) : '' }
-const HOW = { type: 'typed', tap: 'tapped', dictate: 'dictated' }
+export const HOW = { type: 'typed', tap: 'tapped', dictate: 'dictated' }
 export const everything = (x) => { const w = d.work(x.v.id), off = w.say.struck || []; sheet('Everything you entered', w.entries.length ? w.entries.map((e) => card(muted(`${d.hm(e.at)} · ${HOW[e.how]}${off.includes(e.n) ? ' · taken out of the note' : ''}`), lead(e.text), off.includes(e.n) ? btn('Put it back', async () => { await d.putBack(x.v.id, e.n); refresh() }) : btn('Take it out of the note', async () => { await d.takeOut(x.v.id, e.n); refresh() }, 'plain'))) : muted('Nothing yet.'), muted('An entry never changes. One you take out stays here.')) }
 const sum = (n, s) => { const l = n.lines.filter((y) => y.section === s.section), q = n.questions.filter((y) => y.section === s.section).length + n.two.filter((y) => y.lines.some((z) => z.section === s.section)).length; return [l.length ? cut(l.map((y) => y.text).join('. ')) : s.answer ? `Not done: ${s.answer}` : 'Nothing yet', q ? `${q} question${q > 1 ? 's' : ''}` : ''].filter(Boolean).join(' · ') }
 export const parts = (x, n, asOpened) => n.sections.map((s) => { const q = sum(n, s), asks = / question/.test(q); return item(ICON[s.section], NAMES()[s.section], asOpened ? `${s.opened ? 'Opened' : 'Not opened yet'}${asks ? ' · ' + q.split(' · ').at(-1) : ''}` : q, `SECT/${x.v.id}/${s.section}`, asOpened ? s.opened && !asks ? 'mint' : 'amber' : asks ? 'amber' : s.n || s.answer ? 'mint' : 'cyan') })
@@ -201,7 +214,7 @@ add('SCORES', 'Function scores', (x) => {
   const w = d.work(x.v.id); if (!x.v.scored || w.scores || x.v.scores) return show(to('VISIT', x)); const g = Object.fromEntries(Object.keys(x.v.scale.items).map((k) => [k, val('s:' + k)])), miss = Object.keys(g).filter((k) => !g[k]); if (miss.length) return toast(`${miss.length} still to score. ${x.v.scale.items[miss[0]]} is one.`)
   ask('Are these your own scores?', 'After this, FAITH shows what others wrote this week. You can still change a score, and the first one stays on record.', 'Yes, they\'re mine', async () => { w.scores = g; await d.post('scores', x.v.id, { items: g }); d.later(0); refresh() })
 })
-async function settle(x, c, did) { const why = val('cmp:' + c.item).trim(); if (did !== 'kept' && !why) return toast('Say why, in your own words.'); const w = d.work(x.v.id), n = val('chg:' + c.item); w.settled = { ...(w.settled || x.v.scores?.settled || {}), [c.item]: { did, why, score: n } }; if (did === 'changed') w.scores = { ...(w.scores || x.v.scores.ten_items), [c.item]: n }; await d.post('settle', x.v.id, { items: { [c.item]: { did, why, score: n } } }); refresh() }
+export async function settle(x, c, did) { const why = val('cmp:' + c.item).trim(); if (did !== 'kept' && !why) return toast('Say why, in your own words.'); const w = d.work(x.v.id), n = val('chg:' + c.item); w.settled = { ...(w.settled || x.v.scores?.settled || {}), [c.item]: { did, why, score: n } }; if (did === 'changed') w.scores = { ...(w.scores || x.v.scores.ten_items), [c.item]: n }; await d.post('settle', x.v.id, { items: { [c.item]: { did, why, score: n } } }); refresh() }
 
 // ---- Closing it out
 const leftSays = { unsorted: (y) => [`${y.n} ${y.n === 1 ? 'thing isn\'t' : 'things aren\'t'} sorted yet`, 'CL08'], two: () => ['Two numbers for one thing', null], empty: (y) => [`${NAMES()[y.section]} is empty`, null], need: () => ['Nothing shows what needed a skilled person', null], open: (y) => [`${NAMES()[y.section]} hasn't been opened`, null] }
@@ -218,7 +231,7 @@ add('REVIEW', 'Visit closeout', (x) => {
   if (t > d.now().slice(0, 16) + ':59') return ask('That time hasn\'t come yet', `It's ${d.hm(d.now())} now. With a real patient you'd record it when you leave. This one is made up, so you can go on.`, 'Go on, it\'s practice', go)
   return go()
 })
-export const written = (x) => { const n = d.note(x.v.id), stop = (s) => /[.!?]$/.test(s) ? s : s + '.'; return n.sections.map((s) => { const l = n.lines.filter((y) => y.section === s.section).map((y) => stop(y.text)); if (s.answer) l.push(stop((s.section === 'interventions' && l.length ? 'No skilled need today: ' : 'Not done: ') + s.answer)); return [s.section, l.join(' ')] }).filter((y) => y[1]) }
+export const written = (x) => { const n = d.note(x.v.id), stop = (s) => /[.!?]["”]?$/.test(s) ? s : s + '.'; return n.sections.map((s) => { const l = n.lines.filter((y) => y.section === s.section).map((y) => stop(y.text)); if (s.answer) l.push(stop((s.section === 'interventions' && l.length ? 'No skilled need today: ' : 'Not done: ') + s.answer)); return [s.section, l.join(' ')] }).filter((y) => y[1]) }
 add('SIGN', 'Read it, then sign', (x) => {
   const st = d.standing(x.v), stop = blockers(x), m = d.person()
   return stack(st.signed ? hint(`Signed ${d.age(st.signed)}`, `${m.name}, ${m.role}. Any change after this makes a new version, and it needs a new signature.`, 'mint') : stop.length ? section('Before you can sign', stop.map(([t, go]) => item('alert', t, 'Open it', go, 'amber'))) : '',

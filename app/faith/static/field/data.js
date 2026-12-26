@@ -1,9 +1,9 @@
 // The day on this device: what came from the office, what the clinician has entered, and what's still to be sent.
 // An entry is written down before anything reads it, and never changes. A note is a version: the entries in order, and what the clinician placed, picked, answered and opened.
 import * as store from './store.js'
-import { load, draft } from './adapt.js'
+import { load, draft, split } from './adapt.js'
 
-export const it = { pack: null, works: {}, out: [], link: 'starting', why: '', paused: false, busy: false, tried: '', got: 0, large: false }
+export const it = { pack: null, works: {}, out: [], link: 'starting', why: '', paused: false, busy: false, tried: '', got: 0, large: false, desk: false }
 const HOLD = 72 * 3600e3          // how long charts stay on a device that hasn't heard from the office. What hasn't been sent stays until it is
 let bump = () => {}, soon, writes = Promise.resolve()
 export const onData = (f) => { bump = f }
@@ -32,7 +32,7 @@ export function note(id) {
   const w = it.works[id] || { entries: [], say: {} }, k = JSON.stringify([w.entries.map((e) => [e.n, e.text]), w.say]); let c = cache.get(id)
   if (!c || c.k !== k) cache.set(id, c = { k, note: draft(w.entries, w.say, visit(id).ask) }); return c.note
 }
-const same = (w) => JSON.stringify([w.entries.map((e) => [e.n, e.uid]), ['placed', 'picked', 'not_done', 'struck'].map((k) => w.say[k] && Object.keys(w.say[k]).length ? w.say[k] : 0)])
+const same = (w) => JSON.stringify([w.entries.map((e) => [e.n, e.uid]), ['placed', 'picked', 'not_done', 'struck'].map((k) => w.say[k] && Object.keys(w.say[k]).length ? w.say[k] : 0), ...(it.desk ? [Object.keys(w.say.opened || {}).sort()] : [])])          // a desk keeps nothing, so which parts were opened has to reach the office too
 /** The version in front of the clinician: signed, or changed since. */
 export function standing(v) {
   const w = it.works[v.id]; if (w && w.made && same(w) !== w.made && w.entries.length) return { signed: null, again: !!w.signed || !!v.versions.some((x) => x.signed_by) }
@@ -56,8 +56,13 @@ export async function post(kind, id, body = {}, when = now()) { const r = { uid:
 export async function enter(id, text, how = 'type', key = null, box = null) {
   const w = work(id), said = String(text).trim(); if (!said) return null
   const e = { n: Math.max(0, ...w.entries.map((x) => x.n)) + 1, uid: uid(), at: now(), how, text: said }
-  if (key) { const old = w.form[key]; if (old) { if (old.text === said) return old.n; strike(w, old.n) } w.form[key] = { n: e.n, text: said } }
+  if (key) { const old = w.form[key]; if (old) { if (old.text === said) return old.n; strike(w, old.n) } w.form[key] = { n: e.n, text: said }; if (old) carry(w, old, e) }
   w.entries.push(e); w.touched = Date.now(); if (box) delete w.box[box]; await keep([{ uid: e.uid, kind: 'entry', visit: id, at: e.at, body: { text: said, how } }]); later(); return e.n
+}
+/** The same words again, corrected. What the clinician had placed by hand stays where they put it. */
+function carry(w, old, e) {
+  const was = w.entries.find((x) => x.n === old.n), now_ = new Map(split(e.text).map(([a, b]) => [e.text.slice(a, b), a])); if (!was || !w.say.placed) return
+  for (const [a, b] of split(was.text)) { const at_ = now_.get(was.text.slice(a, b)), s = w.say.placed[`${old.n}:${a}`]; if (s && at_ != null) w.say.placed[`${e.n}:${at_}`] = s }
 }
 const strike = (w, n) => { w.touched = Date.now(); w.say.struck = [...new Set([...(w.say.struck || []), n])] }
 /** Takes an entry out of the note. The entry itself stays, the way a line through a word leaves the word. */
@@ -69,7 +74,7 @@ export async function opened(id, s) { const w = work(id); w.say.opened = { ...(w
 /** A version of the note, if anything changed since the last one. */
 function snap(id, signing = false) {
   const w = work(id), k = same(w); if (!w.entries.length || (k === w.made && !signing)) return null
-  const r = { uid: uid(), kind: 'version', visit: id, at: now(), body: { entries: w.entries.map(({ n, uid: u }) => ({ n, uid: u })), changes_from: w.base, decided: structuredClone(w.say) } }
+  const r = { uid: uid(), kind: 'version', visit: id, at: now(), body: { entries: w.entries.map(({ n, uid: u }) => ({ n, uid: u })), changes_from: w.base, decided: { ...structuredClone(w.say), form: Object.fromEntries(Object.entries(w.form).filter(([, f]) => w.entries.some((e) => e.n === f.n)).map(([k, f]) => [k, f.n])) } } }
   w.base = r.uid; w.made = k; return r
 }
 export async function sign(id) {
@@ -120,8 +125,10 @@ function learned(r, g) {
   const w = it.works[r.visit]; if (!w) return
   if (r.kind === 'scores' && g.comparison) w.compared = g.comparison
 }
+let pack = '/field/api/pack'
+export const from = (url) => { pack = url; it.desk = true }          // the desk asks for one visit
 export async function pull() {
-  const p = await call('/field/api/pack'); if (p.words !== it.words?.version) { it.words = await call('/field/words.json'); load(it.words); cache.clear(); await store.write({ words: it.words }) }
+  const p = await call(pack); if (p.words !== it.words?.version) { it.words = await call('/field/words.json'); load(it.words); cache.clear(); await store.write({ words: it.words }) }
   // The made-up agency's clock stands still until somebody moves it. The device's own keeps going from where it was, and never runs backward by itself.
   p.offset = it.pack?.now === p.now ? it.pack.offset : Date.parse(p.now + 'Z') - Date.now(); it.csrf = p.csrf; delete p.csrf; for (const [i, c] of Object.entries(it.more || {})) p.charts[i] ||= c; it.pack = p; it.got = Date.now(); merge(); await keep([], { pack: p, got: it.got })
 }
@@ -131,7 +138,7 @@ function merge() {
     const w = it.works[v.id], quiet = !waitingFor(v.id).length && (!w || !w.entries.length || same(w) === w.made); if (!quiet || twoOf(v)) continue
     const h = v.versions.find((x) => x.id === v.heads[0]); if (w?.base && w.base === v.heads[0]) { if (h?.signed_by) w.placed = {}; continue }
     if (!h && !v.entries.length) continue
-    const words = new Map(v.entries.map((e) => [e.uid, e])), k = work(v.id); k.entries = h ? h.entries.filter((e) => words.has(e.uid)).map((e) => ({ ...words.get(e.uid), n: e.n })) : v.entries.map((e, i) => ({ ...e, n: i + 1 })); k.say = structuredClone(h?.decided || {}); k.base = h?.id || null; k.made = h ? same(k) : ''; k.form = {}; k.signed = h?.signed_by ? { version: h.id, at: h.signed_at } : null
+    const words = new Map(v.entries.map((e) => [e.uid, e])), k = work(v.id); k.entries = h ? h.entries.filter((e) => words.has(e.uid)).map((e) => ({ ...words.get(e.uid), n: e.n })) : v.entries.map((e, i) => ({ ...e, n: i + 1 })); const { form, ...said_ } = structuredClone(h?.decided || {}); k.say = said_; k.base = h?.id || null; k.made = h ? same(k) : ''; k.form = Object.fromEntries(Object.entries(form || {}).flatMap(([y, n]) => { const e = k.entries.find((z) => z.n === n); return e ? [[y, { n, text: e.text }]] : [] })); k.signed = h?.signed_by ? { version: h.id, at: h.signed_at } : null
   }
   for (const [id, w] of Object.entries(it.works)) if (!visit(id) && !waitingFor(id).length && !Object.values(w.box).some(Boolean)) delete it.works[id]          // finished, sent and off the list
 }

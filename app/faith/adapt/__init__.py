@@ -13,8 +13,9 @@ from ..rules.library import HERE
 
 SECTIONS = ("vital_signs", "assessment", "skin", "diagnoses", "medicines", "interventions", "plan_of_care", "orders", "narrative", "signatures", "aide_plan", "coordination", "supplies", "incidents")
 SKILLED = ("SOC", "ROC", "RECERT", "FOLLOWUP", "EVAL", "NURSE", "THERAPY", "ASSIST", "PRN", "REASSESS")
-THINGS = (("blood pressure", r"blood pressure (\d+/\d+)"), ("pulse", r"\bpulse (\d+)"), ("breathing", r"\bbreathing (\d+)"), ("temperature", r"\btemperature ([\d.]+)"), ("oxygen", r"\boxygen (?:level |saturation )?(\d+)%?"),
-          ("weight", r"\bweight ([\d.]+)"), ("sugar", r"\bsugar ([\d.]+)"), ("pain", r"\bpain (\d+)"))
+SAY, NOT = r"(?:(?:was|is|of|at|reads?|now|today|came back|measured|taken) ){0,2}", r"(?![\d.]*\d)(?! ?(?:liters?|days?|weeks?|months?|hours?|minutes?|times|visits?)\b)"          # "pulse was 88" is a pulse. "oxygen at 2 liters" isn't a reading
+THINGS = tuple((name, rf"{p}{SAY}({n}){NOT}") for name, p, n in (("blood pressure", r"\bblood pressure ", r"\d+/\d+"), ("pulse", r"\bpulse ", r"\d+"), ("breathing", r"\bbreathing ", r"\d+"), ("temperature", r"\btemperature ", r"\d[\d.]*"), ("oxygen", r"\boxygen (?:level |saturation )?", r"\d+"),
+          ("weight", r"\bweight ", r"\d[\d.]*"), ("sugar", r"\bsugar ", r"\d[\d.]*"), ("pain", r"\bpain (?:level |score )?", r"\d+")))
 WHEN = r"\b(?:sitting|standing|lying|at rest|after \w+|before \w+|during|after|on \w+ liters?|on \d+ liters?|on room air|left arm|right arm|with \w+|this morning|yesterday|last \w+|uneven|apical|again|recheck\w*|repeat\w*)"
 NEXT = r"[.;]|, (?=blood|pulse|breathing|temp|oxygen|weight|sugar|pain)"
 CLOSE = 2          # another section within this much is offered as one tap
@@ -153,10 +154,14 @@ def gap_at(text):
     """Where the first comma or colon is, so a list can be told from separate facts."""
     i = min((x for x in (text.find(","), text.find(":")) if x > 0), default=len(text)); return i
 
+def quoted(text):
+    """Where someone's own words are quoted. A quote stays whole, so half of what a patient said never lands somewhere else."""
+    return [m.span() for m in re.finditer(r'(?<![^\s(])["\u201c](?=\w)[^"\u201d\n]*["\u201d]', text)]
+
 def pieces(text, stops=False):
     """Speech has no full stops. Each place a new fact could start is tried, and it's cut where the two sides speak for different sections."""
     l = lists(); at, extra, joins = [(0, 0)], [0], [False]
-    taken = [(a, b) for a, b, *_ in fixes(text)]; listing = place(clean(text[:gap_at(text)]))[1] >= 10
+    taken = [(a, b) for a, b, *_ in fixes(text)] + quoted(text); listing = place(clean(text[:gap_at(text)]))[1] >= 10
     for m in rx(l["gap"]).finditer(text):
         if m.end() >= len(text) or m.start() <= at[-1][1] or any(a < m.end() <= b for a, b in taken): continue
         said = re.sub(r"[\s,]+", " ", m[0]).strip().lower(); joined, opens = bool(said) and said not in ("and", "so"), bool(rx(l["opens"]).match(text, m.end()))
@@ -179,10 +184,10 @@ def pieces(text, stops=False):
 
 def split(text):
     """[(from, to)]: where each single fact starts and ends in the clinician's own words."""
-    l = lists(); lead = rx(l["lead"]); hard, at = [], 0
-    for m in re.finditer(r"[.!?](?=\s|$)|[;\n]", text):
-        if m[0] == "." and rx(l["title"]).search(text[at:m.start()]): continue
-        hard.append((at, m.start())); at = m.end()
+    l = lists(); lead = rx(l["lead"]); hard, at, said = [], 0, quoted(text)
+    for m in re.finditer(r'[.!?](?=\s|$)|[;\n]|(?<=[.!?])["\u201d](?=\s|$)', text):
+        if any(a < m.start() < b - 1 for a, b in said) or m[0] == "." and rx(l["title"]).search(text[at:m.start()]): continue
+        hard.append((at, m.end() if m[0] in '"\u201d' else m.start())); at = m.end()
     hard.append((at, len(text)))
     trim = lambda a, b: (a + len(lead.match(text[a:b])[0]), b - len(re.search(r"[\s,;]*$", text[a:b])[0]))
     out = [trim(a + i, a + j) for a, b in (trim(a, b) for a, b in hard) if a < b for i, j in pieces(text[a:b], len(hard) > 2)]

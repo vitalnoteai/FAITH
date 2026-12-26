@@ -99,8 +99,8 @@ def say(name, label, kind="text", value="", options=None, rows=0, need=False, hi
     else: box = el("input", type=kind, value=value if value is not None else "", **a)
     return el("label", el("span", label), box, el("small", hint, cls="muted") if hint else "", cls="ask")
 
-def form(url, *kids, save="Save", tone="primary", **data):
-    return post(url, hidden(**data), stack(*kids, wrap("flex", el("button", save, cls="btn " + tone))), cls="asks")
+def form(url, *kids, save="Save", tone="primary", ask=None, **data):
+    return post(url, hidden(**data), stack(*kids, wrap("flex", el("button", save, cls="btn " + tone))), cls="asks", data_ask=ask)
 
 def dialog(id, title, *body):
     return el("dialog", wrap("overlayHead", el("h2", title, id=id + "-t"), el("button", icon("close", 22), cls="iconbox", type="button", aria_label="Close", data_close=True)), wrap("overlayBody", *body), id=id, aria_labelledby=id + "-t")

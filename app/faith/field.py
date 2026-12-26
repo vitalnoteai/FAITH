@@ -69,7 +69,7 @@ def words_of(ver, rows):
 def checksum(lines): return hashlib.sha256(json.dumps([[l["section"], l["text"]] for l in lines], ensure_ascii=False, separators=(",", ":")).encode()).hexdigest()
 def written(note, ask):
     """The note as it goes in the chart, one section to a line. A section that wasn't done says so and why. Nothing else is added."""
-    out = []; stop = lambda t: t if t[-1] in ".!?" else t + "."
+    out = []; stop = lambda t: t if re.search(r"[.!?][\"\u201d]?$", t) else t + "."
     for s in note["sections"]:
         l = [stop(x["text"]) for x in note["lines"] if x["section"] == s["section"]]
         if s["answer"]: l.append(stop(("No skilled need today: " if s["section"] == "interventions" and l else "Not done: ") + s["answer"]))
@@ -126,7 +126,7 @@ def version(x, b, at, uid, device=None):
     if len(set(ns)) != len(ns) or not all(isinstance(n, int) for n in ns): raise No("Two entries have the same number.")
     base = b.get("changes_from"); known = {v["id"]: v for v in x.vs["all"]}
     if base and base not in known: raise No("The version this one changes hasn't arrived yet. It goes again on the next sync.")
-    new = dict(version_id=uid, visit=x.id, entries=[dict(n=e["n"], uid=e["uid"]) for e in b["entries"]], decided={k: b.get("decided", {}).get(k) for k in ("placed", "picked", "not_done", "opened", "struck") if b.get("decided", {}).get(k)}, from_device=dict(device=device, person=x.me["person_id"], at=at), chart_state="draft")
+    new = dict(version_id=uid, visit=x.id, entries=[dict(n=e["n"], uid=e["uid"]) for e in b["entries"]], decided={k: b.get("decided", {}).get(k) for k in ("placed", "picked", "not_done", "opened", "struck", "form") if b.get("decided", {}).get(k)}, from_device=dict(device=device, person=x.me["person_id"], at=at), chart_state="draft")
     mine = x.note(new); before = x.note(known[base]) if base else dict(lines=[]); was, now = [(l["section"], l["text"]) for l in before["lines"]], [(l["section"], l["text"]) for l in mine["lines"]]
     new["changes_from"] = dict(version=base, added=[list(l) for l in now if l not in was], gone=[list(l) for l in was if l not in now]) if base else None; new["lines"] = dict(checksum=checksum(mine["lines"]), n=len(mine["lines"])); x.put("note-version", uid, new, "A version of the note"); x.load()
     two = len(x.vs["heads"]) > 1
@@ -293,15 +293,17 @@ def take(k, device, batch):
 
 # ---- What a device needs before it leaves the office
 
-def pack(k, c):
-    me, now = k_me(), k.now(c); today = now.date().isoformat(); lib = library.read(c); names = k.names(c); mine = people.on_day(c, today, me["person_id"]); had = {r["record_key"] for r in mine}
-    late = [r["visit"] for r in c.execute("select visit from my_notes()") if r["visit"] not in had]; out = []
+def pack(k, c, only=None):
+    """The day, or one visit for the desk. At a desk the clock carries on from the last thing written on that visit, because the made-up agency's own clock stands still."""
+    me, now = k_me(), k.now(c); today = now.date().isoformat(); lib = library.read(c); names = k.names(c); mine = people.on_day(c, today, me["person_id"]) if not only else [dict(record_key=only)]; had = {r["record_key"] for r in mine}
+    late = [r["visit"] for r in c.execute("select visit from my_notes()") if r["visit"] not in had] if not only else []; out = []
     for vid in [r["record_key"] for r in mine] + late:
         try: x = Visit(k, c, vid, me)
         except No: continue
         if vid in late and x.vs["signed"] and x.vs["signed"]["chart_state"] == "arrived" and len(x.vs["heads"]) == 1 and x.vs["heads"][0].get("signed_by"): continue
         out.append(one(x, names))
-    folk = {r["record_key"]: r["body"] for r in c.execute("select record_key, body from record where source = 'patients'")}; state = {r["record_key"]: r["s"] for r in c.execute("select record_key, body->>'status' s from worked_out where source = 'patient-day'")}; here = {v["patient"] for v in out}
+    if only: now = max([now] + [now.replace(tzinfo=None).fromisoformat(t[:19]) for x in out for t in [x["arrived"], x["left_at"], *[e["at"] for e in x["entries"]], *[(y.get("from_device") or {}).get("at") for y in x["versions"]], *[y.get("signed_at") for y in x["versions"]]] if t])
+    pid = (out[0]["patient"] if out else "-") if only else None; folk = {r["record_key"]: r["body"] for r in c.execute("select record_key, body from record where source = 'patients' and (%s::text is null or patient_id = %s)", (pid, pid))}; state = {r["record_key"]: r["s"] for r in c.execute("select record_key, body->>'status' s from worked_out where source = 'patient-day'")}; here = {v["patient"] for v in out}
     patients = [dict(id=i, name=f"{b['first']} {b['last']}", born=b.get("birth_date"), address=b.get("address"), phone=b.get("phone"), status=state.get(i), language=b.get("language")) for i, b in sorted(folk.items(), key=lambda x: (x[1]["last"], x[1]["first"]))]
     return dict(now=now.isoformat()[:19], agency=k.s["name"], me=dict(id=me["person_id"], name=me["name"], role=me["role"], branch=me["branch"], discipline=DISC.get(me["role"])), words=adapt.lists()["version"], drafting=dict(on=draft_on(k.s), says=model.SAYS[draft_on(k.s)]), route=chart.route(k.s), sections=NAMES,
         visits=out, patients=patients, charts={i: facts(k, c, i, names) for i in sorted(here)}, inbox=inbox(k, c, out, names), sent=[dict(id=r["key"], patient=r["patient"], visit=b["about"].get("visit"), kind=b["about"].get("kind"), to=b["to"].get("name"), words=b["words"], at=b["made_at"], due=b["about"].get("due"), seen=b.get("received_at"), taken=b.get("acknowledged_at")) for r in store.find(c, "message") if (b := r["body"]) and isinstance(b.get("about"), dict) and b["about"].get("sent_by") == me["person_id"]], week=week(c, me, now))

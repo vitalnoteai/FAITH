@@ -38,7 +38,8 @@ def routes(app, k):
     def field_pack():
         if not clinician(): return say(dict(why="Only a clinician or an aide has visits."), 403)
         k.fresh()
-        with k.seen() as c: p = field.pack(k, c); k.note(c, "read", "The day, for a device", visits=len(p["visits"]), charts=len(p["charts"])); return say(dict(p, csrf=g.me["csrf"]))
+        one = request.args.get("visit")
+        with k.seen() as c: p = field.pack(k, c, one); k.note(c, "read", "One visit, at a desk" if one else "The day, for a device", p["visits"][0]["patient"] if one and p["visits"] else None, visits=len(p["visits"]), charts=len(p["charts"])); return say(dict(p, csrf=g.me["csrf"]))
 
     @app.get("/field/api/chart/<pid>")
     def field_chart(pid):

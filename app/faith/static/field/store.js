@@ -1,7 +1,9 @@
 // What this device keeps, and how. One drawer for each person, locked with their own code (AES-GCM, and a key made from the code by PBKDF2).
 // A write is on the device before a screen says it's saved. Nothing that hasn't been sent is ever deleted here.
 // Over a plain connection the browser won't lock anything, so nothing is stored, and the app says so.
-export const safe = !!(globalThis.crypto && crypto.subtle && globalThis.indexedDB)
+export let safe = !!(globalThis.crypto && crypto.subtle && globalThis.indexedDB)
+/** At a desk nothing is stored in the browser at all. Each change goes to the office as it's made. */
+export const memoryOnly = () => { safe = false }
 const enc = new TextEncoder(), dec = new TextDecoder(), ROUNDS = 600000
 let db = null, key = null, mem = new Map(), memOut = [], seq = 0
 const done = (r) => new Promise((yes, no) => { r.onsuccess = () => yes(r.result); r.onerror = () => no(r.error) })
