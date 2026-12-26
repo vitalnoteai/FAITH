@@ -16,6 +16,12 @@ def end(v, days=0):
         return datetime.fromisoformat(v) + timedelta(days=days)
     return datetime.combine(date.fromisoformat(v) + timedelta(days=days), datetime.max.time()).replace(second=0, microsecond=0)
 
+# Nobody has these on the schedule that morning
+UNPLANNED = {"PRN", "FOLLOWUP", "TRANSFER", "TRANSFER_DC", "DEATH"}
+
+def start_of(v):
+    return datetime.fromisoformat(v[:10] + "T00:00")
+
 def plan(v):
     return datetime.fromisoformat(v[:10] + "T07:00")
 
@@ -68,7 +74,15 @@ def parts(source, r, c):
             if r.get("signed_at") and end(r["signed_at"]) > when and r["signed_at"][:10] > r["known_at"][:10]:
                 take(end(r["signed_at"]), "signed_at")
         elif s == "visits":
-            when = plan(r["date"]) if r["status"] == "scheduled" else end(r["synced_at"] or r["date"])
+            # The day's schedule is known that morning. How a visit went is known when it syncs. The data has no booking time.
+            done = end(r["synced_at"] or r["date"]); when = max(start_of(r["date"]), end(c.referral[p]["decided_at"]))
+            if r["status"] != "scheduled" and (r["visit_type"] in UNPLANNED or when >= done):
+                when = done
+            elif r["status"] != "scheduled":
+                later.append((done, {k: r.get(k) for k in ("status", "visit_type", "start", "end", "miles", "synced_at", "note_id", "assessment_id", "missed_reason")}))
+                r = {k: r[k] for k in ("visit_id", "patient_id", "episode", "day", "visit_type", "also", "discipline", "role", "staff_id", "date")} | {"status": "scheduled"}
+                if r["visit_type"] == "NOT_ADMITTED":
+                    r["visit_type"] = "SOC"
         elif s == "visit-entries":
             when = c.visit[r["visit_id"]]
         elif s == "assessments":

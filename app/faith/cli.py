@@ -10,7 +10,7 @@ from . import settings, schema, loader, db
 ADMIN = os.environ.get("FAITH_ADMIN", "host=/var/run/postgresql user=postgres dbname=postgres")
 PARTS = [("FAITH-LOADER", "Loader"), ("FAITH-CLOCK", "Clock"), ("FAITH-PERMISSION", "Permission"), ("FAITH-AI", "AI counter"), ("FAITH-WEB", "Screens")]
 
-def create(slug, name, data, start="2026-06-15T23:59"):
+def create(slug, name, data, start="2026-06-16T10:30"):
     s = settings.create(slug, name)
     with psycopg.connect(ADMIN, autocommit=True) as a:
         for r in ("owner", "app"):

@@ -65,9 +65,9 @@ def test_june_16_brings_its_own_news(cody, a):
 def test_a_decision_does_not_show_before_it_is_made(cody, a):
     r = next(json.loads(l) for l in open(DATA + "/operations/referrals.jsonl") if json.loads(l)["decision"] == "Declined")
     t = datetime.fromisoformat(r["received_at"]) + timedelta(minutes=1); cody.post("/clock", day=t.date().isoformat(), time=t.strftime("%H:%M"))
-    page = cody.text("/patients/" + r["patient_id"]); assert r["referral_id"] and "Declined" not in page and r["decline_reason"] not in page
+    page = cody.text("/patients/" + r["patient_id"]) + cody.text(f"/patients/{r['patient_id']}?tab=records&show=referrals"); assert "Waiting" in page and r["referral_id"] and "Declined" not in page and r["decline_reason"] not in page
     d = datetime.fromisoformat(r["decided_at"]) + timedelta(minutes=1); cody.post("/clock", day=d.date().isoformat(), time=d.strftime("%H:%M"))
-    assert r["decline_reason"] in cody.text("/patients/" + r["patient_id"]).replace("&#39;", "'")
+    assert r["decline_reason"] in cody.text(f"/patients/{r['patient_id']}?tab=records&show=referrals").replace("&#39;", "'")
 
 def q_as(s, person, sql, *v):
     with db.as_person(s, person) as c: return c.execute(sql, v).fetchall()
@@ -183,5 +183,31 @@ def test_sign_in_and_forms_hold(a, staff):
 
 def test_working_as_someone_else(cody, a):
     r = q(a, "select person_id, name from person where role='AIDE' order by 1 limit 1")[0]; cody.post("/be", person=r["person_id"])
-    t = cody.text("/"); assert r["name"] in t and "signed in as Cody Burgamy" in t and cody.get("/log").status_code == 403
+    t = cody.text("/more"); assert r["name"] in t and "Go back to being Cody Burgamy" in t and cody.get("/log").status_code == 403
     cody.post("/be", person="CODY"); assert cody.get("/log").status_code == 200
+
+# The screens
+def test_every_screen_opens_for_every_role(a, cody):
+    with db.connect(a, "owner") as c: people = c.execute("select distinct on (role) person_id, role from person where kind='person' order by role, person_id").fetchall()
+    for p in people:
+        cody.post("/be", person=p["person_id"]); own = q_as(a, p["person_id"], "select min(patient_id) k from part where source='patients'")[0]["k"]
+        for u in ["/", "/patients", "/new", "/more"] + ([f"/patients/{own}", f"/patients/{own}?tab=timeline"] if own else []):
+            r = cody.get(u); assert r.status_code == 200, (p["role"], u)
+            assert p["role"] in access.SEES_MONEY or "$" not in r.get_data(as_text=True), (p["role"], u)
+    cody.post("/be", person="CODY")
+
+def test_every_kind_of_record_opens(cody):
+    cody.post("/clock", day="2026-11-30", time="23:59")
+    for pid in ("MU-0001", "MU-0022", "MU-0931"):
+        for s in set(re.findall(r"show=([a-z-]+)", cody.text("/patients/" + pid))):
+            r = cody.get(f"/patients/{pid}?tab=records&show={s}"); assert r.status_code == 200, (pid, s)
+
+def test_a_gauge_opens_its_patients(cody):
+    for u in ("/list/visits", "/list/orders", "/list/late"):
+        t = cody.text(u); assert cody.get(u).status_code == 200 and "/patients/MU-" in t
+    n = int(re.search(r"(\d+) need a signature", cody.text("/")).group(1)); assert cody.text("/list/orders").count('class="item"') == n
+
+def test_the_morning_schedule_gives_nothing_away(cody, a):
+    cody.post("/clock", day="2026-06-16", time="06:00")
+    rows = q_as(a, "CODY", "select body from part where source='visits' and body->>'date'='2026-06-16'"); assert len(rows) > 100
+    assert all(r["body"]["status"] == "scheduled" and not r["body"].get("start") and not r["body"].get("missed_reason") and r["body"]["visit_type"] not in timing.UNPLANNED | {"NOT_ADMITTED"} for r in rows)

@@ -14,7 +14,7 @@ class Person:
         web.fails.clear()
         self.s = s; self.c = web.make(s["slug"]).test_client()
         self.r = self.c.post("/sign-in", data=dict(login=login, password=password))
-        t = self.c.get("/").get_data(as_text=True); m = re.search(r'name="csrf" value="([^"]+)"', t); self.csrf = m.group(1) if m else ""
+        t = self.c.get("/more").get_data(as_text=True); m = re.search(r'name="csrf" value="([^"]+)"', t); self.csrf = m.group(1) if m else ""
     def get(self, u): return self.c.get(u)
     def text(self, u): return self.c.get(u).get_data(as_text=True)
     def post(self, u, **d): return self.c.post(u, data=dict(d, csrf=self.csrf))

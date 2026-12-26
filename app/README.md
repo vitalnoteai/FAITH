@@ -4,6 +4,8 @@ Step 1 of 12, the base. Made-up patients only.
 
 ## What works
 
+- Sign-in, My day, Morning handoff, Patients, the chart, the timeline, New today and the log, built from the designs with their logo, colors, type and icons.
+- A gauge opens the patients behind it (HH-724).
 - Sign in as Cody or any of the 134 made-up staff. Cody can work as anyone.
 - The whole made-up agency is loaded: 1,000 patients and 132,346 records.
 - Cody sets the day. FAITH sees only what the agency knew by then.
@@ -28,7 +30,7 @@ Open http://127.0.0.1:8080. The sign-ins are in ~/.faith/marlow.json on your com
 
 ## Tests
 
-24 of 24 passed on December 25, 2026. They need two agencies made only for testing, test_a and test_b. Build test_b from a copy of data/made-up-agency/build with a different seed in agency.py.
+28 of 28 passed on December 25, 2026. They need two agencies made only for testing, test_a and test_b. Build test_b from a copy of data/made-up-agency/build with a different seed in agency.py.
 
 ```
 python3 -m pytest tests
@@ -45,8 +47,8 @@ python3 -m pytest tests
 ## Known limits
 
 - The 35 shared records exist as tables. The steps that own them fill them in.
-- A visit shows once it's done or missed. The made-up data doesn't say when a visit was booked, so there's no schedule ahead of time yet.
+- Today's schedule shows that morning, with no visit times, because the made-up data doesn't say when a visit was booked or for what hour. There's no schedule for later days yet.
 - Record request results show from the due date, because the data has no answer date.
 - Who sees what is a first draft from registers/WORKSPACES.csv, in faith/access.py.
 - Nine made-up patients have a first visit logged hours before their referral. That's a flaw in the made-up data.
-- The screens are plain on purpose. The designed ones come with the steps that need them.
+- The screens follow designs 1.1 (phone and tablet) and 1.3 (desktop), and nobody has signed them off yet. Buttons in the designs for later steps are left out until they work.

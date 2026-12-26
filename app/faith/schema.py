@@ -36,7 +36,7 @@ create table session (token_hash text primary key, person_id text not null refer
 create table agency_clock (only_one boolean primary key default true check (only_one), now_at timestamp not null);
 create table batch (batch_id bigint generated always as identity primary key, name text not null, added_by text not null references person, added_at timestamptz not null default now(), records int not null default 0, parts int not null default 0);
 create table part (part_id bigint generated always as identity primary key, source text not null, record_key text not null, patient_id text, branch text, known_at timestamp not null, body jsonb not null, batch_id bigint not null references batch);
-create index on part (source, record_key); create index on part (patient_id, source); create index on part (known_at);
+create index on part (source, record_key); create index on part (patient_id, source); create index on part (known_at); create index on part ((body->>'date')) where source = 'visits';
 create table care_team (staff_id text not null, patient_id text not null, from_at timestamp not null, primary key (staff_id, patient_id));
 create table access_rule (role text not null, source text not null, scope text not null check (scope in ('all','branch','mine')), primary key (role, source));
 create table log (log_id bigint generated always as identity primary key, at timestamptz not null default now(), clock_at timestamp, person_id text not null, acts_as text, did text not null check (did in ('read','changed','refused','signed in','signed out','AI call')), what text not null, patient_id text, detail jsonb);

@@ -1,0 +1,86 @@
+"""Plain words for what's in the record, so a screen never shows a file's own field names."""
+import csv, os
+from datetime import datetime, timedelta
+from .schema import ROOT
+
+with open(os.path.join(ROOT, "registers", "VISIT-TYPES.csv"), encoding="utf-8") as h:
+    VISIT = {r["visit_type"]: r["name"] for r in csv.DictReader(h)}
+DISCIPLINE = {"SN": "Skilled nursing", "PT": "Physical therapy", "OT": "Occupational therapy", "ST": "Speech therapy", "AIDE": "Home health aide", "MSW": "Social work"}
+SOURCE = {"visits": ("Visits", "calendar"), "visit-entries": ("What was charted", "edit"), "documents": ("Documents", "file"), "orders": ("Orders & signatures", "check"), "assessments": ("Assessments", "chart"),
+          "medicines": ("Medicines", "plus"), "referrals": ("Referral", "users"), "hospital-stays": ("Hospital stays", "activity"), "lab-and-imaging": ("Lab & imaging", "activity"), "home-readings": ("Home readings", "activity"),
+          "supplies": ("Supplies", "layers"), "patient-messages": ("Messages with the patient", "message"), "claims": ("Claims", "money"), "authorizations": ("Approvals", "shield"), "faxes": ("Faxes", "mail"),
+          "after-hours-calls": ("After-hours calls", "phone"), "after-discharge": ("The 31 days after", "home"), "incidents": ("Incidents", "alert"), "complaints": ("Complaints", "alert"), "infections": ("Infections", "alert"),
+          "denials": ("Denials", "alert"), "remittances": ("Payments", "money"), "claim-replies": ("Claim replies", "money"), "eligibility-checks": ("Coverage checks", "shield"), "promises": ("Promises made", "check"),
+          "ambulance-runs": ("Ambulance runs", "alert"), "phone-number-checks": ("Phone checks", "phone"), "admission-notices": ("Notice to Medicare", "mail"), "electronic-visit-verification": ("Visit verification", "check"),
+          "record-requests": ("Record requests", "file"), "chart-activity": ("Chart activity", "clock")}
+CARE = "visits visit-entries documents orders assessments medicines referrals hospital-stays lab-and-imaging home-readings supplies patient-messages".split()
+SCORES = [("eating", "Eating"), ("oral_hygiene", "Oral hygiene"), ("toileting_hygiene", "Toileting"), ("roll_left_right", "Roll left and right"), ("lying_to_sitting", "Lying to sitting"), ("sit_to_stand", "Sit to stand"),
+          ("chair_transfer", "Chair transfer"), ("toilet_transfer", "Toilet transfer"), ("walk_10_feet", "Walk 10 feet"), ("walk_50_feet", "Walk 50 feet")]
+
+def source(s): return SOURCE.get(s, (s.replace("-", " ").capitalize(), "file"))
+
+def nice_day(v):
+    try: d = datetime.fromisoformat(str(v)[:10])
+    except ValueError: return str(v)
+    return d.strftime("%b %-d, %Y")
+
+def short_day(v): return nice_day(v).rsplit(",", 1)[0]
+
+def visit(b):
+    """Title, line under it, tag, tone."""
+    s = b.get("status"); t = VISIT.get(b.get("visit_type"), b.get("visit_type") or "Visit")
+    tag, tone = {"done": ("Done", "mint"), "missed": ("Missed", "red")}.get(s, ("To do", "cyan"))
+    return t, DISCIPLINE.get(b.get("discipline"), b.get("discipline") or ""), tag, tone
+
+def record(src, b, names):
+    """The two lines a closed record shows, with a tag when one matters."""
+    who = names.get(b.get("staff_id") or b.get("taken_by"), "")
+    if src == "visits":
+        t, d, tag, tone = visit(b); return t, " · ".join(x for x in (short_day(b.get("date", "")), who or d) if x), tag, tone
+    if src == "documents": return b.get("kind", "Document"), " · ".join(x for x in (nice_day(b.get("dated", "")), b.get("author")) if x), "" if b.get("signed_at") else "Not signed", "amber"
+    if src == "orders": return b.get("kind", "Order"), "Taken " + nice_day(b.get("taken", "")), "Signed" if b.get("signed") else "Needs signature", "mint" if b.get("signed") else "amber"
+    if src == "assessments": return b.get("reason_name", "Assessment"), " · ".join(x for x in (nice_day(b.get("completed", "")), who) if x), f"Function {b['function_total']}" if b.get("function_total") else "", "cyan"
+    if src == "medicines":
+        odd = b.get("on_hospital_list") != b.get("on_office_list"); return b.get("medicine", "Medicine"), "On one list and not the other" if odd else "Lists agree", "Check" if odd else "", "amber"
+    if src == "claims": return "Claim " + short_day(b.get("from", "")) + " to " + short_day(b.get("to", "")), b.get("claim_id", ""), b.get("status", ""), {"Paid": "mint", "Paid on appeal": "mint", "Denied": "red", "On hold": "amber"}.get(b.get("status"), "cyan")
+    if src == "referrals": return "Referral", "Received " + nice_day(b.get("received_at", "")), b.get("decision") or "Waiting", "mint" if b.get("decision") == "Accepted" else "amber"
+    if src == "visit-entries": return VISIT.get(b.get("visit_type"), "Visit"), nice_day((b.get("entries") or [{}])[0].get("at", "")), "", "cyan"
+    if src == "hospital-stays": return b.get("kind", "Hospital stay"), "From " + nice_day(b.get("from", "")) + (" to " + nice_day(b["to"]) if b.get("to") else ""), "" if b.get("to") else "In hospital", "red"
+    first = next((str(b[k]) for k in ("what", "item", "test", "kind", "about", "text", "result") if b.get(k)), source(src)[0])
+    when = next((nice_day(b[k]) for k in ("date", "at", "asked", "ordered", "opened", "checked_at", "checked", "sent", "paid", "denied", "discharged") if b.get(k)), "")
+    return first[:90], when, "", "cyan"
+
+SKIP = {"patient_id", "visit_id", "doc_id", "order_id", "assessment_id", "claim_id", "note_id", "branch", "visit_ids", "text", "entries", "function_scores", "diagnoses", "frequencies", "also", "synced_at", "known_at"}
+
+def facts(b, names):
+    """Whatever's left of a record, in readable pairs."""
+    out = []
+    for k, v in b.items():
+        if k in SKIP or v in (None, "", []): continue
+        if isinstance(v, bool): v = "Yes" if v else "No"
+        elif isinstance(v, list): v = ", ".join(", ".join(map(str, x.values())) if isinstance(x, dict) else str(x) for x in v)
+        elif isinstance(v, str) and v in names: v = names[v]
+        elif isinstance(v, str) and len(v) >= 10 and v[4:5] == "-" and v[7:8] == "-": v = nice_day(v) + (datetime.fromisoformat(v).strftime(", %-I:%M %p") if "T" in v else "")
+        elif k.endswith("_cents"): v = f"${v / 100:,.2f}"
+        out.append((k.replace("_cents", "").replace("_id", "").replace("_", " ").capitalize(), v))
+    return out
+
+LATER = {("orders", "sent"): ("Order sent", "cyan"), ("orders", "signed"): ("Order signed", "mint"), ("documents", "signed_at"): ("Document signed", "mint"), ("referrals", "decision"): ("Referral decided", "mint"), ("referrals", "first_visit"): ("First visit made", "mint"),
+         ("assessments", "sent_to_medicare"): ("Assessment sent to Medicare", "cyan"), ("claims", "sent"): ("Claim sent", "cyan"), ("claims", "paid_cents"): ("Claim paid", "mint"), ("claims", "status"): ("Claim changed", "amber"), ("hospital-stays", "to"): ("Left the hospital", "mint"),
+         ("patients", "status"): ("Status changed", "amber"), ("patients", "phone"): ("Phone number changed", "amber"), ("patients", "address"): ("Address changed", "amber"), ("supplies", "arrived"): ("Supply arrived", "mint"), ("authorizations", "answered"): ("Approval answered", "mint"),
+         ("after-discharge", "home_at_31_days"): ("The 31 days ended", "mint"), ("after-discharge", "follow_up_call"): ("Follow-up call", "cyan"), ("denials", "appealed"): ("Denial appealed", "amber")}
+
+def event(src, first, body, whole, names):
+    """One line on the timeline, or None for parts nobody needs to see there."""
+    if src in ("visit-entries", "chart-activity", "electronic-visit-verification", "medicines", "phone-number-checks"): return None
+    if src == "visits":
+        if body.get("status") == "scheduled": return None
+        t, d, tag, tone = visit(whole); return f"{t}: {tag.lower()}", names.get(whole.get("staff_id"), d) + (". " + whole["missed_reason"] if whole.get("missed_reason") else ""), tone
+    if first:
+        t, sub, tag, tone = record(src, whole, names); label = source(src)[0]
+        return ({"patients": "Patient added", "orders": f"Order taken: {t}", "assessments": f"Assessment: {t}", "referrals": "Referral received"}.get(src) or (t if src == "documents" else f"{label}: {t}"), "" if src in ("patients", "referrals") else sub, "red" if src == "hospital-stays" else "cyan")
+    for k in body:
+        if (src, k) in LATER:
+            t, tone = LATER[(src, k)]; v = body[k]
+            return t, (record(src, whole, names)[0] if src in ("orders", "documents", "assessments", "supplies", "claims") else "") or (str(v) if k in ("status", "decision", "phone") else ""), tone
+    return None
