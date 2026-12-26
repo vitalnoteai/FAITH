@@ -64,4 +64,9 @@ def people(c, base, password):
         [(r["staff_id"], f"{r['first']} {r['last']}", r["role"], r["branch"] or None, r["staff_id"].lower(), h) for r in rows(base, "agency/staff.csv")])
 
 def access_rules(c):
-    c.cursor().executemany("insert into access_rule values (%s,%s,%s)", [(role, s, scope) for role, d in access.RULES.items() for s, scope in d.items()])
+    for t, d in (("access_rule", access.RULES), ("write_rule", access.WRITES)):
+        c.cursor().executemany(f"insert into {t} values (%s,%s,%s)", [(role, s, scope) for role, x in d.items() for s, scope in x.items()])
+
+def rule_library(c):
+    from .rules import library
+    cols = library.COLUMNS; c.cursor().executemany(f"insert into library({', '.join(cols)}) values ({', '.join(['%s'] * len(cols))})", [[Jsonb(r[k]) if k == "data" else r[k] for k in cols] for r in library.seed()])

@@ -1,0 +1,168 @@
+"""Works out what every patient needs, what's late and what doesn't match, for the day the agency's clock shows.
+
+It's plain code over the records. No AI runs here. Each part of the product adds its own workers:
+
+    @works("need-line")                       one patient at a time
+    def needs(p, ag):                         p is a Patient, ag is the Agency
+        yield key, {"what": ...}              the body follows the shared record's fields when there is one
+
+    @works_agency("branch-count")             the whole agency at once, after every patient is done
+    def counts(ag, made):                     made["need-line"] is a list of Row(key, patient, branch, body)
+        yield key, patient_or_None, branch_or_None, {...}
+
+Results go to worked_out, where the database lets each person see only what their job allows. They're worked out again when the
+clock moves or a record is added, and only for the patients the new records are about."""
+import functools, hashlib, importlib, json, os, time
+from collections import defaultdict, namedtuple
+from datetime import datetime, date, timedelta
+from .. import db
+
+MODULES = ["status", "needs", "windows", "payers"]        # each step adds its own module here, in the order they run
+ME = "FAITH-ENGINE"
+Row = namedtuple("Row", "key patient branch body")
+PATIENT, AGENCY, LOADED = [], [], []
+
+def works(kind):
+    def keep(f): PATIENT.append((kind, f)); return f
+    return keep
+def works_agency(kind):
+    def keep(f): AGENCY.append((kind, f)); return f
+    return keep
+
+def load():
+    if not LOADED:
+        for m in MODULES: importlib.import_module(f"{__name__}.{m}")
+        LOADED.extend(MODULES)
+
+@functools.lru_cache
+def version():
+    """Changes when the code or the rule files change, so old results are never mistaken for new ones."""
+    h = hashlib.sha256(); here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    for d in ("engine", "rules"):
+        for n in sorted(os.listdir(os.path.join(here, d))):
+            if n.endswith((".py", ".csv", ".json")): h.update(open(os.path.join(here, d, n), "rb").read())
+    return h.hexdigest()[:16]
+
+class Rec:
+    """One record as it was known on the day. body is every part laid over the last. parts keeps each one with its time."""
+    __slots__ = ("source", "key", "parts", "_body", "patient", "branch")
+    def __init__(self, source, key, patient, branch): self.source, self.key, self.patient, self.branch, self.parts, self._body = source, key, patient, branch, [], None
+    @property
+    def body(self):
+        if self._body is None:
+            self._body = {}
+            for _, b in self.parts: self._body.update(b)
+        return self._body
+    def __getitem__(self, k): return self.body.get(k)
+    def get(self, k, d=None): return self.body.get(k, d)
+    @property
+    def first_known(self): return self.parts[0][0]
+    @property
+    def last_known(self): return self.parts[-1][0]
+    def known(self, field):
+        """When this field first held what it holds now."""
+        v, t = self.body.get(field), None
+        for at, b in self.parts:
+            if field in b: t = at if b[field] == v and (t is None or was != v) else t; was = b[field]
+        return t
+    def __repr__(self): return f"<{self.source} {self.key}>"
+
+class Patient:
+    def __init__(self, pid, now):
+        self.id, self.now, self.today, self.branch = pid, now, now.date(), None
+        self._by = defaultdict(dict)
+    def add(self, source, key, branch, known_at, body):
+        r = self._by[source].get(key)
+        if r is None: r = self._by[source][key] = Rec(source, key, self.id, branch)
+        r.parts.append((known_at, body)); self.branch = self.branch or branch
+    def all(self, source): return list(self._by[source].values()) if source in self._by else []
+    def one(self, source):
+        r = self.all(source); return r[-1] if r else None
+    def get(self, source, key): return self._by[source].get(key) if source in self._by else None
+    @property
+    def info(self): return self.one("patients")
+    def name(self): i = self.info; return f"{i['first']} {i['last']}" if i else self.id
+
+class Agency:
+    """The records that aren't about one patient, the rule library, and the people."""
+    def __init__(self, now, library):
+        self.now, self.today, self.rules = now, now.date(), library
+        self.loose = Patient(None, now); self.patients = {}
+    def all(self, source): return self.loose.all(source)
+    def get(self, source, key): return self.loose.get(source, key)
+    def name(self, staff_id):
+        s = self.get("staff", staff_id); return f"{s['first']} {s['last']}" if s else (staff_id or "")
+
+_kept = {}      # parts never change, so each one is read from the database once. Kept by database name and epoch.
+
+def _parts(c, name, epoch, now):
+    """Every part known by now. The clock hides later ones, so ask again for what a later clock uncovers."""
+    seen, upto, keep = _kept.get((name, epoch), (datetime(1900, 1, 1), 0, []))
+    new = c.execute("select part_id, source, record_key, patient_id, branch, known_at, body from part where (known_at > %s or part_id > %s) and source <> 'chart-activity'", (seen, upto)).fetchall()
+    if new:
+        have = {r[1] for r in keep} if seen < now and upto else ()
+        keep = keep + [(r["known_at"], r["part_id"], r["source"], r["record_key"], r["patient_id"], r["branch"], r["body"]) for r in new if r["part_id"] not in have]
+        keep.sort(key=lambda r: (r[0], r[1]))
+    if new or now > seen:
+        for k in [k for k in _kept if k[0] == name]: _kept.pop(k)
+        _kept[(name, epoch)] = (max(now, seen), max([upto] + [r["part_id"] for r in new]), keep)
+    return keep
+
+def build(parts, now, library, only=None):
+    """Every patient, and the agency around them, as they stood at that moment."""
+    ag = Agency(now, library); ps = ag.patients
+    for known_at, _, source, key, pid, branch, body in parts:
+        if known_at > now: break
+        if pid is None: ag.loose.add(source, key, branch, known_at, body)
+        elif only is None or pid in only:
+            p = ps.get(pid)
+            if p is None: p = ps[pid] = Patient(pid, now)
+            p.add(source, key, branch, known_at, body)
+    return ag
+
+def work(ag, only=None):
+    """Runs every worker. Returns {kind: [Row]}."""
+    load(); made = defaultdict(list)
+    for p in ag.patients.values():
+        p.made = defaultdict(list)          # what earlier workers found about this patient, for later ones
+        for kind, f in PATIENT:
+            for key, body in f(p, ag) or ():
+                r = Row(key, p.id, p.branch, body); made[kind].append(r); p.made[kind].append(r)
+    if only is None:
+        for kind, f in AGENCY:
+            for key, pid, branch, body in f(ag, made) or (): made[kind].append(Row(key, pid, branch, body))
+    return made
+
+def ensure(s):
+    """Brings worked_out up to date with the clock and the records. Quick when nothing changed."""
+    from ..rules import library
+    with db.as_person(s, ME) as c:
+        ask = "select (select now_at from agency_clock) now_at, (select max(part_id) from part) top, (select max(library_id) from library) rule, w.* from worked_state w"
+        st = c.execute(ask).fetchone(); v = f"{version()} {st['rule']}"      # a new version of a rule means working it all out again
+        same = lambda st: st["at_clock"] == st["now_at"] and st["upto_part"] == st["top"] and st["version"] == v
+        if same(st): return st
+        c.execute("select pg_advisory_xact_lock(727)"); st = c.execute(ask).fetchone()
+        if same(st): return st
+        t = time.time(); parts = _parts(c, s["db"], st["epoch"], st["now_at"]); top = st["top"]; lib = library.read(c); only = None
+        if st["at_clock"] == st["now_at"] and st["version"] == v:
+            fresh = [r for r in parts if r[1] > st["upto_part"]]
+            if fresh and len(fresh) < 400 and all(r[4] for r in fresh): only = {r[4] for r in fresh}
+        ag = build(parts, st["now_at"], lib, None)
+        if only:
+            ag.patients = {k: p for k, p in ag.patients.items() if k in only}
+            c.execute("delete from worked_out where patient_id = any(%s) and source = any(%s)", (list(only), [k for k, _ in (load(), PATIENT)[1]]))
+            made = work(ag, only)
+            # The whole-agency counts start from every patient's lines, so read the others back
+            for kind in {k for k, _ in PATIENT}:
+                made[kind] = [Row(r["record_key"], r["patient_id"], r["branch"], r["body"]) for r in c.execute("select record_key, patient_id, branch, body from worked_out where source=%s and not patient_id = any(%s)", (kind, list(only)))] + made[kind]
+            c.execute("delete from worked_out where source = any(%s)", ([k for k, _ in AGENCY],)); ag = build(parts, st["now_at"], lib)
+            extra = [(kind, *r) for kind, f in AGENCY for r in f(ag, made) or ()]
+            rows = [(k, r.key, r.patient, r.branch, r.body) for k in {k for k, _ in PATIENT} for r in made[k] if r.patient in only] + extra
+        else:
+            c.execute("delete from worked_out"); made = work(ag)
+            rows = [(k, r.key, r.patient, r.branch, r.body) for k, l in made.items() for r in l]
+        for i in range(0, len(rows), 5000):
+            a = list(zip(*[(r[0], r[1], r[2], r[3], json.dumps(r[4], default=str)) for r in rows[i:i + 5000]]))
+            c.execute("insert into worked_out (source, record_key, patient_id, branch, body, at_clock) select s, k, p, b, j::jsonb, %s from unnest(%s::text[], %s::text[], %s::text[], %s::text[], %s::text[]) x(s, k, p, b, j)", (st["now_at"], *map(list, a)))
+        c.execute("update worked_state set at_clock=%s, upto_part=%s, version=%s, seconds=%s", (st["now_at"], top, v, round(time.time() - t, 2)))
+        return dict(st, seconds=round(time.time() - t, 2), only=only)

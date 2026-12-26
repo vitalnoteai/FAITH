@@ -1,0 +1,221 @@
+"""The patient list, one patient's chart, and everything that ever happened to them. OP09, CL01 and CL03."""
+from datetime import datetime, timedelta
+from urllib.parse import urlencode
+from flask import request, abort, g
+from .. import access, people, store, words
+from ..kernel import OFFICE_LEAD
+from ..screens import ALL
+from ..ui import desk as d, care as v
+from ..ui.html import j, el
+
+TEAM = {"SN": "RN", "PT": "PT", "OT": "OT", "ST": "ST", "AIDE": "Aide", "MSW": "MSW"}
+CLOCK = {"overdue": ("red", "Late"), "can't tell": ("violet", "Your call"), "due soon": ("warn", "Due soon"), "open": ("cyan", "Open"), "done late": ("warn", "Done late"), "done on time": ("mint", "On time"), "closed": ("mute", "Closed")}
+WORRY = ("overdue", "can't tell", "due soon")
+
+def when(t):
+    """A date or a time, the way a person says it."""
+    t = datetime.fromisoformat(t) if isinstance(t, str) else t
+    return f"{t:%b %-d}" + ("" if (t.hour, t.minute) in ((0, 0), (23, 59)) else f", {t:%-I:%M %p}")
+
+def clock_line(b):
+    tone, tag = CLOCK.get(b["state"], ("cyan", b["state"].capitalize()))
+    return d.row(d.sub(b["name"], (f"Was due {when(b['due'])}. {b['late_by']} late" if b["state"] == "overdue" and b.get("late_by") else f"Due {when(b['due'])}") if b.get("due") else b.get("why", "")), d.tag(tag, tone))
+
+class Chart:
+    """One patient's records, read once for a page. None of it is there unless this person may see it."""
+    def __init__(self, k, c, pid):
+        self.pid, self.rows = pid, people.record_rows(c, pid); head = next((r["body"] for r in self.rows if r["source"] == "patients"), None)
+        if not head: self.head = None; return
+        role = g.me["role"]; self.head = access.strip(role, head); self.now = k.now(c); self.names = k.names(c); self.status = people.status(c, pid)
+        for r in self.rows: r["body"] = access.strip(role, r["body"])
+        self.by = {}
+        for r in self.rows:
+            if r["source"] not in ("patients", "chart-activity"): self.by.setdefault(r["source"], []).append(r)
+        if "visits" in self.by: self.by["visits"].sort(key=lambda r: r["body"].get("date", ""), reverse=True)
+        self.order = [s for s in words.CARE if s in self.by] + sorted(s for s in self.by if s not in words.CARE and s in words.SOURCE)
+        self.name = f"{head['first']} {head['last']}"; self.visits = [r["body"] for r in self.by.get("visits", [])]
+        first = min((x["date"] for x in self.visits if x["visit_type"] == "SOC" and x["status"] == "done"), default=None)
+        self.day = (self.now.date() - datetime.fromisoformat(first).date()).days + 1 if first and self.status in ("On service", "In the hospital") else None
+        self.nurse = next((x for x in self.visits if x["discipline"] == "SN" and x["role"] == "RN"), None) or next((x for x in self.visits if x["discipline"] != "AIDE"), None)
+        self.unsigned = [r for r in self.by.get("orders", []) if not r["body"].get("signed")]
+        self.plan = next((r["body"] for r in self.by.get("orders", []) if r["body"].get("diagnoses")), None)
+    def goals(self):
+        t = self.plan["text"].split("Goals:")[1].strip().rstrip(".") if self.plan and "Goals:" in self.plan["text"] else ""
+        return [x.strip()[:1].upper() + x.strip()[1:] for x in t.split(";") if x.strip()]
+    def strip(self, *more):
+        """Who this is, across the top of every chart page."""
+        who = f"{self.names.get(self.nurse['staff_id'], '')}, {self.nurse['role']}   ·   {self.head['branch']} branch" if self.nurse else f"{self.head['branch']} branch"
+        return v.strip(self.name, f"{self.pid}  ·  Day {self.day}" if self.day else self.pid, who, d.tag(self.status, people.TONE.get(self.status, "violet")), *more)
+    def records(self):
+        """The sheet with everything in the chart, by kind."""
+        n = lambda s: f"{len(self.by[s])}"
+        return d.dialog("records", f"{self.name}'s chart", d.stack(*[el("a", d.icon(words.source(s)[1], 22), words.source(s)[0], el("span", n(s), cls="muted", style="margin-left:auto"), cls="sheetButton", href=f"/patients/{self.pid}?tab=records&show={s}") for s in self.order]))
+
+def chart_page(k, pid, read=True):
+    """Opens the chart, or says it isn't there. Returns (Chart, None) or (None, the refusal)."""
+    k.fresh()
+    with k.seen() as c:
+        x = Chart(k, c, pid)
+        if x.head and read: k.note(c, "read", "Patient record", pid, records=len(x.rows), part=request.args.get("tab") or g.sid)
+    return (x, None) if x.head else (None, k.refuse("Patient record", pid, 404))
+
+def routes(app, k):
+    # OP09
+    @k.screen("OP09", needs=["patients"], path="/patients", soft=True)
+    def roster():
+        a = request.args; q = a.get("q", "").strip()[:80]; mine, active, then = a.get("team") == "mine", a.get("active") == "yes", a.get("for", ""); k.fresh()
+        with k.seen() as c:
+            now = k.now(c); every = people.roster(c); needle = " ".join(q.lower().replace(",", " ").split()); today = now.date().isoformat()
+            clocks = {}
+            for r in store.worked(c, "clock"):
+                if r["body"]["state"] in WORRY: clocks.setdefault(r["patient"], []).append(r["body"])
+            seen = {r["patient"]: r["body"] for r in store.worked(c, "patient-visits")}
+            ours = {r["patient_id"] for r in c.execute("select patient_id from care_team where staff_id = %s", (g.me["person_id"],))} if mine else ()
+            found = [r for r in every if all(w in f"{r['first']} {r['last']} {r['id']} {r['born']}".lower() for w in needle.split()) and (not mine or r["id"] in ours or (not ours and r["branch"] == g.me["branch"])) and (not active or r["status"] in people.HERE)]
+            if not q: found.sort(key=lambda r: (r["status"] not in people.HERE, ["overdue", "can't tell", "due soon", None].index(min((x["state"] for x in clocks.get(r["id"], [])), key=WORRY.index, default=None))))
+            size = 12; pages = max(1, -(-len(found) // size)); p = min(max(1, int(a.get("p", "1")) if a.get("p", "1").isdigit() else 1), pages); shown = found[(p - 1) * size:p * size]
+            sel = next((r for r in found if r["id"] == a.get("sel")), shown[0] if shown else None); names = k.names(c); x = Chart(k, c, sel["id"]) if sel else None
+            k.note(c, "read", "Patient list", search=q, found=len(found))
+        if k.touch():
+            n = dict(known=len(every), serving=sum(r["status"] in ("On service", "In the hospital") for r in every), week=sum(r["week"] for r in every))
+            return k.touch_page("patients.html", tab="patients", q=q, found=found[:60], n=n, away=sum(r["status"] == "In the hospital" for r in every) if k.may("hospital-stays") else None, tone=people.TONE)
+        here = lambda **new: "/patients?" + urlencode({n: y for n, y in {"q": q, "team": "mine" if mine else "", "active": "yes" if active else "", "for": then, "p": p if p > 1 else "", "sel": a.get("sel", ""), **new}.items() if y})
+        opens = (lambda pid: k.url(then, patientId=pid) or f"/patients/{pid}") if k.may_open(then) else (lambda pid: f"/patients/{pid}")
+        def next_(r):
+            s = seen.get(r["id"]); return "Today" if s and s["today"] else f"Seen {words.short_day(s['last'])}" if s and s["last"] else "Not seen yet" if s is not None or k.may("visits") else ""
+        def state(r):
+            cl = clocks.get(r["id"])
+            if cl and r["status"] in people.HERE:
+                worst = min(cl, key=lambda b: WORRY.index(b["state"])); tone, tag = CLOCK[worst["state"]]; return d.tag(tag, tone)
+            return d.tag(r["status"], people.TONE.get(r["status"], "mute"))
+        rows = [d.R(el("a", f"{r['first']} {r['last']}", href=opens(r["id"])), r["id"], " · ".join(TEAM.get(t, t) for t in ("SN", "PT", "OT", "ST", "MSW", "AIDE") if t in ((seen.get(r["id"]) or {}).get("team") or ())) or "None yet", next_(r), state(r), on=sel and r["id"] == sel["id"], data_href=here(sel=r["id"])) for r in shown]
+        late = {pid for pid, cl in clocks.items() if any(b["state"] in ("overdue", "can't tell") for b in cl)}; live = [r for r in every if r["status"] in people.HERE]; away = [r for r in every if r["status"] == "In the hospital"]
+        top = d.stats(("On service", f"{len(live):,}", g.me["branch"] + " branch" if g.me["branch"] and g.me["branch"] != "All" else "Every branch", "", here(active="yes", p="", sel="")), ("New this week", sum(r["week"] for r in every), "Referred in the last 7 days", "cyan"),
+                      ("Past a date", len(late & {r["id"] for r in live}), "Something is late", "warn"), ("In the hospital", len(away), "Known to the agency", "violet"))
+        look = el("form", d.wrap("personSearch", d.icon("search", 22), el("input", type="search", name="q", value=q, placeholder="Name, birth date or number", aria_label="Name, birth date or number")), *[el("input", type="hidden", name=n, value=y) for n, y in (("team", "mine" if mine else ""), ("active", "yes" if active else ""), ("for", then)) if y], method="get", action="/patients")
+        turn = d.wrap("between", d.txt(f"{(p - 1) * size + 1 if found else 0} to {min(p * size, len(found))} of {len(found):,}"), d.flex(d.btn("Previous page", here(p=p - 1, sel=""), off=None if p > 1 else "This is the first page"), d.btn("Next page", here(p=p + 1, sel=""), off=None if p < pages else "This is the last page")), style="padding:10px 16px")
+        left = d.flush("Patients", j(d.wrap("between", look, d.tag(f"{'My team' if mine else 'Everyone I can see'} · {len(found):,}", "cyan"), style="padding:13px 16px"), d.table(["Patient", "Chart number", "Service", "Next contact", "Status"], rows, empty="Nobody by that name. Try part of the name, or the birth date."), turn), f"{now:%b %-d}")
+        if x and x.head:
+            cl = sorted(clocks.get(x.pid, []), key=lambda b: WORRY.index(b["state"]))
+            face = d.wrap("avatar", x.name.split()[0][0] + x.name.split()[-1][0]); said = d.note(cl[0]["name"], cl[0]["why"], CLOCK[cl[0]["state"]][0]) if cl else d.note("Nothing is late", "Every date for this patient is on time.", "mint") if x.status in people.HERE else ""
+            facts = [("Born", f"{words.nice_day(x.head['birth_date'])}, age {x.head['age']}"), ("Branch", x.head["branch"]), ("Nurse", names.get(x.nurse["staff_id"], "")) if x.nurse else None, ("Insurance", names.get(x.head["payer_id"], "")), ("Phone", x.head["phone"])]
+            right = d.panel("Selected patient", d.stack(d.between(d.sub(x.name, f"{x.pid}{f' · day {x.day}' if x.day else ''}"), face), d.rows(f for f in facts if f), said, d.btn("Open the chart" if opens(x.pid).endswith(x.pid) else f"Open {ALL[then]['title'].lower()}", opens(x.pid), "primary")))
+        else: right = d.panel("Selected patient", d.txt("Choose a patient on the left."))
+        tools = [d.btn("Everyone" if mine else "My team", here(team="" if mine else "mine", p="", sel="")), d.btn("Everyone, past and present" if active else "Active only", here(active="" if active else "yes", p="", sel="")), d.btn("Open overview", f"/patients/{x.pid}", "primary") if x and x.head else ""]
+        asked = d.note(f"Choose a patient to open {ALL[then]['title'].lower()}", "It shows one patient at a time.") if k.may_open(then) else ""
+        return k.desk("OP09", j(asked, top, d.cols(1.85, 1, left, j(right, d.txt("Check the birth date before you open a chart. Two people can share a name.")))), title="Patient roster", actions=tools, ctx={"patientId": x.pid} if x and x.head else None)
+
+    # CL01, and the same address holds the timeline and each kind of record
+    @k.screen("CL01", needs=["patients"], path="/patients/<patientId>")
+    def patient(patientId):
+        tab, show = request.args.get("tab", "overview"), request.args.get("show", ""); x, no = chart_page(k, patientId)
+        if no: return no
+        if k.touch():
+            days = timeline_days(k, x) if tab == "timeline" else []
+            return k.touch_chart(x.pid, x.rows, x.head, x.names, x.by, x.order, x.status, tab if tab == "timeline" or show in x.by else "overview", show, [(day, [(r["known_at"], e) for r, e in v_]) for day, v_ in days], x.plan, x.goals(), (x.by.get("assessments") or [None])[0], x.unsigned)
+        if tab == "timeline": return timeline_page(k, x)
+        if tab == "records" and show in x.by: return records_page(k, x, show)
+        return overview(k, x)
+
+    @k.screen("CL03", needs=["patients", "visits"], path="/patients/<patientId>/timeline")
+    def timeline(patientId):
+        x, no = chart_page(k, patientId); return no or timeline_page(k, x)
+
+    @app.post("/patients/<pid>/change")
+    def change(pid):
+        field, value = request.form.get("field", ""), request.form.get("value", "").strip()[:200]
+        if field not in access.MAY_CHANGE.get(g.me["role"], ()): return k.refuse("Change " + (field or "a record")[:40], pid)
+        if not value: abort(400)
+        with k.seen() as c:
+            was = store.get(c, "patients", pid)
+            if not was: abort(404)
+            store.put(c, "patients", pid, {field: value}, pid, why=f"Changed {field} on {pid}"); k.note(c, "changed", "Patient " + field, pid, was=was.get(field), now=value)
+        return k.back(f"{field.capitalize()} saved. The old one is still in the timeline.", to=f"/patients/{pid}")
+
+def overview(k, x):
+    k.fresh(); today = x.now.date().isoformat(); h = x.head
+    with k.seen() as c: clocks = [r["body"] for r in store.worked(c, "clock", x.pid)]; needs = [r["body"] for r in store.worked(c, "skilled-need-on-a-patient", x.pid)]
+    # Today's care: each visit today, or the last one made
+    now_ = [b for b in x.visits if b["date"] == today]; past = [b for b in x.visits if b["date"] < today]
+    notes = {r["record_key"]: r["body"] for r in x.by.get("documents", [])}; cards = []
+    for b in (now_ or past[:1]):
+        t, disc, tag, tone = words.visit(b); note = notes.get(b.get("note_id")); at = f"{when(b['start']).split(', ')[1]} to {when(b['end']).split(', ')[1]}" if b.get("start") and b.get("end") else "Time not set" if b["status"] == "scheduled" else ""
+        step = 0 if b["status"] != "done" else 5 if note and note.get("signed_at") else 4 if note else 3
+        cards.append(d.stack(v.bar(el("div", v.h(at or t), v.muted(f"{t}   ·   {x.names.get(b['staff_id'], '')}, {b['role']}   ·   {'Today' if b['date'] == today else words.short_day(b['date'])}")), d.tag(tag, tone)),
+            d.note("Missed", b.get("missed_reason") or "No reason written yet", "warn") if b["status"] == "missed" else v.path(["On the schedule", "Arrived", "Visit finished", "Note in the chart", "Signed"], step if step else 0)))
+    if not k.may("visits"): care = d.txt("Visits aren't part of your job here.")
+    else: care = d.stack(*cards) if cards else d.txt("No visits yet.")
+    # The plan: each skilled need with what last showed it, then the goals
+    tones = {"Active": "cyan", "Ended": "mint"}; kinds = {r["need"]: r["name"] for r in words.NEEDS}; lead = {"SN": "Nurse", "PT": "Physical therapy", "OT": "Occupational therapy", "ST": "Speech therapy"}
+    rows = [[kinds.get(n["kind"], n["kind"]), f"Shown {words.short_day(n['last_shown'])}" if n.get("last_shown") else "Not shown yet", lead.get(n.get("discipline"), n.get("discipline") or ""), d.tag(n["state"], tones.get(n["state"], "warn"))] for n in needs]
+    rows += [[goal, "Plan of care", "The team", d.tag("Goal", "violet")] for goal in x.goals()]
+    signed = ("Signed " + words.short_day(x.plan["signed"]) if x.plan.get("signed") else "Needs signature") if x.plan else ""
+    # In the patient's own words
+    said = [r["body"] for r in x.by.get("patient-messages", []) if r["body"].get("direction") == "In" or r["body"].get("answer")]; last = said[0] if said else None
+    told = (last["text"], f"By {last['way'].lower()}") if last and last["direction"] == "In" else (last["answer"], f"{last['text'].rstrip('.')}, by {last['way'].lower()}") if last else None
+    voice = d.stack(*([el("div", f"“{told[0]}”", cls="strong"), v.muted(f"{told[1]}  ·  {when(last['at'])}")] if told else [d.txt("Nothing from the patient on file yet.")]),
+        d.row("Phone", h["phone"]), d.row("Texting", h.get("texting") or "Not asked"), d.row("Language", h["language"] + (", needs an interpreter" if h.get("needs_interpreter") else "")), d.row("Helper at home", h.get("helper") or "None listed"), d.row("Lives", h.get("lives") or ""))
+    worry = sorted((b for b in clocks if b["state"] in WORRY), key=lambda b: (WORRY.index(b["state"]), b.get("due") or ""))
+    waiting = d.note(f"{len(x.unsigned)} order{'' if len(x.unsigned) == 1 else 's'} waiting on a signature", "Oldest was taken " + words.short_day(min(r["body"]["taken"] for r in x.unsigned)) + ".", "warn") if x.unsigned else ""
+    attention = d.stack(*[d.note(b["name"], b["why"], CLOCK[b["state"]][0]) for b in worry[:3]], waiting, d.txt("Nothing is late or waiting.") if not worry and not waiting else "", d.btn("See every date", open="dates") if clocks else "")
+    dates = d.dialog("dates", "Every date for " + h["first"], d.stack(*[clock_line(b) for b in sorted(clocks, key=lambda b: (b["state"] not in WORRY, b.get("due") or ""))] or [d.txt("No dates are running.")]))
+    changes = [d.dialog("change-" + f, f"Change the {f}", d.form(f"/patients/{x.pid}/change", d.say("value", f"New {f}", value="", need=True, hint=f"Now: {h.get(f)}"), field=f)) for f in sorted(access.MAY_CHANGE.get(g.me["role"], ()))]
+    about = [("Born", f"{words.nice_day(h['birth_date'])}, age {h['age']}"), ("Address", (h.get("address") or "").replace(" (made up)", "")), ("Insurance", x.names.get(h["payer_id"], h["payer_id"])), ("Allergies", h.get("allergies")), ("Home hazards", h.get("home_hazards")), ("Advance directive", h.get("advance_directive")), ("Diagnoses", "; ".join(q["words"] for q in (x.plan or {}).get("diagnoses") or []))]
+    who = d.dialog("about", "About " + h["first"], d.stack(d.rows((a, b) for a, b in about if b), d.flex(*[d.btn(f"Change the {c_}", open="change-" + c_) for c_ in sorted(access.MAY_CHANGE.get(g.me["role"], ()))], style="flex-wrap:wrap")))
+    body = j(x.strip(d.btn("Open chart", open="records")), d.cols(1.7, 1,
+        j(d.panel("Today’s care" if now_ else "Last visit", care, f"{x.now:%b %-d}"), d.flush("Care plan", d.table(["What it's for", "Last evidence", "Responsibility", "Status"], rows, empty="No plan of care yet."), signed)),
+        j(d.panel("Patient voice", voice, when(last["at"]).split(",")[0] if last else ""), d.panel("Needs attention", attention, f"{len(worry) + bool(waiting)} open"))))
+    tools = [d.btn("Timeline", f"/patients/{x.pid}/timeline") if k.may_open("CL03") else "", d.btn(f"About {h['first']}", open="about"), d.btn("Visits", f"/patients/{x.pid}?tab=records&show=visits", "primary") if "visits" in x.by else ""]
+    return k.desk("CL01", body, actions=tools, dialogs=[x.records(), dates, who, *changes])
+
+def timeline_days(k, x, upto=None):
+    """Every part of the record in the order the agency learned it: [(day, [(part, words)])], newest day first."""
+    with k.seen() as c: parts = c.execute("select part_id, source, record_key, known_at, body from part where patient_id=%s order by known_at, part_id", (x.pid,)).fetchall()
+    whole, seen, days, role = {}, set(), {}, g.me["role"]
+    parts = [r for r in parts if not upto or r["known_at"] <= upto]
+    for r in parts: whole.setdefault((r["source"], r["record_key"]), {}).update(r["body"])
+    for r in parts:
+        key = (r["source"], r["record_key"]); e = words.event(r["source"], key not in seen, access.strip(role, r["body"]), access.strip(role, whole[key]), x.names); seen.add(key)
+        if e: days.setdefault(r["known_at"].date(), []).append((r, e))
+    return [(day, v_[::-1]) for day, v_ in sorted(days.items(), reverse=True)]
+
+def timeline_page(k, x):
+    a = request.args; base = f"/patients/{x.pid}/timeline"; kind = a.get("kind", "")
+    try: upto = datetime.fromisoformat(a["asof"] + ("" if "T" in a["asof"] else "T23:59")) if a.get("asof") else None
+    except ValueError: upto = None
+    days = [(day, [y for y in got if not kind or y[0]["source"] == kind]) for day, got in timeline_days(k, x, upto)]; days = [y for y in days if y[1]]
+    flat = [y for _, got in days for y in got]; pick = next((y for y in flat if str(y[0]["part_id"]) == a.get("event")), flat[0] if flat else None)
+    more = int(a.get("days", 6)) if a.get("days", "6").isdigit() else 6; link = lambda **new: base + "?" + urlencode({n: y for n, y in {"asof": a.get("asof", ""), "kind": kind, "days": more if more != 6 else "", **new}.items() if y})
+    tone = lambda t: {"red": "red", "amber": "warn", "mint": "mint"}.get(t, "cyan")
+    panels = [d.panel(f"{day:%A, %B %-d}", d.stack(*[el("a", v.time(f"{r['known_at']:%H:%M}", e[0], e[1], tone(e[2])), href=link(event=r["part_id"]), aria_current="true" if pick and r["part_id"] == pick[0]["part_id"] else None, cls="tline") for r, e in got]), "When the agency knew") for day, got in days[:more]]
+    left = j(panels or d.panel("Nothing here", d.txt("Nothing was known by then.")), d.btn(f"Earlier days ({len(days) - more} more)", link(days=more + 12)) if len(days) > more else "")
+    if pick:
+        r, e = pick
+        with k.seen() as c: hist = store.history(c, r["source"], r["record_key"])
+        at = next(i for i, y in enumerate(hist) if y["part_id"] == r["part_id"]); before = {}
+        for y in hist[:at]: before.update(y["body"])
+        role = g.me["role"]; new = dict(words.facts(access.strip(role, r["body"]), x.names)); old = dict(words.facts(access.strip(role, {n: y for n, y in before.items() if n in r["body"]}), x.names)); src = words.source(r["source"])[0]
+        sofar = {**before, **r["body"]}; happened = next((src_[n] for src_ in (r["body"], sofar) for n in ("start", "date", "at", "decided_at", "signed", "sent", "taken", "completed", "dated", "from", "to", "received_at", "decided_at", "opened", "asked", "ordered") if src_.get(n)), None)
+        say = lambda m: d.stack(*[d.sub(a_, str(b_)[:240]) for a_, b_ in list(m.items())[:6]]) if m else d.txt("Nothing was there before")
+        right = j(d.panel("Selected event", d.stack(el("div", d.tag(f"Part {at + 1} of {len(hist)}", "cyan")), v.h(e[0]), v.cmp(d.sub("Happened", when(happened) if happened and len(str(happened)) >= 10 else "Not written"), d.sub("Agency knew", when(r["known_at"]))), v.box(v.label("Before"), say(old)) if at else "", v.box(v.label("Now" if at else "What it says"), say(new), tone="mint"),
+            d.sub(src, f"{r['record_key']}   ·   Added by {hist[at]['name'] or 'FAITH'}"), d.btn("Open the record", f"/patients/{x.pid}?tab=records&show={r['source']}#{r['record_key']}") if r["source"] in x.by else ""), f"{r['known_at']:%H:%M}"), v.muted("Looking at an earlier time leaves the record as it is."))
+    else: right = ""
+    versions = d.dialog("versions", "Every version of this record", d.stack(*[v.box(d.between(el("b", f"Version {i + 1}"), d.txt(f"{when(y['known_at'])}, added by {y['name'] or 'FAITH'}")), d.rows(words.facts(access.strip(g.me["role"], y["body"]), x.names)) or el("p", str(y["body"].get("text", ""))[:600]), tone="mint" if i == len(hist) - 1 else "") for i, y in enumerate(hist)])) if pick else ""
+    kinds = sorted({y["source"] for y in x.rows if y["source"] in words.SOURCE and y["source"] in x.by}, key=lambda s: words.source(s)[0])
+    filt = d.dialog("filter", "Show only", d.stack(d.sheet_link("Everything", link(kind="")), *[d.sheet_link(words.source(s)[0], link(kind=s), words.source(s)[1]) for s in kinds]))
+    asof = d.dialog("asof", "As of a day", el("form", d.stack(d.txt("See only what the agency knew by the end of that day."), d.say("asof", "Day", "date", (upto or x.now).date().isoformat(), max=x.now.date().isoformat(), need=True), el("input", type="hidden", name="kind", value=kind) if kind else "", d.flex(el("button", "Show it", cls="btn primary"), d.btn("Back to now", base))), method="get", action=base))
+    told = d.note(f"As of {upto:%A, %B %-d}", "Anything the agency learned later is left out.", "violet") if upto else ""
+    return k.desk("CL03", j(x.strip(d.btn("All sources", open="records")), told, d.cols(1.6, 1, left, right)), actions=[d.btn(words.source(kind)[0] if kind else "Filter", open="filter"), d.btn("As of", open="asof"), d.btn("Compare versions", tone="primary", open="versions") if pick else ""], dialogs=[x.records(), filt, asof, versions], ctx={"patientId": x.pid})
+
+def records_page(k, x, show):
+    """Every record of one kind, each one open to what it says and where it came from."""
+    name, ico = words.source(show); out = []
+    for i, r in enumerate(x.by[show]):
+        b = r["body"]; t, under, tag, tone = words.record(show, b, x.names); inside = []
+        if b.get("text"): inside.append(el("p", b["text"], cls="doc"))
+        if b.get("entries"): inside.append(el("div", *[v.time(y["at"][11:16], y["text"], {"voice": "Dictated", "tap": "Tapped", "typed": "Typed"}.get(y.get("how"), "")) for y in b["entries"]]))
+        if b.get("function_scores"): inside.append(el("div", *[d.wrap("", d.row(n, f"{b['function_scores'][f]} of 6"), d.progress(b["function_scores"][f] / 6 * 100)) for f, n in words.SCORES if b["function_scores"].get(f)]))
+        if b.get("diagnoses"): inside.append(d.stack(*[d.flex(d.tag(y["code"], "violet"), y["words"]) for y in b["diagnoses"]]))
+        inside.append(d.rows(words.facts(b, x.names) + [("The agency knew", when(r["first_known"]))]))
+        out.append(el("details", el("summary", d.icon(ico, 22), d.sub(t, under), el("span", d.tag(tag, {"amber": "warn"}.get(tone, tone)) if tag else "", d.icon("down", 20), cls="flex", style="margin-left:auto")), d.wrap("pbody", d.stack(*inside)), cls="panel rec", id=r["record_key"], open=len(x.by[show]) < 3))
+    return k.desk("CL01", j(x.strip(d.btn("All sources", open="records")), d.wrap("stack", *out)), title=name, actions=[d.btn("Back to the overview", f"/patients/{x.pid}")], dialogs=[x.records()], ctx={"patientId": x.pid})

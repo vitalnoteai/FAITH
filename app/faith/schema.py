@@ -18,27 +18,38 @@ def kind(form):
     return {"Date and time": "timestamp", "Date": "date"}.get(form, "jsonb" if re.match(r"List|Links", form) else "text")
 
 def shared_records():
+    """Each shared record is a view with one column for each field. What a person adds and what the engine works out both show in it."""
     sql = []
     for rec, fields in contracts().items():
-        t = table(rec)
-        cols = ["row_id bigint generated always as identity primary key", "known_at timestamp not null"] + [f'"{f["field"]}" {kind(f["form_or_allowed_values"])}' for f in fields]
-        sql.append(f"create table {t} ({', '.join(cols)});")
+        t, src = table(rec), re.sub(r"[^a-z0-9]+", "-", rec.lower()).strip("-")
+        def col(f):
+            n, k = f["field"], kind(f["form_or_allowed_values"])
+            return f"body->'{n}' as \"{n}\"" if k == "jsonb" else f"nullif(body->>'{n}', '')::{k} as \"{n}\"" if k != "text" else f"body->>'{n}' as \"{n}\""
+        cols = ", ".join(["row_id", "known_at"] + [col(f) for f in fields])
+        sql.append(f"""create view {t} with (security_invoker = true) as select {cols} from (
+            select max(part_id) row_id, max(known_at) known_at, merged(body order by known_at, part_id) body from part where source = '{src}' group by record_key
+            union all select null, at_clock, body from worked_out where source = '{src}') x;""")
         for f in fields:
             note = f"{f['field_id']}. {f['what_it_holds']}. Needed: {f['when_its_required']}".replace("'", "''")
             sql.append(f"comment on column {t}.\"{f['field']}\" is '{note}';")
-        sql.append(f"alter table {t} enable row level security; create policy seen on {t} for select using (known_at <= (select now_at from agency_clock));")
     return "\n".join(sql)
 
 BASE = r"""
 create table person (person_id text primary key, name text not null, role text not null, branch text, kind text not null check (kind in ('person','part of FAITH')),
   login text unique, password_hash text, active boolean not null default true);
-create table session (token_hash text primary key, person_id text not null references person, acts_as text references person, csrf text not null, started timestamptz not null default now(), ends timestamptz not null);
+create table session (token_hash text primary key, person_id text not null references person, acts_as text references person, csrf text not null, last_patient text, locked boolean not null default false, device text, last_used timestamptz not null default now(), started timestamptz not null default now(), ends timestamptz not null,
+  verified_at timestamptz not null default now(), left_at text);   -- when they last gave their password, and the page they were on when they locked it
 create table agency_clock (only_one boolean primary key default true check (only_one), now_at timestamp not null);
-create table batch (batch_id bigint generated always as identity primary key, name text not null, added_by text not null references person, added_at timestamptz not null default now(), records int not null default 0, parts int not null default 0);
-create table part (part_id bigint generated always as identity primary key, source text not null, record_key text not null, patient_id text, branch text, known_at timestamp not null, body jsonb not null, batch_id bigint not null references batch);
-create index on part (source, record_key); create index on part (patient_id, source); create index on part (known_at); create index on part ((body->>'date')) where source = 'visits';
+create table batch (batch_id bigint generated always as identity primary key, name text not null, added_by text not null references person, typed_by text references person, added_at timestamptz not null default now(), records int not null default 0, parts int not null default 0);
+create table part (part_id bigint generated always as identity primary key, source text not null, record_key text not null, patient_id text, branch text, known_at timestamp not null, body jsonb not null, batch_id bigint not null references batch,
+  day text collate "C" generated always as (left(body->>'date', 10)) stored);   -- a real column, because row-level security won't use an index on what's inside the body
+create index on part (source, record_key); create index on part (patient_id, source); create index on part (known_at); create index on part (source, day);
 create table care_team (staff_id text not null, patient_id text not null, from_at timestamp not null, primary key (staff_id, patient_id));
+create table write_rule (role text not null, source text not null, scope text not null check (scope in ('all','branch','mine')), primary key (role, source));
 create table access_rule (role text not null, source text not null, scope text not null check (scope in ('all','branch','mine')), primary key (role, source));
+create table library (library_id bigint generated always as identity primary key, kind text not null check (kind in ('limit','visit type','skilled need','chart section','payer rule')), item_id text not null, version int not null default 1, name text not null, says text not null,
+  data jsonb not null default '{}', starts_on date, ends_on date check (ends_on is null or starts_on is null or ends_on >= starts_on), source text not null, where_in_source text, exact_words text, read_on date, read_by text, approved_by text, added_by text, added_at timestamptz not null default now(), why text, unique (kind, item_id, version));
+create table preference (person_id text primary key references person, body jsonb not null, changed_at timestamptz not null default now());
 create table log (log_id bigint generated always as identity primary key, at timestamptz not null default now(), clock_at timestamp, person_id text not null, acts_as text, did text not null check (did in ('read','changed','refused','signed in','signed out','AI call')), what text not null, patient_id text, detail jsonb);
 create index on log (at);
 create table ai_limit (only_one boolean primary key default true check (only_one), tell_at numeric not null, stop_at numeric not null);
@@ -47,6 +58,11 @@ create table notice (notice_id bigint generated always as identity primary key, 
 
 create function no_rewrite() returns trigger language plpgsql as $$ begin raise exception 'This record only grows. Nothing in it is changed or removed'; end $$;
 create trigger keep_log before update or delete on log for each row execute function no_rewrite();
+create trigger keep_library before delete on library for each row execute function no_rewrite();
+create function only_ends_sooner() returns trigger language plpgsql as $$ begin
+  if to_jsonb(new) - 'ends_on' <> to_jsonb(old) - 'ends_on' or new.ends_on is null or new.ends_on > coalesce(old.ends_on, 'infinity') then raise exception 'A version of a rule never changes. Add a new one instead'; end if;
+  return new; end $$;
+create trigger keep_versions before update on library for each row execute function only_ends_sooner();
 create trigger keep_part before update on part for each row execute function no_rewrite();
 
 create aggregate merged(jsonb) (sfunc = jsonb_concat, stype = jsonb, initcond = '{}');
@@ -58,14 +74,57 @@ create policy seen on part for select using (
   and exists (select 1 from access_rule a where a.role = (select (me()).role) and a.source = part.source and (a.scope = 'all'
     or (a.scope = 'branch' and part.branch = (select (me()).branch))
     or (a.scope = 'mine' and part.patient_id in (select t.patient_id from care_team t where t.staff_id = (select (me()).person_id) and t.from_at <= (select now_at from agency_clock))))));
-create policy added on part for insert with check (known_at = (select now_at from agency_clock));
+create policy added on part for insert with check (known_at = (select now_at from agency_clock)
+  and exists (select 1 from write_rule a where a.role = (select (me()).role) and a.source = part.source and (a.scope = 'all'
+    or (a.scope = 'branch' and part.branch = (select (me()).branch))
+    or (a.scope = 'mine' and part.patient_id in (select t.patient_id from care_team t where t.staff_id = (select (me()).person_id) and t.from_at <= (select now_at from agency_clock))))));
 
+-- What the engine works out for the day the clock shows. It's thrown away and worked out again, so nothing here is anyone's record.
+create table worked_out (source text not null, record_key text not null, patient_id text, branch text, body jsonb not null, at_clock timestamp not null, primary key (source, record_key));
+create index on worked_out (patient_id, source);
+create table worked_state (only_one boolean primary key default true check (only_one), at_clock timestamp, upto_part bigint not null default 0, epoch int not null default 0, version text not null default '', seconds numeric);
+insert into worked_state default values;
+alter table worked_out enable row level security;
+create policy seen on worked_out for select using (
+  exists (select 1 from access_rule a where a.role = (select (me()).role) and a.source = worked_out.source and (a.scope = 'all'
+    or (a.scope = 'branch' and worked_out.branch = (select (me()).branch))
+    or (a.scope = 'mine' and worked_out.patient_id in (select t.patient_id from care_team t where t.staff_id = (select (me()).person_id) and t.from_at <= (select now_at from agency_clock))))));
+create policy works on worked_out for all using ((select (me()).kind) = 'part of FAITH') with check ((select (me()).kind) = 'part of FAITH');
+
+alter table library enable row level security;
+create policy read_it on library for select using (true);
+-- The only way in. It closes the version before the day before the new one starts, so two versions never cover the same day.
+create function add_rule(p_kind text, p_item text, p_starts date, p_says text, p_data jsonb, p_source text, p_where text, p_words text, p_why text) returns int language plpgsql security definer set search_path = public as $$
+declare who person := me(); last library; n int; begin
+  if who.role is null or who.role not in ('Founder','Administrator','Compliance lead') then raise exception 'Only the founder, an administrator or the compliance lead adds a version of a rule'; end if;
+  perform pg_advisory_xact_lock(728);
+  select * into last from library where kind = p_kind and item_id = p_item order by coalesce(starts_on, '-infinity') desc, version desc limit 1;
+  if last.library_id is null then raise exception 'There''s no rule by that name'; end if;
+  if p_starts is null then raise exception 'Choose the day the new version starts'; end if;
+  if p_starts <= last.starts_on then raise exception 'Version % already starts on %. The new one has to start after that', last.version, to_char(last.starts_on, 'FMMon FMDD, YYYY'); end if;
+  if coalesce(trim(p_source), '') = '' then raise exception 'Say where the new rule comes from'; end if;
+  if coalesce(trim(p_says), '') = '' then raise exception 'Say what the rule is, in plain words'; end if;
+  if coalesce(trim(p_why), '') = '' then raise exception 'Say why the rule changed'; end if;
+  if exists (select 1 from jsonb_each(last.data) o where o.key !~ '^(address|manual_(where|words|source|address))$' and jsonb_typeof(p_data->o.key) is distinct from jsonb_typeof(o.value)) then raise exception 'The new version has to fill in everything the old one did'; end if;
+  update library set ends_on = p_starts - 1 where library_id = last.library_id and coalesce(ends_on, 'infinity') >= p_starts;
+  select max(version) + 1 into n from library where kind = p_kind and item_id = p_item;
+  insert into library(kind, item_id, version, name, says, data, starts_on, source, where_in_source, exact_words, read_on, read_by, added_by, why)
+    select p_kind, p_item, n, last.name, trim(p_says), p_data, p_starts, trim(p_source), nullif(trim(p_where), ''), nullif(trim(p_words), ''), now_at::date, 'Read by ' || who.name, who.person_id, trim(p_why) from agency_clock;
+  return n;
+end $$;
+alter table preference enable row level security;
+create policy own on preference for all using (person_id = (select (me()).person_id)) with check (person_id = (select (me()).person_id));
 create view record with (security_invoker = true) as
   select source, record_key, max(patient_id) patient_id, max(branch) branch, min(known_at) first_known, max(known_at) last_known, merged(body order by known_at, part_id) body
   from part group by source, record_key;
 
 create function set_clock(t timestamp) returns void language plpgsql security definer set search_path = public as $$
 begin if (me()).role is distinct from 'Founder' then raise exception 'Only the founder moves the clock'; end if; update agency_clock set now_at = t; end $$;
+create function join_team(p_staff text, p_patient text) returns void language plpgsql security definer set search_path = public as $$
+begin
+  if not exists (select 1 from write_rule where role = (me()).role and source = 'visits' and scope <> 'mine') then raise exception 'Only the people who schedule put someone on a care team'; end if;
+  insert into care_team select p_staff, p_patient, now_at from agency_clock on conflict (staff_id, patient_id) do update set from_at = least(care_team.from_at, excluded.from_at);
+end $$;
 create function ai_spend(p_what text, p_model text, p_cost numeric, p_month text) returns text language plpgsql security definer set search_path = public as $$
 declare l ai_limit; used numeric; begin
   select * into l from ai_limit for update;
@@ -89,6 +148,6 @@ def grants(app):
 revoke all on all tables in schema public from public; revoke execute on all functions in schema public from public;
 grant usage on schema public to {app};
 grant select on all tables in schema public to {app};
-grant insert on log, part, batch to {app}; grant insert, update, delete on session to {app};
-grant execute on function me(), set_clock(timestamp), ai_spend(text,text,numeric,text), ai_set_limits(numeric,numeric), merged(jsonb), jsonb_concat(jsonb,jsonb) to {app};
+grant insert on log, part, batch to {app}; grant insert, update, delete on worked_out to {app}; grant update on worked_state to {app}; grant insert, update, delete on session to {app}; grant insert, update on preference to {app};
+grant execute on function me(), add_rule(text,text,date,text,jsonb,text,text,text,text), set_clock(timestamp), join_team(text,text), ai_spend(text,text,numeric,text), ai_set_limits(numeric,numeric), merged(jsonb), jsonb_concat(jsonb,jsonb) to {app};
 """

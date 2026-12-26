@@ -1,0 +1,1352 @@
+{
+"CL02": {
+"edition": "desk",
+"title": "My clinical day",
+"area": "Clinical",
+"role": "Field clinician",
+"path": "/clinical/day",
+"purpose": "Prioritize changes, duties and unresolved chart work for the current shift.",
+"rule": "Keep booked visits separate from assigned work. Resume and chart actions stay bound to the active encounter. Filtering changes leaves the booked route intact.",
+"part": "Tracking"
+},
+"EV01": {
+"edition": "desk",
+"title": "Nursing visit",
+"area": "Encounter",
+"role": "Visiting nurse",
+"path": "/encounters/:id/overview",
+"purpose": "Check what is documented for this visit, outstanding work and current responsibility.",
+"rule": "Navigate to the next unfinished section. Show the visit and episode on every tab.",
+"part": "ADAPT"
+},
+"EV02": {
+"edition": "desk",
+"title": "Vital signs",
+"area": "Encounter",
+"role": "Visiting nurse",
+"path": "/encounters/:id/vitals",
+"purpose": "Review the observation time and enter numerical readings with their original units.",
+"rule": "Check the timestamp and sample fields. Save a local draft and preserve each unit.",
+"part": "ADAPT"
+},
+"EV03": {
+"edition": "desk",
+"title": "Visit assessment",
+"area": "Encounter",
+"role": "Visiting nurse",
+"path": "/encounters/:id/assessment",
+"purpose": "Separate what Eleanor reported from observations made during the visit.",
+"rule": "Save report and observation separately. Require an explicit choice for the comparison.",
+"part": "ADAPT"
+},
+"EV04": {
+"edition": "desk",
+"title": "Skilled nursing narrative",
+"area": "Encounter",
+"role": "Visiting nurse",
+"path": "/encounters/:id/note",
+"purpose": "Write an encounter note with source observations and outstanding work in view.",
+"rule": "Preserve edits in this session. Saving a draft does not sign a note or transmit it.",
+"part": "ADAPT"
+},
+"EV05": {
+"edition": "desk",
+"title": "Review & departure",
+"area": "Encounter",
+"role": "Visiting nurse",
+"path": "/encounters/:id/closeout",
+"purpose": "Keep time in the home, chart completion and follow-up ownership separate.",
+"rule": "Record a valid exit after explicit confirmation. Keep pending documentation and clinical responsibilities visible.",
+"part": "ADAPT"
+},
+"CL01": {
+"edition": "desk",
+"title": "Patient overview",
+"area": "Clinical",
+"role": "Care manager",
+"path": "/patients/:patientId",
+"purpose": "See the full episode, the patient’s priorities and what needs a decision today.",
+"rule": "Open the selected nursing visit after verifying active assignment, patient, encounter and chart version.",
+"part": "Tracking"
+},
+"CL03": {
+"edition": "desk",
+"title": "Episode timeline",
+"area": "Clinical",
+"role": "Care manager",
+"path": "/patients/:patientId/timeline",
+"purpose": "Reconstruct the record as it was known at a selected moment.",
+"rule": "Compare selected and previous versions by visit ID. Keep the as-of cutoff in all evidence views.",
+"part": "Tracking"
+},
+"CL04": {
+"edition": "desk",
+"title": "Interdisciplinary plan",
+"area": "Clinical",
+"role": "Visiting nurse",
+"path": "/patients/:patientId/plan/:planId",
+"purpose": "Review the patient’s chosen outcomes across disciplines and preserve unresolved choices.",
+"rule": "Create a proposed revision linked to the patient’s words. Keep the active plan until required reviewers agree.",
+"part": "Tracking"
+},
+"CL05": {
+"edition": "desk",
+"title": "OASIS review",
+"area": "Clinical",
+"role": "Assessment reviewer",
+"path": "/assessments/:assessmentId/review",
+"purpose": "Compare responses with current evidence and route neutral questions to the assessor.",
+"rule": "Send the item, assessment window and both sources to the assigned assessor. Never choose a score for them.",
+"part": "ADAPT"
+},
+"CL06": {
+"edition": "desk",
+"title": "Orders and signatures",
+"area": "Clinical",
+"role": "Prescriber",
+"path": "/orders/:orderId",
+"purpose": "Inspect the request, verify its source and track the authorized response.",
+"rule": "Open the current packet for a verified prescriber. Show signed only after checking the returned record.",
+"part": "Orders"
+},
+"CL07": {
+"edition": "desk",
+"title": "Medication reconciliation",
+"area": "Clinical",
+"role": "Visiting nurse",
+"path": "/patients/:patientId/medications/reconcile",
+"purpose": "Separate prescribed, reported and observed use before requesting clarification.",
+"rule": "Route the discrepancy to the authorized clinician with links to each source. Leave the active list unchanged.",
+"part": "Tracking"
+},
+"CL08": {
+"edition": "desk",
+"title": "Visit documentation",
+"area": "Clinical",
+"role": "Visiting nurse",
+"path": "/visits/:visitId/draft",
+"purpose": "Resolve conflicting descriptions of the same event while keeping the patient’s follow-up open.",
+"rule": "Allow the authorized author to edit only the current unsigned version. Record the chosen evidence and rationale.",
+"part": "FAITH's translation"
+},
+"CL09": {
+"edition": "desk",
+"title": "Embedded chart review",
+"area": "Clinical",
+"role": "Visiting nurse",
+"path": "/embed/encounters/:encounterId",
+"purpose": "Keep FAITH beside an authorized host record with the review stage and permissions in view.",
+"rule": "Revalidate the host session, chart and purpose before returning. Restore the originating selection only on a match.",
+"part": "ADAPT"
+},
+"CL10": {
+"edition": "desk",
+"title": "Signed record amendment",
+"area": "Clinical",
+"role": "Visiting nurse",
+"path": "/notes/:noteId/amendments/new",
+"purpose": "Prepare an attributed correction through the chart’s authorized amendment route.",
+"rule": "Preview the amendment and compare the current signature. Submit only through a separately permitted source action.",
+"part": "ADAPT"
+},
+"CL11": {
+"edition": "desk",
+"title": "Corrected result",
+"area": "Clinical",
+"role": "Field clinician",
+"path": "/results/:resultId/revisions/:revision",
+"purpose": "Interrupt an outdated deferral and bring the current result to its accountable clinician.",
+"rule": "Require current patient and revision before opening. Keep the holder accountable until the disposition is verified.",
+"part": "Tracking"
+},
+"CL12": {
+"edition": "desk",
+"title": "Duty handoff",
+"area": "Clinical",
+"role": "Care manager",
+"path": "/duties/:dutyId/transfer",
+"purpose": "See who holds responsibility during a transfer and how to recover a failed handoff.",
+"rule": "Commit the transfer once, after verifying the current assignment, backup capacity and explicit acceptance.",
+"part": "Communications"
+},
+"CL13": {
+"edition": "desk",
+"title": "Transition of care",
+"area": "Clinical",
+"role": "Care manager",
+"path": "/episodes/:episodeId/transition",
+"purpose": "Check the patient’s transition plan and keep open obligations visible after discharge.",
+"rule": "Review opens the remaining obligations and named holders. Only an authorized source disposition ends an episode.",
+"part": "Tracking"
+},
+"CL14": {
+"edition": "desk",
+"title": "Admission assessment",
+"area": "Clinical",
+"role": "Visiting nurse",
+"path": "/admissions/:referralId/assessment",
+"purpose": "Validate the initial home assessment against the referral before starting the admission review.",
+"rule": "Review opens unresolved assessment items and their source versions. Only a verified disposition records admission.",
+"part": "Intake"
+},
+"CL15": {
+"edition": "desk",
+"title": "Frequency and recertification",
+"area": "Clinical",
+"role": "Care manager",
+"path": "/patients/:patientId/plan/:planId/renewal",
+"purpose": "Compare ordered frequency, visits performed and the next proposed plan before renewal.",
+"rule": "Create a draft packet linked to the reviewed period. Require authorized signature and effective dates to activate it.",
+"part": "Tracking"
+},
+"CL16": {
+"edition": "desk",
+"title": "Wound measurement history",
+"area": "Clinical",
+"role": "Visiting nurse",
+"path": "/patients/:patientId/wounds/:siteId",
+"purpose": "Compare like measurements at a single site and keep missing observations visible.",
+"rule": "Open the dated source behind each point. Compare only a verified site, method and unit across observations.",
+"part": "Tracking"
+},
+"CL17": {
+"edition": "desk",
+"title": "Return from hospital",
+"area": "Clinical",
+"role": "Care manager",
+"path": "/episodes/:episodeId/resumption",
+"purpose": "Reconcile the transfer, new instructions and patient preferences before resuming service.",
+"rule": "Review links the return to the verified episode. Record service resumption only after an authorized disposition.",
+"part": "Tracking"
+},
+"OP01": {
+"edition": "desk",
+"title": "Morning handoff",
+"area": "Operations",
+"role": "Care manager",
+"path": "/operations/today",
+"purpose": "See what changed overnight, who owns the next step and where time is running short.",
+"rule": "Open the branch schedule with current shift and pending owners visible. Review unassigned visits with coverage kept separate from confirmation.",
+"part": "Tracking"
+},
+"OP02": {
+"edition": "desk",
+"title": "Referral intake",
+"area": "Operations",
+"role": "Intake specialist",
+"path": "/operations/referrals",
+"purpose": "Triage new referrals with an explicit missing-information path.",
+"rule": "Open the source packet and hold acceptance until the intake reviewer confirms identity, scope and feasible capacity.",
+"part": "Intake"
+},
+"OP03": {
+"edition": "desk",
+"title": "Referral review",
+"area": "Operations",
+"role": "Intake specialist",
+"path": "/operations/referrals/:referral",
+"purpose": "Compare the request with source documents and record a reasoned disposition.",
+"rule": "A reviewer records disposition, reason and receiving owner. Prepare a contact task separately from enrollment.",
+"part": "Intake"
+},
+"OP04": {
+"edition": "desk",
+"title": "Patient registration",
+"area": "Operations",
+"role": "Intake specialist",
+"path": "/operations/enrollment/:id",
+"purpose": "Bind a verified patient, contacts, language and permission scope before outreach.",
+"rule": "Create a pending enrollment record. Each patient or representative controls their own eligible channel and scope.",
+"part": "Intake"
+},
+"OP05": {
+"edition": "desk",
+"title": "Visit schedule",
+"area": "Operations",
+"role": "Scheduler",
+"path": "/operations/schedule",
+"purpose": "Reconcile assignments, travel and requested windows without double-booking staff.",
+"rule": "Offer a slot only after role, capacity and travel checks. Reserve the window pending acceptance and expire it explicitly.",
+"part": "Tracking"
+},
+"OP06": {
+"edition": "desk",
+"title": "Coverage & routing",
+"area": "Operations",
+"role": "Scheduler",
+"path": "/operations/coverage",
+"purpose": "Compare qualified alternatives with all affected commitments visible.",
+"rule": "Offer and acceptance are separate. Capture a reservation ID with expiry and route new changes to confirmation.",
+"part": "Tracking"
+},
+"OP07": {
+"edition": "desk",
+"title": "Assigned work",
+"area": "Operations",
+"role": "Care manager",
+"path": "/operations/tasks",
+"purpose": "Inspect current responsibility and hand work to a named recipient.",
+"rule": "Record an offer with sender, receiver and acceptance deadline. Transfer only on current authorized acceptance.",
+"part": "Tracking"
+},
+"OP08": {
+"edition": "desk",
+"title": "Escalation review",
+"area": "Operations",
+"role": "Safety lead",
+"path": "/operations/escalations/:id",
+"purpose": "Decide who needs to know, what must be verified and whether intervention is warranted.",
+"rule": "Route verification using current authority, urgency and capacity. Preserve intervention reasons and check the outcome.",
+"part": "Safety and authority"
+},
+"OP09": {
+"edition": "desk",
+"title": "Patient roster",
+"area": "Operations",
+"role": "Care manager",
+"path": "/patients",
+"purpose": "Find a patient within the assigned census and check identifiers before opening their episode.",
+"rule": "Return only authorized matches. Bind the selected identity and episode to the next read. Preserve search state on Back.",
+"part": "Tracking"
+},
+"OP10": {
+"edition": "desk",
+"title": "Team availability",
+"area": "Operations",
+"role": "Branch supervisor",
+"path": "/operations/roster",
+"purpose": "Resolve gaps in branch coverage with current credentials, planned absences and accepted backup duty.",
+"rule": "Preview eligibility and reserve only on a fresh schedule. Recompute accepted work if the roster changes.",
+"part": "Business development"
+},
+"CM01": {
+"edition": "desk",
+"title": "Visit confirmations",
+"area": "Communications",
+"role": "Scheduler",
+"path": "/communications/visits",
+"purpose": "Find every visit where the patient, clinician and chart do not yet agree.",
+"rule": "Confirm only one current visit version with matching window, clinician and authorized patient or proxy.",
+"part": "Communications"
+},
+"CM02": {
+"edition": "desk",
+"title": "Conversations",
+"area": "Communications",
+"role": "Care coordinator",
+"path": "/communications/inbox/:thread",
+"purpose": "Reply from the agency number and keep patient, proxy and staff audiences distinct.",
+"rule": "Preview recipient and permitted content. Send via the agency channel after a current permission check and record the receipt.",
+"part": "Communications"
+},
+"CM03": {
+"edition": "desk",
+"title": "Contact permissions",
+"area": "Communications",
+"role": "Registration lead",
+"path": "/communications/permissions/:id",
+"purpose": "Manage enrollment, opt-out and wrong-number recovery for each contact and purpose.",
+"rule": "Record YES against the intended enrollment. Apply STOP before any more sends, including previously queued jobs.",
+"part": "Communications"
+},
+"CM04": {
+"edition": "desk",
+"title": "Callbacks & requests",
+"area": "Communications",
+"role": "Care coordinator",
+"path": "/communications/requests",
+"purpose": "Route incoming voice, text and portal requests to an accountable team.",
+"rule": "Assign to an eligible receiver. Track request, acknowledgment, action, patient response and verified result individually.",
+"part": "Communications"
+},
+"CM05": {
+"edition": "desk",
+"title": "Resolve visit change",
+"area": "Communications",
+"role": "Scheduler",
+"path": "/communications/visits/:id/change",
+"purpose": "Compare the competing windows and invite agreement on one new revision.",
+"rule": "Prepare a proposed revision. Only an authorized writer can update the chart. Verify the committed result before confirming.",
+"part": "Communications"
+},
+"CM06": {
+"edition": "desk",
+"title": "Team coordination",
+"area": "Communications",
+"role": "Care coordinator",
+"path": "/communications/teams/:case",
+"purpose": "Coordinate staff and external partners without sharing an internal discussion with a patient.",
+"rule": "Route each audience through an independent authorized exchange. Keep the request open until its intended result is known.",
+"part": "Communications"
+},
+"CM07": {
+"edition": "desk",
+"title": "Delivery queue",
+"area": "Communications",
+"role": "Communications lead",
+"path": "/communications/delivery",
+"purpose": "Inspect scheduled outreach and resolve failures without duplicate patient messages.",
+"rule": "Review one logical send and its transport attempts. Revalidate all conditions before dispatch and before any retry.",
+"part": "Communications"
+},
+"IN01": {
+"edition": "desk",
+"title": "Patient Digital Twin",
+"area": "Intelligence",
+"role": "Care manager",
+"path": "/intelligence/:case/twin",
+"purpose": "Compare observed evidence with patient needs and feasible pathways before committing the team.",
+"rule": "Compare paths against one revision. Preserve patient choices and keep payer evidence out of clinical ranking.",
+"part": "FAITH's translation"
+},
+"IN02": {
+"edition": "desk",
+"title": "Evidence timeline",
+"area": "Intelligence",
+"role": "Clinical reviewer",
+"path": "/intelligence/:case/evidence",
+"purpose": "Establish what happened, when FAITH learned it and which conclusions depend on a disputed account.",
+"rule": "Ask the note author to resolve the mismatch. Preserve the original event and both timestamps.",
+"part": "FAITH's translation"
+},
+"IN03": {
+"edition": "desk",
+"title": "Dependency matrix",
+"area": "Intelligence",
+"role": "Operations analyst",
+"path": "/intelligence/matrix",
+"purpose": "Identify dependencies that only emerge when patient, staffing and travel constraints combine.",
+"rule": "Run the change across all affected bookings, including travel. Show the direction of each effect.",
+"part": "FAITH's translation"
+},
+"IN04": {
+"edition": "desk",
+"title": "Gap closure review",
+"area": "Intelligence",
+"role": "Care manager",
+"path": "/intelligence/gaps/:id",
+"purpose": "Separate the smallest valid chart correction from the care or operational work that still needs verification.",
+"rule": "Create a new review on the corrected site and preserve the current owner until a successor accepts.",
+"part": "FAITH's translation"
+},
+"IN05": {
+"edition": "desk",
+"title": "Discovery review",
+"area": "Intelligence",
+"role": "Improvement lead",
+"path": "/intelligence/discoveries/:id",
+"purpose": "Check whether an apparent improvement survives case-mix adjustment and transfers without shifting work.",
+"rule": "Save a proposed holdout cohort, balancing measure, review owner and retirement criteria before replay.",
+"part": "Behind every part"
+},
+"IN06": {
+"edition": "desk",
+"title": "Scenario comparison",
+"area": "Intelligence",
+"role": "Planning lead",
+"path": "/intelligence/scenarios/:id",
+"purpose": "Preview feasible capacity choices, inspect displaced work and compare a prior forecast with its outcome.",
+"rule": "Persist the scenario, baseline and uncertainties separately from bookings. Keep objectives editable.",
+"part": "Leadership"
+},
+"IN07": {
+"edition": "desk",
+"title": "Information environment",
+"area": "Intelligence",
+"role": "Interface lead",
+"path": "/intelligence/environment",
+"purpose": "Contrast the agency’s expected source coverage with the records actually visible to FAITH.",
+"rule": "Open the missing cohort. Retract dependent claims about completeness and recalculate only after the evidence is restored.",
+"part": "Behind every part"
+},
+"WF01": {
+"edition": "desk",
+"title": "Workflow library",
+"area": "Workflows",
+"role": "Workflow designer",
+"path": "/workflows",
+"purpose": "Trace a local procedure to its governing framework, organizational overrides and deployed revisions.",
+"rule": "Create a child draft with inherited constraints and a named exception authority.",
+"part": "Behind every part"
+},
+"WF02": {
+"edition": "desk",
+"title": "Source intake",
+"area": "Workflows",
+"role": "Workflow designer",
+"path": "/workflows/:id/sources",
+"purpose": "Review a policy, process map or training capture before accepting any observed step as a proposal.",
+"rule": "Open the exact anchor after scope and redaction checks. Require a reviewer to classify each extracted step.",
+"part": "Behind every part"
+},
+"WF03": {
+"edition": "desk",
+"title": "Workflow editor",
+"area": "Workflows",
+"role": "Clinical designer",
+"path": "/workflows/:id/design",
+"purpose": "Resolve disagreements between the agency map and observed work without changing a running case.",
+"rule": "Bind the unknown branch to an authorized owner and backup. Save a new revision, then require replay.",
+"part": "Behind every part"
+},
+"WF04": {
+"edition": "desk",
+"title": "Workflow replay",
+"area": "Workflows",
+"role": "Release reviewer",
+"path": "/workflows/:id/replay",
+"purpose": "Challenge an isolated draft with a copied action, unknown identity, a late trigger and changed evidence.",
+"rule": "Reproduce the frozen fixture set in isolation. Keep each failed attempt and the resolved input versions.",
+"part": "Behind every part"
+},
+"WF05": {
+"edition": "desk",
+"title": "Active procedure",
+"area": "Workflows",
+"role": "Care coordinator",
+"path": "/workflows/runs/:run",
+"purpose": "Identify the accountable person, current attempt, expiry and permitted action for a running handoff.",
+"rule": "Prepare a scoped transfer against the current revision. Keep acknowledgment and actual outcome separate.",
+"part": "Communications"
+},
+"ME01": {
+"edition": "desk",
+"title": "Measure library",
+"area": "Measures",
+"role": "Performance analyst",
+"path": "/measures",
+"purpose": "Find proposed measures by role, definition, family, data source or responsibility.",
+"rule": "Search the permitted catalog. Inspect formula, affected population and owner before pinning a measure.",
+"part": "Leadership"
+},
+"ME02": {
+"edition": "desk",
+"title": "Staffed visit coverage",
+"area": "Measures",
+"role": "Care manager",
+"path": "/measures/M02.02",
+"purpose": "Explain the numerator, missing records, comparison period and action behind a gauge.",
+"rule": "Count distinct current visits with qualified acceptances over planned visits requiring coverage. Show exclusions and clock.",
+"part": "Leadership"
+},
+"ME03": {
+"edition": "desk",
+"title": "Customize workspace",
+"area": "Measures",
+"role": "Care manager",
+"path": "/measures/layouts/:layout",
+"purpose": "Build a role-specific display while keeping required exceptions visible and stable.",
+"rule": "Save a versioned layout after checking required slots, permitted sources and collision-free placement.",
+"part": "Leadership"
+},
+"ME04": {
+"edition": "desk",
+"title": "Candidate measure",
+"area": "Measures",
+"role": "Clinical analyst",
+"path": "/measures/candidates/:candidate",
+"purpose": "Review a newly discovered measure and its burden before a controlled trial.",
+"rule": "Submit a versioned definition for independent evaluation. Keep pilot, official and retired measures separate.",
+"part": "Behind every part"
+},
+"QA01": {
+"edition": "desk",
+"title": "Quality programs",
+"area": "Quality",
+"role": "Quality director",
+"path": "/quality/programs",
+"purpose": "Locate rejected records and incomplete previews before the next reporting window.",
+"rule": "Open the four exceptions with submission IDs and prior revisions. Preserve the reporting period.",
+"part": "Medicare comparison"
+},
+"QA02": {
+"edition": "desk",
+"title": "Submission receipts",
+"area": "Quality",
+"role": "Quality analyst",
+"path": "/quality/submissions/:batch",
+"purpose": "Trace a rejected submission back to its source and prepare a separate revision.",
+"rule": "Generate a linked draft with the reviewed source version. Require separate approval to transmit.",
+"part": "Medicare comparison"
+},
+"QA03": {
+"edition": "desk",
+"title": "HHVBP and star previews",
+"area": "Quality",
+"role": "Quality director",
+"path": "/quality/previews",
+"purpose": "Separate working estimates from reported scores and withhold unsupported projections.",
+"rule": "Show the missing input and refresh owner. Recalculate only from the correct program edition and cohort.",
+"part": "Medicare comparison"
+},
+"QA04": {
+"edition": "desk",
+"title": "HHCAHPS survey operations",
+"area": "Quality",
+"role": "Survey coordinator",
+"path": "/quality/surveys/:wave",
+"purpose": "Track eligibility, handoff and response coverage without exposing individual answers.",
+"rule": "Open transfer receipts for the authorized service. Limit coordinator access to required operations.",
+"part": "Medicare comparison"
+},
+"QA05": {
+"edition": "desk",
+"title": "Peer benchmarks",
+"area": "Quality",
+"role": "Quality analyst",
+"path": "/quality/benchmarks",
+"purpose": "Compare timely response across matched branches and check whether national ranking is supportable.",
+"rule": "Show permitted contributors and exclusions under the same filters. Require a matching license for peer results.",
+"part": "Medicare comparison"
+},
+"QA06": {
+"edition": "desk",
+"title": "Improvement project",
+"area": "Quality",
+"role": "QAPI lead",
+"path": "/quality/projects/:project",
+"purpose": "Review the effect of a process change alongside transferred work and recurring defects.",
+"rule": "Save the changed outcome, burden and next review date against the baseline. Preserve the original hypothesis.",
+"part": "Leadership"
+},
+"QA07": {
+"edition": "desk",
+"title": "Report builder",
+"area": "Quality",
+"role": "Reporting analyst",
+"path": "/quality/reports/:report",
+"purpose": "Preview an aggregate report and check recipient, delivery and export restrictions.",
+"rule": "Preview the governed query with frozen period and suppression rules. Saving a draft never schedules delivery.",
+"part": "Leadership"
+},
+"QA08": {
+"edition": "desk",
+"title": "Complaint investigation",
+"area": "Quality",
+"role": "Quality reviewer",
+"path": "/quality/reviews/:case",
+"purpose": "Review a complaint in a protected workspace and separately verify that the patient received a response.",
+"rule": "Route a minimal callback request to an authorized reviewer. Link disposition to separate verification of response.",
+"part": "Safety and authority"
+},
+"RV01": {
+"edition": "desk",
+"title": "Live Reimbursement Gap Detection",
+"area": "Revenue",
+"role": "Revenue integrity",
+"path": "/revenue/gaps",
+"purpose": "Identify the first defensible evidence correction while holding delivered care constant.",
+"rule": "Compare both evidence states against the same versioned payment unit. Preserve signed differences.",
+"part": "Reimbursement"
+},
+"RV02": {
+"edition": "desk",
+"title": "Authorization deadlines",
+"area": "Revenue",
+"role": "Authorization lead",
+"path": "/revenue/authorizations",
+"purpose": "Separate time to start payer work from visit time and staffing responsibility.",
+"rule": "Record the assigned backup, acceptance deadline and fallback. Replay leaves live assignments untouched.",
+"part": "Reimbursement"
+},
+"RV03": {
+"edition": "desk",
+"title": "Authorization balance",
+"area": "Revenue",
+"role": "Authorization lead",
+"path": "/revenue/authorizations/:request",
+"purpose": "Check eligibility and reservations against the precise discipline, site and approval period.",
+"rule": "Recheck the grant version and service scope before reserving units. Persist the matched decision receipt.",
+"part": "Reimbursement"
+},
+"RV04": {
+"edition": "desk",
+"title": "Contract pricing",
+"area": "Revenue",
+"role": "Revenue integrity",
+"path": "/revenue/pricing/:group",
+"purpose": "Inspect shared limits, payer shares and exclusions before exposing a group projection.",
+"rule": "Reprice all members in a single revision and withhold individual allocation until a method is approved.",
+"part": "Reimbursement"
+},
+"RV05": {
+"edition": "desk",
+"title": "Claim readiness",
+"area": "Revenue",
+"role": "Revenue integrity",
+"path": "/revenue/claims/:claim",
+"purpose": "Validate a period claim and keep utilization checks independent of the care plan.",
+"rule": "Open the source comparison and route each discrepancy to its authorized reviewer before claim preparation.",
+"part": "Reimbursement"
+},
+"RV06": {
+"edition": "desk",
+"title": "Denial and appeal",
+"area": "Revenue",
+"role": "Revenue integrity",
+"path": "/revenue/appeals/:appeal",
+"purpose": "Assemble a minimal appeal packet against an exact denial and retain filing evidence.",
+"rule": "Build a draft scoped to the denied line. Require independent release authority and receipt to mark filed.",
+"part": "Reimbursement"
+},
+"RV07": {
+"edition": "desk",
+"title": "Payment reconciliation",
+"area": "Revenue",
+"role": "Controller",
+"path": "/revenue/settlement/:obligation",
+"purpose": "Trace each dollar from the expected amount to the remaining open balance.",
+"rule": "Create a residual review on the original obligation. Keep prior balances in history.",
+"part": "Reimbursement"
+},
+"RV08": {
+"edition": "desk",
+"title": "Remittance matching",
+"area": "Revenue",
+"role": "Controller",
+"path": "/revenue/remittances/:batch",
+"purpose": "Reconcile a deposit and an offset to their distinct accounting effects.",
+"rule": "Show each allocation by legal entity, currency and effect key. Reconcile settlement against the ledger.",
+"part": "Reimbursement"
+},
+"RV09": {
+"edition": "desk",
+"title": "Reversal review",
+"area": "Revenue",
+"role": "Controller",
+"path": "/revenue/reversals/:id",
+"purpose": "Reverse one allocation without changing unrelated claims or bank balances.",
+"rule": "Preview balanced entries against the selected allocation. Require controller approval before posting.",
+"part": "Reimbursement"
+},
+"RV10": {
+"edition": "desk",
+"title": "Correction scope",
+"area": "Revenue",
+"role": "Revenue integrity",
+"path": "/revenue/corrections/:case",
+"purpose": "Reconstruct affected payments including historical claims skipped by a faulty rule.",
+"rule": "Save the known population and investigation lead. Append later discoveries without erasing the first search.",
+"part": "Reimbursement"
+},
+"RV11": {
+"edition": "desk",
+"title": "Patient balance protection",
+"area": "Revenue",
+"role": "Billing advocate",
+"path": "/revenue/disputes/:id",
+"purpose": "Protect a disputed patient balance through statement recall and corrected delivery.",
+"rule": "Show the dispute history and outstanding checks. Require verified responsibility before lifting the hold.",
+"part": "Reimbursement"
+},
+"RV12": {
+"edition": "desk",
+"title": "Receivables aging",
+"area": "Revenue",
+"role": "Controller",
+"path": "/revenue/aging",
+"purpose": "Locate old balances, distinguish unapplied cash and route outstanding payer work.",
+"rule": "Open balances retain the aging date, selected bucket, payer and authorized claim scope.",
+"part": "Reimbursement"
+},
+"EX01": {
+"edition": "desk",
+"title": "Executive overview",
+"area": "Leadership",
+"role": "Executive director",
+"path": "/leadership/overview",
+"purpose": "Compare branch capacity and near-term decisions while keeping patient records out of view.",
+"rule": "Open options with the scoped demand snapshot and baseline. Do not expose individual referrals or records.",
+"part": "Leadership"
+},
+"EX02": {
+"edition": "desk",
+"title": "Referral relationships",
+"area": "Leadership",
+"role": "Business development",
+"path": "/leadership/relationships",
+"purpose": "Distinguish capacity losses from patient choice and unknown placement outcomes.",
+"rule": "Filter capacity-related dispositions by skill and territory. Keep patient preference separate from avoidable loss.",
+"part": "Business development"
+},
+"EX03": {
+"edition": "desk",
+"title": "Staffing scenarios",
+"area": "Leadership",
+"role": "Planning lead",
+"path": "/leadership/scenarios/:id",
+"purpose": "Compare a staffing option with the unchanged baseline and inspect downstream constraints.",
+"rule": "Save an isolated revision and its assumptions. Defer scheduling changes to an authorized staffing workflow.",
+"part": "Leadership"
+},
+"EX04": {
+"edition": "desk",
+"title": "Workload and quality",
+"area": "Leadership",
+"role": "Regional director",
+"path": "/leadership/workload",
+"purpose": "Interpret differences in work time alongside interruptions, exposure and clinical context.",
+"rule": "Open the matched group and expose workload drivers. Keep protected personnel records outside aggregate access.",
+"part": "Leadership"
+},
+"EX06": {
+"edition": "desk",
+"title": "Cash forecast",
+"area": "Leadership",
+"role": "Finance director",
+"path": "/leadership/forecast",
+"purpose": "Compare the last forecast to matched cash and identify the projected low balance under delay.",
+"rule": "Recalculate a separate cash path from the selected delay. Preserve the forecast that was issued before matching.",
+"part": "Leadership"
+},
+"EX07": {
+"edition": "desk",
+"title": "Market development",
+"area": "Leadership",
+"role": "Growth director",
+"path": "/leadership/markets",
+"purpose": "Identify where demand is going unmet and test expansion against workforce and patient choice.",
+"rule": "Open a capacity scenario using eligible unmet demand. Preserve patient choice and unknown outcomes as distinct categories.",
+"part": "Business development"
+},
+"AD01": {
+"edition": "desk",
+"title": "Organization settings",
+"area": "Administration",
+"role": "Agency administrator",
+"path": "/admin/organization",
+"purpose": "Provision a branch, service lines and responsibility chains while preserving tenant and site boundaries.",
+"rule": "Preview a branch revision with affected users, service permissions and fallback owners before saving.",
+"part": "Behind every part"
+},
+"AD02": {
+"edition": "desk",
+"title": "Access and delegation",
+"area": "Administration",
+"role": "Access administrator",
+"path": "/admin/access/:role",
+"purpose": "Separate record visibility, drafting, assignment and transmission permissions by purpose and relationship.",
+"rule": "Evaluate the selected request without applying a grant. Report the narrowest supported scope.",
+"part": "Safety and authority"
+},
+"AD03": {
+"edition": "desk",
+"title": "Integration health",
+"area": "Administration",
+"role": "Interface lead",
+"path": "/admin/connections",
+"purpose": "Locate missing records even when a sender appears healthy by reconciling independent source totals.",
+"rule": "Compare distinct identities and expected services to an independent roster. Open one review per missing duty.",
+"part": "Behind every part"
+},
+"AD04": {
+"edition": "desk",
+"title": "Connection profile",
+"area": "Administration",
+"role": "Integration engineer",
+"path": "/admin/connections/:id",
+"purpose": "Define supported data direction, mapping, freshness and fallback for a specific source revision.",
+"rule": "Validate identity, units, time offset and version order against fixtures. Show rejected rows with reasons.",
+"part": "Behind every part"
+},
+"AD05": {
+"edition": "desk",
+"title": "Identity conflict",
+"area": "Administration",
+"role": "Records steward",
+"path": "/admin/identity/:review",
+"purpose": "Contain a suspected wrong-person link, preserve evidence and inventory affected downstream records.",
+"rule": "Request independent review of the disputed link. Keep downstream effects paused pending resolution.",
+"part": "Behind every part"
+},
+"AD06": {
+"edition": "desk",
+"title": "Delivery reconciliation",
+"area": "Administration",
+"role": "Interface lead",
+"path": "/admin/effects/:intent",
+"purpose": "Determine whether an external action took effect before allowing a second attempt.",
+"rule": "Query the receiver without resending. Link its final response to the original intent and current revision.",
+"part": "Safety and authority"
+},
+"AD07": {
+"edition": "desk",
+"title": "Governing sources",
+"area": "Administration",
+"role": "Compliance lead",
+"path": "/admin/obligations/:id",
+"purpose": "Distinguish an effective requirement from a proposal and plan who must verify the resulting change.",
+"rule": "Preview affected cases and role-specific duties using the selected effective date and scope.",
+"part": "Behind every part"
+},
+"AD08": {
+"edition": "desk",
+"title": "Rights and consent",
+"area": "Administration",
+"role": "Privacy officer",
+"path": "/admin/rights/:request",
+"purpose": "Respect a scheduling-only proxy relationship and trace a revoked permission through pending communications.",
+"rule": "Review rights by channel and purpose. Apply withdrawal to all dependent queued effects and retain the receipt.",
+"part": "Communications"
+},
+"AD09": {
+"edition": "desk",
+"title": "Migration review",
+"area": "Administration",
+"role": "Implementation lead",
+"path": "/admin/migrations/:run",
+"purpose": "Verify imported cohorts, unresolved duties and historical comparisons before switching a branch.",
+"rule": "Compare source and imported IDs against the same cut time. Route each exception to a named owner.",
+"part": "Behind every part"
+},
+"AD10": {
+"edition": "desk",
+"title": "Support case",
+"area": "Administration",
+"role": "Support coordinator",
+"path": "/admin/support/:case",
+"purpose": "Prepare a minimal incident report, route the case and track restoration without exposing patient data.",
+"rule": "Render the redacted packet and destination for review. Sending requires a separate authorized action.",
+"part": "Behind every part"
+},
+"AD11": {
+"edition": "desk",
+"title": "Incident response",
+"area": "Administration",
+"role": "Privacy lead",
+"path": "/administration/incidents/:id",
+"purpose": "Investigate possible misdelivery, contain exposure and preserve a record of notification decisions.",
+"rule": "Assign investigation and containment independently. Record scope, determination, notice owners and completion evidence.",
+"part": "Safety and authority"
+},
+"AS02": {
+"edition": "desk",
+"title": "Qualification results",
+"area": "Assurance",
+"role": "Validation lead",
+"path": "/assurance/runs/:run",
+"purpose": "Separate incorrect decisions from abstentions and measure missed work against an independent reference.",
+"rule": "Open each mismatch with the expected decision, committed result and reproduction trace.",
+"part": "Behind every part"
+},
+"AS03": {
+"edition": "desk",
+"title": "Recovery console",
+"area": "Assurance",
+"role": "Incident commander",
+"path": "/assurance/incidents/:id",
+"purpose": "Restore critical obligations and revoke the prior dispatcher before resuming protected work.",
+"rule": "Verify recovery against independent receipts. Require a separate approver before restoration.",
+"part": "Behind every part"
+},
+"AS04": {
+"edition": "desk",
+"title": "Audit explorer",
+"area": "Assurance",
+"role": "Privacy auditor",
+"path": "/assurance/audit/:event",
+"purpose": "Follow an authorized request from input revision through policy decision, destination and effect.",
+"rule": "Open the masked event, authorized source references and reason code. Log access to the audit record.",
+"part": "Behind every part"
+},
+"AS05": {
+"edition": "desk",
+"title": "Release decision",
+"area": "Assurance",
+"role": "Release authority",
+"path": "/assurance/releases/:candidate",
+"purpose": "Assess a specific site, user group, workflow, data path and build before allowing any expanded use.",
+"rule": "Record the hold, accountable owner, reason and retest date without enabling the capability.",
+"part": "Safety and authority"
+},
+"AC01": {
+"edition": "desk",
+"title": "Staff sign-in",
+"area": "Access",
+"role": "Staff member",
+"path": "/sign-in",
+"purpose": "Locate the correct organization and its approved sign-in method before displaying a workspace.",
+"rule": "Look up an enabled organization, preserve an opaque return destination and start its authentication flow.",
+"part": "Behind every part"
+},
+"AC02": {
+"edition": "desk",
+"title": "Verify access",
+"area": "Access",
+"role": "Staff member",
+"path": "/verify",
+"purpose": "Complete a fresh identity challenge or use the approved recovery path.",
+"rule": "Bind the challenge to the active transaction. Resume only after verifying role, tenant and allowed destination.",
+"part": "Behind every part"
+},
+"AC03": {
+"edition": "desk",
+"title": "Choose workspace",
+"area": "Access",
+"role": "Staff member",
+"path": "/workspace",
+"purpose": "Start in an authorized role and branch with clear shift scope.",
+"rule": "Open the selected role preset with its shift handoff. Recheck temporary coverage before showing its content.",
+"part": "Behind every part"
+},
+"AC04": {
+"edition": "desk",
+"title": "My profile & preferences",
+"area": "Access",
+"role": "Staff member",
+"path": "/account/preferences",
+"purpose": "Control language, workspace comfort and personal notification channels.",
+"rule": "Save user-level appearance settings separately from agency-mandated escalation and privacy rules.",
+"part": "Behind every part"
+},
+"AC05": {
+"edition": "desk",
+"title": "Session recovery",
+"area": "Access",
+"role": "Staff member",
+"path": "/session/recover",
+"purpose": "Protect the previous workspace on a shared station and resume only after a fresh access check.",
+"rule": "Hide private content on lock. Recheck user, role, assignment and draft version before restoring the last safe screen.",
+"part": "Behind every part"
+},
+"AC06": {
+"edition": "desk",
+"title": "Agency setup",
+"area": "Access",
+"role": "Agency administrator",
+"path": "/setup",
+"purpose": "Prepare an isolated test workspace and track what remains before the first cohort can use it.",
+"rule": "Continue from the last reviewed item. On configuration changes, invalidate only dependent checks and preserve prior results.",
+"part": "Behind every part"
+},
+"ST01": {
+"edition": "desk",
+"title": "Queue states",
+"area": "States",
+"role": "Care manager",
+"path": "/patterns/queue",
+"purpose": "Show the difference between no work, incomplete evidence and a failed request.",
+"rule": "Use an empty state only after a complete query. Retry the same authorized scope and preserve active filters.",
+"part": "Behind every part"
+},
+"ST02": {
+"edition": "desk",
+"title": "Search and commands",
+"area": "States",
+"role": "Scheduler",
+"path": "/patterns/search",
+"purpose": "Find a permitted visit or command without leaving the current queue or losing the active selection.",
+"rule": "Open a labeled dialog, keep focus inside and announce result count. Recheck access when opening the highlighted item.",
+"part": "Behind every part"
+},
+"ST03": {
+"edition": "desk",
+"title": "Access and privacy",
+"area": "States",
+"role": "Scheduler",
+"path": "/patterns/permissions",
+"purpose": "Recover from a changed role or expired grant without revealing excluded records.",
+"rule": "Clear sensitive content before fetching new permissions. Return to a verified destination on role loss.",
+"part": "Behind every part"
+},
+"ST04": {
+"edition": "desk",
+"title": "Form validation",
+"area": "States",
+"role": "Scheduler",
+"path": "/patterns/validation",
+"purpose": "Correct an invalid request while retaining valid fields and a clear path back to the first error.",
+"rule": "Focus the error summary on failed submit. Its links move to labeled fields with associated correction text.",
+"part": "Behind every part"
+},
+"ST05": {
+"edition": "desk",
+"title": "Release confirmation",
+"area": "States",
+"role": "Reporting analyst",
+"path": "/patterns/confirm-release",
+"purpose": "Review the recipient and exact disclosure before releasing an aggregate report.",
+"rule": "Default focus to Cancel. Recheck recipient, authorized report revision and policy before creating a single intent.",
+"part": "Behind every part"
+},
+"ST06": {
+"edition": "desk",
+"title": "Concurrent changes",
+"area": "States",
+"role": "Scheduler",
+"path": "/patterns/edit-conflict",
+"purpose": "Resolve a concurrent schedule edit while preserving the original, local draft and current source.",
+"rule": "Reject an old base revision. Keep the draft and let the scheduler inspect the new source before reapplying edits.",
+"part": "Behind every part"
+},
+"ST07": {
+"edition": "desk",
+"title": "Notifications and interruptions",
+"area": "States",
+"role": "Care manager",
+"path": "/patterns/alerts",
+"purpose": "Keep a time-sensitive update visible while preserving the interrupted task and its owner.",
+"rule": "Announce a material change once per duty revision. Restore the interrupted task and focus after review.",
+"part": "Behind every part"
+},
+"ST08": {
+"edition": "desk",
+"title": "Desktop recovery",
+"area": "States",
+"role": "Care manager",
+"path": "/patterns/recovery",
+"purpose": "Resume an interrupted shift after connectivity returns without repeating external actions.",
+"rule": "Restore access before data. Check prior receipts and compare revisions before resuming the exact selection.",
+"part": "Behind every part"
+},
+"RF01": {
+"edition": "flow",
+"title": "Referral review",
+"area": "Referral review",
+"role": "Intake specialist",
+"path": "",
+"purpose": "Reopen the checks affected by a corrected packet. Separate the three unresolved items from the seven supported ones.",
+"rule": "The original contact is superseded. Block outreach to the new number until someone verifies it.",
+"part": ""
+},
+"RF02": {
+"edition": "flow",
+"title": "Four voices",
+"area": "Referral review",
+"role": "Intake specialist",
+"path": "",
+"purpose": "Keep each speaker, timestamp and statement separate. The referring team cannot answer for the patient.",
+"rule": "A missing reply stays unknown. Show the owner and a way to obtain the answer.",
+"part": ""
+},
+"RF03": {
+"edition": "flow",
+"title": "Review clock",
+"area": "Referral review",
+"role": "Intake specialist",
+"path": "",
+"purpose": "Show 25 hours elapsed and 23 hours left against this proposed 48-hour interval. Preserve earlier commitments.",
+"rule": "Keep the original receipt after an update. If the start time or policy is unavailable, show that the deadline is unknown.",
+"part": ""
+},
+"RF04": {
+"edition": "flow",
+"title": "Intake decision",
+"area": "Referral review",
+"role": "Intake specialist",
+"path": "",
+"purpose": "Preserve the missing evidence, next owner and deadline when preparing the pending decision.",
+"rule": "Do not allow an unresolved contact, preference or staffing question to turn into an acceptance.",
+"part": ""
+},
+"CN01": {
+"edition": "flow",
+"title": "Needs list",
+"area": "Patient needs",
+"role": "Care manager",
+"path": "",
+"purpose": "Keep an owner, supporting source and next action for every need. Separate reported, observed, proposed and confirmed information.",
+"rule": "A change to contact permission reopens that need. Clinical details remain outside a scheduling grant.",
+"part": ""
+},
+"CN02": {
+"edition": "flow",
+"title": "Skilled need",
+"area": "Patient needs",
+"role": "Care manager",
+"path": "",
+"purpose": "Review the reason, skilled action and response separately. Keep the question neutral and leave a decision to the clinician.",
+"rule": "A blank clarification cannot be saved. Missing evidence is not proof that care was omitted.",
+"part": ""
+},
+"CN03": {
+"edition": "flow",
+"title": "Function vs. plan",
+"area": "Patient needs",
+"role": "Care manager",
+"path": "",
+"purpose": "Compare the same task, conditions and unit against the clinician’s dated target. Keep reported progress distinct.",
+"rule": "Do not infer an assistance score from the presence of a walker or a missing entry.",
+"part": ""
+},
+"ADP1": {
+"edition": "flow",
+"title": "ADAPT dictation",
+"area": "ADAPT",
+"role": "Visiting nurse",
+"path": "",
+"purpose": "Map each timestamp to the corresponding draft section. A replay steps through four fixed passages.",
+"rule": "Keep text entry available if recording is unavailable. This simulation never requests a microphone.",
+"part": ""
+},
+"ADP2": {
+"edition": "flow",
+"title": "Visit note sections",
+"area": "ADAPT",
+"role": "Visiting nurse",
+"path": "",
+"purpose": "Keep patient statements, observations, vital signs and follow-up separate. Show source text alongside each suggested section.",
+"rule": "Preserve the original source and clear prior review on a changed draft.",
+"part": ""
+},
+"ADP3": {
+"edition": "flow",
+"title": "Clarify mobility",
+"area": "ADAPT",
+"role": "Visiting nurse",
+"path": "",
+"purpose": "Ask only for the missing assistance detail. Attribute the answer to the clinician and permit deferral.",
+"rule": "A walker does not establish independence. Empty answers cannot fill a missing detail.",
+"part": ""
+},
+"ADP4": {
+"edition": "flow",
+"title": "Review visit note",
+"area": "ADAPT",
+"role": "Visiting nurse",
+"path": "",
+"purpose": "Show linked draft sections and unresolved duties. Saving a local draft is separate from review and signature.",
+"rule": "Do not acknowledge an unanswered question as reviewed. Chart receipt remains absent in the prototype.",
+"part": ""
+},
+"BD01": {
+"edition": "flow",
+"title": "Referral partner",
+"area": "Growth & operations",
+"role": "Business development",
+"path": "",
+"purpose": "Separate closed-period referral dispositions from current promises. Link directly to the overdue callback.",
+"rule": "Missing placement outcomes remain pending. The partner role receives only aggregate dispositions and administrative contacts.",
+"part": ""
+},
+"BD02": {
+"edition": "flow",
+"title": "Partner promises",
+"area": "Growth & operations",
+"role": "Business development",
+"path": "",
+"purpose": "Compare the original promise with verified receipt time. Show unresolved, late and upcoming items separately.",
+"rule": "A missing receipt cannot be interpreted as a completed contact. Later delivery keeps the original deadline.",
+"part": ""
+},
+"BD03": {
+"edition": "flow",
+"title": "Overdue partner update",
+"area": "Growth & operations",
+"role": "Business development",
+"path": "",
+"purpose": "Keep the original deadline visible. Save a named callback plan separately from the actual delivery receipt.",
+"rule": "Check the contact log first to avoid a duplicate call. Never convert a draft or unanswered call into a verified contact.",
+"part": ""
+},
+"BD04": {
+"edition": "flow",
+"title": "Agency bottlenecks",
+"area": "Growth & operations",
+"role": "Branch director",
+"path": "",
+"purpose": "Count each active referral once. Select a stage to inspect the oldest wait, overdue count, action owner and review time.",
+"rule": "Exclude stale feeds from comparison. Incomplete timestamps require separate reconciliation before ranking.",
+"part": ""
+},
+"BD05": {
+"edition": "flow",
+"title": "Coverage constraints",
+"area": "Growth & operations",
+"role": "Branch director",
+"path": "",
+"purpose": "Show which decision is blocking each group. Propose a time-bounded local test with an owner, target and side-effect check.",
+"rule": "A test draft never alters staffing or authorizes a visit. Missing comparison data keeps the effect unknown.",
+"part": ""
+},
+"BD06": {
+"edition": "flow",
+"title": "Intervention results",
+"area": "Growth & operations",
+"role": "Branch director",
+"path": "",
+"purpose": "Compare the observed change with the target and added workload. Keep the next review open until there is enough evidence to decide.",
+"rule": "Missing timestamps or burden data leave the result unverified. Do not attribute a change to a trial without causal evidence.",
+"part": ""
+},
+"PF01": {
+"edition": "flow",
+"title": "My visits",
+"area": "Patient & family",
+"role": "Patient",
+"path": "",
+"purpose": "Record the response only for the selected therapy visit. Show who replied and keep the existing time until all three sources agree.",
+"rule": "If a newer visit window arrives, retire the old request and show the latest offer before accepting a reply.",
+"part": ""
+},
+"PF02": {
+"edition": "flow",
+"title": "Eleanor’s visits",
+"area": "Patient & family",
+"role": "Family scheduler",
+"path": "",
+"purpose": "Show only permitted schedule details and record Mia as the respondent. Keep care notes, private messages and charges outside this view.",
+"rule": "Revocation closes the current account view and invalidates open scheduling actions and delayed reminders.",
+"part": ""
+},
+"PF03": {
+"edition": "flow",
+"title": "Messages",
+"area": "Patient & family",
+"role": "Patient",
+"path": "",
+"purpose": "Recheck the assigned inbox when sending. Keep sent, delivered, read and answered as independent events.",
+"rule": "A coverage interruption preserves the draft and offers a phone route. Do not suggest that the message went through.",
+"part": ""
+},
+"PF04": {
+"edition": "flow",
+"title": "My care plan",
+"area": "Patient & family",
+"role": "Patient",
+"path": "",
+"purpose": "Keep updates in the patient’s words, pending review. An update does not replace the current goal.",
+"rule": "A request for help leaves the education item open until the team checks understanding.",
+"part": ""
+},
+"PF05": {
+"edition": "flow",
+"title": "Supplies and refills",
+"area": "Patient & family",
+"role": "Patient",
+"path": "",
+"purpose": "Keep the supply order and refill review separate. Show the last receipt and avoid implying an order or delivery.",
+"rule": "If a pharmacy or item cannot be matched, keep the request on hold and provide a phone option.",
+"part": ""
+},
+"PF06": {
+"edition": "flow",
+"title": "Costs and help",
+"area": "Patient & family",
+"role": "Patient",
+"path": "",
+"purpose": "Identify the statement and amount being questioned before requesting help. Keep pending visit estimates separate.",
+"rule": "When the plan response is unavailable, withhold the estimate and avoid showing a zero balance.",
+"part": ""
+},
+"PF07": {
+"edition": "flow",
+"title": "Account and sharing",
+"area": "Patient & family",
+"role": "Patient",
+"path": "",
+"purpose": "Let the patient review exactly what Mia can see, withdraw scheduling permission and choose accessible communication.",
+"rule": "Disabling reminders leaves visits intact. Removing a family grant must suppress future deliveries and terminate access.",
+"part": ""
+},
+"PF08": {
+"edition": "flow",
+"title": "Sign in",
+"area": "Patient & family",
+"role": "Visitor",
+"path": "",
+"purpose": "Require verification before opening a private schedule. Text consent controls notifications only.",
+"rule": "A wrong-number report stops messages to that destination without revealing whose invitation it was.",
+"part": ""
+}
+}

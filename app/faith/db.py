@@ -6,10 +6,10 @@ def connect(s, who="app", **kw):
     return psycopg.connect(host=s["host"], port=s["port"], dbname=s["db"], user=s[who], password=s[who + "_password"], row_factory=dict_row, **kw)
 
 @contextmanager
-def as_person(s, person_id):
-    """One transaction, seen through one person's eyes."""
+def as_person(s, person_id, typed_by=None):
+    """One transaction, seen through one person's eyes. typed_by is who's really at the keyboard when Cody works as someone else."""
     with connect(s) as c:
-        c.execute("select set_config('faith.person', %s, true)", (person_id,))
+        c.execute("select set_config('faith.person', %s, true), set_config('faith.typed_by', %s, true)", (person_id, typed_by or person_id))
         yield c
 
 def log(c, person, did, what, patient=None, acts_as=None, **detail):

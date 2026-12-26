@@ -1,3 +1,4 @@
+# parallel: 8
 import csv, filecmp, glob, json, os, re, subprocess, sys
 from datetime import datetime, timedelta
 import psycopg, pytest

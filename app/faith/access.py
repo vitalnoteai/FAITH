@@ -15,6 +15,13 @@ LEAD = "last-year-by-month medicare-reports patient-survey-by-month quality-and-
 SYSTEM = "sign-ins chart-activity staff-messages phone-number-checks faxes".split()
 EVERYTHING = sorted(set(CLINICAL + WATCH + PLACES + PEOPLE + DESK + MONEY + BOOKS + GROWTH + LEAD + SYSTEM))
 
+# What FAITH works out and the 35 shared records are read by whoever may read the record they come from.
+# LIKE[kind] = that record. A step that adds a kind adds its line here, and nobody sees the kind until it does.
+LIKE = {**{k: "assessments" for k in "window skilled-need-on-a-patient need-line function-comparison note-section note-line note-version visit-entry finding option earlier-work fact".split()},
+        **{k: "patients" for k in "contact emergency visit-time confirmation episode clock".split()}, **{k: "patient-messages" for k in "message conversation communication-event".split()},
+        **{k: "referrals" for k in "referral referral-check".split()}, "promise": "promises", "outside-request": "faxes", "coverage": "on-call", "plan-answer": "authorizations", "patient-day": "patients", "patient-visits": "visits"}
+LEADS_ONLY = "rule permission action result prediction connection translation match protection cause ai-call agency-setting".split()
+
 def g(scope, *lists):
     return {s: scope for l in lists for s in l}
 
@@ -38,6 +45,36 @@ RULES = {
     "Human resources lead": g("all", PEOPLE, ["branches"]),
     "Information systems lead": g("all", ["sign-ins", "vendor-notices", "vendor-contracts", "branches"]),
     "Supply clerk": g("all", ["supplies", "branches"]),
+}
+for _r, _d in RULES.items():
+    _d = RULES[_r] = dict(_d); _d.update({k: _d[v] for k, v in LIKE.items() if v in _d})
+    if _r in ("Founder", "Administrator", "Compliance lead", "Privacy officer", "Director of nursing", "Quality lead", "Information systems lead"): _d.update({k: "all" for k in LEADS_ONLY})
+KINDS = sorted(set(EVERYTHING + list(LIKE) + LEADS_ONLY))
+RULES["Part of FAITH"] = g("all", KINDS)
+
+# Who may add to which records. The scope works as it does above. Signing has its own checks on top, because a screen that lets
+# someone write a record never means they may sign it.
+CHARTING = "visit-entry note-section note-line note-version visits visit-entries assessments medicines home-readings orders documents function-comparison skilled-need-on-a-patient need-line fact window infections incidents supplies lab-and-imaging".split()
+TALKING = "message conversation communication-event contact confirmation visit-time patient-messages emergency after-hours-calls outside-request promise".split()
+FRONT_DOOR = "referral referral-check referrals documents faxes patients eligibility-checks promises".split()
+_office = {**g("branch", TALKING, FRONT_DOOR, CHARTING, ["authorizations", "hospital-stays", "time-off", "open-capacity", "on-call", "earlier-work", "finding", "complaints"])}
+WRITES = {
+    "Founder": g("all", KINDS), "Part of FAITH": g("all", KINDS),
+    **{r: g("mine", CHARTING, TALKING, ["earlier-work", "finding", "hospital-stays"]) for r in ("RN", "PT", "OT", "ST", "MSW", "LPN", "PTA", "COTA")},
+    "AIDE": g("mine", ["visit-entry", "note-section", "note-line", "note-version", "visits", "visit-entries", "message", "fact"]),
+    "Patient care manager": _office, "Branch manager": _office,
+    **{r: g("all", TALKING, FRONT_DOOR, CHARTING, ["authorizations", "hospital-stays", "earlier-work", "finding", "complaints", "quality-and-board-meetings", "permission"]) for r in ("Director of nursing", "Administrator")},
+    **{r: g("branch", FRONT_DOOR, ["outside-request", "message", "conversation", "communication-event", "contact", "promise", "need-line", "hospital-stays"]) for r in ("Intake nurse", "Intake coordinator")},
+    "Scheduler": {**g("branch", ["visits", "visit-time", "confirmation", "patients", "time-off", "open-capacity", "need-line"], TALKING)},
+    "Orders clerk": g("branch", ["orders", "documents", "faxes", "outside-request", "promise", "need-line", "communication-event"]),
+    "Authorization clerk": g("branch", ["authorizations", "eligibility-checks", "outside-request", "promise", "need-line", "communication-event"]),
+    **{r: g("all", ["claims", "claim-replies", "denials", "record-requests", "authorizations", "eligibility-checks", "outside-request", "promise", "remittances"]) for r in ("Biller", "Coder", "Billing lead")},
+    "Finance lead": g("all", ["claims", "denials", "remittances", "bank-deposits", "ledger"]),
+    "Business development": g("branch", ["promises", "promise", "office-visits-by-business-development", "referral-platform"]),
+    **{r: g("all", ["complaints", "incidents", "infections", "quality-and-board-meetings", "earlier-work", "finding", "protection", "permission", "record-requests", "documents"]) for r in ("Quality lead", "Compliance lead", "Privacy officer")},
+    "Human resources lead": g("all", ["credentials", "training", "staff", "time-off"]),
+    "Information systems lead": g("all", ["connection", "translation", "match", "sign-ins", "vendor-notices"]),
+    "Supply clerk": g("all", ["supplies"]),
 }
 SEES_MONEY = {"Founder", "Administrator", "Finance lead", "Billing lead", "Biller", "Coder"}
 MAY_CHANGE = {"Founder": {"phone", "address"}, "Intake nurse": {"phone", "address"}, "Intake coordinator": {"phone", "address"}, "Scheduler": {"phone"}}

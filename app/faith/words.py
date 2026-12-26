@@ -5,6 +5,7 @@ from .schema import ROOT
 
 with open(os.path.join(ROOT, "registers", "VISIT-TYPES.csv"), encoding="utf-8") as h:
     VISIT = {r["visit_type"]: r["name"] for r in csv.DictReader(h)}
+with open(os.path.join(ROOT, "registers", "SKILLED-NEEDS.csv"), encoding="utf-8") as h: NEEDS = list(csv.DictReader(h))
 DISCIPLINE = {"SN": "Skilled nursing", "PT": "Physical therapy", "OT": "Occupational therapy", "ST": "Speech therapy", "AIDE": "Home health aide", "MSW": "Social work"}
 SOURCE = {"visits": ("Visits", "calendar"), "visit-entries": ("What was charted", "edit"), "documents": ("Documents", "file"), "orders": ("Orders & signatures", "check"), "assessments": ("Assessments", "chart"),
           "medicines": ("Medicines", "plus"), "referrals": ("Referral", "users"), "hospital-stays": ("Hospital stays", "activity"), "lab-and-imaging": ("Lab & imaging", "activity"), "home-readings": ("Home readings", "activity"),
@@ -59,6 +60,8 @@ def facts(b, names):
         if k in SKIP or v in (None, "", []): continue
         if isinstance(v, bool): v = "Yes" if v else "No"
         elif isinstance(v, list): v = ", ".join(", ".join(map(str, x.values())) if isinstance(x, dict) else str(x) for x in v)
+        elif k == "visit_type": v = VISIT.get(v, v)
+        elif k == "discipline": v = DISCIPLINE.get(v, v)
         elif isinstance(v, str) and v in names: v = names[v]
         elif isinstance(v, str) and len(v) >= 10 and v[4:5] == "-" and v[7:8] == "-": v = nice_day(v) + (datetime.fromisoformat(v).strftime(", %-I:%M %p") if "T" in v else "")
         elif k.endswith("_cents"): v = f"${v / 100:,.2f}"
