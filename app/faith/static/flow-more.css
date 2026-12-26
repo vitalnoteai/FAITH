@@ -12,3 +12,8 @@ dialog{width:min(94vw,720px);max-height:89dvh;border-radius:16px;padding:0;borde
 #snack:not(:empty){position:fixed;bottom:24px;z-index:15;left:50%;transform:translateX(-50%);width:max-content;max-width:91%;border-radius:10px;padding:13px 18px;background:#caffed;color:#082435;font-weight:700;box-shadow:0 10px 50px #0007;pointer-events:none}
 .doc{white-space:pre-line;line-height:1.55;max-width:76ch}.quote{border-left:3px solid #3b6480;padding-left:14px;color:#dbe8f5}.navBtn .navFlag{padding:0}
 @media print{.topline,.workNav,dialog,#snack{display:none!important}#mainFrame{display:block}}
+/* Referral review and the question to the office. The boards draw these rows as buttons and here they're links */
+.rfCheck[aria-current=true]{background:#10374b;box-shadow:inset 4px 0 var(--cyan)}mark{background:#52deff2e;color:inherit;border-radius:3px;padding:0 2px}
+.cnFilter a{display:inline-flex;align-items:center;font-size:1rem;font-weight:bold;color:var(--muted);background:var(--well);padding:8px 14px;min-height:46px;border-radius:8px}.cnFilter a[aria-current=true]{background:#124054;color:var(--cyan)}.cnFilter a:hover{color:var(--ink)}
+.rfChoices{display:grid;gap:9px}.rfChoices div{display:grid;grid-template-columns:20px minmax(0,1fr);gap:12px;align-items:start}.rfChoices i{width:19px;height:19px;border:2px solid #6b8ba0;border-radius:4px;margin-top:3px}
+.tick input{width:21px;height:21px;flex:none}.workNav .navFlag{font-size:.8125rem;white-space:nowrap}

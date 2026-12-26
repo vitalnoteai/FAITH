@@ -13,12 +13,12 @@ It's plain code over the records. No AI runs here. Each part of the product adds
 Results go to worked_out, where the database lets each person see only what their job allows. They're worked out again when the
 clock moves or a record is added, and only for the patients the new records are about. A patient's worker never looks at another
 patient, which is what makes that safe. Whole-agency counts wait until a page asks for them with ensure(s, whole=True)."""
-import functools, hashlib, importlib, itertools, json, os, time
+import gc, functools, hashlib, importlib, itertools, json, os, time
 from collections import defaultdict, namedtuple
 from datetime import datetime, date, timedelta
 from .. import db
 
-MODULES = ["status", "needs", "windows", "payers"]        # each step adds its own module here, in the order they run
+MODULES = ["status", "needs", "windows", "payers", "referral"]        # each step adds its own module here, in the order they run
 ME = "FAITH-ENGINE"
 Row = namedtuple("Row", "key patient branch body")
 PATIENT, AGENCY, LOADED = [], [], []; TROUBLE = "not-worked-out"
@@ -39,7 +39,7 @@ def load():
 def version():
     """Changes when the code or the rule files change, so old results are never mistaken for new ones."""
     h = hashlib.sha256(); here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    for d in ("engine", "rules"):
+    for d in ("engine", "reading", "rules"):
         for n in sorted(os.listdir(os.path.join(here, d))):
             if n.endswith((".py", ".csv", ".json")): h.update(open(os.path.join(here, d, n), "rb").read())
     return h.hexdigest()[:16]
@@ -150,10 +150,12 @@ def ensure(s, whole=False):
             fresh = c.execute("select part_id, patient_id, source from part where part_id > %s and source <> 'chart-activity'", (st["upto_part"],)).fetchall()
             loose = {r["source"] for r in fresh if not r["patient_id"]}          # a change to the agency itself only matters when some worker reads it
             if len(fresh) < 400 and (not loose or read is not None and not loose & read): only = {r["patient_id"] for r in fresh if r["patient_id"]}
-        ag = build(itertools.chain(keep.get(None, ()), *(l for p, l in keep.items() if p and (only is None or p in only))), st["now_at"], lib)
         if only is None: c.execute("delete from worked_out")
         elif only: c.execute("delete from worked_out where patient_id = any(%s) and source = any(%s)", (list(only), ours))
-        made = work(ag); _kept[at] = (*_kept[at][:3], (read or set()) | ag.read if only is not None else ag.read)
+        gc.disable()          # all of it is kept until it's saved, so looking for what to clear away only takes time, about a quarter of it
+        try: ag = build(itertools.chain(keep.get(None, ()), *(l for p, l in keep.items() if p and (only is None or p in only))), st["now_at"], lib); made = work(ag)
+        finally: gc.enable()
+        _kept[at] = (*_kept[at][:3], (read or set()) | ag.read if only is not None else ag.read)
         rows = [(k, r.key, r.patient, r.branch, r.body) for k, l in made.items() for r in l]
         def save(rows):
             for i in range(0, len(rows), 5000):

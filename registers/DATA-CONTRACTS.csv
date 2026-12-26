@@ -355,6 +355,16 @@ REC-25.08,Outside request,next_try,"The next try, and the way it'll go",Always,D
 REC-25.09,Outside request,waiting_costs,"What waiting does to the patient, the rules and the money",Always,Three short answers. Dollars kept apart,HH-575 HH-602
 REC-25.10,Outside request,which_system_owns_it,The one system that sends about this,Always,"System, and which others are kept quiet",HH-577
 REC-25.11,Outside request,closed_by,"What came back, and what it proved",When known. Otherwise marked unknown,Evidence and date,HH-596 HH-597
+REC-25.12,Outside request,patient,The patient it's about,Always,Link to one patient,HH-699
+REC-25.13,Outside request,referral,"The referral it's about, for a question intake asks",When it's about a referral,Link to one referral,HH-699
+REC-25.14,Outside request,checks,Which of the ten checks it would settle,When it's about a referral,List of checks,HH-698 HH-699
+REC-25.15,Outside request,about,"The question by itself, in one line",When it's a question,One line,HH-699
+REC-25.16,Outside request,says,"The two pages it quotes, with their exact words",When it's a question,List of page and words,HH-699
+REC-25.17,Outside request,choices,"What the office can pick, always ending with neither",When it's a question,List of short lines,HH-699
+REC-25.18,Outside request,words,The exact text that went out,Always,Text,HH-699
+REC-25.19,Outside request,sent_at,When it went out,When sent,Date and time,HH-698 HH-699
+REC-25.20,Outside request,answered_at,When the answer came back,When answered,Date and time,HH-698 HH-699
+REC-25.21,Outside request,answer,"What the office first said in its own words. Everything it sends is a page of its own",When they wrote something. A tick alone leaves it blank,Text,HH-699
 REC-26.01,Visit entry,entry_id,One identity for life,Always,Text,HH-627
 REC-26.02,Visit entry,visit,The visit it was entered in,Always,Link to one visit,HH-627
 REC-26.03,Visit entry,patient,The patient on that visit,Always,Link to one patient,HH-627

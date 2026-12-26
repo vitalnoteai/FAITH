@@ -5,7 +5,7 @@ from flask import Flask, request, redirect, abort, g
 from . import settings, db, access
 from .kernel import Kernel
 
-AREAS = ["base", "touch", "today", "patients", "rules", "account"]        # each step adds the areas it builds
+AREAS = ["base", "touch", "today", "patients", "rules", "account", "intake", "referral_review"]        # each step adds the areas it builds
 from .areas.base import fails    # tests clear this between sign-ins
 
 def make(slug=None):
@@ -29,6 +29,7 @@ def make(slug=None):
         if not g.me: return redirect("/sign-in")
         if g.me["locked"] and request.endpoint not in ("AC05", "sign_out", "unlock"): return redirect("/session/recover") if request.method == "GET" else abort(403)
         if request.method != "GET" and not secrets.compare_digest(request.form.get("csrf") or request.headers.get("X-Csrf", ""), g.me["csrf"]): abort(403)
+        if any("\0" in v for v in request.form.values()): abort(400)          # no keyboard types this, and the database can't hold it
 
     for a in AREAS: importlib.import_module(f"{__package__}.areas.{a}").routes(app, k)
 

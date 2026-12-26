@@ -1,5 +1,6 @@
 """Step 2 on the screen: the rule library (AD07), a clinician settling a close call (HH-656), and a person's own account (AC02 to AC05).
-# parallel: 4"""
+# parallel: 4
+# last: one of these adds a 24-hour rule, and a rule can never be taken back out"""
 import re
 from datetime import date, datetime
 import pytest

@@ -1,0 +1,172 @@
+medicine,other_names,group,high_risk
+apixaban,eliquis,blood thinner,true
+rivaroxaban,xarelto,blood thinner,true
+warfarin,coumadin; jantoven,blood thinner,true
+dabigatran,pradaxa,blood thinner,true
+edoxaban,savaysa,blood thinner,true
+enoxaparin,lovenox,blood thinner,true
+heparin,,blood thinner,true
+dalteparin,fragmin,blood thinner,true
+fondaparinux,arixtra,blood thinner,true
+clopidogrel,plavix,platelet blocker,true
+ticagrelor,brilinta,platelet blocker,true
+prasugrel,effient,platelet blocker,true
+aspirin,asa; ecotrin; acetylsalicylic acid,aspirin,
+insulin glargine,lantus; basaglar; toujeo; semglee,insulin,true
+insulin lispro,humalog; admelog,insulin,true
+insulin aspart,novolog; fiasp,insulin,true
+insulin detemir,levemir,insulin,true
+insulin degludec,tresiba,insulin,true
+insulin nph,humulin n; novolin n; insulin isophane,insulin,true
+insulin regular,humulin r; novolin r,insulin,true
+insulin 70/30,humulin 70/30; novolin 70/30,insulin,true
+insulin,,insulin,true
+glipizide,glucotrol,sugar pill that can cause a low,true
+glyburide,diabeta; micronase,sugar pill that can cause a low,true
+glimepiride,amaryl,sugar pill that can cause a low,true
+metformin,glucophage,sugar medicine,
+empagliflozin,jardiance,sugar medicine,
+dapagliflozin,farxiga,sugar medicine,
+sitagliptin,januvia,sugar medicine,
+semaglutide,ozempic; rybelsus; wegovy,sugar medicine,
+dulaglutide,trulicity,sugar medicine,
+oxycodone,oxycontin; roxicodone,opioid,true
+oxycodone-acetaminophen,percocet; endocet; oxycodone/acetaminophen; oxycodone apap,opioid,true
+hydrocodone-acetaminophen,norco; vicodin; lortab; hydrocodone/acetaminophen; hydrocodone apap,opioid,true
+morphine,ms contin,opioid,true
+hydromorphone,dilaudid,opioid,true
+fentanyl,duragesic,opioid,true
+methadone,,opioid,true
+tramadol,ultram,opioid,true
+tapentadol,nucynta,opioid,true
+digoxin,lanoxin,heart medicine with a narrow range,true
+amiodarone,pacerone; cordarone,heart medicine with a narrow range,true
+lithium,lithobid,narrow range,true
+methotrexate,trexall,narrow range,true
+phenytoin,dilantin,narrow range,true
+theophylline,,narrow range,true
+furosemide,lasix,water pill,
+bumetanide,bumex,water pill,
+torsemide,demadex,water pill,
+spironolactone,aldactone,water pill,
+hydrochlorothiazide,hctz; microzide,water pill,
+metolazone,zaroxolyn,water pill,
+chlorthalidone,,water pill,
+potassium chloride,k-dur; klor-con; kcl; potassium,potassium,
+lisinopril,prinivil; zestril,blood pressure,
+enalapril,vasotec,blood pressure,
+ramipril,altace,blood pressure,
+benazepril,lotensin,blood pressure,
+losartan,cozaar,blood pressure,
+valsartan,diovan,blood pressure,
+olmesartan,benicar,blood pressure,
+irbesartan,avapro,blood pressure,
+sacubitril-valsartan,entresto; sacubitril/valsartan,heart failure,
+amlodipine,norvasc,blood pressure,
+diltiazem,cardizem; cartia,blood pressure,
+verapamil,calan,blood pressure,
+nifedipine,procardia; adalat,blood pressure,
+metoprolol,lopressor; toprol; toprol xl; metoprolol succinate; metoprolol tartrate,heart rate,
+carvedilol,coreg,heart rate,
+atenolol,tenormin,heart rate,
+bisoprolol,zebeta,heart rate,
+propranolol,inderal,heart rate,
+hydralazine,apresoline,blood pressure,
+clonidine,catapres,blood pressure,
+isosorbide mononitrate,imdur; isosorbide,heart,
+nitroglycerin,nitrostat,heart,
+atorvastatin,lipitor,cholesterol,
+rosuvastatin,crestor,cholesterol,
+simvastatin,zocor,cholesterol,
+pravastatin,pravachol,cholesterol,
+levothyroxine,synthroid; levoxyl,thyroid,
+prednisone,deltasone,steroid,
+prednisolone,,steroid,
+dexamethasone,decadron,steroid,
+methylprednisolone,medrol,steroid,
+albuterol,proair; ventolin; proventil,breathing,
+tiotropium,spiriva,breathing,
+fluticasone-salmeterol,advair; fluticasone/salmeterol,breathing,
+budesonide-formoterol,symbicort; budesonide/formoterol,breathing,
+ipratropium-albuterol,duoneb; combivent; ipratropium/albuterol,breathing,
+montelukast,singulair,breathing,
+omeprazole,prilosec,stomach,
+pantoprazole,protonix,stomach,
+esomeprazole,nexium,stomach,
+famotidine,pepcid,stomach,
+ondansetron,zofran,stomach,
+docusate,colace,bowel,
+senna,senokot; sennosides,bowel,
+polyethylene glycol,miralax,bowel,
+bisacodyl,dulcolax,bowel,
+lactulose,,bowel,
+gabapentin,neurontin,nerve pain,
+pregabalin,lyrica,nerve pain,
+acetaminophen,tylenol; apap; paracetamol,pain,
+ibuprofen,advil; motrin,pain,
+naproxen,aleve; naprosyn,pain,
+celecoxib,celebrex,pain,
+meloxicam,mobic,pain,
+cyclobenzaprine,flexeril,muscle,
+baclofen,lioresal,muscle,
+tizanidine,zanaflex,muscle,
+sertraline,zoloft,mood,
+escitalopram,lexapro,mood,
+citalopram,celexa,mood,
+fluoxetine,prozac,mood,
+duloxetine,cymbalta,mood,
+venlafaxine,effexor,mood,
+bupropion,wellbutrin,mood,
+trazodone,desyrel,sleep,
+mirtazapine,remeron,mood,
+quetiapine,seroquel,mood,
+risperidone,risperdal,mood,
+olanzapine,zyprexa,mood,
+haloperidol,haldol,mood,
+aripiprazole,abilify,mood,
+lorazepam,ativan,sedative,
+alprazolam,xanax,sedative,
+clonazepam,klonopin,sedative,
+diazepam,valium,sedative,
+zolpidem,ambien,sedative,
+donepezil,aricept,memory,
+memantine,namenda,memory,
+carbidopa-levodopa,sinemet; carbidopa/levodopa,Parkinson's,
+levetiracetam,keppra,seizures,
+lamotrigine,lamictal,seizures,
+divalproex,depakote; valproic acid,seizures,
+tamsulosin,flomax,prostate,
+finasteride,proscar,prostate,
+oxybutynin,ditropan,bladder,
+mirabegron,myrbetriq,bladder,
+allopurinol,zyloprim,gout,
+colchicine,colcrys,gout,
+alendronate,fosamax,bone,
+calcium carbonate,tums; os-cal; calcium,bone,
+cholecalciferol,vitamin d3; vitamin d,vitamin,
+cyanocobalamin,vitamin b12; b12; b-12,vitamin,
+ferrous sulfate,feosol; iron,iron,
+folic acid,folate,vitamin,
+multivitamin,mvi,vitamin,
+amoxicillin,amoxil,antibiotic,
+amoxicillin-clavulanate,augmentin; amoxicillin/clavulanate,antibiotic,
+cephalexin,keflex,antibiotic,
+cefazolin,ancef,antibiotic,
+ceftriaxone,rocephin,antibiotic,
+cefepime,maxipime,antibiotic,
+vancomycin,vancocin,antibiotic,
+daptomycin,cubicin,antibiotic,
+piperacillin-tazobactam,zosyn; piperacillin/tazobactam,antibiotic,
+ciprofloxacin,cipro,antibiotic,
+levofloxacin,levaquin,antibiotic,
+doxycycline,vibramycin,antibiotic,
+clindamycin,cleocin,antibiotic,
+metronidazole,flagyl,antibiotic,
+azithromycin,zithromax; z-pak,antibiotic,
+nitrofurantoin,macrobid,antibiotic,
+trimethoprim-sulfamethoxazole,bactrim; septra; sulfamethoxazole/trimethoprim; tmp-smx,antibiotic,
+linezolid,zyvox,antibiotic,
+nystatin,,antifungal,
+lidocaine,lidoderm,pain,
+nicotine,nicoderm,quitting smoking,
+melatonin,,sleep,

@@ -169,7 +169,7 @@ def parts(source, r, c):
     yield from later
 
 # Dates that are allowed to be later than the moment they're known, because they're plans or limits
-PLANNED = {"appeal_due", "due", "needed_by", "home_on", "ordered_start", "promised_start", "last_day", "first_day", "expires", "ends",
+PLANNED = {"appeal_due", "due", "follow_up_at", "clock", "next_try", "needed_by", "home_on", "ordered_start", "promised_start", "last_day", "first_day", "expires", "ends",
            "watch_ends", "to", "week_of", "birth_date"}
 
 # In a note or an order, a later date is a plan only when these words lead into it

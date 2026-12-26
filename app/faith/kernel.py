@@ -86,11 +86,12 @@ class Kernel:
         r = make_response(str(html), code); r.headers.update(SAFE)
         if request.cookies.get("faith_said"): r.delete_cookie("faith_said")
         return r
-    def back(self, said="", to=None):
-        """After a change: back to the page they were on, with one line that says what happened."""
+    def back(self, said="", to=None, again=False):
+        """After a change: back to the page they were on, with one line that says what happened. again: nothing was saved, so ui.js opens the same form with what they typed still in it."""
         there = to or request.form.get("back") or (request.referrer or "/").split(request.host, 1)[-1] or "/"
         r = redirect(there if there.startswith("/") and not there.startswith("//") else "/")
         if said: r.set_cookie("faith_said", quote(said[:300]), max_age=20, httponly=True, samesite="Strict")
+        if again: r.set_cookie("faith_again", "1", max_age=20, samesite="Strict")
         return r
     def refuse(self, what, patient=None, code=403):
         with self.seen() as c: self.note(c, "refused", what, patient)

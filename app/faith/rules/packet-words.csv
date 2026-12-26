@@ -1,0 +1,619 @@
+fact,words,means,note,added
+title,fax/facsimile cover/transmittal/transmission,Referral cover sheet,,2026-12-26
+title,cover sheet/page/letter,Referral cover sheet,,2026-12-26
+title,referral cover/face/intake/demographic sheet/form/page,Referral cover sheet,,2026-12-26
+title,home health/care referral/request ... cover sheet/page/letter,Referral cover sheet,,2026-12-26
+title,face sheet,Referral cover sheet,,2026-12-26
+title,patient demographics/registration/information,Referral cover sheet,,2026-12-26
+title,demographic*/registration sheet/page/form/information,Referral cover sheet,,2026-12-26
+title,=fax,Referral cover sheet,,2026-12-26
+title,=facsimile,Referral cover sheet,,2026-12-26
+title,therapy/pt/ot/rehab evaluation/note/assessment,Hospital therapy note,,2026-12-26
+title,physical/occupational/speech therapy ... evaluation/note/assessment/summary,Hospital therapy note,,2026-12-26
+title,operative/procedure/surgical/surgery note/report,Operative note,,2026-12-26
+title,operation report/note,Operative note,,2026-12-26
+title,history and physical,Hospital doctor note,,2026-12-26
+title,h p,Hospital doctor note,H&P,2026-12-26
+title,hospital/inpatient/hospitalist/ward/daily ... progress/doctor/physician/provider note,Hospital doctor note,,2026-12-26
+title,hospital/inpatient/ward/hospitalist/rounding note,Hospital doctor note,,2026-12-26
+title,hospital/inpatient/hospitalist/ward/attending ... doctor/physician/provider/hospitalist ... note/notes,Hospital doctor note,,2026-12-26
+title,nursing/nurse/nurses/nurse's/bedside/wound ... note/notes/assessment/report/flowsheet,Hospital nursing note,,2026-12-26
+title,nursing discharge note/summary,Hospital nursing note,,2026-12-26
+title,discharge/transfer medication/medications/medicine/medicines/med/meds,Hospital medicine list,,2026-12-26
+title,medication/medications/medicine/medicines/med/meds ... discharge,Hospital medicine list,,2026-12-26
+title,hospital/inpatient medication/medications/medicine/medicines/med/meds,Hospital medicine list,,2026-12-26
+title,discharge medication/medicine reconciliation,Hospital medicine list,,2026-12-26
+title,medication/medicine reconciliation,Hospital medicine list,,2026-12-26
+title,medication/medications/medicine/medicines/meds ... go/going/leave/leaving/sent home/hospital,Hospital medicine list,,2026-12-26
+title,take-home medication/medications/medicine/medicines/meds,Hospital medicine list,,2026-12-26
+title,take home medication/medications/medicine/medicines/meds,Hospital medicine list,,2026-12-26
+title,discharge summary/note/report/instructions,Hospital discharge summary,,2026-12-26
+title,summary of ... hospitalization/hospitalisation/stay/admission/hospital,Hospital discharge summary,,2026-12-26
+title,hospital/hospitalization/inpatient/facility/clinical/transfer/admission summary,Hospital discharge summary,,2026-12-26
+title,hospital course,Hospital discharge summary,,2026-12-26
+title,after/post hospital summary,Hospital discharge summary,,2026-12-26
+title,home health/care ... order/orders/prescription,Home health referral order,,2026-12-26
+title,order/orders/prescription for home health/care,Home health referral order,,2026-12-26
+title,physician*/practitioner*/provider*/doctor* order/orders,Home health referral order,,2026-12-26
+title,home health certification,Home health referral order,,2026-12-26
+title,plan of treatment,Home health referral order,,2026-12-26
+title,order/orders form/sheet,Home health referral order,,2026-12-26
+title,home health referral/request,Home health referral order,,2026-12-26
+title,referral to/for home health/care,Home health referral order,,2026-12-26
+title,referral order/orders,Home health referral order,,2026-12-26
+title,=orders,Home health referral order,,2026-12-26
+title,face to face,Visit note from the ordering office,,2026-12-26
+title,face-to-face,Visit note from the ordering office,,2026-12-26
+title,face to face encounter/visit/form/documentation/note/attestation/certification/evaluation,Visit note from the ordering office,,2026-12-26
+title,face-to-face encounter/visit/form/documentation/note/attestation/certification/evaluation,Visit note from the ordering office,,2026-12-26
+title,home health/care certification ... face to face,Visit note from the ordering office,,2026-12-26
+title,home health/care certification ... face-to-face,Visit note from the ordering office,,2026-12-26
+title,office/clinic/progress/encounter/visit/consult/consultation/provider/physician/soap note/notes,Visit note from the ordering office,,2026-12-26
+title,office/clinic/follow-up/ambulatory/outpatient visit/encounter/appointment,Visit note from the ordering office,,2026-12-26
+title,encounter/visit summary,Visit note from the ordering office,,2026-12-26
+title,outpatient note/consultation,Visit note from the ordering office,,2026-12-26
+title,medication/medicine/med/drug list/record/profile/summary,Office medicine list,,2026-12-26
+title,current/active/home/outpatient medication/medications/medicine/medicines/meds,Office medicine list,,2026-12-26
+title,list of medication/medications/medicines,Office medicine list,,2026-12-26
+title,problem/problems/diagnosis/diagnoses list,Office problem list,,2026-12-26
+title,active/current/chronic problem/problems/diagnoses/conditions,Office problem list,,2026-12-26
+title,insurance/coverage/benefit* card/verification/information/check,Insurance page,,2026-12-26
+title,lab/laboratory/pathology/imaging/radiology/x-ray result/results/report,Test results,,2026-12-26
+title,advance directive/directives,Advance directive,,2026-12-26
+title,reply/response/answer/clarification ... office/question/query/request/clinic/order/orders,Answer from the office,,2026-12-26
+helps,daughter/son/wife/husband/spouse/sister/brother/niece/nephew/mother/father/granddaughter/grandson/family/partner/neighbor/friend ... be/stay/stays/staying/live/lives/living/is with her/him/them/patient,yes,,2026-12-26
+helps,daughter/son/wife/husband/spouse/sister/brother/niece/nephew/mother/father/granddaughter/grandson/family/partner/neighbor/friend ... helps/assists/cares,yes,,2026-12-26
+place,hospital/hospitals/infirmary,hospital,,2026-12-26
+place,medical/health/trauma/regional center,hospital,,2026-12-26
+place,rehab/rehabilitation/snf,hospital,,2026-12-26
+place,skilled nursing/care facility/center,hospital,,2026-12-26
+place,nursing home/facility,hospital,,2026-12-26
+place,clinic/practice/associates/office/physicians/family/primary/internal,office,,2026-12-26
+heading,stop/discontinue/discontinued/stopped/held taking/medication/medications/medicine/medicines/meds/these,medicines:STOP,,2026-12-26
+heading,do not take,medicines:STOP,,2026-12-26
+heading,medication/medications/medicine/medicines/meds ... stop/stopped/discontinued/held,medicines:STOP,,2026-12-26
+heading,new/start/started/starting/added taking/medication/medications/medicine/medicines/meds/prescription/prescriptions/these,medicines:NEW,,2026-12-26
+heading,medication/medications/medicine/medicines/meds ... new/started/added,medicines:NEW,,2026-12-26
+heading,change/changed/changes ... medication/medications/medicine/medicines/meds/how,medicines:CHANGED,,2026-12-26
+heading,continue/continued/unchanged/keep ... medication/medications/medicine/medicines/meds/these/taking,medicines:CONTINUE,,2026-12-26
+heading,medication/medications/medicine/medicines/meds ... changed/changes,medicines:CHANGED,,2026-12-26
+heading,medication/medications/medicine/medicines/meds ... continue/continued/unchanged/resume,medicines:CONTINUE,,2026-12-26
+heading,medication/medicine allergies/allergy,allergies,,2026-12-26
+heading,allergy/allergies/adverse/intolerances,allergies,,2026-12-26
+heading,medication/medications/medicine/medicines/meds/rx/prescriptions,medicines,,2026-12-26
+heading,principal/primary/admitting/admission/discharge/final/secondary/other/active/referring/home/visit diagnosis/diagnoses/dx/problem/problems,diagnoses,,2026-12-26
+heading,diagnosis/diagnoses/dx/problems/conditions/comorbidities/impression/icd-10/icd,diagnoses,,2026-12-26
+heading,problem list,diagnoses,,2026-12-26
+heading,=principal/primary/secondary/comorbid,diagnoses,,2026-12-26
+heading,pmh/pmhx/psh,history,,2026-12-26
+heading,past/medical/surgical/family/social ... history,history,,2026-12-26
+heading,history,history,,2026-12-26
+heading,order/orders/services/disciplines/service,orders,,2026-12-26
+heading,home health order/orders/services/care/needs,orders,,2026-12-26
+heading,skilled/requested/required service/services/disciplines/need/needs,orders,,2026-12-26
+heading,treatment/treatments/interventions/instructions/plan,plan,,2026-12-26
+heading,wound/incision/skin,skin,,2026-12-26
+heading,physical exam/examination/findings,exam,,2026-12-26
+heading,exam/objective/vitals/vital,exam,,2026-12-26
+heading,hpi/subjective/course/narrative,story,,2026-12-26
+heading,hospital course/stay,story,,2026-12-26
+heading,history of present,story,,2026-12-26
+heading,homebound/home-bound,homebound,,2026-12-26
+heading,home bound,homebound,,2026-12-26
+heading,reason/necessity ... homebound/home-bound,homebound,,2026-12-26
+heading,dme/equipment/supplies,equipment,,2026-12-26
+heading,assessment,diagnoses,,2026-12-26
+heading,=a p,diagnoses,A/P,2026-12-26
+heading,assessment and plan,diagnoses,,2026-12-26
+take,main/primary/chief reason for ... visit/encounter/appointment,reason,,2026-12-26
+take,reason for ... visit/encounter/appointment/consult/consultation,reason,,2026-12-26
+take,visit/encounter reason,reason,,2026-12-26
+take,chief/presenting complaint,reason,,2026-12-26
+take,purpose of ... visit/encounter,reason,,2026-12-26
+take,CC,reason,,2026-12-26
+label,reason/indication/indications/condition/diagnosis/dx/for,why,"A label with nothing else in it. On an order it's why home health, on a visit note it's why the visit",2026-12-26
+take,seen/evaluated/examined/visited ... today/clinic/office/person ... for/regarding/after,reason,,2026-12-26
+take,seen/evaluated/examined for,reason,,2026-12-26
+take,visit/encounter/appointment was for/about,reason,,2026-12-26
+take,presents/presented/presenting/returns/returned/here/came/comes ... for/with,reason,,2026-12-26
+take,in/for follow-up/followup of/for/after,reason,,2026-12-26
+take,follow-up/followup of/for/after,reason,,2026-12-26
+take,admitted ... for/with,reason,,2026-12-26
+take,in hospital # to # for,stay,,2026-12-26
+take,hospitalized/hospitalised ... for/with,stay,,2026-12-26
+take,reason for/of admission/hospitalization/stay/rehab,stay,,2026-12-26
+take,admitted ... for/with,stay,,2026-12-26
+take,admitting/admission diagnosis/dx,stay,,2026-12-26
+take,why ... came/admitted/hospital/here in/for/to,stay,,2026-12-26
+take,why ... came/admitted/hospital,stay,,2026-12-26
+take,admit/accept/enroll/open/start/order/ordering/request/requesting/refer/referring/referral ... home health/care/healthcare/services for/because/after,why_home,,2026-12-26
+take,needs/need/requires/require home health/care because of,why_home,,2026-12-26
+take,needs/need/requires/require home health/care due to,why_home,,2026-12-26
+take,needs/need/requires/require home health/care for/after,why_home,,2026-12-26
+take,main/primary reason for ... home health/care/referral,why_home,,2026-12-26
+take,reason for ... home health/care/referral/services,why_home,,2026-12-26
+take,encounter/visit ... related to ... reason for home health/care/healthcare,reason,,2026-12-26
+take,encounter/visit ... related to,reason,,2026-12-26
+take,reason home health/care ... needed,why_home,,2026-12-26
+take,referred ... for,why_home,,2026-12-26
+take,home health ... related to/because of/due to,why_home,,2026-12-26
+take,home health for,why_home,,2026-12-26
+take,referral/primary/principal/main/referring diagnosis/dx,why_home,,2026-12-26
+take,purpose/indication/indications/goal of/for home health/care/services,purpose,,2026-12-26
+take,purpose/indication,purpose,,2026-12-26
+take,primary/preferred language,language,,2026-12-26
+take,language spoken,language,,2026-12-26
+take,language,language,,2026-12-26
+take,speaks,language,,2026-12-26
+take,helper/caregiver/carer,helper,,2026-12-26
+take,emergency/alternate/local/primary/main/family/home contact,helper,,2026-12-26
+take,contact person,helper,,2026-12-26
+take,responsible party/person,helper,,2026-12-26
+label,contact/helper/caregiver,helper,,2026-12-26
+take,contact name,helper,,2026-12-26
+take,next of kin,helper,,2026-12-26
+take,lives/living with,helper,,2026-12-26
+take,primary caregiver,helper,,2026-12-26
+take,home/street/patient/mailing/service address,address,,2026-12-26
+take,address,address,,2026-12-26
+take,allergies/allergy,allergies,,2026-12-26
+take,allergic to,allergies,,2026-12-26
+take,equipment/dme/oxygen/o2 supplier/company/vendor/provider,supplier,,2026-12-26
+take,supplier/supplied by,supplier,,2026-12-26
+take,oxygen ... delivered/supplied/provided/set/arranged ... by/through/from/with,supplier,,2026-12-26
+take,who helps/helping,helper,,2026-12-26
+take,who helps/helping at/around home/house,helper,,2026-12-26
+take,who helps/helping at/around the home/house,helper,,2026-12-26
+take,support person/system,helper,,2026-12-26
+dated,date of face to face,,,2026-12-26
+dated,date of face-to-face,,,2026-12-26
+dated,face to face encounter/visit/exam/examination/evaluation ... on,,,2026-12-26
+dated,face-to-face encounter/visit/exam/examination/evaluation ... on,,,2026-12-26
+dated,date of service/visit/encounter/exam/examination/consultation/evaluation/order/referral/report,,,2026-12-26
+dated,visit/encounter/service/exam/order/referral/report/note date,,,2026-12-26
+dated,DOS,,,2026-12-26
+dated,seen/visited/evaluated/examined on,,,2026-12-26
+dated,seen/evaluated/examined ... in person/clinic/office ... on,,,2026-12-26
+dated,list/updated/reviewed/reconciled/verified as of/on,,,2026-12-26
+dated,as of,,,2026-12-26
+dated,last updated/reviewed/reconciled,,,2026-12-26
+dated,discharge/discharged date/on,,,2026-12-26
+dated,date of discharge,,,2026-12-26
+dated,date,,,2026-12-26
+dated,dated,,,2026-12-26
+dated,date sent/faxed,,,2026-12-26
+dated,discharged ... on,,,2026-12-26
+dated,discharged,,,2026-12-26
+dated,signed/authenticated/dictated/finalized/completed ... on,,,2026-12-26
+dated,signed,,,2026-12-26
+birth,date of birth,,,2026-12-26
+birth,DOB,,,2026-12-26
+birth,birth date,,,2026-12-26
+birth,birthdate/birthday/born,,,2026-12-26
+home,discharged home/to ... on,,,2026-12-26
+home,date of discharge,,,2026-12-26
+home,discharge date,,,2026-12-26
+home,discharged/home on,,,2026-12-26
+home,discharged,,,2026-12-26
+home,going/goes/returning home,,,2026-12-26
+home,planned/anticipated/expected/estimated/target discharge,,,2026-12-26
+start,start on,,,2026-12-26
+start,start of care ... on/by/date,,,2026-12-26
+start,start of care,,,2026-12-26
+start,SOC ... on/by/date,,,2026-12-26
+start,SOC,,,2026-12-26
+start,start/begin/commence services/visits/care/home/date ... on/by/date,,,2026-12-26
+start,start/begin/requested date,,,2026-12-26
+start,first visit/visits on/by,,,2026-12-26
+start,begin/commence on,,,2026-12-26
+start,see/seen/visit/admit on/by,,,2026-12-26
+start,see/visit/admit/open/evaluate ... by/before,,,2026-12-26
+start,see/visit/admit/start/begin ... later than,,,2026-12-26
+by,electronically/digitally signed by,,,2026-12-26
+by,signed ... by,,,2026-12-26
+by,e-signed by,,,2026-12-26
+by,signed electronically/digitally/by,,,2026-12-26
+by,signature/e-signature/esignature,,,2026-12-26
+by,physician/provider/practitioner/prescriber/doctor signature,,,2026-12-26
+by,signed,,,2026-12-26
+by,authenticated by,,,2026-12-26
+by,dictated/authored/written/completed/prepared/performed by,,,2026-12-26
+by,author/provider/physician/practitioner/prescriber/clinician/attending/surgeon/hospitalist,,,2026-12-26
+by,ordering/referring/certifying/attending/treating/rendering/discharging/visit physician/provider/practitioner/doctor/clinician,,,2026-12-26
+by,sincerely,,,2026-12-26
+by,reviewed by,,,2026-12-26
+by,seen by,,,2026-12-26
+unsigned,unsigned/undersigned/unauthenticated,not signed,,2026-12-26
+unsigned,not yet/been signed,not signed,,2026-12-26
+unsigned,not signed,not signed,,2026-12-26
+unsigned,signature/signed pending/needed/required/missing,not signed,,2026-12-26
+unsigned,pending/awaiting ... signature/cosignature/co-signature,not signed,,2026-12-26
+follows,will/has/have agreed/agrees/agree/accepted/willing to follow/sign/oversee/certify,yes,,2026-12-26
+follows,will ... follow/sign/oversee/certify/manage/assume ... plan/patient/care/orders/home/services,yes,,2026-12-26
+follows,following/certifying physician/practitioner/provider/doctor,yes,,2026-12-26
+follows,physician/practitioner/provider/doctor following/certifying,yes,,2026-12-26
+follows,home health/care ... orders/plan ... signed/followed/overseen by,yes,,2026-12-26
+follows,physician/practitioner/provider/doctor/pcp ... to/will sign/follow,yes,,2026-12-26
+follows,follow/sign the/her/his/their plan/orders/care,yes,,2026-12-26
+follows,send/direct ... orders to,yes,,2026-12-26
+follows,doctor/physician/practitioner/provider who ... follow/following/sign,yes,,2026-12-26
+follows,will not follow/sign/oversee,no,,2026-12-26
+follows,won't/cannot/can't follow/sign/oversee,no,,2026-12-26
+follows,unable to follow/sign/oversee,no,,2026-12-26
+follows,not/no ... agreed/following/willing,no,,2026-12-26
+follows,physician/practitioner/provider/doctor/pcp ... has/have accepted/agreed,yes,,2026-12-26
+who,MD/M.D/M.D.,physician,,2026-12-26
+who,DO/D.O/D.O.,physician,,2026-12-26
+who,MBBS,physician,,2026-12-26
+who,DPM,physician,"A podiatrist, for the foot",2026-12-26
+who,NP/FNP/ARNP/CRNP/DNP/ANP/AGNP/APRN/NP-C/FNP-C/FNP-BC/AGACNP-BC/AGPCNP-BC/APRN-CNP,nurse practitioner,,2026-12-26
+who,CNS/APRN-CNS,clinical nurse specialist,,2026-12-26
+who,PA/PA-C/P.A/P.A.,physician assistant,,2026-12-26
+who,CNM,certified nurse-midwife,,2026-12-26
+who,physician/doctor/hospitalist/surgeon,physician,,2026-12-26
+who,nurse practitioner,nurse practitioner,,2026-12-26
+who,physician assistant/associate,physician assistant,,2026-12-26
+who,RN/BSN/LPN/LVN/MA/CMA/PT/DPT/OT/OTR/SLP/LCSW/MSW/PharmD/RPh,someone else,,2026-12-26
+seen,seen/examined/evaluated/saw/visited ... in person/clinic/office,in person,,2026-12-26
+seen,in person,in person,,2026-12-26
+seen,in-person,in person,,2026-12-26
+seen,face-to-face encounter/visit/exam/evaluation,in person,,2026-12-26
+seen,face to face encounter/visit/exam/evaluation,in person,,2026-12-26
+seen,seen/examined/evaluated/saw ... bedside/ward/unit/floor/hospital/today,in person,,2026-12-26
+seen,I saw/examined/evaluated,in person,,2026-12-26
+seen,video/telehealth/telemedicine/virtual visit/encounter/appointment/exam,by video,,2026-12-26
+seen,seen/evaluated by/via/over/on video/telehealth/telemedicine,by video,,2026-12-26
+seen,telephone/phone/audio/audio-only visit/encounter/call/appointment,by phone,,2026-12-26
+seen,seen/evaluated/spoke/visit by/over/via/on ... phone/telephone,by phone,,2026-12-26
+service,skilled nursing/nurse/nurses/nursing's,SN,,2026-12-26
+service,nursing/nurse/nurses,SN,,2026-12-26
+service,SN/RN,SN,,2026-12-26
+service,physical therapy/therapist/therapists,PT,,2026-12-26
+service,physiotherapy/physiotherapist,PT,,2026-12-26
+service,PT eval*/evaluat*/treat*/consult*/services/visits/only/twice/once/daily/three/two/x/yes,PT,,2026-12-26
+service,PT to eval*/treat/assess/see/work/instruct,PT,,2026-12-26
+service,PT for gait/strength*/balance/transfer*/mobility/ROM/home/safe*/knee/hip/walking/ambulation/exercise*/function*,PT,,2026-12-26
+service,PT #,PT,,2026-12-26
+service,PT #x/#w#/#xs,PT,,2026-12-26
+service,PT OT/ST/SLP/SN/RN/HHA/MSW,PT,,2026-12-26
+service,PT and/or/plus OT/ST/SLP/SN/RN/HHA/MSW/nursing/speech/occupational/aide/skilled,PT,,2026-12-26
+service,OT/ST/SLP/SN/RN/HHA/MSW/nursing/aide PT,PT,,2026-12-26
+service,OT/ST/SLP/SN/RN/HHA/MSW/nursing/aide and/or/plus PT,PT,,2026-12-26
+service,home/outpatient/inpatient/continue/start/order/needs PT,PT,,2026-12-26
+service,=PT,PT,,2026-12-26
+service,home health pt/PT,PT,,2026-12-26
+service,occupational therapy/therapist/therapists,OT,,2026-12-26
+service,OT/OTR,OT,,2026-12-26
+service,speech therapy/therapist/pathology/pathologist,ST,,2026-12-26
+service,speech-language therapy/therapist/pathology/pathologist,ST,,2026-12-26
+service,speech language therapy/therapist/pathology/pathologist,ST,,2026-12-26
+service,SLP/ST,ST,,2026-12-26
+service,home health aide/aides,AIDE,,2026-12-26
+service,aide/aides/HHA/CNA,AIDE,,2026-12-26
+service,bath/bathing aide/assistance,AIDE,,2026-12-26
+service,social work/worker/worker's/services,MSW,,2026-12-26
+service,MSW/LCSW,MSW,,2026-12-26
+only,nothing else/more/further,nothing else,,2026-12-26
+only,no other service/services/discipline/disciplines/care/orders,nothing else,,2026-12-26
+only,services only,nothing else,,2026-12-26
+only,PT/therapy only,nothing else,,2026-12-26
+only,only therapy/PT,nothing else,,2026-12-26
+nurse,incision/wound/ulcer/sore/injury/site/tear/laceration/burn/blister/stump/flap/graft/abscess/cut ... drain*/drainage/oozing/weeping/seeping/exudate/pus,wound_care,,2026-12-26
+nurse,drain*/drainage/oozing/weeping/seeping/exudate/pus ... from/at/on ... incision/wound/ulcer/sore/site/tear/laceration/cut/burn/blister/stump/flap/graft/abscess,wound_care,,2026-12-26
+nurse,drainage ... incision/wound/ulcer/dressing/site,wound_care,,2026-12-26
+nurse,incision/wound/ulcer/sore ... open/opened/packed/packing/dehisced/dehiscence/infected/slough/tunneling/undermining/necrotic,wound_care,,2026-12-26
+nurse,open/infected/dehisced/draining/packed/nonhealing/non-healing/necrotic ... incision/wound/ulcer/sore,wound_care,,2026-12-26
+nurse,wound vac/care/therapy/dehiscence/infection,wound_care,,2026-12-26
+nurse,dressing change/changes,wound_care,,2026-12-26
+nurse,dressing/dressings/bandage/bandages/gauze/pad/foam/packing ... changed/change/changes/replaced ... daily/day/days/week/weekly/other/every/#,wound_care,,2026-12-26
+nurse,change/changes/replace ... dressing/dressings/bandage/bandages/gauze/pad/foam/packing/wrap/wraps,wound_care,,2026-12-26
+nurse,wrap/wraps/compression/unna ... changed/change/changes/replaced ... daily/day/days/week/weekly/other/every/#,wound_care,,2026-12-26
+nurse,negative pressure,wound_care,,2026-12-26
+nurse,npwt,wound_care,,2026-12-26
+nurse,pressure injury/ulcer/sore,wound_care,,2026-12-26
+nurse,stage # ... injury/ulcer/sore,wound_care,,2026-12-26
+nurse,stage 1/2/3/4/ii/iii/iv/unstageable ... injury/ulcer/sore/wound/sacr*/heel/coccyx,wound_care,,2026-12-26
+nurse,staples/sutures ... removed/removal/out/due,wound_care,,2026-12-26
+nurse,remove/removal ... staples/sutures,wound_care,,2026-12-26
+nurse,surgical/skin/tissue drain,wound_care,,2026-12-26
+nurse,JP/Jackson-Pratt/hemovac drain,wound_care,,2026-12-26
+nurse,new/newly/started/starting/start/starts/initiated/begun/added/beginning ... thinner/anticoagulant/anticoagulation/warfarin/coumadin/apixaban/eliquis/rivaroxaban/xarelto/dabigatran/pradaxa/enoxaparin/lovenox/heparin/edoxaban,blood_thinner,,2026-12-26
+nurse,thinner/anticoagulant ... new/started/initiated/added/begun,blood_thinner,,2026-12-26
+nurse,warfarin/coumadin/apixaban/eliquis/rivaroxaban/xarelto/dabigatran/pradaxa/enoxaparin/lovenox/edoxaban ... new/newly/started/initiated/added/begun,blood_thinner,,2026-12-26
+nurse,INR ... check/checks/checked/monitoring/monitored/draw/draws/drawn/due,blood_thinner,,2026-12-26
+nurse,draw/check/monitor/recheck/repeat ... INR,blood_thinner,,2026-12-26
+nurse,new/newly/started/starting/initiated/begun ... insulin,teaching,,2026-12-26
+nurse,insulin ... new/newly/started/initiated/begun,teaching,,2026-12-26
+nurse,newly/new diagnosed/diagnosis/onset ... diabetes/diabetic,teaching,,2026-12-26
+nurse,needs/requires ... teaching/education/instruction,teaching,,2026-12-26
+nurse,iv/intravenous antibiotic*/infusion/therapy/medication,injection_iv,,2026-12-26
+nurse,picc/midline/port/central ... line/catheter/access/care/flush*,injection_iv,,2026-12-26
+nurse,picc,injection_iv,,2026-12-26
+nurse,b12/im/intramuscular/subcutaneous injection/injections/shots,injection_iv,,2026-12-26
+nurse,foley/suprapubic/indwelling/urinary catheter,catheter,,2026-12-26
+nurse,foley,catheter,,2026-12-26
+nurse,new colostomy/ileostomy/urostomy/ostomy/stoma,ostomy,,2026-12-26
+nurse,colostomy/ileostomy/urostomy/ostomy/stoma,ostomy,,2026-12-26
+nurse,tube feeding/feedings,tube_airway,,2026-12-26
+nurse,peg/feeding/gastrostomy/g-tube tube/placed/feeding/feedings,tube_airway,,2026-12-26
+nurse,tracheostomy/trach,tube_airway,,2026-12-26
+nurse,new/newly/started/start/discharged/sent ... home oxygen/o2,oxygen,,2026-12-26
+nurse,new oxygen,oxygen,,2026-12-26
+nurse,qualified/qualifies/qualify for ... oxygen/o2,oxygen,,2026-12-26
+nurse,medication/medications/medicine/medicines/doses ... adjusted/titrated/adjusting/changing,oral_medicines,,2026-12-26
+nurse,dose/medication/medicine changes,oral_medicines,,2026-12-26
+nurse,needs/need/requires/require ... nurse/nursing ... watch/monitor/observe/assess/check/follow,observation,,2026-12-26
+nurse,needs nurse/nursing,observation,,2026-12-26
+nurse,unstable/labile/fluctuating/brittle ... pressure/pressures/sugar/sugars/weight/weights/heart/condition/diabetes/vitals,observation,,2026-12-26
+nurse,risk of/for ... readmission/decompensation/exacerbation/rehospitalization,observation,,2026-12-26
+nurse,watch/watching/monitor/monitoring ... for infection/fluid/bleeding/swelling/weight/readmission,observation,,2026-12-26
+closed,incision/wound/ulcer/sore ... closed/healed/dry/approximated/intact/cdi,closed,,2026-12-26
+closed,clean dry and/& intact,closed,,2026-12-26
+closed,well healed/approximated/healing,closed,,2026-12-26
+not wanted,nursing/nurse/SN ... not ... needed/wanted/indicated/necessary/required/ordered,SN,,2026-12-26
+not wanted,no/declines/decline/declined/without ... nursing/nurse/SN ... needed/wanted/indicated/necessary/required/ordered,SN,,2026-12-26
+not wanted,no nursing/nurse/SN,SN,,2026-12-26
+not wanted,do/does not need/want/require ... nursing/nurse/SN,SN,,2026-12-26
+leaving,needs/need/requires/require/takes/uses/with/using/only ... help/assistance/assist/walker/wheelchair/cane/rollator/crutches/supervision/person/people/escort/lift/device/scooter ... leave*/leaving/exit/out/outside/outings,help,,2026-12-26
+leaving,leave*/leaving/exit*/exiting/out/outside ... home/house/residence/door/apartment ... with/takes/requires/needs/without/only/using ... help/assistance/assist/walker/wheelchair/cane/rollator/crutches/supervision/person/people/escort/lift/device/ambulance/transport,help,,2026-12-26
+leaving,leaving home/house/residence takes/requires/needs,help,,2026-12-26
+leaving,unable/cannot/can't/inability to leave ... without/alone/unassisted/independently,help,,2026-12-26
+leaving,unable/cannot/can't leave ... without/alone/unassisted/independently,help,,2026-12-26
+leaving,not able to leave ... without/alone/unassisted/independently,help,,2026-12-26
+leaving,unable/unsafe/inability to leave ... home/house/residence/apartment/alone,help,,2026-12-26
+leaving,not safe/able to leave ... home/house/residence/apartment/alone,help,,2026-12-26
+leaving,cannot/can't leave ... home/house,help,,2026-12-26
+leaving,walks/walking/ambulates/ambulating/moves/transfers/around/about ... with/using ... walker/rollator/cane/crutches/wheelchair/assistance/assist/help/someone/person/device,help,,2026-12-26
+leaving,cannot/can't/unable/not ... get/go/walk/climb/manage/leave/exit ... without,help,,2026-12-26
+leaving,bedbound/bed-bound/bedridden/chairbound/chair-bound,help,,2026-12-26
+leaving,special/ambulance/wheelchair/stretcher van/transport/transportation,help,,2026-12-26
+leaving,medically contraindicated,help,,2026-12-26
+leaving,contraindicated ... leave/leaving,help,,2026-12-26
+leaving,great/considerable/taxing/major/significant/substantial/tremendous/much/maximal/exhausting effort,effort,,2026-12-26
+leaving,takes/take/took a lot ... of/from/her/him/them/energy,effort,,2026-12-26
+leaving,takes/take/took everything/all ... out/of/from/energy,effort,,2026-12-26
+leaving,effort ... taxing/great/considerable/exhausting,effort,,2026-12-26
+leaving,tires/fatigues/winded/worn/wears/exhausts ... quickly/easily/out/after/within/walking/leaving/leave,effort,,2026-12-26
+leaving,tired/exhausted/fatigued/exhausting ... walking/leaving/leave/steps/feet/trip/outing/appointment,effort,,2026-12-26
+leaving,leave/leaves/leaving/left/out/outside ... tired/exhausted/exhausts/exhausting/worn/wiped/winded,effort,,2026-12-26
+leaving,walking/crossing/climbing/leaving/steps/stairs/room/door/car/outing/outings/trip/trips/anywhere ... winded/breathless/exhausted/exhausts/wiped/gasping/tired,effort,,2026-12-26
+leaving,wipes/wears/tires/exhausts/drains her/him/them/patient,effort,,2026-12-26
+leaving,easily fatigued/fatigues/tired/exhausted,effort,,2026-12-26
+leaving,short of breath/breathless ... after/with/on/walking/crossing/climbing/getting/going/within/at/#,effort,,2026-12-26
+leaving,shortness of breath ... after/with/on/walking/within/at/#,effort,,2026-12-26
+leaving,dyspnea/dyspneic/SOB/DOE ... exertion/activity/walking/after/within/with/on/#,effort,,2026-12-26
+leaving,has/needs/must/stops/having to rest/stop/sit ... after/every/#,effort,,2026-12-26
+leaving,rest/rests ... after/every # feet/steps/ft/minutes/yards,effort,,2026-12-26
+leaving,pain ... leaving/leave/walking/ambulation ... limits/severe,effort,,2026-12-26
+leaving,only/rarely/seldom/infrequently leaves/leave/leaving,rarely,,2026-12-26
+leaving,leaves/leave/leaving ... rarely/seldom/infrequently,rarely,,2026-12-26
+leaving,leaves/leave/leaving/leaver ... once/twice a/per/every month/year/week,rarely,,2026-12-26
+leaving,leaves/leave/leaving ... only/rarely/seldom/infrequently/except/exclusively ... medical/doctor*/appointment*/treatment/treatments/church/visits,rarely,,2026-12-26
+leaving,absences ... infrequent/rare/short/brief,rarely,,2026-12-26
+leaving,infrequent/rare/short/brief absences/outings/trips,rarely,,2026-12-26
+leaving,has not/hasn't left ... home/house/apartment,rarely,,2026-12-26
+leaving,not/hasn't/haven't been/gone/gotten/ventured out/outside/anywhere ... since/in/except/apart/other/weeks/months,rarely,,2026-12-26
+leaving,goes/gets/leaves out/outside/home ... only/just/solely ... for/to,rarely,,2026-12-26
+leaving,only/just goes/gets out/outside,rarely,,2026-12-26
+leaving,stays/remains/keeps in/inside/home/indoors ... except/apart/other/most/nearly/almost,rarely,,2026-12-26
+leaving,housebound/house-bound/shut-in/shut-ins,homebound,,2026-12-26
+leaving,homebound/home-bound,homebound,,2026-12-26
+leaving,home bound,homebound,,2026-12-26
+leaving,confined to ... home/house,homebound,,2026-12-26
+leaving,drives/driving/drove/driven herself/himself/themself/themselves,out,,2026-12-26
+leaving,drives/driving ... truck/bus/taxi/cab/tractor ... for/living/work/job,out,,2026-12-26
+leaving,drives/driving/drove ... to ... job/work/store/gym/shop*/market/office/town/errands/grandchild*/friends/everywhere,out,,2026-12-26
+leaving,patient/he/she/pt/still/continues/able/safe/resumed/back drives/driving/drive/drove,out,,2026-12-26
+leaving,still/continues/able/safe/resumed/back/cleared to drive/driving,out,,2026-12-26
+leaving,will/going/plans/planning/intends ... drive/driving,out,,2026-12-26
+leaving,drive herself/himself/themself/themselves,out,,2026-12-26
+leaving,has/have/having/holds/works/keeps/started/back/returned/returning ... part-time/full-time/job/shift/shifts,out,,2026-12-26
+leaving,works/working/employed ... part-time/full-time/shift/shifts/job,out,,2026-12-26
+leaving,employed at/as/by/with,out,,2026-12-26
+leaving,he/she/patient/pt works at/as/for/in,out,,2026-12-26
+leaving,worked ... yesterday/today/shift,out,,2026-12-26
+leaving,returned/back/going/goes/went to work/job,out,,2026-12-26
+leaving,back at work,out,,2026-12-26
+leaving,goes/going/gets/runs out/outside/shopping/errands ... daily/every/most/each/often,out,,2026-12-26
+leaving,goes/going/went/attends ... gym/golf/golfing/bowling/shopping/mall/casino/dancing/fishing/hiking/restaurant/restaurants,out,,2026-12-26
+leaving,plays/playing golf/tennis/bingo/pickleball/softball,out,,2026-12-26
+leaving,needs/need/requires/uses/has no help/assistance/assist/device/trouble/difficulty ... leave/leaving/out,out,,2026-12-26
+leaving,leaves/leave/leaving/out/exits ... home/house ... easily/freely/independently/daily,out,,2026-12-26
+leaving,leaves/leave/leaving/out/exits ... home/house ... every/most/each day/days/morning,out,,2026-12-26
+leaving,leaves/leave/leaving/out/exits ... home/house ... without/no trouble/difficulty/problem/problems/help/assistance/effort,out,,2026-12-26
+leaving,no trouble/difficulty/problem/problems leaving/getting ... home/house/out,out,,2026-12-26
+leaving,independent*/ambulatory ... community/outside/outdoors,out,,2026-12-26
+leaving,community ambulator/ambulation,out,,2026-12-26
+leaving,walks/walked/jogs/runs/bikes ... mile/miles/blocks,out,,2026-12-26
+leaving,travels/traveled/flew/vacationed ... to,out,,2026-12-26
+leaving,not homebound/home-bound/confined,out,,2026-12-26
+leaving,not home bound,out,,2026-12-26
+leaving,not meet/meets ... homebound,out,,2026-12-26
+leaving,funeral/wedding/graduation/baptism/christening/reunion/memorial,good reason,,2026-12-26
+leaving,church/mass/temple/mosque/synagogue/worship/services/religious,good reason,,2026-12-26
+leaving,dialysis/chemotherapy/chemo/radiation/infusion/clinic/appointment/appointments/doctor/doctor's/hospital/lab/therapy,good reason,,2026-12-26
+leaving,adult day/daycare,good reason,,2026-12-26
+leaving,barber/haircut/hairdresser/salon/beautician,good reason,,2026-12-26
+leaving,not/never/doesn't/didn't/hasn't/cannot/can't/isn't drive/drives/driving/driven/drove,not out,What is true now. It settles an older page that says the patient is out,2026-12-26
+leaving,no longer drive/drives/driving/work/works/working,not out,,2026-12-26
+leaving,not/never been driving/driven/working,not out,,2026-12-26
+leaving,not able/allowed/safe/cleared to drive,not out,,2026-12-26
+leaving,unable to drive,not out,,2026-12-26
+leaving,stopped/quit driving/working,not out,,2026-12-26
+leaving,gave/given up driving/work/working,not out,,2026-12-26
+leaving,not/never/doesn't/didn't/hasn't/isn't work/works/worked/working outside/anymore/now/at/full-time/part-time/since,not out,,2026-12-26
+leaving,not/no/doesn't/never/without ... job,not out,,2026-12-26
+leaving,daughter/son/wife/husband/spouse/friend/neighbor/family/sister/brother/niece/nephew/caregiver/aide/someone/van drives/drove/driving her/him/them/patient/pt,not hers,"Someone else drives. It isn't a contradiction, and it doesn't settle one",2026-12-26
+leaving,driven by/to,not hers,,2026-12-26
+leaving,used to ... drive/work/go/leave/walk/golf/bowl,not hers,How it was before,2026-12-26
+leaving,previously/formerly drove/driving/worked/working/employed/independent/active,not hers,,2026-12-26
+leaving,retired,not hers,,2026-12-26
+leaving,corrected/correction/mistake/error/wrong/entered ... drive/drives/driving/work/job/patient/chart/homebound,not out,,2026-12-26
+leaving,drive/drives/driving/job/work ... wrong/error/mistake/incorrect/corrected,not out,,2026-12-26
+leaving,go/goes/going/get/gets/getting out/outside ... rarely/seldom/hardly,rarely,,2026-12-26
+leaving,rarely/seldom/hardly ever go/goes/gets/get out/outside,rarely,,2026-12-26
+leaving,rarely/seldom/infrequently goes/gets out/outside/anywhere,rarely,,2026-12-26
+not now,hope/hopes/hoping/want/wants/wish/wishes/eager/like/aims/aiming ... to,,"What someone wants, and not what is true yet",2026-12-26
+not now,goal/goals/purpose/someday/eventually,,,2026-12-26
+not now,get/getting back to,,,2026-12-26
+not now,before/prior ... fall/surgery/stroke/admission/hospital/hospitalization/illness/injury/fracture/accident/infection/then,,How it was before,2026-12-26
+not now,prior level,,,2026-12-26
+not now,previously/formerly/stopped/quit,,,2026-12-26
+not now,gave/given up,,,2026-12-26
+not now,used to,,,2026-12-26
+not now,not yet,,,2026-12-26
+not now,should/must/not not/to,,,2026-12-26
+told,daughter/son/wife/husband/spouse/sister/brother/niece/nephew/mother/father/granddaughter/grandson/family/caregiver/partner ... says/said/states/stated/reports/reported/tells/told/feels/believes/insists/thinks/disagrees/worried/concerned/called/calls/phoned/phones/wrote/writes/mentioned/mentions/adds/added/shared/shares/notes/noted/asked/asks,family,,2026-12-26
+told,per/according ... daughter/son/wife/husband/spouse/sister/brother/niece/nephew/family/caregiver,family,,2026-12-26
+told,patient/pt/client/resident says/said/states/stated/reports/reported/tells/told/feels/believes/insists/thinks/disagrees/denies,patient,,2026-12-26
+told,he/she/they says/say/said/states/state/stated/reports/report/reported/tells/told/feels/believes/insists/thinks/adds/added/mentioned,same,"The person named just before, or the patient when there isn't one",2026-12-26
+told,per/according to patient/pt,patient,,2026-12-26
+mark,new/newly/started/start/starting/initiated/added/begin/began,NEW,,2026-12-26
+mark,changed/change/increased/increase/decreased/decrease/reduced/reduce/adjusted/titrated,CHANGED,,2026-12-26
+mark,stop/stopped/discontinue/discontinued/dc'd/hold/held/ceased,STOP,,2026-12-26
+mark,do not take/resume/restart,STOP,,2026-12-26
+mark,no longer taking/on/takes,STOP,,2026-12-26
+mark,continue/continued/unchanged/same/resume,CONTINUE,,2026-12-26
+often,once a/per/every day,1,,2026-12-26
+often,one time a/per day,1,,2026-12-26
+often,every/each day/morning/evening/night/am/pm,1,,2026-12-26
+often,daily/nightly/qd/qday/qhs/qam/qpm/hs,1,,2026-12-26
+often,at/before bedtime/breakfast/night/supper,1,,2026-12-26
+often,in the morning/evening,1,,2026-12-26
+often,with breakfast/supper/dinner/lunch,1,,2026-12-26
+often,every/q 24 hours/hrs/h,1,,2026-12-26
+often,q24h/q24hr,1,,2026-12-26
+often,twice/two/2 ... a/per/each/times day/daily,2,,2026-12-26
+often,twice/2x/2 daily/day,2,,2026-12-26
+often,bid/b.i.d/q12h/q12hr/q12,2,,2026-12-26
+often,every/q 12 hours/hrs/h,2,,2026-12-26
+often,three/3 times a/per/each/daily day,3,,2026-12-26
+often,three/3 times/x daily/day,3,,2026-12-26
+often,tid/t.i.d/q8h/q8,3,,2026-12-26
+often,every/q 8 hours/hrs/h,3,,2026-12-26
+often,with meals,3,,2026-12-26
+often,four/4 times a/per/each/daily day,4,,2026-12-26
+often,four/4 times/x daily/day,4,,2026-12-26
+often,qid/q.i.d/q6h/q6,4,,2026-12-26
+often,every/q 6 hours/hrs/h,4,,2026-12-26
+often,as needed,as needed,,2026-12-26
+often,prn/p.r.n,as needed,,2026-12-26
+often,every other day,every other day,,2026-12-26
+often,qod,every other day,,2026-12-26
+often,once a/per/each week,weekly,,2026-12-26
+often,weekly/qweek,weekly,,2026-12-26
+often,every/each week/monday/tuesday/wednesday/thursday/friday/saturday/sunday,weekly,,2026-12-26
+often,once a/per/each month,monthly,,2026-12-26
+often,monthly,monthly,,2026-12-26
+hazard,dog/dogs/cats/pet/pets,pets,,2026-12-26
+hazard,a/one/house/indoor/the/friendly/her/his/large/small cat,pets,,2026-12-26
+hazard,loose/throw/area/scatter rug/rugs/carpet,rugs,,2026-12-26
+hazard,step/steps/stairs/staircase/flight ... entry/enter/porch/front/door/home/house/inside/outside/entrance/bedroom,steps,,2026-12-26
+hazard,#/two/three/four/five/six/seven/eight/nine/ten/several/few steps/stairs,steps,,2026-12-26
+hazard,one/single/# step ... up/into/in/entry/porch/door/front/garage/entrance,steps,,2026-12-26
+hazard,no/without rail/rails/railing/handrail/handrails,no rail,,2026-12-26
+hazard,smokes/smoker/smoking/cigarettes/vapes,smoking,,2026-12-26
+hazard,gun/guns/firearm/firearms/weapon/weapons,firearms,,2026-12-26
+hazard,clutter/cluttered/hoarding/narrow,clutter,,2026-12-26
+hazard,bed bugs/bedbugs/roaches/mice/infestation,pests,,2026-12-26
+hazard,poor/no cell/phone/mobile signal/service/reception,poor phone signal,,2026-12-26
+hazard,no running/hot water,no water,,2026-12-26
+hazard,no heat/electricity/power/air,no power or heat,,2026-12-26
+hazard,lives ... second/third/upper/fourth floor,upper floor,,2026-12-26
+hazard,dirt/gravel/unpaved/steep/icy road/driveway,the road,,2026-12-26
+hazard,gate/gated/code/buzzer/lockbox,a gate or code,,2026-12-26
+hazard,fall/falls risk/hazard,falls,,2026-12-26
+hazard,lives/living/live alone,lives alone,,2026-12-26
+hazard,lives/living/live by herself/himself/themself/themselves,lives alone,,2026-12-26
+equipment,walker/rollator,walker,,2026-12-26
+equipment,wheelchair,wheelchair,,2026-12-26
+equipment,cane/crutches,cane,,2026-12-26
+equipment,hospital bed,hospital bed,,2026-12-26
+equipment,commode,commode,,2026-12-26
+equipment,shower chair/bench/seat,shower chair,,2026-12-26
+equipment,tub/transfer bench,bath bench,,2026-12-26
+equipment,raised/elevated toilet,raised toilet seat,,2026-12-26
+equipment,hoyer/mechanical/patient lift,lift,,2026-12-26
+equipment,oxygen concentrator/tank/tanks/tubing/cannula/set-up/setup,oxygen,,2026-12-26
+equipment,home/continuous/portable oxygen/o2,oxygen,,2026-12-26
+equipment,oxygen/o2 at/@ #,oxygen,,2026-12-26
+equipment,# liters/liter/lpm/l ... oxygen/o2/nasal/cannula/nc,oxygen,,2026-12-26
+equipment,depends on oxygen,oxygen,,2026-12-26
+equipment,nebulizer,nebulizer,,2026-12-26
+equipment,cpap/bipap,CPAP,,2026-12-26
+equipment,wound vac,wound vac,,2026-12-26
+equipment,feeding pump,feeding pump,,2026-12-26
+equipment,glucometer/glucose meter,glucose meter,,2026-12-26
+equipment,scale/scales,scale,,2026-12-26
+equipment,blood pressure cuff/monitor,blood pressure cuff,,2026-12-26
+equipment,grab bar/bars,grab bars,,2026-12-26
+equipment,reacher/sock,dressing aids,,2026-12-26
+covers,wound/wounds/incision/ulcer/ulcers/sore/sores/injury/dress/dressing/dressings/pack/packing/tear/staples/sutures/skin/drain,wound_care,,2026-12-26
+covers,catheter/foley/suprapubic,catheter,,2026-12-26
+covers,ostomy/colostomy/ileostomy/urostomy/stoma/pouch/pouching/pouches,ostomy,,2026-12-26
+covers,iv/intravenous/infusion/infusions/picc/port/midline/inject/injection/injections/injectable/shot/shots/b12/antibiotic/antibiotics,injection_iv,,2026-12-26
+covers,tube/feeding/feedings/peg/trach/tracheostomy/airway/suction,tube_airway,,2026-12-26
+covers,oxygen/o2,oxygen,,2026-12-26
+supply,dressing/dressings/gauze/foam/alginate/hydrocolloid ... changed/change/changes/daily/day/days/week/weekly/every,dressings,,2026-12-26
+supply,dress/pack/packed/packing/dressed ... wound/incision/ulcer/injury/sore/gauze/alginate/foam,dressings,,2026-12-26
+supply,qualified/qualifies/qualify for ... oxygen/o2,oxygen,,2026-12-26
+supply,new/start/started/starting/home/continuous ... oxygen/o2,oxygen,,2026-12-26
+care,hospice/comfort care,hospice,,2026-12-26
+care,another/other/different/current/existing home health/care agency/provider,another agency,,2026-12-26
+care,another/other/different agency,another agency,,2026-12-26
+care,active/open/enrolled with ... home health/care,another agency,,2026-12-26
+care,open/active/enrolled/receiving/already ... home health/care/agency,another agency,,2026-12-26
+care,on/under/enrolled/elected ... hospice,hospice,,2026-12-26
+over,removed/reversed/resolved/discontinued/stopped/healed/pulled/ended/canceled/cancelled,,"Right after the words, these say it is over",2026-12-26
+over,weaned off,,,2026-12-26
+over,came/taken out,,,2026-12-26
+over,switched to pills/oral/tablets/PO,,,2026-12-26
+over,on hold,,,2026-12-26
+over,completed/finished,done,,2026-12-26
+over first,stopped/discontinued/discontinue/removed/reversed/hold/held/cancel/canceled/cancelled/quit,,"Right before the words, these say it is over",2026-12-26
+over first,discharged/switched from,,,2026-12-26
+over first,weaned off,,,2026-12-26
+over first,ruled out,,,2026-12-26
+over first,former/ex/non,,,2026-12-26
+over first,finished/completed,done,,2026-12-26
+over first,history of,past,,2026-12-26
+over first,risk of/for,past,,2026-12-26
+not so,not/isn't/aren't/wasn't/weren't needed/wanted/ordered/indicated/necessary/required/consulted/requested/recommended,,"Right after the words, these say no",2026-12-26
+not so,no longer needed/wanted/ordered/indicated/necessary/required,,,2026-12-26
+not so,declined/refused,,,2026-12-26
+settles,continue/continued/continues/keep/keeps/resume/resumed/stays,keep,,2026-12-26
+settles,stop/stopped/discontinue/discontinued/hold/held/remove/removed,stop,,2026-12-26
+settles,list/lists ... corrected/updated/reconciled/settled/agreed/confirmed,settled,,2026-12-26
+settles,reconciled,settled,,2026-12-26
+asked,called/spoke/phoned/talked/confirmed/verified/clarified/checked/reviewed/discussed/reconciled/faxed/messaged ... with/by/to,yes,,2026-12-26
+asked,called/phoned/faxed/messaged/asked,yes,,2026-12-26
+asked,per/with dr/doctor/office/physician/practitioner/np/pa/prescriber/pharmacist,yes,,2026-12-26
+asked,per ... office/doctor/physician/practitioner,yes,,2026-12-26
+asked,order/orders/instructions received/given/obtained/from,yes,,2026-12-26
+asked,verbal/telephone/spoken/phone order/orders,yes,,2026-12-26
+stands,on purpose,,The office says the order is right as it is,2026-12-26
+stands,purposely/intentionally/deliberately,,,2026-12-26
+stands,order/orders ... right/correct/stands/stand,,,2026-12-26
+stands,as written/ordered,,,2026-12-26
+stands,by/with/follow/use the order,,,2026-12-26
+stands,leave/left/leaving it/that/them off,,,2026-12-26
+stands,no change/changes,,,2026-12-26
+stands,not/isn't/doesn't/don't needed/necessary/wanted/need/want,,,2026-12-26
+stands,no other services/service,,,2026-12-26
+no answer,no answer/reply/response/callback,,A call that settled nothing,2026-12-26
+no answer,left ... message/voicemail,,,2026-12-26
+no answer,waiting/awaiting/pending,,,2026-12-26
+no answer,will/to/we'll/i'll/he'll/she'll/they'll call/check/ask/get/look/find ... back/office/doctor/dr/chart/out/into/tomorrow/later,,,2026-12-26
+no answer,haven't/hasn't/not/never/didn't/don't heard/reached/called/answered/settled/decided/sure/know/clear,,,2026-12-26
+no answer,not yet,,,2026-12-26
+no answer,looking into,,,2026-12-26
+no answer,unclear,,,2026-12-26
+no answer,could/couldn't/unable ... reach,,,2026-12-26
+no answer,has to/not ... call/ask/answer/answered,,,2026-12-26
+late,first/initial/admission/start visit/care/assessment ... late/delayed/moved/postponed/rescheduled/pushed/later,first,,2026-12-26
+late,asked/requested/wanted/wants/preferred ... wait/later/reschedule/delay/postpone/until,why,,2026-12-26
+late,asked/requested/wanted/wants/preferred ... start/visit/visits/care ... later/after/on/until/monday/tuesday/wednesday/thursday/friday,why,,2026-12-26
+late,not/couldn't/unable ... reach/contact patient/family/daughter/son/wife/husband/anyone/anybody/home/office/him/them,why,,2026-12-26
+late,not/couldn't/unable ... reach/contact the/her/his patient/family/daughter/son/wife/husband/anyone/anybody/home/office/him/them,why,,2026-12-26
+late,couldn't/unable/not ... start/staff/schedule/make ... visit/care/first/admission/nurse/therapist/clinician,why,,2026-12-26
+late,start/visit ... late/delayed ... because/due,first,,2026-12-26

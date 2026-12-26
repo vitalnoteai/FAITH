@@ -1,6 +1,7 @@
 """Runs every test, several at a time:  python3 tests/run.py [-j 4] [test_step1.py ...] [-- extra pytest words]
 Each worker gets its own copy of the made-up agency, because the tests move the clock. FAITH_B names the second agency, which
-only needs to exist. A file that says '# parallel: 3' near its top is split three ways."""
+only needs to exist. A file that says '# parallel: 3' near its top is split three ways. One that says '# last: why'
+runs after the others, because it leaves something behind."""
 import os, re, subprocess, sys, threading, time
 from queue import Queue, Empty
 HERE = os.path.dirname(os.path.abspath(__file__)); APP = os.path.dirname(HERE); sys.path.insert(0, APP)
@@ -13,6 +14,7 @@ def main():
         text = open(os.path.join(HERE, f)).read(); ways = int((re.search(r"# parallel: (\d+)", text[:600]) or [0, 1])[1]); names = re.findall(r"^def (test_\w+)", text, re.M)
         units += [[f"tests/{f}::{x}" for x in names[i::ways]] for i in range(ways)] if ways > 1 else [[f"tests/{f}"]]
     units += [[f"tests/{x}"] for x in a if "::" in x]
+    units.sort(key=lambda u: "# last:" in open(os.path.join(APP, u[0].split("::")[0]), encoding="utf-8").read()[:600])
     for u in units: q.put(u)
     def work(i):
         slug = f"t{os.getpid() % 10000}_{i}"; env = dict(os.environ, FAITH_A=slug, FAITH_HTTP="1", PYTHONDONTWRITEBYTECODE="1")

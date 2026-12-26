@@ -186,7 +186,7 @@ def overview(k, x):
     said = [r["body"] for r in x.by.get("patient-messages", []) if r["body"].get("direction") == "In" or r["body"].get("answer")]; last = said[0] if said else None
     told = (last["text"], f"By {last['way'].lower()}") if last and last["direction"] == "In" else (last["answer"], f"{last['text'].rstrip('.')}, by {last['way'].lower()}") if last else None
     voice = d.stack(*([el("div", f"“{told[0]}”", cls="strong"), v.muted(f"{told[1]}  ·  {when(last['at'])}")] if told else [d.txt("Nothing from the patient on file yet.")]),
-        d.row("Phone", h["phone"]), d.row("Texting", h.get("texting") or "Not asked"), d.row("Language", h["language"] + (", needs an interpreter" if h.get("needs_interpreter") else "")), d.row("Helper at home", h.get("helper") or "None listed"), d.row("Lives", h.get("lives") or ""))
+        d.row("Phone", h["phone"]), d.row("Texting", h.get("texting") or "Not asked"), d.row("Language", (h.get("language") or "Not asked yet") + (", needs an interpreter" if h.get("needs_interpreter") else "")), d.row("Helper at home", h.get("helper") or "None listed"), d.row("Lives", h.get("lives") or ""))
     worry = sorted((b for b in clocks if presses(b)), key=lambda b: (WORRY.index(b["state"]) if b["state"] in WORRY else 1, b.get("due") or ""))
     waiting = d.note(f"{len(x.unsigned)} order{'' if len(x.unsigned) == 1 else 's'} waiting on a signature", "Oldest was taken " + words.short_day(min(r["body"]["taken"] for r in x.unsigned)) + ".", "warn") if x.unsigned else ""
     attention = d.stack(*[d.stack(d.note(b["name"], b["why"], "violet" if b.get("confirm") else CLOCK[b["state"]][0]), decide(b)) for b in worry[:3]], waiting, d.txt("Nothing is late or waiting.") if not worry and not waiting else "", d.btn("See every date", open="dates") if clocks else "")
@@ -197,7 +197,8 @@ def overview(k, x):
     body = j(x.strip(d.btn("Open chart", open="records")), broken, d.cols(1.7, 1,
         j(d.panel("Today’s care" if now_ else "Last visit", care, f"{x.now:%b %-d}"), d.flush("Care plan", d.table(["What it's for", "Last evidence", "Responsibility", "Status"], rows, empty="No plan of care yet."), signed)),
         j(d.panel("Patient voice", voice, when(last["at"]).split(",")[0] if last else ""), d.panel("Needs attention", attention, f"{len(worry) + bool(waiting)} open"))))
-    tools = [d.btn("Timeline", f"/patients/{x.pid}/timeline") if k.may_open("CL03") else "", d.btn(f"About {h['first']}", open="about"), d.btn("Visits", f"/patients/{x.pid}?tab=records&show=visits", "primary") if "visits" in x.by else ""]
+    going = next((r["record_key"] for r in x.by.get("referrals", []) if r["body"].get("decision") == "Accepted" and not r["body"].get("first_visit")), None)
+    tools = [d.btn("Admission assessment", k.url("CL14", referralId=going)) if going and k.may_open("CL14") else "", d.btn("Timeline", f"/patients/{x.pid}/timeline") if k.may_open("CL03") else "", d.btn(f"About {h['first']}", open="about"), d.btn("Visits", f"/patients/{x.pid}?tab=records&show=visits", "primary") if "visits" in x.by else ""]
     return k.desk("CL01", body, actions=tools, dialogs=[x.records(), dates, who, *changes, *[call_sheet(x.pid, b) for b in clocks if decide(b)]])
 
 def timeline_days(k, x, upto=None):
