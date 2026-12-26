@@ -216,8 +216,10 @@ def test_a_new_version_leaves_older_clocks_alone():
     lib = library.Library([*library.starting().items]); was = lib.at("limit", "transfer-record", "2026-06-01"); assert was.version == 2 and lib.at("limit", "transfer-record", "2026-03-31").version == 1
 
 def test_no_ai_ran(a):
+    """All 1,000 worked out again from nothing, and the count of AI calls doesn't move. Other tests may have added to it before."""
+    with db.connect(a, "owner") as c: was = c.execute("select count(*) n from ai_use").fetchone()["n"]; c.execute("update worked_state set version = 'none'"); c.execute("delete from worked_out")
     engine.ensure(a)
-    with db.connect(a, "owner") as c: assert c.execute("select count(*) n from ai_use").fetchone()["n"] == 0
+    with db.connect(a, "owner") as c: assert c.execute("select count(*) n from ai_use").fetchone()["n"] == was and c.execute("select count(distinct patient_id) n from worked_out").fetchone()["n"] > 900
     import ast, os
     here = os.path.dirname(W.__file__)
     for d in (here, os.path.join(os.path.dirname(here), "rules")):
