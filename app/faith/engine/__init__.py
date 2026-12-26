@@ -18,7 +18,7 @@ from collections import defaultdict, namedtuple
 from datetime import datetime, date, timedelta
 from .. import db
 
-MODULES = ["status", "needs", "windows", "payers", "referral", "visits"]        # each step adds its own module here, in the order they run
+MODULES = ["status", "needs", "windows", "payers", "referral", "visits", "lines"]        # each step adds its own module here, in the order they run
 ME = "FAITH-ENGINE"
 Row = namedtuple("Row", "key patient branch body")
 PATIENT, AGENCY, LOADED = [], [], []; TROUBLE = "not-worked-out"
@@ -87,7 +87,8 @@ class Patient:
 
 class Agency:
     """The records that aren't about one patient, the rule library, and the people."""
-    def __init__(self, now, library):
+    def __init__(self, now, library, stopped=None):
+        self.chart_stopped = stopped if stopped and stopped <= now else None          # when the chart last answered, while it isn't answering (HH-663)
         self.now, self.today, self.rules = now, now.date(), library
         self.loose = Patient(None, now); self.patients = {}; self.read = set()          # which kinds of record the workers looked at
     def all(self, source): self.read.add(source); return self.loose.all(source)
@@ -95,11 +96,13 @@ class Agency:
     def name(self, staff_id):
         s = self.get("staff", staff_id); return f"{s['first']} {s['last']}" if s else (staff_id or "")
 
-_kept = {}      # parts never change, so each one is read from the database once: {(database, epoch): (as of, highest part, {patient: [part]}, what workers read about the agency itself)}
+_kept = {}      # parts never change, so each one is read from the database once: {(database, epoch, when the chart stopped): (as of, highest part, {patient: [part]}, what workers read about the agency itself, how many were set aside)}
 
-def _parts(c, name, epoch, now):
+def _parts(c, at, now, aside):
     """Every part known by now, by patient, oldest first. None holds what isn't about a patient. The clock hides later ones, so it asks again for what a later clock uncovers."""
-    seen, upto, keep, read = _kept.get((name, epoch), (datetime(1900, 1, 1), 0, {}, None))
+    seen, upto, keep, read, had = _kept.get(at, (datetime(1900, 1, 1), 0, {}, None, aside))
+    if had != aside:          # a visit was really made here since, so what the made-up year said about it is out
+        gone = {r["part_id"] for r in c.execute("select part_id from set_aside")}; keep = {p: [r for r in l if r[1] not in gone] for p, l in keep.items()}; _kept[at] = (seen, upto, keep, read, aside)
     new = c.execute("select part_id, source, record_key, patient_id, branch, known_at, body from part where (known_at > %s or part_id > %s) and source <> 'chart-activity'", (seen, upto)).fetchall()
     if new or now > seen:
         more = defaultdict(list)
@@ -107,13 +110,13 @@ def _parts(c, name, epoch, now):
         keep = dict(keep)
         for pid, l in more.items():
             old = keep.get(pid, []); have = {r[1] for r in old}; keep[pid] = sorted(old + [r for r in l if r[1] not in have], key=lambda r: r[:2])
-        for k in [k for k in _kept if k[0] == name]: _kept.pop(k)
-        _kept[(name, epoch)] = (max(now, seen), max([upto] + [r["part_id"] for r in new]), keep, read)
+        for k in [k for k in _kept if k[0] == at[0]]: _kept.pop(k)
+        _kept[at] = (max(now, seen), max([upto] + [r["part_id"] for r in new]), keep, read, aside)
     return keep
 
-def build(parts, now, library, only=None):
+def build(parts, now, library, only=None, stopped=None):
     """Every patient, and the agency around them, as they stood at that moment."""
-    ag = Agency(now, library); ps = ag.patients
+    ag = Agency(now, library, stopped); ps = ag.patients
     for known_at, _, source, key, pid, branch, body in parts:
         if known_at > now: continue
         if pid is None: ag.loose.add(source, key, branch, known_at, body)
@@ -127,11 +130,11 @@ def work(ag):
     """Runs every worker over these patients. Returns {kind: [Row]}."""
     load(); made = defaultdict(list)
     for p in ag.patients.values():
-        p.made = defaultdict(list)          # what earlier workers found about this patient, for later ones
+        p.made, p.bad = defaultdict(list), []          # what earlier workers found about this patient, for later ones
         for kind, f in PATIENT:
             try: got = [Row(key, p.id, p.branch, body) for key, body in f(p, ag) or ()]
             except Exception as e:          # one record that doesn't read right stops this patient's own answer, never everyone's, and the chart says so
-                got, bad = [], Row(f"{p.id}:{kind}", p.id, p.branch, dict(kind=kind, what=f"{type(e).__name__}: {e}"[:300])); made[TROUBLE].append(bad)
+                bad = Row(f"{p.id}:{kind}", p.id, p.branch, dict(kind=kind, what=f"{type(e).__name__}: {e}"[:300])); made[TROUBLE].append(bad); p.bad.append(kind); got = [Row(key, p.id, p.branch, body) for key, body in getattr(f, "instead", lambda *_: ())(p, ag)]
             made[kind] += got; p.made[kind] += got
     return made
 
@@ -140,13 +143,13 @@ def ensure(s, whole=False):
     from ..rules import library
     load(); ours, counts = [k for k, _ in PATIENT] + [TROUBLE], [k for k, _ in AGENCY]
     with db.as_person(s, ME) as c:
-        ask = "select (select now_at from agency_clock) now_at, (select max(part_id) from part) top, (select max(library_id) from library) rule, w.* from worked_state w"
+        ask = "select (select now_at from agency_clock) now_at, (select chart_stopped from agency_clock) stopped, (select count(*) from set_aside) aside, (select max(part_id) from part) top, (select max(library_id) from library) rule, w.* from worked_state w"
         st = c.execute(ask).fetchone(); v = f"{version()} {st['rule']}"      # a new version of a rule means working it all out again
         same = lambda st: st["at_clock"] == st["now_at"] and st["upto_part"] == st["top"] and st["version"] == v and (st["counted"] or not whole or not AGENCY)
         if same(st): return st
         c.execute("select pg_advisory_xact_lock(727)"); st = c.execute(ask).fetchone()
         if same(st): return st
-        t = time.time(); keep = _parts(c, s["db"], st["epoch"], st["now_at"]); top = st["top"]; lib = library.read(c); only = None; at = (s["db"], st["epoch"]); read = _kept[at][3]
+        t = time.time(); at = (s["db"], st["epoch"], st["stopped"]); keep = _parts(c, at, st["now_at"], st["aside"]); top = st["top"]; lib = library.read(c); only = None; read = _kept[at][3]
         if st["at_clock"] == st["now_at"] and st["version"] == v:
             fresh = c.execute("select part_id, patient_id, source from part where part_id > %s and source <> 'chart-activity'", (st["upto_part"],)).fetchall()
             loose = {r["source"] for r in fresh if not r["patient_id"]}          # a change to the agency itself only matters when some worker reads it
@@ -154,9 +157,9 @@ def ensure(s, whole=False):
         if only is None: c.execute("delete from worked_out")
         elif only: c.execute("delete from worked_out where patient_id = any(%s) and source = any(%s)", (list(only), ours))
         gc.disable()          # all of it is kept until it's saved, so looking for what to clear away only takes time, about a quarter of it
-        try: ag = build(itertools.chain(keep.get(None, ()), *(l for p, l in keep.items() if p and (only is None or p in only))), st["now_at"], lib); made = work(ag)
+        try: ag = build(itertools.chain(keep.get(None, ()), *(l for p, l in keep.items() if p and (only is None or p in only))), st["now_at"], lib, stopped=st["stopped"]); made = work(ag)
         finally: gc.enable()
-        _kept[at] = (*_kept[at][:3], (read or set()) | ag.read if only is not None else ag.read)
+        _kept[at] = (*_kept[at][:3], (read or set()) | ag.read if only is not None else ag.read, st["aside"])
         rows = [(k, r.key, r.patient, r.branch, r.body) for k, l in made.items() for r in l]
         def save(rows):
             for i in range(0, len(rows), 5000):
@@ -165,7 +168,7 @@ def ensure(s, whole=False):
         save(rows)
         if whole and AGENCY:
             if only is not None:
-                made = defaultdict(list); ag = build(itertools.chain(*keep.values()), st["now_at"], lib)
+                made = defaultdict(list); ag = build(itertools.chain(*keep.values()), st["now_at"], lib, stopped=st["stopped"])
                 for r in c.execute("select source, record_key, patient_id, branch, body from worked_out where source = any(%s)", (ours,)): made[r["source"]].append(Row(r["record_key"], r["patient_id"], r["branch"], r["body"]))
             c.execute("delete from worked_out where source = any(%s)", (counts,)); save([(kind, *r) for kind, f in AGENCY for r in f(ag, made) or ()])
         c.execute("update worked_state set at_clock=%s, upto_part=%s, version=%s, seconds=%s, counted=%s", (st["now_at"], top, v, round(time.time() - t, 2), whole))
@@ -175,5 +178,5 @@ def chart(s, pid):
     """One patient and the people around them, read fresh, for a question that can't wait for the next working out. Gives back (patient, agency)."""
     from ..rules import library
     with db.as_person(s, ME) as c:
-        now = c.execute("select now_at from agency_clock").fetchone()["now_at"]; rows = c.execute("select known_at, part_id, source, record_key, patient_id, branch, body from part where patient_id = %s or (patient_id is null and source in ('staff', 'practitioners', 'payers')) order by known_at, part_id", (pid,)).fetchall()
-        ag = build([tuple(r.values()) for r in rows], now, library.read(c)); return ag.patients.get(pid) or Patient(pid, now), ag
+        clock = c.execute("select now_at, chart_stopped from agency_clock").fetchone(); now = clock["now_at"]; rows = c.execute("select known_at, part_id, source, record_key, patient_id, branch, body from part where patient_id = %s or (patient_id is null and source in ('staff', 'practitioners', 'payers')) order by known_at, part_id", (pid,)).fetchall()
+        ag = build([tuple(r.values()) for r in rows], now, library.read(c), stopped=clock["chart_stopped"]); return ag.patients.get(pid) or Patient(pid, now), ag

@@ -113,7 +113,7 @@ class Kernel:
         return j(Markup("<!doctype html>"), el("html", el("head", el("meta", charset="utf-8"), el("meta", name="viewport", content="width=device-width,initial-scale=1,viewport-fit=cover"), el("meta", name="theme-color", content="#0a1b2b"),
             el("title", f"{title} · FAITH"), el("link", rel="icon", href="/static/symbol.svg"), el("link", rel="stylesheet", href=f"/static/{css}.css"), el("link", rel="stylesheet", href=f"/static/{css}-more.css"), el("script", "", src="/static/ui.js", defer=True)),
             el("body", body, el("div", said, id="snack", role="status"), data_csrf=g.me["csrf"] if g.get("me") else None), lang="en", data_type="large" if request.cookies.get("faith_text") == "large" else None, data_size="large" if request.cookies.get("faith_text") == "large" else None))
-    def door(self, k, **ctx): return self.url(k, **ctx) or (self.url(DOOR[k], **ctx) if k in DOOR else None)
+    def door(self, k, **ctx): return self.url(k, **ctx) or (self.url(DOOR[k], **{n: v for n, v in ctx.items() if n != "id"}) if k in DOOR else None)          # this page's own id means nothing to the other one
     def _nav(self, items, sid, link, ctx):
         out = []
         for k, label, ico in items:

@@ -16,7 +16,7 @@ from ..words import DISCIPLINE, SCORES, VISIT, short_day, a
 ASSESSORS = {"RN", "PT", "OT", "ST"}
 ITEM = dict(SCORES); SCORE = {6: "no help", 5: "only things set out", 4: "someone standing by or a steadying hand", 3: "less than half the work done by a helper", 2: "more than half the work done by a helper", 1: "all of it done for them"}
 MEASURES = [("bp", "Blood pressure", r"blood pressure (\d+/\d+)", ""), ("pulse", "Pulse", r"\bpulse (\d+)", ""), ("breathing", "Breathing", r"\bbreathing (\d+)", "a minute"), ("temperature", "Temperature", r"\btemperature ([\d.]+)", "°F"), ("oxygen", "Oxygen", r"\boxygen (?:level |saturation )?(\d+)%?", "%"),
-            ("weight", "Weight", r"\bweight ([\d.]+)", "pounds"), ("sugar", "Sugar", r"\bsugar ([\d.]+)", ""), ("pain", "Pain", r"\bpain (\d+)", "of 10"), ("walked", "Walked", r"\bwalked (\d+) (?:feet|ft)", "feet")]
+            ("weight", "Weight", r"\bweight ([\d.]+)", "pounds"), ("sugar", "Sugar", r"\bsugar ([\d.]+)", ""), ("pain", "Pain", r"\bpain (\d+)", "of 10"), ("walked", "Walked", r"\bwalked (\d+) (?:feet|ft)\b(?! and (?:came|walked) back)", "feet")]
 
 @functools.lru_cache
 def _words():
@@ -29,11 +29,12 @@ def helped(line):
     items, levels = _words(); t = adapt.plain(line); level = next(((n, lo, hi) for n, p, lo, hi in levels if p.search(t)), None)
     return [(i, *level) for i in dict.fromkeys(i for i, p in items if p.search(t))] if level else []
 
-def numbers(text):
-    """The measurements in some words, by plain code: {name: value}. The last one said counts."""
+def numbers(text, which=-1):
+    """The measurements in some words, by plain code: {name: value}. The last one said counts, because people correct themselves. which=0 gives
+    the first, the set taken at the start of the visit and not the oxygen after a treatment."""
     t = adapt.plain(text); out = {}
     for name, _, p, _ in MEASURES:
-        if m := adapt.rx(p).findall(t): out[name] = m[-1]
+        if m := adapt.rx(p).findall(t): out[name] = m[which]
     return out
 
 def made(p, discipline=None):
@@ -186,7 +187,7 @@ def mismatches(p, ag):
                     dict(clinician=voice(f"{ITEM[name]}: {scores[name]}, {SCORE[scores[name]]}", who, x["completed"]), documentation=voice(l[0]["line"], f"{l[0]['who']}, {l[0]['role'].lower()}", l[0]["date"])), who or "The clinician who scored it", "A corrected score, or a note on why both are right", max(x["completed"], min(y["date"] for y in l)), v and v.key, key=f"{x.key}-{name}", item=name, score=scores[name], against=l[:6], **(dict(fixed=next(c for c in p.all("function-comparison") if c["assessment"] == x.key)) if x.key in settled else {}))
     nursing = [v for v in made(p, "SN") if v["visit_type"] not in ("AIDE_SUP",)]; signs = []
     for v in nursing:          # the same five numbers three visits running
-        got = numbers(said.get(v.key, ("",))[0]); mark = tuple(got.get(k) for k in ("bp", "pulse", "breathing", "temperature", "oxygen")); signs.append((v, mark if sum(m is not None for m in mark) >= 4 else None))
+        got = numbers(said.get(v.key, ("",))[0], 0); mark = tuple(got.get(k) for k in ("bp", "pulse", "breathing", "temperature", "oxygen")); signs.append((v, mark if sum(m is not None for m in mark) >= 4 else None))
     run = []
     for v, mark in signs + [(None, None)]:
         if run and mark and mark == run[-1][1]: run.append((v, mark)); continue

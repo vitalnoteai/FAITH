@@ -167,3 +167,43 @@ at,after_commit,what,note,kind,planted,caught,missed,false
 2026-12-26 17:54,680c921,ADAPT,"Step 4, a section with only a reading or only leaving home gets its question",gap: skin,33,33,0,1
 2026-12-26 17:54,680c921,ADAPT,"Step 4, a section with only a reading or only leaving home gets its question",gap: vital_signs,478,478,0,0
 2026-12-26 17:54,680c921,ADAPT,"Step 4, a section with only a reading or only leaving home gets its question",number taken back,337,330,7,0
+2026-12-26 18:44,7c29c2b,still needed,"Step 5, first kept run. Runs made while it was being built weren't kept",need_ended_visits_went_on,30,30,0,0
+2026-12-26 18:44,7c29c2b,still needed,"Step 5, first kept run. Runs made while it was being built weren't kept",no_improvement_but_still_skilled,41,41,0,0
+2026-12-26 18:44,7c29c2b,still needed,"Step 5, first kept run. Runs made while it was being built weren't kept",wound_closed_teaching_goes_on,11,11,0,0
+2026-12-26 18:44,7c29c2b,flags,"Step 5, a reading after suction no longer hides copied vital signs",aide_supervision_late,33,33,0,0
+2026-12-26 18:44,7c29c2b,flags,"Step 5, a reading after suction no longer hides copied vital signs",diagnosis_not_in_doctors_record,33,0,33,0
+2026-12-26 18:44,7c29c2b,flags,"Step 5, a reading after suction no longer hides copied vital signs",discharge_summary_late,33,33,0,0
+2026-12-26 18:44,7c29c2b,flags,"Step 5, a reading after suction no longer hides copied vital signs",first_visit_late,33,33,0,27
+2026-12-26 18:44,7c29c2b,flags,"Step 5, a reading after suction no longer hides copied vital signs",goal_said_met_and_not_met,30,0,30,0
+2026-12-26 18:44,7c29c2b,flags,"Step 5, a reading after suction no longer hides copied vital signs",homebound_contradicted,33,33,0,0
+2026-12-26 18:44,7c29c2b,flags,"Step 5, a reading after suction no longer hides copied vital signs",late_resumption,30,30,0,0
+2026-12-26 18:44,7c29c2b,flags,"Step 5, a reading after suction no longer hides copied vital signs",medicine_lists_disagree,34,34,0,0
+2026-12-26 18:44,7c29c2b,flags,"Step 5, a reading after suction no longer hides copied vital signs",need_ended_visits_went_on,30,30,0,0
+2026-12-26 18:44,7c29c2b,flags,"Step 5, a reading after suction no longer hides copied vital signs",note_copied_forward,33,33,0,0
+2026-12-26 18:44,7c29c2b,flags,"Step 5, a reading after suction no longer hides copied vital signs",notice_late,33,33,0,0
+2026-12-26 18:44,7c29c2b,flags,"Step 5, a reading after suction no longer hides copied vital signs",order_never_signed,33,33,0,0
+2026-12-26 18:44,7c29c2b,flags,"Step 5, a reading after suction no longer hides copied vital signs",order_vs_note,31,31,0,0
+2026-12-26 18:44,7c29c2b,flags,"Step 5, a reading after suction no longer hides copied vital signs",ordered_visit_not_made,33,0,33,0
+2026-12-26 18:44,7c29c2b,flags,"Step 5, a reading after suction no longer hides copied vital signs",promise_without_staff,33,0,33,0
+2026-12-26 18:44,7c29c2b,flags,"Step 5, a reading after suction no longer hides copied vital signs",recertification_outside_window,31,31,0,2
+2026-12-26 18:44,7c29c2b,flags,"Step 5, a reading after suction no longer hides copied vital signs",scores_contradict,34,33,1,0
+2026-12-26 18:44,7c29c2b,flags,"Step 5, a reading after suction no longer hides copied vital signs",therapy_check_late,30,30,0,0
+2026-12-26 18:44,7c29c2b,flags,"Step 5, a reading after suction no longer hides copied vital signs",transfer_recorded_late,33,33,0,0
+2026-12-26 18:44,7c29c2b,flags,"Step 5, a reading after suction no longer hides copied vital signs",unsigned_note_on_claim,33,0,33,0
+2026-12-26 18:44,7c29c2b,flags,"Step 5, a reading after suction no longer hides copied vital signs",visit_note_out_of_window,33,33,0,0
+2026-12-26 18:44,7c29c2b,flags,"Step 5, a reading after suction no longer hides copied vital signs",visit_note_wrong_problem,34,34,0,0
+2026-12-26 18:44,7c29c2b,flags,"Step 5, a reading after suction no longer hides copied vital signs",visits_past_approval,33,0,33,0
+2026-12-26 18:44,7c29c2b,flags,"Step 5, a reading after suction no longer hides copied vital signs",wrong_person_did_assessment,30,30,0,0
+2026-12-26 18:44,7c29c2b,only looks wrong,"Step 5, a reading after suction no longer hides copied vital signs",denied_in_error,52,52,0,
+2026-12-26 18:44,7c29c2b,only looks wrong,"Step 5, a reading after suction no longer hides copied vital signs",later_start_was_ordered,30,30,0,
+2026-12-26 18:44,7c29c2b,only looks wrong,"Step 5, a reading after suction no longer hides copied vital signs",left_home_for_a_good_reason,46,46,0,
+2026-12-26 18:44,7c29c2b,only looks wrong,"Step 5, a reading after suction no longer hides copied vital signs",lists_differed_and_were_settled,46,46,0,
+2026-12-26 18:44,7c29c2b,only looks wrong,"Step 5, a reading after suction no longer hides copied vital signs",missed_with_a_reason,127,127,0,
+2026-12-26 18:44,7c29c2b,only looks wrong,"Step 5, a reading after suction no longer hides copied vital signs",no_improvement_but_still_skilled,41,41,0,
+2026-12-26 18:44,7c29c2b,only looks wrong,"Step 5, a reading after suction no longer hides copied vital signs",observation_is_not_a_transfer,24,24,0,
+2026-12-26 18:44,7c29c2b,only looks wrong,"Step 5, a reading after suction no longer hides copied vital signs",return_serves_as_recert,15,15,0,
+2026-12-26 18:44,7c29c2b,only looks wrong,"Step 5, a reading after suction no longer hides copied vital signs",signed_late_but_before_the_claim,35,35,0,
+2026-12-26 18:44,7c29c2b,only looks wrong,"Step 5, a reading after suction no longer hides copied vital signs",therapist_opened_the_case,44,44,0,
+2026-12-26 18:44,7c29c2b,only looks wrong,"Step 5, a reading after suction no longer hides copied vital signs",visit_note_after_start,24,24,0,
+2026-12-26 18:44,7c29c2b,only looks wrong,"Step 5, a reading after suction no longer hides copied vital signs",walks_alone_needs_two_to_stand,21,21,0,
+2026-12-26 18:44,7c29c2b,only looks wrong,"Step 5, a reading after suction no longer hides copied vital signs",wound_closed_teaching_goes_on,11,11,0,

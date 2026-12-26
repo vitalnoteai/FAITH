@@ -2,12 +2,13 @@
 
     python3 scorer/score.py flags  AGENCY          every kind of flag: caught, missed and false (HH-715)
     python3 scorer/score.py needs  AGENCY          skilled needs found against the ones each patient has (HH-658)
+    python3 scorer/score.py still  AGENCY          whether FAITH asks if a nurse is still needed when the need is gone, and stays quiet when it isn't (HH-659, 660)
     python3 scorer/score.py adapt                  every entry sorted, every gap asked about, every number taken back (HH-627, 628, 629, 645)
     add --keep "what changed" to write the counts to scorer/results.csv, --only KIND,KIND for some kinds, --show KIND for the patients
 
 It asks FAITH what it found on the last day of the made-up year, then opens the key and counts. It prints counts and not patients, so
 whoever is building doesn't learn the answers from it. --show does name them, and results.csv says so when it was used."""
-import csv, json, os, subprocess, sys
+import csv, json, os, re, subprocess, sys
 from collections import defaultdict
 from datetime import datetime
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE)); sys.path.insert(0, os.path.dirname(HERE))
@@ -70,6 +71,34 @@ def score_needs(s):
         real = {p for p, t in truth.items() if n in t}; g = {p for p in got if n in got[p]}; table.append(dict(kind=n, planted=len(real), caught=len(real & g), missed=len(real - g), false=len(g - real), extras_with_an_order_and_a_note=len([p for p in g - real if stands(p, n)])))
     exact = sum(truth[p] == got.get(p, set()) for p in truth); return table, exact, len(truth), seconds
 
+def evenings(s, days):
+    """What FAITH's list says about one patient at the end of each day asked for, from nothing but what had come in by then. {(patient, day): [line]}"""
+    from datetime import date, timedelta
+    from faith.rules import library
+    pick = "select known_at, part_id, source, record_key, patient_id, branch, body from part where source <> 'chart-activity' and patient_id "; out = {}; engine.load()
+    with db.connect(s, "owner") as c:
+        lib = library.read(c); zone = c.execute("select now_at from agency_clock").fetchone()["now_at"].tzinfo; everyone = [tuple(r.values()) for r in c.execute(pick + "is null order by known_at, part_id")]
+        for p, l in days.items():
+            mine = [tuple(r.values()) for r in c.execute(pick + "= %s order by known_at, part_id", (p,))]
+            for d in sorted(l):
+                at = datetime.combine(date.fromisoformat(d) + timedelta(1), datetime.min.time(), zone); made = engine.work(engine.build(iter(sorted((r for r in everyone + mine if r[0] <= at), key=lambda r: r[:2])), at, lib))
+                out[(p, d)] = [r.body for r in made["need-line"] if r.body["patient"] == p and r.body["kind"] == "still" and r.body["state"] != "done"]
+    return out
+
+NOT_THAT = re.compile(r"improv|plateau|progress|better|steady|no change", re.I)
+def score_still(s):
+    """Nothing left to do: FAITH asks by the end of the day the key says it can be seen. A wound that closed with teaching still going on, or a patient
+    who isn't expected to improve: it stays quiet on the day of the last record the key points to, and never gives lack of improvement as the reason."""
+    real = {k["patient_id"]: k["can_be_seen_from"] for k in lines("planted-mistakes.jsonl") if k["kind"] == "need_ended_visits_went_on"}; quiet = defaultdict(dict); table = []
+    with db.connect(s, "owner") as c:
+        dated = lambda pid, keys: c.execute("select max(coalesce(body->>'date', body->>'dated', known_at::date::text)) d from part where patient_id = %s and record_key = any(%s)", (pid, [str(k.get("record_id") or k.get("key") or k.get("id")) if isinstance(k, dict) else str(k) for k in keys])).fetchone()["d"]
+        for k in lines("looks-wrong-but-is-fine.jsonl"):
+            if LOOKS.get(k["looks_like"]) == "need_ended_visits_went_on" and k["patient_id"] not in real: quiet[k["looks_like"]][k["patient_id"]] = dated(k["patient_id"], k["evidence"])
+    got = evenings(s, {p: {d[:10]} for p, d in [*real.items(), *(x for l in quiet.values() for x in l.items() if x[1])]}); asked = {p for p, d in real.items() if got[(p, d[:10])]}
+    table.append(dict(kind="need_ended_visits_went_on", planted=len(real), caught=len(asked), missed=len(real) - len(asked), false=0))
+    for name, l in sorted(quiet.items()): loud = {p for p, d in l.items() if d and got[(p, d[:10])]}; table.append(dict(kind=name, planted=len(l), caught=sum(bool(d) for d in l.values()) - len(loud), missed=sum(not d for d in l.values()), false=len(loud)))
+    said = [x for l in got.values() for x in l]; return table, sum(bool(NOT_THAT.search(x["why"] + x["whats_in_the_way"])) for x in said), len(said)
+
 def show_table(rows):
     if not rows: print("Nothing to count yet."); return
     w = {k: max(len(k.replace("_", " ")), *(len(str(r[k])) for r in rows)) for k in rows[0]}; print("  ".join(k.replace("_", " ").ljust(w[k]) for k in w))
@@ -90,6 +119,8 @@ def main():
         import adapt_score
         t = adapt_score.score("--wrong" in a); show_table(t); n = {k: sum(r[k] for r in t if r["kind"][:4] != "gap:" and r["kind"] != "number taken back") for k in ("planted", "caught", "missed", "false")}
         print(f"\n{n['caught']} of {n['planted']} lines in the section the key has, {n['false']} somewhere else, {n['missed']} not whole or not there"); note and keep("ADAPT", note, t)
+    if what == "still":
+        t, why, of = score_still(s); show_table(t); print(f"\nA kind that only looks like it counts as caught when FAITH stays quiet. {of} times FAITH asked, and {why} of them gave lack of improvement as the reason"); note and keep("still needed", note, t)
     if what == "needs":
         t, exact, of, sec = score_needs(s); show_table(t); print(f"\nThe whole list is right for {exact} of {of} patients. Worked out in {sec} seconds"); note and keep("skilled needs", note, t)
 if __name__ == "__main__": main()

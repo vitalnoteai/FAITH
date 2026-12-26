@@ -35,6 +35,7 @@ def test_one_bad_record_never_stops_anyone_else(a, cody):
     with db.as_person(a, "FAITH-ENGINE") as c: store.put(c, "hospital-stays", "BAD-1", {"kind": "Inpatient"}, pid, why="A test")
     engine.ensure(a); now = everything(a); assert [k for k in now if k[0] == engine.TROUBLE] == [(engine.TROUBLE, f"{pid}:clock")]
     assert {k: v for k, v in was.items() if v[0] != pid} == {k: v for k, v in now.items() if v[0] != pid} and "couldn't work out part of this chart" in cody.text(f"/patients/{pid}").replace("&#39;", "'")
+    page = cody.text(f"/patients/{pid}/needs").replace("&#39;", "'"); assert "Fix a record FAITH can't read" in page and "FAITH can't read part of this chart" in page          # an unreadable chart never looks like an empty list (HH-663)
     with db.as_person(a, "FAITH-ENGINE") as c: store.put(c, "hospital-stays", "BAD-1", {"from": "2026-06-10", "to": "2026-06-12"}, pid, why="A test")
     engine.ensure(a); assert not [k for k in everything(a) if k[0] == engine.TROUBLE]
 
@@ -45,3 +46,18 @@ def test_counts_wait_until_asked(a, monkeypatch):
     engine.ensure(a, whole=True); engine.ensure(a, whole=True); assert len(ran) == 1
     with db.connect(a, "owner") as c: b = c.execute("select body from worked_out where source = 'patient-day-count'").fetchone()["body"]; n = c.execute("select count(*) n from worked_out where source = 'clock'").fetchone()["n"]; c.execute("delete from worked_out where source = 'patient-day-count'")
     assert b == {"clocks": n, "patients": 1000} or b["clocks"] == n and b["patients"] > 900
+
+def test_a_list_that_fails_is_never_an_empty_list(a, monkeypatch):
+    """HH-663: when the needs list itself can't be worked out for someone, their list holds one line that says so, and the chart is told."""
+    engine.ensure(a); real = dict(engine.PATIENT)["need-line"]; pid = next(v[0] for k, v in sorted(everything(a).items()) if k[0] == "need-line")
+    def fails(p, ag):
+        if p.id == pid: raise ValueError("A made-up fault")
+        yield from real(p, ag)
+    def touch():
+        with db.as_person(a, "FAITH-ENGINE") as c: store.put(c, "hospital-stays", "OLD-1", {"from": "2020-01-10", "to": "2020-01-12"}, pid, why="A test")
+        engine.ensure(a)
+        with db.connect(a, "owner") as c: return {s: [r["b"] for r in c.execute("select body b from worked_out where source = %s and patient_id = %s", (s, pid))] for s in ("need-line", "needs-list", engine.TROUBLE)}
+    fails.instead = real.instead
+    with monkeypatch.context() as m: m.setattr(engine, "PATIENT", [(k, fails if k == "need-line" else f) for k, f in engine.PATIENT]); got = touch()
+    assert [b["what"] for b in got["need-line"]] == ["Fix a record FAITH can't read"] and got["needs-list"][0]["open"] == 1 and got["needs-list"][0]["unread"] and not got["needs-list"][0]["can_tell"] and len(got[engine.TROUBLE]) == 1
+    got = touch(); assert not got[engine.TROUBLE] and got["needs-list"][0]["can_tell"]

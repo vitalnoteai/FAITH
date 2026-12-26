@@ -54,6 +54,7 @@ def test_no_sound_is_taken_unless_the_clinician_asks(a, morning):
 def test_every_screen_opens_and_every_button_does_something(a, morning, size):
     r = run(a, "buttons", people=who(a, "p.branch = 'East' and p.role = 'RN' and r.body->>'discipline' = 'SN'")[{390: 0, 820: 1, 1180: 2}[size[0]]:][:1], size=size); boards = {f[:-4] for f in os.listdir(os.path.join(DESIGN, "Phone")) if f.endswith(".png")}
     assert boards <= set(r["screens"]), boards - set(r["screens"]); assert not r["dead"], r["dead"]; assert r["pressed"] > 250, r["pressed"]
+    assert {u.rsplit("/", 1)[1] for u, _ in r["went"].values()} >= {"needs", "skilled-need", "function"}, r["went"]          # step 5's three pages open from the phone's chart
     assert "Already in your note" in r["boxes"] and "Lungs clear" in r["boxes"], r["boxes"][:300]
 
 def test_an_aides_buttons(a, morning): r = run(a, "buttons", people=who(a, "p.role = 'AIDE'")[:1], size=(390, 844), type="AIDE", only=["VISIT", "TASKS", "REPORT", "SIGNED", "CL08", "SECT", "REVIEW", "SIGN", "CL12"]); assert not r["dead"], r["dead"]

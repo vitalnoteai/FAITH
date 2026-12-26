@@ -4,12 +4,13 @@ from datetime import datetime, timedelta
 from urllib.parse import urlencode
 from flask import request, redirect, abort, g, jsonify
 from werkzeug.security import check_password_hash
-from .. import db, access, people, words
+from .. import db, access, people, store, words
 from ..kernel import SAFE
 from ..ui import desk as d
 from ..ui.html import j, el, post, hidden
 
 fails = {}
+CHART_FEED = "the-chart"          # the one connection the made-up agency has: reading its chart
 
 def help_sheet():
     return d.dialog("help", "Sign-in help", d.stack(el("p", "Your sign-in name is the one your agency gave you. For staff it's the employee number in small letters."), el("p", "Can't get in? Ask your agency's administrator. Nobody at FAITH will ever ask for your password."), el("p", "Every patient in here is made up.", cls="muted")))
@@ -48,6 +49,10 @@ def routes(app, k):
         with k.seen() as c: k.note(c, "signed out", "Signed out"); c.execute("delete from session where token_hash = %s", (g.me["token_hash"],))
         r = redirect("/sign-in"); r.delete_cookie("faith_session"); return r
 
+    def stopped(c):
+        """When the chart last answered, if it's stopped as of the day it is now."""
+        return c.execute("select case when chart_stopped <= now_at then chart_stopped end t from agency_clock").fetchone()["t"]
+
     # The clock and being someone else
     @app.get("/more")
     def more():
@@ -64,9 +69,12 @@ def routes(app, k):
         jump = lambda label, add, tone="": d.do(label, "/clock", tone, day=now.date().isoformat(), time=f"{now:%H:%M}", add=add)
         day = d.panel("What day it is", d.stack(el("div", f"{now:%A, %B %-d, %Y}", cls="big"), el("div", f"{now:%-I:%M %p}", cls="cyan strong"), d.flex(jump("Next day", 1, "primary"), jump("Next week", 7), jump("Day before", -1), style="flex-wrap:wrap"),
             d.form("/clock", d.wrap("pair", d.say("day", "Go to a day", "date", now.date().isoformat(), min="2026-01-01", max="2027-12-31", need=True), d.say("time", "Time", "time", f"{now:%H:%M}")), save="Go", tone=""), d.txt("FAITH only knows what the agency knew by then.")))
+        with k.seen() as c: off = stopped(c)
+        down = bool(off); cut = d.panel("The chart", d.stack(d.txt(f"The chart stopped answering {off or now:%b %-d at %-I:%M %p}. Nothing from it has come in since, and every list says so." if down else "The chart is answering. Stop it to see what every list says when FAITH can't read it."),
+            d.do("Start the chart again" if down else "Stop the chart", "/chart-feed", "primary" if down else "", on="yes" if down else "")))
         be = d.panel("Work as someone else", d.form("/be", el("label", el("span", "Person"), el("select", (el("optgroup", (el("option", f"{p['name']}{', ' + p['branch'] if p['branch'] else ''} ({r})", value=p["person_id"], selected=p["person_id"] == me["person_id"]) for p in ps), label=r) for r, ps in roles.items()), name="person"), cls="ask"),
             d.txt("You'll see only what that person sees. The log keeps both names."), save="Switch"))
-        return k.desk(None, d.cols(1.2, 1, j(day, be), who), title="Day & people", area="FAITH")
+        return k.desk(None, d.cols(1.2, 1, j(day, be), j(who, cut)), title="Day & people", area="FAITH")
 
     @app.post("/clock")
     def clock():
@@ -76,6 +84,17 @@ def routes(app, k):
         with db.as_person(s, g.me["signed_in"]) as c:
             old = k.now(c); c.execute("select set_clock(%s)", (t,)); k.note(c, "changed", "The clock", was=old.isoformat(), now=t.isoformat())
         return k.back(f"It's now {t:%A, %B %-d, %Y, %-I:%M %p}", to="/")
+
+    @app.post("/chart-feed")
+    def chart_feed():
+        """The made-up chart stops answering, or starts again. What it learns while it's stopped comes in when it starts (HH-663)."""
+        if g.me["real_role"] != "Founder": return k.refuse("Stop or start the chart")
+        on = request.form.get("on") == "yes"
+        with db.as_person(s, g.me["signed_in"]) as c:
+            if bool(stopped(c)) != on: return k.back("The chart is already answering" if on else "The chart is already stopped")
+            c.execute("select stop_chart(%s)", (not on,)); now = k.now(c)
+            store.put(c, "connection", CHART_FEED, dict(connection_id=CHART_FEED, system="The chart", ability="Read", state="Working" if on else "Not answering", last_arrival=now.isoformat(timespec="minutes")), why="The made-up chart " + ("answers again" if on else "stopped answering")); k.note(c, "changed", "The chart " + ("answers again" if on else "stopped answering"))
+        return k.back("The chart is answering again, and FAITH read what it missed" if on else "The chart has stopped answering")
 
     @app.post("/be")
     def be():

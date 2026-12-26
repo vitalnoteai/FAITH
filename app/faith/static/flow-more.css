@@ -20,3 +20,10 @@ dialog{width:min(94vw,720px);max-height:89dvh;border-radius:16px;padding:0;borde
 .cnFilter a{display:inline-flex;align-items:center;font-size:1rem;font-weight:bold;color:var(--muted);background:var(--well);padding:8px 14px;min-height:46px;border-radius:8px}.cnFilter a[aria-current=true]{background:#124054;color:var(--cyan)}.cnFilter a:hover{color:var(--ink)}
 .rfChoices{display:grid;gap:9px}.rfChoices div{display:grid;grid-template-columns:20px minmax(0,1fr);gap:12px;align-items:start}.rfChoices i{width:19px;height:19px;border:2px solid #6b8ba0;border-radius:4px;margin-top:3px}
 .tick input{width:21px;height:21px;flex:none}.workNav .navFlag{font-size:.8125rem;white-space:nowrap}
+/* Patient needs. A line is a link here, and the ten scores and their total need a table the boards didn't draw */
+.cnItem[aria-current=true]{background:#10374a;box-shadow:inset 4px 0 var(--cyan)}.cnItem .detail strong{overflow-wrap:anywhere}.box .well.small{display:flex;gap:10px;align-items:flex-start}.box .well.small svg{flex:none;margin-top:1px}
+.cnBar{grid-template-columns:minmax(0,1fr) 46px}.tableHold{overflow-x:auto}.fnTable{width:100%;border-collapse:collapse;font-size:1rem}.fnTable th,.fnTable td{text-align:left;padding:10px 12px 10px 0;border-top:1px solid var(--line);vertical-align:top}.fnTable thead th{border-top:0;color:var(--muted);font-size:.9375rem}
+fieldset.asks{border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;gap:2px;margin:0}fieldset.asks legend{font-weight:700;color:#c0d5e6;padding:0 6px}.scrolls{max-height:280px;overflow:auto;overscroll-behavior:contain}.plainlist{margin:0;padding-left:20px;display:grid;gap:7px}
+
+/* A score with a decimal stays on one line */
+.cnBar b { white-space: nowrap; }

@@ -17,9 +17,9 @@ EVERYTHING = sorted(set(CLINICAL + WATCH + PLACES + PEOPLE + DESK + MONEY + BOOK
 
 # What FAITH works out and the 35 shared records are read by whoever may read the record they come from.
 # LIKE[kind] = that record. A step that adds a kind adds its line here, and nobody sees the kind until it does.
-LIKE = {**{k: "assessments" for k in "window skilled-need-on-a-patient need-line function-comparison note-section note-line note-version visit-entry finding option earlier-work fact".split()},
-        **{k: "patients" for k in "contact emergency visit-time confirmation episode clock".split()}, **{k: "patient-messages" for k in "message conversation communication-event".split()},
-        **{k: "referrals" for k in "referral referral-check mismatch-referral first-brief".split()}, "promise": "promises", "outside-request": "faxes", "coverage": "on-call", "plan-answer": "authorizations", "patient-day": "patients", "not-worked-out": "patients", "patient-visits": "visits", "aide-tasks": "visits", "aide-plan": "visits", "mismatch-visit": "assessments", "brief": "assessments", "reading": "assessments", "wound": "assessments"}
+LIKE = {**{k: "assessments" for k in "window skilled-need-on-a-patient need-line function-comparison note-section note-line note-version visit-entry finding option earlier-work fact need-standing episode-goal function function-answers".split()},
+        **{k: "patients" for k in "contact emergency visit-time confirmation episode clock needs-list work-line".split()}, **{k: "patient-messages" for k in "message conversation communication-event".split()},
+        **{k: "referrals" for k in "referral referral-check mismatch-referral first-brief intake-line".split()}, "promise": "promises", "outside-request": "faxes", "coverage": "on-call", "plan-answer": "authorizations", "patient-day": "patients", "not-worked-out": "patients", "patient-visits": "visits", "aide-tasks": "visits", "aide-plan": "visits", "mismatch-visit": "assessments", "brief": "assessments", "reading": "assessments", "wound": "assessments", "plan-proposal": "orders", "result-receipt": "lab-and-imaging"}
 LEADS_ONLY = "rule permission action result prediction connection translation match protection cause ai-call agency-setting".split()
 
 def g(scope, *lists):
@@ -56,14 +56,15 @@ RULES["Part of FAITH"] = g("all", KINDS)
 # someone write a record never means they may sign it.
 CHARTING = "aide-plan visit-entry note-section note-line note-version visits visit-entries assessments medicines home-readings orders documents function-comparison skilled-need-on-a-patient need-line fact window infections incidents supplies lab-and-imaging".split()
 TALKING = "message conversation communication-event contact confirmation visit-time patient-messages emergency after-hours-calls outside-request promise".split()
+GOALS = "episode-goal function-answers plan-proposal result-receipt".split()          # what counts as success, and the answers Medicare's formula asks for. An assistant can't set either, or read a corrected result for the nurse
 FRONT_DOOR = "referral referral-check referrals documents faxes patients eligibility-checks promises".split()
-_office = {**g("branch", TALKING, FRONT_DOOR, CHARTING, ["authorizations", "hospital-stays", "time-off", "open-capacity", "on-call", "earlier-work", "finding", "complaints"])}
+_office = {**g("branch", TALKING, FRONT_DOOR, CHARTING, GOALS, ["authorizations", "hospital-stays", "time-off", "open-capacity", "on-call", "earlier-work", "finding", "complaints"])}
 WRITES = {
     "Founder": g("all", KINDS), "Part of FAITH": g("all", KINDS),
-    **{r: g("mine", CHARTING, TALKING, ["earlier-work", "finding", "hospital-stays"]) for r in ("RN", "PT", "OT", "ST", "MSW", "LPN", "PTA", "COTA")},
+    **{r: g("mine", CHARTING, TALKING, ["earlier-work", "finding", "hospital-stays"], GOALS if r in ("RN", "PT", "OT", "ST") else []) for r in ("RN", "PT", "OT", "ST", "MSW", "LPN", "PTA", "COTA")},
     "AIDE": g("mine", ["visit-entry", "note-section", "note-line", "note-version", "visits", "visit-entries", "documents", "message", "fact"]),
     "Patient care manager": _office, "Branch manager": _office,
-    **{r: g("all", TALKING, FRONT_DOOR, CHARTING, ["authorizations", "hospital-stays", "earlier-work", "finding", "complaints", "quality-and-board-meetings", "permission"]) for r in ("Director of nursing", "Administrator")},
+    **{r: g("all", TALKING, FRONT_DOOR, CHARTING, GOALS, ["authorizations", "hospital-stays", "earlier-work", "finding", "complaints", "quality-and-board-meetings", "permission"]) for r in ("Director of nursing", "Administrator")},
     **{r: g("branch", FRONT_DOOR, ["visits", "outside-request", "message", "conversation", "communication-event", "contact", "promise", "need-line", "hospital-stays"]) for r in ("Intake nurse", "Intake coordinator")},
     "Scheduler": {**g("branch", ["visits", "visit-time", "confirmation", "patients", "time-off", "open-capacity", "need-line"], TALKING)},
     "Orders clerk": g("branch", ["orders", "documents", "faxes", "outside-request", "promise", "need-line", "communication-event"]),

@@ -156,7 +156,7 @@ def routes(app, k):
                 with c.transaction(): store.put(c, source, key, {"confirmed": [*(was.get("confirmed") or []), first + f["choice"]]}, pid, why=(f.get("why", "").strip() or f"{b['name']}: {f['choice']}")[:200])
             except psycopg.errors.InsufficientPrivilege: return k.refuse("Settle a close call for a patient who isn't yours", pid)
             k.note(c, "changed", "Settled a close call", pid, was=b.get("pick") if not b.get("confirm") else None, now=f["choice"], why=f.get("why", "").strip() or None)
-        return k.back("Decided. Every date that hangs on it has moved.", to=f"/patients/{pid}")
+        there = f.get("back", ""); return k.back("Decided. Every date that hangs on it has moved.", to=there if there.startswith(f"/patients/{pid}") else f"/patients/{pid}")
 
 def overview(k, x):
     k.fresh(); today = x.now.date().isoformat(); h = x.head

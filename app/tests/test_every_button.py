@@ -5,7 +5,7 @@ and nothing sits there doing nothing. One of each kind of address is enough, so 
 import re
 from collections import deque
 from html.parser import HTMLParser
-from urllib.parse import urlsplit, parse_qsl
+from urllib.parse import urljoin, urlsplit, parse_qsl
 
 VOID = {"input", "img", "br", "hr", "meta", "link", "source", "path", "circle", "polyline"}
 DOES = {"data-open", "data-close", "data-href", "data-text-size", "data-toggle", "data-print", "data-copy", "data-pick", "data-do"}
@@ -56,6 +56,7 @@ def walk(p, most=700):
                 if l[1:] and l[1:] not in x.ids: wrong.append(f"{u} jumps to a place that isn't there: {l}")
                 continue
             if l.startswith(("tel:", "mailto:", "blob:", "data:")): continue
+            if l.startswith("?"): l = urljoin(u, l)          # the same page, showing another line
             if not l.startswith("/"): wrong.append(f"{u} leads outside: {l}"); continue
             if l.startswith("/static/"): continue
             if shape(l) not in seen: seen.add(shape(l)); todo.append(l.split("#")[0])

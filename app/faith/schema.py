@@ -39,7 +39,7 @@ create table person (person_id text primary key, name text not null, role text n
   login text unique, password_hash text, active boolean not null default true);
 create table session (token_hash text primary key, person_id text not null references person, acts_as text references person, csrf text not null, last_patient text, locked boolean not null default false, device text, last_used timestamptz not null default now(), started timestamptz not null default now(), ends timestamptz not null,
   verified_at timestamptz not null default now(), left_at text);   -- when they last gave their password, and the page they were on when they locked it
-create table agency_clock (only_one boolean primary key default true check (only_one), now_at timestamp not null);
+create table agency_clock (only_one boolean primary key default true check (only_one), now_at timestamp not null, chart_stopped timestamp);          -- when the chart last answered, while it isn't answering
 create table batch (batch_id bigint generated always as identity primary key, name text not null, added_by text not null references person, typed_by text references person, added_at timestamptz not null default now(), records int not null default 0, parts int not null default 0);
 create table part (part_id bigint generated always as identity primary key, source text not null, record_key text not null, patient_id text, branch text, known_at timestamp not null, body jsonb not null, batch_id bigint not null references batch,
   day text collate "C" generated always as (left(body->>'date', 10)) stored);   -- a real column, because row-level security won't use an index on what's inside the body
@@ -78,6 +78,8 @@ create function me() returns person language sql stable security definer set sea
 alter table part enable row level security;
 create policy seen on part for select using (
   known_at <= (select now_at from agency_clock) and part_id not in (select part_id from set_aside)
+  -- While the chart isn't answering, nothing it learned since then has come in. What people wrote in FAITH itself is still here.
+  and (known_at <= (select coalesce(chart_stopped, 'infinity') from agency_clock) or source <> all('{visits,visit-entries,documents,orders,medicines,assessments,home-readings,hospital-stays,lab-and-imaging,supplies,electronic-visit-verification,chart-activity,patients,infections,incidents}') or batch_id not in (select batch_id from batch where added_by = 'FAITH-LOADER'))
   and exists (select 1 from access_rule a where a.role = (select (me()).role) and a.source = part.source and (a.scope = 'all'
     or (a.scope = 'branch' and part.branch = (select (me()).branch))
     or (a.scope = 'mine' and part.patient_id in (select t.patient_id from care_team t where t.staff_id = (select (me()).person_id) and t.from_at <= (select now_at from agency_clock))))));
@@ -130,6 +132,8 @@ create view record with (security_invoker = true) as
 
 create function set_clock(t timestamp) returns void language plpgsql security definer set search_path = public as $$
 begin if (me()).role is distinct from 'Founder' then raise exception 'Only the founder moves the clock'; end if; update agency_clock set now_at = t; end $$;
+create function stop_chart(stop boolean) returns void language plpgsql security definer set search_path = public as $$
+begin if (me()).role is distinct from 'Founder' then raise exception 'Only the founder stops the made-up chart'; end if; update agency_clock set chart_stopped = case when stop then now_at end; end $$;
 create function join_team(p_staff text, p_patient text) returns void language plpgsql security definer set search_path = public as $$
 begin
   if not exists (select 1 from write_rule where role = (me()).role and source = 'visits' and (scope = 'all' or scope = 'branch'
@@ -183,5 +187,5 @@ grant usage on schema public to {app};
 grant select on all tables in schema public to {app};
 grant insert on log, part, batch to {app}; grant insert, update, delete on worked_out to {app}; grant update on worked_state to {app}; grant insert, update, delete on session to {app}; grant insert, update on preference to {app};
 grant insert, update on device_sent to {app};
-grant execute on function me(), my_visit(text), my_notes(), make_visit(text), outside_once(text,text,jsonb), add_rule(text,text,date,text,jsonb,text,text,text,text), set_clock(timestamp), join_team(text,text), next_patient(), ai_spend(text,text,numeric,text), ai_set_limits(numeric,numeric), merged(jsonb), jsonb_concat(jsonb,jsonb) to {app};
+grant execute on function me(), my_visit(text), my_notes(), make_visit(text), outside_once(text,text,jsonb), add_rule(text,text,date,text,jsonb,text,text,text,text), set_clock(timestamp), stop_chart(boolean), join_team(text,text), next_patient(), ai_spend(text,text,numeric,text), ai_set_limits(numeric,numeric), merged(jsonb), jsonb_concat(jsonb,jsonb) to {app};
 """

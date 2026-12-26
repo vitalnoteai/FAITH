@@ -1,6 +1,6 @@
 # FAITH app
 
-Steps 1 to 4 of 12: the base, the rule library, intake and ADAPT. Made-up patients only.
+Steps 1 to 5 of 12: the base, the rule library, intake, ADAPT, and tracking with the needs list. Made-up patients only.
 
 ## What works
 
@@ -50,6 +50,18 @@ Steps 1 to 4 of 12: the base, the rule library, intake and ADAPT. Made-up patien
 - FAITH never asks for a password to the chart. A clinician copies each section over, or an approved connection carries it. Both are stand-ins here.
 - AI drafting is off. `faith/adapt/draft.py` is the one place it plugs in, and a checker blocks any word or number that no entry holds.
 
+### Tracking and the needs list (step 5)
+
+- Every patient on service has one list of what's still needed. Each line says what, who, by when, from whom, why it's needed, what's in the way and what closes it. FAITH works the list out again from the record every time something changes. Nobody keeps it by hand.
+- A line closes when the record shows the thing was done. A done line stays on the list for 14 days with the record that closed it.
+- Each skilled need is asked about again as the visits go on. When the chart shows a need has ended and visits continue, FAITH asks the clinician. "Not improving" is never the reason, and a clinician who types only that is told why Medicare doesn't accept it.
+- Care that fits none of the known skilled needs goes to a named reviewer, and never to the biller.
+- What success means for the episode is set early and then locked. Changing it takes a reason, and the first one stays on the page.
+- Function is shown against the plan: distance walked, help needed, and the ten scores with Medicare's expected score at discharge. The numbers in Medicare's 2026 formula are in `faith/rules/medicare-function-2026.csv`. When an answer the formula needs isn't in the record, the page lists what's missing and gives no score.
+- If the chart stops answering, or one record can't be read, the page says so first. A list that can't be whole never looks like an empty one.
+- The patient twin, the evidence timeline, the dependency matrix, gap closure, the care plan, corrected results, wound history and assigned work are built from the designs (IN01 to IN04, CL04, CL11, CL16, OP07).
+- Handing work over keeps it with the first person until the second one takes it.
+
 ## Start it
 
 It needs Python 3.13, PostgreSQL 16 and pdftotext (the poppler-utils package on Linux, poppler on a Mac).
@@ -73,7 +85,7 @@ python3 tests/run.py test_step2_windows.py one file
 
 It makes its own copies of the made-up agency and removes them when it ends. The test that keeps two agencies apart also needs one called test_b, built from a copy of data/made-up-agency/build with a different seed in agency.py.
 
-377 of 377 passed on December 26, 2026, in about 14 minutes.
+406 of 406 passed on December 26, 2026, in about 18 minutes.
 
 | Step | Done when | Result |
 |---|---|---|
@@ -91,32 +103,41 @@ It makes its own copies of the made-up agency and removes them when it ends. The
 | 4 | A day with no signal loses nothing | Passed. A whole branch's day offline, two dead batteries each, every word in the office once and in order |
 | 4 | All 35 screens match the boards at three sizes (HH-721) | Built and compared side by side. **A person who didn't build it still has to sign that they match** |
 | 4 | Charting takes 22 minutes and not 40 | **Not tested.** That's Cody's estimate. FAITH now times every visit, so it can be |
+| 5 | Day 21 shows what the walk-through says it shows, worked out from her record | Passed. When the walk-through's story is acted out on her chart, all six lines show with the right dates. Two more show that the walk-through doesn't have, and both are in her record |
+| 5 | The expected score agrees with Medicare's own numbers | Passed. 20 cases worked out by hand from Medicare's file match to four decimals |
+| 5 | A chart that stops answering never looks like an empty list (HH-663) | Passed |
 
 `tests/test_every_button.py` signs in as each kind of job, opens every page they can reach and presses everything on it.
 
 ## Scored against the answer key
 
-`python3 scorer/score.py flags AGENCY` is the only code that opens the key, and it isn't part of FAITH. Every run is kept in `scorer/results.csv`, the first one included.
+`python3 scorer/score.py flags AGENCY` is the only code that opens the key, and it isn't part of FAITH. Every run is kept in `scorer/results.csv`, the first one included. The runs made while step 5 was being built are the exception.
 
 - Dates: all 289 planted mistakes were caught on the first run, and all 104 cases that only look wrong stayed quiet. It also raised 29 the key doesn't have. 27 are first visits past 48 hours by the clock, where the key counts whole days. Two are second recertifications with no record (MU-0666 and MU-0750). They were left in because the records support them.
 - Referral packets (step 3): the first run caught all 198 planted mistakes of six kinds and missed none. All 146 cases that only look wrong stayed quiet. The 27 false ones are the same first visits as above. The words were written by looking at the made-up packets, which repeat the same sentences, so a real hospital's wording will do worse than this. Wording it doesn't know comes back as can't tell.
 - Skilled needs: the first run missed 8 of 286 needs for watching a patient. One word rule was added and the third run missed none of any kind. It also finds 268 the key doesn't list, mostly with both an order and a note behind them. For 820 of 1,000 patients the whole list matches the key.
 - ADAPT: every one of the 2,806 planted gaps gets a question. The run before that missed 4. Two were asked under another label, which the scorer now counts, and two led to a rule for a section that holds only a number or only how hard it is to leave home. Of 199,508 lines, 197,843 landed in the section the key has, 791 in another one and 874 weren't found whole. It asks 415 questions the key doesn't call for, 277 of them about the plan of care. 330 of 337 numbers taken back out loud were caught, and the other 7 still need work.
+- Is it still needed (step 5): FAITH asked about all 30 patients whose need ended while visits went on. It stayed quiet on all 41 who aren't improving and still need skilled care, and on all 11 whose wound closed while teaching goes on. None of its questions gave lack of improvement as the reason. FAITH was run several times while this was being built, and only the last run was kept.
+- Copied vital signs: all 33 are caught now. Step 2's code caught 21, because an oxygen reading taken after suction was read as the first one.
 
 ## Known limits
 
+- The product document says Ruth is expected to score 45.2 at discharge. Medicare's 2026 formula needs answers her record doesn't have. With likely ones it gives about 57.6. FAITH shows 45.2 as the chart's own number and says it can't check it.
+- Ruth's made-up record doesn't follow the walk-through on every day. On day 21 her incision is 5.0 cm and still open, and the extra therapy order is taken on May 28. FAITH shows the record. The walk-through's version is tested by acting it out on a copy.
+- These numbers are mine and nobody has approved them: a wound counts as nearly closed at 0.6 of its first length, teaching counts as learned at two of three, watching a patient is asked about after about three weeks, a day holds eight hours and driving is 25 miles an hour.
+- The needs list and the two pages beside it need signal. A phone keeps the count with no signal and can't open the list.
+- The assigned work page scrolls sideways on a phone. The design only has it for desktop.
 - The words ADAPT sorts by were written by reading the made-up notes, which repeat themselves. Real nurses will say things it doesn't know. Those lines wait under Not sorted yet, and it asks. No clinician has approved the word lists.
 - Where the working app differs from the boards on purpose: buttons that said Save on a demo say Send when something is sent, no answer is picked ahead of time on a refusal, times carry no zone because the made-up agency has none on file, and each note shows its parts.
 - Dictation was tested with a stand-in for the device's own speech. Nobody has tried it on a real phone.
 - Charts leave a device after three days without the office, and it locks after 15 minutes. Both numbers are mine and nobody has approved them.
 - A signature in FAITH doesn't replace the one in the chart until counsel, the chart company and the agency agree (HH-636).
-- When a note gives a timed walk after a longer one, the brief can show the short distance. The fix comes with step 5.
 - A faxed packet that's only a picture of a page can't be read yet. It goes to Intake as unread. No fax number is connected.
 - The readers of the 50 questions (HH-699) were AI readers and not people. The last four found no question whose wording shows the answer FAITH wants. Three people still have to read them.
 - When a hospital wrote the order, a question goes to the doctor following the patient at home unless a person picks another office.
 - A decline can't be undone on a screen yet, and weekend openings aren't known.
 - Eight or more made-up discharge summaries give an age one year off from the birth date. That's a flaw in the made-up data.
-- An agency made before step 3 has to be made again, because who may see what changed.
+- An agency made before step 5 has to be made again, because who may see what changed.
 - No qualified person has approved any rule's reading yet. The screen says so on each one.
 - Business days skip weekends and not federal holidays, so a date can come out a day early and never late. State rules aren't in.
 - On June 16, 278 patients on service wait on one answer, how often someone must check on an assistant's work, because state law and the agency's policy set it and neither is on file.

@@ -113,11 +113,12 @@ class Book:
         if ep.end is None or d < ep.end: ep.end, ep.why, ep.by = d, why, by
     def ended(b, ep): return f"{ep.why} {short_day(ep.end)}"
     def over(b, ep): return (ep.end, b.ended(ep)) if ep.end else None
-    def plan(b, ep):
-        """{discipline: [(first day of the week, visits ordered, the order)]}. Weeks run from the first day of the certification on the order. A later order replaces what it names from its own first day."""
+    def plan(b, ep, but=None):
+        """{discipline: [(first day of the week, visits ordered, the order)]}. Weeks run from the first day of the certification on the order. A later order replaces what it names from its own first day.
+        but: one order to leave out, to see what stands without it."""
         out = defaultdict(list)
         for o in b.orders:
-            if not o["frequencies"] or day(o["taken"]) < ep.soc or ep.next and day(o["taken"]) >= ep.next: continue
+            if o is but or not o["frequencies"] or day(o["taken"]) < ep.soc or ep.next and day(o["taken"]) >= ep.next: continue
             m = CERTIFIED.search(o["text"] or ""); at = day(m[1] if m else o["taken"]); weeks = defaultdict(list)
             for f in o["frequencies"]: weeks[f["discipline"]] += [f["visits_a_week"]] * f["weeks"]
             for d, l in weeks.items(): out[d] = [w for w in out[d] if w[0] < at] + [(shift(at, 7 * i), n, o) for i, n in enumerate(l)]
@@ -425,9 +426,12 @@ class Book:
 
 @works("clock")
 def clocks(p, ag):
-    b = Book(p, ag); b.first_visit()
+    b = p.book = Book(p, ag); b.first_visit()
     for ep in b.eps:
         for part in (b.start_of_care, b.recertify, b.major_change, b.evaluations, b.reassess, b.aide, b.oversight, b.weeks, b.as_needed, b.leaving, b.photos): part(ep)
     for s in b.stays: b.stay(s)
     b.death_and_discharge(); b.not_made(); b.signatures(); b.send()
+    if cut := ag.chart_stopped:          # something due since then may well be done. FAITH just can't see it (HH-663)
+        for _, r in b.rows:
+            if r["state"] == "overdue" and r["due"] and r["due"] >= text(cut)[:10]: r.update(state="can't tell", feed=True, late_by="", why=r["why"] + f" The chart stopped answering {says(cut)}, so FAITH can't see if it's done.")
     return b.rows

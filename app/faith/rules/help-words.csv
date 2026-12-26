@@ -14,6 +14,7 @@ item,toilet_transfer,on/off and off/on the toilet/commode,,,
 item,walk_10_feet,walked/walks/walk/walking,,,
 item,walk_50_feet,walked/walks/walk/walking,,,
 help,by himself or herself,without help/assistance,5,6,What a helper did and the scores that can go with it. 6 is no help and 1 is all of it
+help,by himself or herself,with/needs/needed/uses/used no help/assistance,5,6,
 help,by himself or herself,by himself/herself/themselves,5,6,
 help,by himself or herself,on his/her own,5,6,
 help,by himself or herself,independent/independently/alone,5,6,
