@@ -15,21 +15,23 @@ from .reading import packet
 from .rules import library
 from .rules.dates import day_end, moment
 
-NEITHER = "Neither. Here's what's right:"
+NEITHER = "Neither. Here's what's right:"; NONE = "None of these. Here's what's right:"; LAST = (NEITHER, NONE)          # the second when the choices aren't two pages
+BOTH = "Both are right"          # two pages can each be right about their own part, and an office has to be able to say so
 BOX = "☐ "
 SHORT = 600          # letters. A page or a part of one up to this long is quoted whole
-CLOSE = "Please answer in your own words, then sign and date it."
+CLOSE = "Please use one of the boxes or your own words, then sign and date it."
 CHECKS = ["Both pages are quoted", "Nothing is suggested", "Neither is a choice", "Nothing about payment", "One question at a time"]
 
 # What each check asks. The words name no service, no condition and no hoped-for answer, and they're the same whatever FAITH thinks is wrong. A check that isn't here never goes to an office as a question.
-ASK = {"face-to-face": "Which visit does this home health referral go with?", "homebound": "Which page is right about {name} leaving home?", "order": "Which page is right about home health for {name}?",
+ASK = {"face-to-face": "Which visit, if any, does this home health referral go with?", "homebound": "Which page is right about {name} leaving home?", "order": "Which home health services are right for {name}?",
        "diagnoses": "Which page is right about the reason for home health?", "medicines": "Which list is right today?", "who-signs": "Which page is right about who will follow {name} at home?"}
 MORE = "If another page answers this, please send it with your answer."          # on every question, so it says nothing about any of them
 ORDER, REST = "Home health referral order", ["Home health referral order", "Hospital discharge summary", "Hospital doctor note", "Visit note from the ordering office", "Office problem list"]
+AS_ORDERED = "The ones in the home health referral order"
 # Where the second page comes from when a check rests on one page only. A check that isn't here is asked about its own two pages or not at all, because words from any other page wouldn't be about it
 OTHER = {"medicines": ["Hospital medicine list", "Office medicine list"], "face-to-face": REST[:2], "diagnoses": REST}
 # When the page itself never came there's nothing to compare, so it asks about that page: what kind of request that is, the words, and two choices that weigh the same
-GONE = {"face-to-face": ("Record", "Was there an office, hospital or video visit for this home health referral?", ["There was a visit", "There wasn't a visit"]),
+GONE = {"face-to-face": ("Record", "Was there a doctor's visit about the reason for this home health referral?", ["There was one, on this date:", "There wasn't one"]),
         "order": ("Order", "Was home health ordered for {name}?", ["It was ordered", "It wasn't ordered"])}
 WAY = {"Fax": "by fax", "Portal": "on the portal", "Referral platform": "on the referral platform", "Secure email": "by secure email", "Chart": "in the shared chart", "Phone": "by phone"}
 
@@ -110,9 +112,10 @@ def draft(check, docs, name, born=None, sender=None, says=None):
     if alone: what, ask, choices = GONE[slug]; start = "We have one question about the home health referral. This page came with it."
     else:
         what, ask = "Answer", ASK.get(slug, "Which page is right?"); notes = [s for s in says if "note" in s["kind"].lower()]
-        if slug == "face-to-face" and notes: choices = [*(f"The visit in the {lower(s['kind'])}, {long_day(s['dated'])}" for s in notes), "A different visit"]          # an order isn't a visit, so its day is never offered as one
-        else: choices = [f"What the {lower(s['kind'])} says" if len({x["kind"] for x in says}) > 1 else f"What the page dated {long_day(s['dated'])} says" for s in says]
-    ask, choices, born = ask.format(name=name), [*choices, NEITHER], f"born {long_day(born)}" if born else ""
+        if slug == "face-to-face" and notes: choices = [*(f"The visit in the {lower(s['kind'])}, {long_day(s['dated'])}" for s in notes), "A different visit", "No visit"]          # an order isn't a visit, so its day is never offered as one
+        elif slug == "order": choices = [AS_ORDERED, "Different ones", "No home health services"]          # a summary can describe a patient and name no service, so the pages aren't the choices
+        else: choices = [f"What the {lower(s['kind'])} says" if len({x["kind"] for x in says}) > 1 else f"What the page dated {long_day(s['dated'])} says" for s in says] + ([BOTH] if slug != "medicines" else [])          # one patient has one list
+    ask, choices, born = ask.format(name=name), [*choices, NONE if alone or slug in ("face-to-face", "order") else NEITHER], f"born {long_day(born)}" if born else ""
     lines = [f"About {name}" + (f", {born}" if born else ""), start, *(f"{head(s)}\n“{s['words']}”" for s in says), ask, "\n".join(BOX + c for c in choices), MORE, CLOSE, *([sender] if sender else [])]
     return dict(check=slug, ask=ask, says=says, choices=choices, words="\n\n".join(lines), what=what, alone=alone, names=[x for x in (name, born, sender) if x])
 
@@ -137,7 +140,7 @@ def _quoted(words, says, docs, alone):
 
 def _suggested(lines, quoted, known, on):
     """What the agency's own words suggest that the pages don't say, or None."""
-    t = re.sub(r"\bwhich (?:[\w']+ ){1,4}is right\b", " ", " \n ".join(lines)); lead = finds("leading", t, on)
+    t = re.sub(r"\bwhich (?:[\w']+ ){1,4}(?:is|are) right\b", " ", " \n ".join(lines)); lead = finds("leading", t, on)
     if lead: return f"“{lead}” tells the office which answer you want."
     named = next((m[0] for k, _, p in words_on(on) if k in ("service", "diagnosis", "medicine") for m in p.finditer(t) if not has(quoted, m[0])), None); code = next((m[0].upper() for m in re.finditer(r"(?<!\w)[a-z]\d\d(?:\.\w{1,4})?(?!\w)", t) if not has(quoted, m[0])), None)
     if named: return f"“{named}” isn't in either quote. Quote the page that says it, or take it out."
@@ -154,9 +157,9 @@ def five(words, says, choices, docs, waiting=(), on="9999", names=(), alone=Fals
     paid = [l for l in lines if finds("payment", l, on) or finds("payment outside a quote", l, on)]; money = finds("payment", t, on) or paid and finds("payment outside a quote", paid[0], on)          # a sentence about payment has to go as it is, so nothing else is said about it
     boxes = [flat(l.strip().removeprefix(BOX.strip())) for l in str(words or "").split("\n") if l.strip().startswith(BOX.strip())]
     bad = [_quoted(words, says, docs, alone), _suggested([l for l in lines if l not in paid], quoted, known, on),
-        f"The last choice has to be “{NEITHER}”" if NEITHER not in choices[-1:] or NEITHER not in boxes[-1:] else "Every choice has to stay, in the same words. Nothing can be added or taken away." if boxes != choices else None,
+        f"The last choice has to be “{next((x for x in LAST if x in choices), NEITHER)}”" if not choices or choices[-1] not in LAST or choices[-1:] != boxes[-1:] else "Every choice has to stay, in the same words. Nothing can be added or taken away." if boxes != choices else None,
         money and f"“{money}” is about payment. Take it out, or quote other words.", "That office still has a question about this patient. This one goes when they've answered." if waiting else None]
-    good = ["One page never came, so it quotes the page that did." if alone else "Each page's own words are in it, with its name and date.", "It says nothing about care that the pages don't.", "The office can say both pages are wrong." if not alone else "The office can say neither is right.", "No word about payment, a plan or a claim.", "Nothing else about this patient is waiting on that office."]
+    good = ["One page never came, so it quotes the page that did." if alone else "Each page's own words are in it, with its name and date.", "It says nothing about care that the pages don't.", "The office can say none of the choices is right.", "No word about payment, a plan or a claim.", "Nothing else about this patient is waiting on that office."]
     return [dict(name=n, ok=not b, why=b or g) for n, b, g in zip(CHECKS, bad, good)]
 
 # Who gets it, and how
@@ -200,7 +203,7 @@ def cant_meet(slug, choice, own, signed):
     """Why an answer can't meet the check, or None when it can. Then a person says whether it does."""
     if slug not in READS: return "This check needs the page itself, so it closes when that comes in."
     if not signed: return "Nobody signed it. Write down the signed copy when it comes."
-    if slug == "order" and not own and choice != f"What the {lower(ORDER)} says": return "They ticked a choice and ordered nothing, so the order hasn't changed."
+    if slug == "order" and not own and choice != AS_ORDERED: return "They ticked a choice and ordered nothing, so the order hasn't changed."
     if slug == "homebound" and any("out" in s["says"] for s in packet.leaving(own)): return "Their words say the patient goes out, so the clinician has to settle it."
 
 def answer(c, key, b, choice, own, who, signed, meets, now, count):

@@ -4,7 +4,7 @@ Checkpoint 0030 · 2026-12-25 · Owner: Cody Burgamy, Vitalnote AI
 
 FAITH Home Health by Vitalnote AI. Everything needed to build it is here, and the build has started. Every patient in this repository is made up.
 
-**Where the build stands.** Step 1 of 12, the base, is in **app** and runs. app/README.md says how to start it, what was tested and what wasn't. Steps 2 to 12 are in specs/25-the-build-package.md.
+**Where the build stands.** Steps 1 to 3 of 12, the base, the rule library and intake, are in **app** and run. app/README.md says how to start it, what was tested and what wasn't. Steps 4 to 12 are in specs/25-the-build-package.md.
 
 ## Start here
 

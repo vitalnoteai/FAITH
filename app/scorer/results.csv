@@ -66,3 +66,13 @@ at,after_commit,what,note,kind,planted,caught,missed,false
 2026-12-26 13:15,9ee9893,skilled needs,"Step 2, third run: comparing with the limits shows a need again, since the second run lost 32 that way",teaching,265,265,0,44
 2026-12-26 13:15,9ee9893,skilled needs,"Step 2, third run: comparing with the limits shows a need again, since the second run lost 32 that way",tube_airway,62,62,0,0
 2026-12-26 13:15,9ee9893,skilled needs,"Step 2, third run: comparing with the limits shows a need again, since the second run lost 32 that way",wound_care,160,160,0,0
+2026-12-26 16:22,9e9884e,flags,"Step 3, first run ever for these kinds",first_visit_late,33,33,0,27
+2026-12-26 16:22,9e9884e,flags,"Step 3, first run ever for these kinds",homebound_contradicted,33,33,0,0
+2026-12-26 16:22,9e9884e,flags,"Step 3, first run ever for these kinds",medicine_lists_disagree,34,34,0,0
+2026-12-26 16:22,9e9884e,flags,"Step 3, first run ever for these kinds",order_vs_note,31,31,0,0
+2026-12-26 16:22,9e9884e,flags,"Step 3, first run ever for these kinds",visit_note_out_of_window,33,33,0,0
+2026-12-26 16:22,9e9884e,flags,"Step 3, first run ever for these kinds",visit_note_wrong_problem,34,34,0,0
+2026-12-26 16:22,9e9884e,only looks wrong,"Step 3, first run ever for these kinds",later_start_was_ordered,30,30,0,
+2026-12-26 16:22,9e9884e,only looks wrong,"Step 3, first run ever for these kinds",left_home_for_a_good_reason,46,46,0,
+2026-12-26 16:22,9e9884e,only looks wrong,"Step 3, first run ever for these kinds",lists_differed_and_were_settled,46,46,0,
+2026-12-26 16:22,9e9884e,only looks wrong,"Step 3, first run ever for these kinds",visit_note_after_start,24,24,0,

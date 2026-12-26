@@ -46,7 +46,7 @@ def test_HH_699_each_of_the_five_checks_stops_what_it_is_for(a, ruth):
                       ("Was the order meant for May 20?", "20"), ("Is it I10?", "I10"), ("Does she need oxygen?", "need"), ("Is it a nurse twice a week?", "nurse"), ("Is it therapy three times a week?", "three times")): stopped(more(new), 1, f"“{word}”")
     for lead, word in (("Please confirm the first page.", "confirm"), ("Should we use the discharge summary?", "should"), ("The order is wrong.", "wrong"), ("Please add it.", "add"), ("The order looks out of date.", "looks"), ("The order seems incomplete.", "incomplete"), ("Kindly pick the first one.", "pick the"), ("Did you mean to leave it off?", "did you mean"),
                        ("Surely it's the first page.", "surely"), ("The visit has to be sooner.", "has to"), ("The first page is right.", "page is right"), ("We hope it's the first one.", "hope")): stopped(more(lead), 1, word)
-    stopped(w.replace(q.NEITHER, "Something else"), 2, "The last choice"); stopped(w.replace(q.BOX + q.NEITHER, ""), 2, "The last choice"); stopped(w.replace(q.BOX + d["choices"][1] + "\n", ""), 2, "Every choice has to stay"); stopped(w.replace(q.BOX + q.NEITHER, q.BOX + "What the visit nurse says\n" + q.BOX + q.NEITHER), 2, "Every choice has to stay"); stopped(w, 2, choices=d["choices"][:2])
+    stopped(w.replace(q.NONE, "Something else"), 2, "The last choice"); stopped(w.replace(q.BOX + q.NONE, ""), 2, "The last choice"); stopped(w.replace(q.BOX + d["choices"][1] + "\n", ""), 2, "Every choice has to stay"); stopped(w.replace(q.BOX + q.NONE, q.BOX + "What the visit nurse says\n" + q.BOX + q.NONE), 2, "Every choice has to stay"); stopped(w, 2, choices=d["choices"][:2])
     for money, word in (("Medicare needs this.", "medicare"), ("We can't bill without it.", "bill"), ("This holds the claim.", "claim"), ("The payer asked.", "payer"), ("We won't be reimbursed.", "reimbursed"), ("The plan won't cover this as written.", "cover"), ("This isn't covered.", "covered"), ("CMS will look at this.", "cms"), ("There's a financial side to this.", "financial"),
                         ("This is for prior approval.", "approval"), ("There's a penalty if it's late.", "penalty"), ("It's cash either way.", "cash"), ("It should be paid.", "paid")): stopped(more(money), 3, f"“{word}”")
     stopped(w, 4, waiting=[1])
@@ -62,12 +62,13 @@ def test_HH_699_every_question_the_code_writes_passes_and_leans_no_way(a, cody):
             pid = key.split("-", 1)[1][:7]; docs = patients.get(pid) or patients.setdefault(pid, packet(c, pid)); p = names[pid]
             if not q.askable(b, docs): assert b["goes_to"] != "Office", key; continue
             name = f"{p['first']} {p['last']}"; d = q.draft(b, docs, name, p.get("birth_date"), SIGNED); five = q.five(d["words"], d["says"], d["choices"], docs, names=d["names"], alone=d["alone"]); n += 1; assert failed(five) == [], (key, [z for z in five if not z["ok"]], d["words"])
-            asks.setdefault((slug, d["alone"]), set()).add(d["ask"].replace(name, "NAME")); assert d["choices"][-1] == q.NEITHER and b["why"] not in d["words"], "what FAITH makes of it never goes out"
+            asks.setdefault((slug, d["alone"]), set()).add(d["ask"].replace(name, "NAME")); assert d["choices"][-1] == (q.NONE if slug in ("face-to-face", "order") or d["alone"] else q.NEITHER) and b["why"] not in d["words"], "what FAITH makes of it never goes out"
             for s in d["says"]: assert q.flat(s["words"]) in q.flat(docs[s["doc_id"]]["text"]) and q.whole(docs[s["doc_id"]]["text"], s["words"]) == q.flat(s["words"]), key
             if d["alone"]: short.append(key); assert not any("note" in x["kind"].lower() and "Missed" not in x["kind"] for x in docs.values()) and len(d["says"]) == 1; continue
             assert len(d["says"]) == 2 and [s["dated"] for s in d["says"]] == sorted(s["dated"] for s in d["says"]), "two pages, in the order they were written"
-            if slug == "face-to-face": assert d["choices"][-2] == "A different visit" and not any("order" in x for x in d["choices"]), "an order isn't a visit"
-            else: assert len({re.sub(r"(What the ).*( says)", r"\1*\2", x) for x in d["choices"][:-1]}) == 1, d["choices"]
+            if slug == "face-to-face": assert d["choices"][-3:-1] == ["A different visit", "No visit"] and not any("order" in x for x in d["choices"]), "an order isn't a visit"
+            elif slug == "order": assert d["choices"][:3] == [q.AS_ORDERED, "Different ones", "No home health services"] and d["says"][0]["words"] in d["words"]
+            else: assert (q.BOTH in d["choices"]) == (slug != "medicines") and len({re.sub(r"(What the ).*( says)", r"\1*\2", x) for x in d["choices"][:2]}) == 1, d["choices"]
     print(f"{n} questions, {len(short)} of them for a page that never came"); assert n >= 50 and all(len(x) == 1 for x in asks.values()), asks
 
 def test_HH_699_a_long_page_is_quoted_by_its_part_and_never_halfway():
@@ -78,25 +79,25 @@ def test_HH_699_a_long_page_is_quoted_by_its_part_and_never_halfway():
 
 def test_HH_699_one_question_at_a_time_and_the_answer_frees_the_next(a, ruth):
     ask = lambda s: f"{R}/question/{s}"; page = ruth.get(ask("order")); assert page.status_code == 200
-    for w in ("Five checks before it goes", "5 of 5", "Which page is right about home health for Ruth Ellingsworth?", "Neither. Here's what's right:", "Nothing leaves FAITH"): assert w in seen(page), w
+    for w in ("Five checks before it goes", "5 of 5", "Which home health services are right for Ruth Ellingsworth?", "The ones in the home health referral order", "Different ones", "None of these. Here's what's right:", "Nothing leaves FAITH"): assert w in seen(page), w
     to = re.search(r'name="to" value="([^"]+)"', page.get_data(as_text=True))[1]
     r = ruth.post(ask("order") + "/send", to=to); assert r.status_code == 302; sent = r.headers["Location"]; key = sent.split("request=")[1]
     with db.connect(a, "owner") as c: b = store.get(c, "outside-request", key)
-    assert b["asked_of"]["office"] == to and b["sent_at"].startswith("2026-05-04T17:3") and not b.get("answered_at") and "Nothing left FAITH" in b["ways_tried"][0]["proof"] and b["choices"][-1] == q.NEITHER and all(s["words"] in b["words"] for s in b["says"])
+    assert b["asked_of"]["office"] == to and b["sent_at"].startswith("2026-05-04T17:3") and not b.get("answered_at") and "Nothing left FAITH" in b["ways_tried"][0]["proof"] and b["choices"][-1] == q.NONE and all(s["words"] in b["words"] for s in b["says"])
     second = ruth.get(ask("medicines") + f"?to={to}"); assert "4 of 5" in seen(second) and "still has a question about this patient" in seen(second)
     r = ruth.post(ask("medicines") + "/send", to=to); assert r.status_code == 409 and "It didn't go" in seen(r)
     assert ruth.post(ask("order") + "/send", to=to).headers["Location"] == sent, "pressing Send twice still sends one"
     with db.connect(a, "owner") as c: assert len(store.find(c, "outside-request", PID)) == 1
     assert "Asked" in seen(ruth.get(f"{R}/checks?check=order")) and "1 waiting" in seen(ruth.get("/referrals/questions"))
     clock(ruth, "2026-05-04", "18:10"); own = "Add nursing twice a week for the incision. Keep the therapy."
-    ruth.post(ask("order") + "/answer", request=key, choice=q.NEITHER, who="Dr. Jessamy"); assert "Waiting" in seen(ruth.get(sent)), "neither needs their own words"
-    ruth.post(ask("order") + "/answer", request=key, choice=q.NEITHER, own=own, who="Dr. Jessamy", signed="yes", meets="yes")
+    ruth.post(ask("order") + "/answer", request=key, choice=q.NONE, who="Dr. Jessamy"); assert "Waiting" in seen(ruth.get(sent)), "neither needs their own words"
+    ruth.post(ask("order") + "/answer", request=key, choice=q.NONE, own=own, who="Dr. Jessamy", signed="yes", meets="yes")
     t = seen(ruth.get(sent)); assert own in t and "Answered" in t and "Dr. Jessamy" in t
     with db.connect(a, "owner") as c: b = store.get(c, "outside-request", key); page = store.get(c, "documents", b["closed_by"]["doc_id"])
     assert b["answer"] == own and page["text"] == own and page["signed_at"] == "2026-05-04" and page["answers"] == key and page["kind"] == "Answer from the office"
     r = ruth.get(f"{R}/checks?check=order"); h = r.get_data(as_text=True); assert own in seen(r) and "Settled by" in seen(r) and set(re.findall(r'data-open="([^"]+)"', h)) <= set(re.findall(r'<dialog[^>]* id="([^"]+)"', h)), "the check shows what they answered, and every page opens"
     assert ruth.post(ask("medicines") + "/send", to=to).status_code == 302, "the next one goes once they've answered"
-    ruth.post(ask("order") + "/answer", request=key, choice=q.NEITHER, own="Something else", who="x", signed="yes", meets="yes")
+    ruth.post(ask("order") + "/answer", request=key, choice=q.NONE, own="Something else", who="x", signed="yes", meets="yes")
     with db.connect(a, "owner") as c: assert store.get(c, "outside-request", key)["answer"] == own, "an answer is never written over"
 
 def test_HH_699_an_answer_only_closes_the_check_when_it_meets_it(a, cody):
@@ -112,7 +113,7 @@ def test_HH_699_an_answer_only_closes_the_check_when_it_meets_it(a, cody):
     t, r = say("09:30", own=nurse, signed="yes", meets="yes"); assert r == "met" and "This check is met now" in t and all(x in t for x in (tick, "call me about this", nurse)), "everything they sent is still there"
     with db.connect(a, "owner") as c: b = store.get(c, "outside-request", key); pages = [r["body"] for r in store.find(c, "documents", pid) if r["body"].get("answers") == key]
     assert len(pages) == 4 and b["answered_at"].startswith("2026-06-16T09:15") and b["closed_by"]["settles"] == ["order"]
-    for slug, choice, own, signed, no in (("order", "What the home health referral order says", "", True, False), ("face-to-face", "A different visit", "I saw her May 1.", True, True), ("homebound", q.NEITHER, "She drives herself to work every day.", True, True), ("homebound", q.NEITHER, "She only leaves with help, and rarely.", True, False), ("diagnoses", q.NEITHER, "Heart failure.", False, True)): assert bool(q.cant_meet(slug, choice, own, signed)) == no, (slug, own)
+    for slug, choice, own, signed, no in (("order", q.AS_ORDERED, "", True, False), ("face-to-face", "A different visit", "I saw her May 1.", True, True), ("homebound", q.NONE, "She drives herself to work every day.", True, True), ("homebound", q.NONE, "She only leaves with help, and rarely.", True, False), ("diagnoses", q.NONE, "Heart failure.", False, True)): assert bool(q.cant_meet(slug, choice, own, signed)) == no, (slug, own)
 
 def test_HH_699_another_desks_question_to_that_office_counts_too(a, cody):
     ask, rid, to = another(a, cody, "face-to-face")
@@ -136,7 +137,7 @@ def test_HH_699_the_server_checks_again_after_a_person_rewrites_it(a, ruth):
     def count():
         with db.connect(a, "owner") as c: return len(store.find(c, "outside-request", PID))
     n = count()
-    for bad in (d["words"] + "\nPlease confirm it was May.", d["words"] + "\nThe claim is waiting.", d["words"].replace(q.NEITHER, ""), "Which one?"): r = ruth.post(url + "/send", to=to, words=bad); assert r.status_code == 409 and "It didn't go" in seen(r), bad
+    for bad in (d["words"] + "\nPlease confirm it was May.", d["words"] + "\nThe claim is waiting.", d["words"].replace(q.NONE, ""), "Which one?"): r = ruth.post(url + "/send", to=to, words=bad); assert r.status_code == 409 and "It didn't go" in seen(r), bad
     said = dict(page1=d["says"][0]["doc_id"], said1="Seen in person for the hip twice.", page2=d["says"][1]["doc_id"], said2=d["says"][1]["words"]); r = ruth.post(url + "/send", to=to, **said); assert r.status_code == 409 and "left out or changed" in seen(r), "words nobody wrote can't be quoted"
     assert count() == n and ruth.post(url + "/check", to=to, words=d["words"].replace("We have one question", "We have one short question")).status_code == 200
 

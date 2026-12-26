@@ -416,7 +416,7 @@ def routes(app, k):
             first = not b.get("answered_at"); choice = choice if first else (b.get("closed_by") or {}).get("picked")
             if not first and (b.get("closed_by") or {}).get("settles", [slug]): return k.back("Someone already wrote down the answer.", to=to)
             if first and choice not in b["choices"] or not who: return k.back("Pick what they said, and who said it.", to=to, again=True)
-            if (choice == q.NEITHER or not first) and not own: return k.back("Write what they said, in their own words.", to=to, again=True)
+            if (choice in q.LAST or not first) and not own: return k.back("Write what they said, in their own words.", to=to, again=True)
             if slug in q.READS and v.get("meets") not in ("yes", "no"): return k.back("Say whether their answer meets the check.", to=to, again=True)
             cant = q.cant_meet(slug, choice, own, signed); meets = v.get("meets") == "yes" and not cant
             q.answer(c, v["request"], b, choice, own, who, signed, b["checks"] if meets else [], now, 1 + sum(1 for r in store.find(c, "documents", b["patient"]) if r["body"].get("answers"))); k.note(c, "changed", "Wrote down an office's answer", b["patient"], check=slug, meets=meets)
