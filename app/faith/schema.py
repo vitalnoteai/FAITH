@@ -65,12 +65,19 @@ create function only_ends_sooner() returns trigger language plpgsql as $$ begin
 create trigger keep_versions before update on library for each row execute function only_ends_sooner();
 create trigger keep_part before update on part for each row execute function no_rewrite();
 
+-- The made-up year already knows how each visit turned out. Once somebody really makes a visit here, their visit is the one that happened, so the year's own ending for it is set aside. Nothing is deleted.
+create table set_aside (part_id bigint primary key references part, visit text not null, at timestamp not null, person_id text not null);
+-- What a device sent, by its own number, with the answer it got. The same thing sent twice gets the first answer again.
+create table device_sent (uid text primary key, person_id text not null, device text, kind text not null, visit text, answer jsonb, at timestamptz not null default now());
+-- The stand-ins for everyone outside: the chart, and later the fax line, the phone company and the clearinghouse. One key can land there once.
+create table outside (service text not null, key text not null, at_clock timestamp not null, body jsonb not null, primary key (service, key));
+
 create aggregate merged(jsonb) (sfunc = jsonb_concat, stype = jsonb, initcond = '{}');
 create function me() returns person language sql stable security definer set search_path = public as $$ select p from person p where person_id = current_setting('faith.person', true) and active $$;
 
 alter table part enable row level security;
 create policy seen on part for select using (
-  known_at <= (select now_at from agency_clock)
+  known_at <= (select now_at from agency_clock) and part_id not in (select part_id from set_aside)
   and exists (select 1 from access_rule a where a.role = (select (me()).role) and a.source = part.source and (a.scope = 'all'
     or (a.scope = 'branch' and part.branch = (select (me()).branch))
     or (a.scope = 'mine' and part.patient_id in (select t.patient_id from care_team t where t.staff_id = (select (me()).person_id) and t.from_at <= (select now_at from agency_clock))))));
@@ -126,6 +133,25 @@ begin
     and exists (select 1 from part where source = 'patients' and patient_id = p_patient and branch = (me()).branch))) then raise exception 'Only the people who schedule for this branch put someone on a care team'; end if;
   insert into care_team select p_staff, p_patient, now_at from agency_clock on conflict (staff_id, patient_id) do update set from_at = least(care_team.from_at, excluded.from_at);
 end $$;
+-- A clinician reads their own visit whole, whatever their job lets them see of other people's.
+create function my_visit(p_visit text) returns table(source text, record_key text, first_known timestamp, last_known timestamp, body jsonb) language sql stable security definer set search_path = public as $$
+  with v as (select max(patient_id) pid, merged(body order by known_at, part_id) b from part where source = 'visits' and record_key = p_visit and known_at <= (select now_at from agency_clock) and part_id not in (select part_id from set_aside)),
+       mine as (select p.* from part p, v where v.b->>'staff_id' = (me()).person_id and p.patient_id = v.pid and p.known_at <= (select now_at from agency_clock) and p.part_id not in (select part_id from set_aside)
+         and p.source in ('visit-entry','note-version','note-section','note-line','function-comparison','visit-entries'))
+  select source, record_key, min(known_at), max(known_at), merged(body order by known_at, part_id) from mine group by source, record_key having merged(body order by known_at, part_id)->>'visit' = p_visit or (source = 'visit-entries' and record_key = p_visit) or (source = 'function-comparison' and record_key = p_visit || '-FC') or merged(body order by known_at, part_id)->>'visit_id' = p_visit $$;
+create function my_notes() returns table(visit text) language sql stable security definer set search_path = public as $$
+  select distinct p.body->>'visit' from part p join batch b using (batch_id) where p.source = 'visit-entry' and b.added_by = (me()).person_id and p.known_at <= (select now_at from agency_clock) and p.known_at > (select now_at from agency_clock) - interval '45 days' and p.body ? 'visit' $$;
+create function make_visit(p_visit text) returns int language plpgsql security definer set search_path = public as $$
+declare n int; t timestamp; pid text; begin
+  select now_at into t from agency_clock; select max(patient_id) into pid from part where source = 'visits' and record_key = p_visit and known_at <= t;
+  if (select merged(body order by known_at, part_id)->>'staff_id' from part where source = 'visits' and record_key = p_visit and known_at <= t) is distinct from (me()).person_id then raise exception 'Only the clinician whose visit it is can make it'; end if;
+  insert into set_aside select part_id, p_visit, t, (me()).person_id from part join batch b using (batch_id) where b.added_by = 'FAITH-LOADER' and patient_id = pid and known_at > t and (record_key = p_visit or body->>'visit_id' = p_visit
+      or (source = 'assessments' and record_key in (select body->>'assessment_id' from part where source = 'visits' and record_key = p_visit))) on conflict do nothing;
+  get diagnostics n = row_count; return n; end $$;
+create function outside_once(p_service text, p_key text, p_body jsonb) returns table(got jsonb, landed_at timestamp, fresh boolean) language plpgsql security definer set search_path = public as $$
+declare n int; begin
+  insert into outside select p_service, p_key, now_at, p_body from agency_clock on conflict do nothing; get diagnostics n = row_count;
+  return query select o.body, o.at_clock, n = 1 from outside o where o.service = p_service and o.key = p_key; end $$;
 create function ai_spend(p_what text, p_model text, p_cost numeric, p_month text) returns text language plpgsql security definer set search_path = public as $$
 declare l ai_limit; used numeric; begin
   select * into l from ai_limit for update;
@@ -150,5 +176,6 @@ revoke all on all tables in schema public from public; revoke execute on all fun
 grant usage on schema public to {app};
 grant select on all tables in schema public to {app};
 grant insert on log, part, batch to {app}; grant insert, update, delete on worked_out to {app}; grant update on worked_state to {app}; grant insert, update, delete on session to {app}; grant insert, update on preference to {app};
-grant execute on function me(), add_rule(text,text,date,text,jsonb,text,text,text,text), set_clock(timestamp), join_team(text,text), ai_spend(text,text,numeric,text), ai_set_limits(numeric,numeric), merged(jsonb), jsonb_concat(jsonb,jsonb) to {app};
+grant insert, update on device_sent to {app};
+grant execute on function me(), my_visit(text), my_notes(), make_visit(text), outside_once(text,text,jsonb), add_rule(text,text,date,text,jsonb,text,text,text,text), set_clock(timestamp), join_team(text,text), ai_spend(text,text,numeric,text), ai_set_limits(numeric,numeric), merged(jsonb), jsonb_concat(jsonb,jsonb) to {app};
 """

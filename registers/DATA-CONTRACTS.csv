@@ -391,6 +391,9 @@ REC-29.07,Note version,route,How it goes to the chart,When signed,"Approved conn
 REC-29.08,Note version,chart_state,Where it is on the way,Always,"Draft, waiting, sent, arrived or stuck",HH-637
 REC-29.09,Note version,proof_of_arrival,What proves the chart has it,When known. Otherwise marked unknown,Chart identity and time,HH-637
 REC-29.10,Note version,picked_by,Who chose it when two versions existed,When there were two,Clinician and time,HH-643
+REC-29.11,Note version,entries,"The entries under it, with the number each one has in this version",Always,Links in order,HH-627 HH-643
+REC-29.12,Note version,decided,"What the clinician placed, picked, answered and opened",Always,"Five short lists, none of them words for the note",HH-635 HH-645
+REC-29.13,Note version,from_device,Which device it was written on and when,Always,"Device, person and time",HH-642 HH-643
 REC-30.01,Function comparison,comparison_id,One identity for life,Always,Text,HH-668
 REC-30.02,Function comparison,assessment,The assessment it sits on,Always,Link to one assessment,HH-668
 REC-30.03,Function comparison,ten_items,The ten function items as scored,Always,"Ten numbers from 1 to 6, or the code for not attempted",HH-668
@@ -400,6 +403,7 @@ REC-30.06,Function comparison,left_out,Whether Medicare leaves this patient out 
 REC-30.07,Function comparison,scored_at,When the clinician entered the scores,Always,Date and time,HH-633
 REC-30.08,Function comparison,shown_at,When the comparison was first shown,Always,Date and time. Never earlier than scored_at,HH-633
 REC-30.09,Function comparison,official,What Medicare later reported,When known. Otherwise marked unknown,"Met or not, with the report date",HH-669
+REC-30.10,Function comparison,settled,What the clinician decided about each difference,When it showed one,"Kept, changed or both are right, with the reason and the time",HH-633
 REC-31.01,Skilled need on a patient,need_id,One identity for life,Always,Text,HH-659
 REC-31.02,Skilled need on a patient,patient,Whose it is,Always,Link to one patient,HH-659
 REC-31.03,Skilled need on a patient,kind,Which kind,Always,One need from registers/SKILLED-NEEDS.csv,HH-658 HH-661

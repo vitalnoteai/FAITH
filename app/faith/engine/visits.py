@@ -103,13 +103,26 @@ def brief(p, ag):
         plans = [o for o in sorted(p.all("orders"), key=lambda o: o["taken"] or "") if any(f["discipline"] == v["discipline"] for f in o["frequencies"] or ())]; now = unknown(f"No order in the chart names {DISCIPLINE.get(v['discipline'], 'this service').lower()}.")
         if plans:
             o = plans[-1]; m = re.search(rf"{DISCIPLINE[v['discipline']]} ([^;.]+)", o["text"] or ""); goals = re.search(r"Goals: [^.]+\.", o["text"] or ""); now = fact((f"{DISCIPLINE[v['discipline']]} {m[1]}." if m else needs.passage(o["text"] or "", 0, 160)) + (f" {goals[0]}" if goals else ""), o["kind"], o["taken"], o)
-        elif v["visit_type"] in ("SOC", "NOT_ADMITTED") and (r := p.one("referrals")): now = fact(f"{r['ordered_care'] or r['reason']}", "The referral", r["received_at"], r)
+        elif v["visit_type"] in ("SOC", "NOT_ADMITTED") and (r := p.one("referrals")): now = fact(f"Start care for {r['reason']}: {', '.join(DISCIPLINE.get(d, d).lower() for d in r['disciplines'] or ()) or 'the services ordered'}.", "The referral", r["received_at"], r)
         plan = unknown("This is the first visit." if not other else f"No {DISCIPLINE.get(v['discipline'], '').lower()} visit has been made yet."); src = last if last and last.key in said else other[-1] if not last and other and other[-1].key in said else None
         if last and not src: plan = unknown(f"The note from {short_day(last['date'])} isn't in the chart yet.")
         if src:
             nxt = [l for l in re.split(r"(?<=[.!?;])\s+|\n", said[src.key][0]) if re.match(r"(?:Narrative: )?(?:Next|Plan for|Will )", l)]
             plan = fact(" ".join(l.removeprefix("Narrative: ") for l in nxt), ag.name(src["staff_id"]), src["date"], src) if nxt else unknown(f"{ag.name(src['staff_id'])}'s note from {short_day(src['date'])} doesn't say what comes next.")
-        yield v.key, dict(visit=v.key, patient=p.id, why=why, changed=new[:4] or [unknown(f"Nothing new in the chart since {short_day(since)}." if other else "This is the first visit.")], more=max(0, len(new) - 4), order=now, last_plan=plan, questions=waiting(p, ag)[:3] or [unknown("No question is open from intake.")], missing=missing)
+        yield v.key, dict(visit=v.key, patient=p.id, plan=plan_says(p, ag), why=why, changed=new[:4] or [unknown(f"Nothing new in the chart since {short_day(since)}." if other else "This is the first visit.")], more=max(0, len(new) - 4), order=now, last_plan=plan, questions=waiting(p, ag)[:3] or [unknown("No question is open from intake.")], missing=missing)
+
+def plan_says(p, ag):
+    """What this patient's plan asks for, for a clinician. How many visits it approved and what it looks at, and never a word about money (HH-631)."""
+    r = next((r.body for r in p.made["plan-answer"] if r.body["pays"] == "first"), None) if hasattr(p, "made") else None
+    if not r or not r.get("payer_id"): return dict(payer=None, low=False, words="FAITH doesn't know which plan pays, so it can't say what the plan asks for.")
+    try: rule = ag.rules.payer(r["payer_id"], p.today)
+    except NoRule: return dict(payer=r["payer_id"], low=False, words=f"{(r.get('payer') or 'This plan')}: FAITH doesn't have its rules, so what it asks for isn't known.")
+    name = rule.name.replace(" (made up)", ""); n = lambda k, w: f"{k} {w}{'' if k == 1 else 's'}"; w = r.get("waiting"); low = bool(r.get("approved")) and (r.get("left_in_all") or 0) <= (rule.data.get("ask_again_when_left") or 0)
+    if r["approved"]: say = f"{name} approved {n(r['approved'], 'visit')} through {short_day(r['last_day'])}, and {r['left'] or 0} {'is' if r['left'] == 1 else 'are'} left." + (" It looks at progress before it approves more." if low else "")
+    elif rule.data.get("approval_when") == "none": say = f"{name} needs no approval."
+    else: say = f"{name}: approval is needed {rule.data['approval'][0].lower() + rule.data['approval'][1:]}." if not rule.data["approval"].startswith("None") else f"{name} needs no approval for the first {n(rule.data.get('approval_days') or 0, 'day')}."
+    if w: say += f" It was asked {short_day(w['asked'])} and hasn't answered."
+    return dict(payer=r["payer_id"], low=low, words=say, by=r.get("ask_by"), rule=dict(version=rule.version, source=rule.source, where=rule.where_in_source))
 
 def waiting(p, ag):
     """What intake couldn't settle, for whoever goes first."""
@@ -152,7 +165,7 @@ def against(p, ag, scores, when, by, before_only=False):
 
 @works("mismatch-visit")
 def mismatches(p, ag):
-    said = papers(p); fixed = {d["visit_id"]: d for d in p.all("documents") if d["corrects"] and d["visit_id"]}; settled = {c["assessment"] for c in p.all("function-comparison") if c["settled"]}
+    said = papers(p); fixed = {d["visit_id"]: d for d in p.all("documents") if d["replaces"] and d["visit_id"]}; settled = {c["assessment"] for c in p.all("function-comparison") if c["settled"]}
     for x in p.all("assessments"):
         who, v = ag.name(x["staff_id"]), next((v for v in p.all("visits") if v["assessment_id"] == x.key), None); disc = v["discipline"] if v else {"RN": "SN", "LPN": "SN"}.get(x["role"], x["role"])
         if x["role"] and x["role"] not in ASSESSORS:

@@ -33,6 +33,7 @@ def works_agency(kind):
 def load():
     if not LOADED:
         for m in MODULES: importlib.import_module(f"{__name__}.{m}")
+        for l in (PATIENT, AGENCY): l.sort(key=lambda x: MODULES.index(x[1].__module__.rsplit(".", 1)[1]) if x[1].__module__.startswith(__name__ + ".") else 99)          # whatever was imported first, they run in the order above
         LOADED.extend(MODULES)
 
 @functools.lru_cache
@@ -167,3 +168,10 @@ def ensure(s, whole=False):
             c.execute("delete from worked_out where source = any(%s)", (counts,)); save([(kind, *r) for kind, f in AGENCY for r in f(ag, made) or ()])
         c.execute("update worked_state set at_clock=%s, upto_part=%s, version=%s, seconds=%s, counted=%s", (st["now_at"], top, v, round(time.time() - t, 2), whole))
         return dict(st, seconds=round(time.time() - t, 2), only=only)
+
+def chart(s, pid):
+    """One patient and the people around them, read fresh, for a question that can't wait for the next working out. Gives back (patient, agency)."""
+    from ..rules import library
+    with db.as_person(s, ME) as c:
+        now = c.execute("select now_at from agency_clock").fetchone()["now_at"]; rows = c.execute("select known_at, part_id, source, record_key, patient_id, branch, body from part where patient_id = %s or (patient_id is null and source in ('staff', 'practitioners', 'payers')) order by known_at, part_id", (pid,)).fetchall()
+        ag = build([tuple(r.values()) for r in rows], now, library.read(c)); return ag.patients.get(pid) or Patient(pid, now), ag

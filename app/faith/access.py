@@ -54,14 +54,14 @@ RULES["Part of FAITH"] = g("all", KINDS)
 
 # Who may add to which records. The scope works as it does above. Signing has its own checks on top, because a screen that lets
 # someone write a record never means they may sign it.
-CHARTING = "visit-entry note-section note-line note-version visits visit-entries assessments medicines home-readings orders documents function-comparison skilled-need-on-a-patient need-line fact window infections incidents supplies lab-and-imaging".split()
+CHARTING = "aide-plan visit-entry note-section note-line note-version visits visit-entries assessments medicines home-readings orders documents function-comparison skilled-need-on-a-patient need-line fact window infections incidents supplies lab-and-imaging".split()
 TALKING = "message conversation communication-event contact confirmation visit-time patient-messages emergency after-hours-calls outside-request promise".split()
 FRONT_DOOR = "referral referral-check referrals documents faxes patients eligibility-checks promises".split()
 _office = {**g("branch", TALKING, FRONT_DOOR, CHARTING, ["authorizations", "hospital-stays", "time-off", "open-capacity", "on-call", "earlier-work", "finding", "complaints"])}
 WRITES = {
     "Founder": g("all", KINDS), "Part of FAITH": g("all", KINDS),
     **{r: g("mine", CHARTING, TALKING, ["earlier-work", "finding", "hospital-stays"]) for r in ("RN", "PT", "OT", "ST", "MSW", "LPN", "PTA", "COTA")},
-    "AIDE": g("mine", ["visit-entry", "note-section", "note-line", "note-version", "visits", "visit-entries", "message", "fact"]),
+    "AIDE": g("mine", ["visit-entry", "note-section", "note-line", "note-version", "visits", "visit-entries", "documents", "message", "fact"]),
     "Patient care manager": _office, "Branch manager": _office,
     **{r: g("all", TALKING, FRONT_DOOR, CHARTING, ["authorizations", "hospital-stays", "earlier-work", "finding", "complaints", "quality-and-board-meetings", "permission"]) for r in ("Director of nursing", "Administrator")},
     **{r: g("branch", FRONT_DOOR, ["outside-request", "message", "conversation", "communication-event", "contact", "promise", "need-line", "hospital-stays"]) for r in ("Intake nurse", "Intake coordinator")},
