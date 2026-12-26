@@ -11,15 +11,20 @@ import csv, functools, hashlib, json, os, re
 from ..rules.library import HERE
 
 SECTIONS = ("vital_signs", "assessment", "skin", "diagnoses", "medicines", "interventions", "plan_of_care", "orders", "narrative", "signatures", "aide_plan", "coordination", "supplies", "incidents")
-ENOUGH, SPLIT = 4, 5          # a fact needs this much behind it to be placed, and this much on each side to be cut in two
-FIRST = r"^(?:(?:i|we|she|he|they|rn|nurse|patient|therapist|aide|then|and|just|have|has|had|also|today|was|were)[^\w]+){0,3}"
-UNITS = r"(?:[a-z%]+[^\w]+){0,2}?"; VALUE = r"(?:\d[\d./,]*\d|\d|left|right|one|two|three|four|five|six|seven|eight|nine|ten)"
+ENOUGH, SPLIT = 4, 5          # a fact needs this much behind it to be placed, and a cut has to add more than this
+FIRST = r"^(?:(?:i|we|she|he|they|rn|nurse|patient|therapist|aide|then|and|but|so|just|have|has|had|also|today|was|were|again)[^\w]+){0,3}"
+ONES = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(); TENS = "twenty thirty forty fifty sixty seventy eighty ninety".split()
+NUM = "(?:" + "|".join(sorted(ONES + TENS + ["hundred", "thousand", "point", "oh"], key=len, reverse=True)) + ")"; RUN = rf"(?:{'|'.join(sorted(ONES + TENS, key=len, reverse=True))})(?:[\s-]+(?:and[\s]+)?{NUM}(?![\w'])(?![\s]+times\b))*"
+DAYS = "monday|tuesday|wednesday|thursday|friday|saturday|sunday"; NTH = "first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|thirteenth|fourteenth|fifteenth|sixteenth|seventeenth|eighteenth|nineteenth|twentieth|thirtieth"
+UNITS = r"(?:[a-z%]+[^\w]+){0,2}?"; VALUE = rf"(?:\d[\d./,]*\d|\d|left|right|{RUN}|{DAYS}|{NTH})(?:[\s]+over[\s]+(?:{RUN}|\d+))?"
 TITLE = r"(?:\b(?:dr|mr|mrs|ms|st|vs|approx|jr|sr)|\b[a-z])$"
+
+ANY = r"(?:\d[\d.,/]*|" + "|".join(sorted(ONES + TENS, key=len, reverse=True)) + ")"
 
 def cue(words):
     """One row of a list as a pattern both languages read the same way."""
     first = words.startswith("^"); out = ""
-    word = lambda w: "(?:" + "|".join(re.sub(r"([.+?()\[\]{}|\\$^])", r"\\\1", x).replace("*", r"\w*").replace("#", r"\d[\d.,/]*") for x in w.split("/")) + ")"
+    word = lambda w: "(?:" + "|".join(re.sub(r"([.+?()\[\]{}|\\$^])", r"\\\1", x).replace("*", r"\w*").replace("#", ANY) for x in w.split("/")) + ")"
     for w in words.lstrip("^").lower().split(): out += r"(?:(?!no\b|not\b|never\b|until\b)[\w.,'/-]+[^\w]+){0,8}?" if w == "..." else word(w) + r"[^\w]+"
     return (FIRST if first else r"(?<![\w])") + out.removesuffix(r"[^\w]+") + r"(?![\w])"
 
@@ -33,8 +38,10 @@ def lists():
     out = dict(sections=list(SECTIONS), first=FIRST, value=VALUE, units=UNITS, title=TITLE, enough=ENOUGH, split=SPLIT,
                words=[[r["section"], cue(r["words"]), int(r["weight"]), r["origin"], r["words"]] for r in read("adapt-words.csv") if int(r["weight"]) > 0],
                **{"not": [[r["section"], cue(r["words"]), int(r["weight"])] for r in read("adapt-words.csv") if int(r["weight"]) < 0]},
-               short=[[r"(?<![\w/])" + re.sub(r"([.+?()\[\]{}|\\$^])", r"\\\1", r["short"]) + r"(?![\w/])", r["full"]] for r in sorted(read("adapt-short.csv"), key=lambda r: -len(r["short"]))],
+               short={r["short"]: r["full"] for r in read("adapt-short.csv")},
+               shorts=r"(?<![\w/])(?:" + "|".join(re.sub(r"([.+?()\[\]{}|\\$^&])", r"\\\1", r["short"]).replace(" ", r"\s+") for r in sorted(read("adapt-short.csv"), key=lambda r: (-len(r["short"]), r["short"]))) + r")(?![\w/])",
                phrases={k: [cue(w) for w in of(k)] for k in ("stock", "did", "response", "told", "carried", "attach")},
+               run=RUN, opens="(?:" + "|".join(cue(w) for w in of("open")) + ")[^\\w]+[\\w]", ends="|".join(sorted({x for w in of("end") for x in w.split("/")}, key=lambda x: (-len(x), x))), holds="|".join(sorted({x for w in of("hold") for x in w.split("/")}, key=lambda x: (-len(x), x))),
                hesitation=of("hesitation"), join=of("join"), fix=of("fix"), asks=read("adapt-asks.csv"),
                needs=[[r["need"], cue(r["words"]), r["discipline"].split()] for r in read("need-words.csv") if r["look_in"] == "note" and r["means"] == "shows"])
     out["version"] = hashlib.sha256(json.dumps(out, sort_keys=True).encode()).hexdigest()[:12]; return out
@@ -42,18 +49,70 @@ def lists():
 @functools.lru_cache(None)
 def rx(p, small=True): return re.compile(p, re.A | (re.I if small else 0))
 
+def number(words):
+    """Numbers said aloud, as digits: "one thirty eight" is 138, "one oh four" is 104, "ninety eight six" is 98.6. A small one alone stays a word."""
+    w = [x for x in re.split(r"[\s-]+", words.lower()) if x != "and"]; got, i = [], 0
+    if len(w) == 1 and w[0] in ONES[:13]: return words
+    while i < len(w):
+        x = w[i]; i += 1
+        if x in TENS:
+            n = 10 * (TENS.index(x) + 2)
+            if i < len(w) and w[i] in ONES[1:10]: n += ONES.index(w[i]); i += 1
+            got.append(["n", n])
+        elif x in ONES: got.append(["n", ONES.index(x)])
+        else: got.append([x, 0])
+    out = []; k = 0
+    while k < len(got):
+        kind, n = got[k]; k += 1
+        if kind in ("hundred", "thousand"):
+            size = 100 if kind == "hundred" else 1000; n = (float(out.pop()) if out else 1) * size
+            if k < len(got) and got[k][0] == "n" and got[k][1] < size: n += got[k][1]; k += 1
+            out.append(f"{n:g}" if n < 100000 else str(int(n)))
+        elif kind == "point":
+            tail = ""
+            while k < len(got) and got[k][0] == "n" and got[k][1] < 10: tail += str(got[k][1]); k += 1
+            if tail: out.append((out.pop() if out and "." not in out[-1] else "0") + "." + tail)
+        elif kind == "oh":
+            if out and k < len(got) and got[k][0] == "n" and got[k][1] < 10 and len(out[-1]) == 1: out[-1] += "0" + str(got[k][1]); k += 1
+        elif out and len(out[-1]) == 1 and out[-1] != "0" and 10 <= n < 100 and got[k - 2][0] == "n": out[-1] += str(n)
+        elif out and out[-1].isdigit() and 90 <= int(out[-1]) < 110 and n < 10 and got[k - 2][0] == "n": out[-1] += "." + str(n)
+        else: out.append(str(n))
+    return " ".join(out)
+
+@functools.lru_cache(200_000)
 def plain(text):
     """The words as they'd be read aloud, for looking things up. What the clinician sees keeps its own abbreviations."""
-    for short, full in lists()["short"]: text = rx(short, False).sub(full, text)
-    return text.lower()
+    l = lists(); text = rx(l["shorts"], False).sub(lambda m: l["short"][re.sub(r"\s+", " ", m[0])], text)
+    text = rx(rf"(?<![\w']){RUN}(?![\w'])").sub(lambda m: number(m[0]), text.replace("\u2019", "'").lower())
+    return re.sub(r"(\d) over (\d)", r"\1/\2", text)
 
 def matches(kind, text): return any(rx(p).search(text) for p in lists()["phrases"][kind])
+
+def starts(words):
+    """The first three letters each choice for the first word can have, so only the cues that could match are tried. Empty means always try it."""
+    out = []
+    for w in words.lstrip("^").lower().split()[0].split("/"):
+        m = re.match(r"\w{1,3}", w)
+        if "#" in w or not m or len(m[0]) < 3 and w[len(m[0]):len(m[0]) + 1] == "*": return []
+        out.append(m[0])
+    return sorted(set(out))
+
+@functools.lru_cache(1)
+def index():
+    by, always = {}, []
+    for i, (*_, words) in enumerate(lists()["words"]):
+        keys = starts(words)
+        if not keys: always.append(i)
+        for k in keys: by.setdefault(k, []).append(i)
+    return by, always
 
 @functools.lru_cache(200_000)
 def place(text):
     """Where one fact belongs: (section, how much is behind it, how it's known, the words that decided). Section is None when nothing speaks for one."""
     t = plain(text); best = {}
-    for section, p, w, origin, words in lists()["words"]:
+    by, always = index(); rows = lists()["words"]
+    for i in sorted(set(always).union(*(by.get(k, ()) for k in re.findall(r"(?<!\w)\w{1,3}", t)))):
+        section, p, w, origin, words = rows[i]
         if rx(p).search(t):
             was = best.get(section); best[section] = (w, origin, words, 0) if not was else (max(was[0], w), *((origin, words) if w > was[0] else was[1:3]), min(3, was[3] + 1))
     for section, p, w in lists()["not"]:
@@ -65,32 +124,59 @@ def place(text):
 def _join(l): return "|".join(sorted((re.sub(" ", r"[\\s,]+", w) for w in l), key=len, reverse=True))
 
 def fixes(text):
-    """A number or a side said and then corrected out loud: [(from, to, what was said first, what replaced it)]. The last one counts (HH-645)."""
-    l = lists(); p = rx(rf"(?<![\w.]){l['value']}(?:[^\w.]+{l['units']})?[^\w]*(?:{_join(l['fix'])})[^\w]+(?={l['value']}(?![\w]))"); out = []
-    for m in p.finditer(text):
-        a = rx(l["value"]).match(m[0])[0]; b = rx(l["value"]).match(text[m.end():])[0]
-        if bool(re.search(r"\d", a)) == bool(re.search(r"\d", b)): out.append((m.start(), m.end(), a, b))
-    return out
+    """A number, a side or a day said and then corrected out loud: [(from, to, what was said first, what replaced it)]. The last one counts (HH-645)."""
+    l = lists(); hes = _join(l["hesitation"])
+    if not rx(rf"(?<!\w)(?:no|{_join(l['fix'])})(?!\w)").search(text): return []
+    small = r"(?:the|a|an|it's|its|like|about)?[\s]*"
+    p = rx(rf"(?<![\w.]){l['value']}(?![\w])(?:(?:[^\w.]+{l['units']})?[^\w]*(?:{hes}|[^\w])*(?:{_join(l['fix'])})[^\w]+|[^\w.]+(?:(?:{hes})[^\w]+)*no[^\w]+){small}(?={l['value']}(?![\w]))"); out = []; at = 0
+    kind = lambda x: "side" if x.lower() in ("left", "right") else "day" if rx(rf"(?:{DAYS})$").match(x) else "nth" if rx(rf"(?:{NTH})$").match(x) else "number"
+    while True:
+        m = p.search(text, at)
+        if not m: return out
+        a, b = (rx(l["value"] + r"(?![\w])").match(x)[0] for x in (m[0], text[m.end():]))
+        if kind(a) == kind(b) and a.lower() != b.lower(): out.append((m.start(), m.end(), a, b)); at = m.end()
+        else: at = m.start() + len(a)
+
+def gap_at(text):
+    """Where the first comma is, so a list can be told from separate facts."""
+    i = text.find(","); return i if i > 0 else len(text)
+
+def pieces(text, stops=False):
+    """Speech has no full stops. Each place a new fact could start is tried, and it's cut where the two sides speak for different sections."""
+    l = lists(); join, hes = _join(l["join"] + l["hesitation"]), _join(l["hesitation"]); gap = rx(rf"(?:[\s]*,[\s]*|[\s]+)(?:(?:{join})(?![\w'])[\s,]*)*"); at, extra, joins = [(0, 0)], [0], [False]
+    taken = [(a, b) for a, b, *_ in fixes(text)]; listing = place(clean(text[:gap_at(text)]))[1] >= 10
+    for m in gap.finditer(text):
+        if m.end() >= len(text) or m.start() <= at[-1][1] or any(a < m.end() <= b for a, b in taken): continue
+        said = re.sub(r"[\s,]+", " ", m[0]).strip().lower(); joined, opens = bool(said) and said not in ("and", "so"), bool(rx(l["opens"]).match(text, m.end()))
+        before = text[at[-1][1]:m.start()]
+        if not (joined or "," in m[0] or opens) or rx(rf"(?<![\w'])(?:{l['holds']})$").search(before) and not (joined and rx(rf"(?<![\w'])(?:{l['ends']})$").search(before)): continue
+        strong = joined and not rx(rf"(?:(?:{hes}) ?)+$").match(said); at.append((m.start(), m.end())); joins.append(joined)
+        extra.append(-3 if strong else 0 if joined else 3 if opens and stops else 0 if opens else 6 if listing else 3)          # a comma alone is often a list, and "and then" is nearly always a new fact
+    if len(at) == 1: return [(0, len(text))]
+    at = at[:40]; cost = SPLIT if len(text.split()) > 12 else 8; best = [(0, None, None)] + [None] * len(at); ends = [a for a, _ in at[1:]] + [len(text)]
+    for j in range(1, len(at) + 1):
+        for i in range(max(0, j - 12), j):
+            if best[i] is None: continue
+            here = clean(text[at[i][1]:ends[j - 1]]); s, w, *_ = place(here); s = s if w >= ENOUGH else None
+            if not i and j < len(at) and joins[j] and len(here.split()) <= 5 and matches("attach", plain(here)): s, w = "attach", 9          # "None seen" belongs to the fact before it
+            v = best[i][0] + (0 if s is None else min(w, 12) if s != best[i][2] else 3) - (cost + extra[i] if i else 0)
+            if best[j] is None or v > best[j][0]: best[j] = (v, i, s)
+    out, j = [], len(at)
+    while j: i = best[j][1]; out.append((at[i][1], ends[j - 1])); j = i
+    return out[::-1]
 
 def split(text):
     """[(from, to)]: where each single fact starts and ends in the clinician's own words."""
-    l = lists(); hes, join = _join(l["hesitation"]), _join(l["join"] + l["hesitation"]); lead = rx(rf"^[\s,;]*(?:(?:{join})(?![\w'])[\s,]*)*"); hard, at = [], 0
+    l = lists(); join = _join(l["join"] + l["hesitation"]); lead = rx(rf"^[\s,;]*(?:(?:{join})(?![\w'])[\s,]*)*"); hard, at = [], 0
     for m in re.finditer(r"[.!?](?=\s|$)|[;\n]", text):
         if m[0] == "." and rx(l["title"]).search(text[at:m.start()]): continue
         hard.append((at, m.start())); at = m.end()
-    hard.append((at, len(text))); out = []
+    hard.append((at, len(text)))
     trim = lambda a, b: (a + len(lead.match(text[a:b])[0]), b - len(re.search(r"[\s,;]*$", text[a:b])[0]))
-    for a, b in hard:
-        a, b = trim(a, b); at = a
-        for m in rx(rf"[\s,]+(?:(?:{join})(?![\w'])[\s,]*)+").finditer(text, a, b):
-            if m.start() <= at or m.end() >= b: continue
-            left, right = text[at:m.start()], text[m.end():b]; x, y = place(clean(left)), place(clean(right.split(m[0].strip() + " ")[0] if m[0].strip() else right))
-            only_and = m[0].strip(" ,").lower() == "and"
-            alone = len(left.split()) <= 5 and matches("attach", plain(clean(left))) and y[1] >= SPLIT          # "None seen" belongs to the fact before it, so it's cut off here
-            if alone or x[1] >= SPLIT and y[1] >= SPLIT and (not only_and or y[4] and y[1] >= 9 and x[0] != y[0]): out.append((at, m.start())); at = m.end()
-        out.append((at, b))
-    return [(a, b) for a, b in (trim(a, b) for a, b in out) if re.search(r"\w", text[a:b])]
+    out = [trim(a + i, a + j) for a, b in (trim(a, b) for a, b in hard) if a < b for i, j in pieces(text[a:b], len(hard) > 2)]
+    return [(a, b) for a, b in out if a < b and re.search(r"\w", text[a:b])]
 
+@functools.lru_cache(200_000)
 def clean(text):
     """Their words without the hesitations, and without a number they took back."""
     for a, b, *_ in reversed(fixes(text)): text = text[:a] + text[b:]
