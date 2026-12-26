@@ -1,5 +1,16 @@
 # Version history
 
+## Step 6 of 12, between the visits · 2026-12-26
+
+- The schedule and who can take a visit, approvals from plans, medicine lists, orders and signatures, questions to doctors, hospital stays, renewals, discharges, coverage checks, concerns, and complaints and incidents are built (HH-672 to HH-682, HH-687 to HH-689). Screens OP05, OP06, OP08, CL06, CL07, CL12, CL13, CL15 and CL17 come from edition 1.3. Five pages had no design and were drawn to match.
+- First score against the answer key: 676 of 776 planted mistakes caught, and the other 100 belong to later steps. 126 of the 127 visits missed for a good reason stayed quiet.
+- Fixed on the way: saving on some desktop pages dropped the person on Today and not back where they were. A question from another desk to the same office counts again (HH-699).
+
+## Step 5 of 12, tracking and the needs list · 2026-12-26
+
+- Every patient on service has one list of what's still needed, worked out again from the record each time something changes. The patient twin, the evidence timeline, the dependency matrix, gap closure, the care plan, corrected results, wound history and assigned work are built (IN01 to IN04, CL04, CL11, CL16, OP07).
+- FAITH asks whether each skilled need is still there, and lack of improvement is never the reason.
+
 ## Step 4 of 12, ADAPT · 2026-12-26
 
 - The clinician's phone and tablet app is built: all 35 screens of edition 1.1, at three sizes, working with no signal (HH-625 to HH-650, HH-721, HH-435). The visit form, the note's four voices and the desktop chart pages ADP1 to ADP4 and EV01 to EV05 are built from edition 1.3.

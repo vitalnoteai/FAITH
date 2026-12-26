@@ -9,7 +9,7 @@
 **Made-up agency** data/made-up-agency, 1,000 patients and the operation around them, with its answer key (D148)
 **Outside agency** Juniper Shoals, 1,000 patients on service, in the FAITH repository at GitHub, tests/fixtures/juniper-shoals-v2 (D152)
 **Consolidated rewrite** Not done. Specs 00 to 20 stay as the detail behind the document and weren't rewritten
-**Engineering** Authorized by Cody on 2026-12-25 (D156). Steps 1 to 4 of 12 are built, in app. Lines below that say otherwise are older
+**Engineering** Authorized by Cody on 2026-12-25 (D156). Steps 1 to 6 of 12 are built, in app. Lines below that say otherwise are older
 **Live operations, outreach and publication** No authorization
 
 If this checkpoint is newer than the master prompt, use this one. The original package sits unchanged in baseline/handoff-0007.

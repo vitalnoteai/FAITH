@@ -8,6 +8,7 @@ from urllib.parse import urlencode
 import psycopg
 from flask import g, redirect, request
 from .. import access, field, people, store, words
+from ..cover import FULL_DAY, SAME, at_time, drive, load, off, offers as open_offers, schedule, usual
 from ..engine.visits import ITEM
 from ..ui import care as v, desk as d, plot
 from ..ui.html import el, j
@@ -15,9 +16,7 @@ from .needs import FRONT, Look, PILL, proof_words, ranked, sentence, short, stam
 from .patients import when
 from .visit import ask_form
 
-FULL_DAY = 480          # eight hours. How long a workday is at an agency is the agency's own number, and this is a start
 TONE = {"overdue": "red", "due soon": "warn", "open": "cyan", "can't tell": "violet", "done": "mint"}
-SAME = {"RN": ("RN",), "LPN": ("LPN", "RN"), "PT": ("PT",), "PTA": ("PTA", "PT"), "OT": ("OT",), "COTA": ("COTA", "OT"), "ST": ("ST",), "MSW": ("MSW",), "AIDE": ("AIDE",)}          # who else may make this kind of visit
 KEEP = {"RN": "nurse", "LPN": "nurse", "PT": "therapist", "PTA": "therapist", "OT": "therapist", "COTA": "therapist", "ST": "therapist", "MSW": "social worker", "AIDE": "aide"}
 def state(b): return d.tag(PILL[b["state"]][0], TONE[b["state"]])
 def lead(name, value, detail, tone="cyan"): return d.wrap("leadbox", d.wrap("small muted", name), d.wrap("leadvalue " + tone, value), d.wrap("small muted", detail))
@@ -38,22 +37,6 @@ def routes(app, k):
         return x
 
     # ---- IN01
-
-    def schedule(c, a, b, asof=None):
-        """Every visit on the branch's schedule between two days, as it stood at a moment. Only what this person may see comes back."""
-        return [r["body"] for r in c.execute("""select merged(body order by known_at, part_id) body from part where source = 'visits' and known_at <= coalesce(%s, 'infinity'::timestamp) group by record_key
-            having merged(body order by known_at, part_id)->>'date' between %s and %s and merged(body order by known_at, part_id)->>'status' in ('scheduled', 'done')""", (asof, a, b)).fetchall()]
-    def usual(c):
-        """How long each kind of visit has really taken here, and how far the drive was. The middle one of everything made in the last 60 days."""
-        rows = c.execute("""select body->>'visit_type' t, percentile_disc(.5) within group (order by extract(epoch from ((body->>'end')::timestamp - (body->>'start')::timestamp)) / 60) m, percentile_disc(.5) within group (order by (body->>'miles')::numeric) mi
-            from record where source = 'visits' and body->>'status' = 'done' and body ? 'start' and body ? 'end' and body->>'date' > %s group by 1""", ((k.now(c) - timedelta(60)).date().isoformat(),)).fetchall()
-        return {r["t"]: (int(r["m"]), float(r["mi"] or 0)) for r in rows}
-    def off(c, a, b): return {(r["staff_id"], x) for r in (r["body"] for r in store.find(c, "time-off")) for x in span(max(r["from"], a), min(r["to"], b))}
-    def span(a, b):
-        x, y = date.fromisoformat(a), date.fromisoformat(b); return [(x + timedelta(i)).isoformat() for i in range((y - x).days + 1)]
-    MILE = 2.4          # minutes for each mile, which is 25 miles an hour. An estimate, and the page says so
-    def drive(miles): return round(miles * MILE)
-    def load(vs, took): return sum(took.get(b["visit_type"], (45, 11))[0] + drive(took.get(b["visit_type"], (45, 11))[1]) for b in vs)
 
     def paths(c, x):
         """Two ways to cover the next visit: the clinician they know, and someone else who can. Only counts, side by side."""
@@ -233,12 +216,16 @@ def routes(app, k):
             mail = c.execute("select record_key key, patient_id, body from record where source = 'message' and body->'about'->>'kind' = 'Handoff' and (body->'to'->>'person' = %s or body->'about'->>'sent_by' = %s) order by first_known desc", (me["person_id"], me["person_id"])).fetchall(); said = {r["body"]["about"]["answers"]: r["body"] for r in c.execute("select body from record where source = 'message' and body->'about' ? 'answers' and (body->'to'->>'person' = %s or body->'about'->>'sent_by' = %s)", (me["person_id"], me["person_id"])).fetchall()}
             size = 12; pages = max(1, -(-len(every) // size)); p = min(max(1, int(a.get("p", "1")) if a.get("p", "1").isdigit() else 1), pages); shown = every[(p - 1) * size:p * size]; sel = next((b for b in every if b["line_id"] == a.get("line")), shown[0] if shown else None)
             heads = {r["patient_id"]: r["name"] for r in c.execute("select patient_id, (body->>'first') || ' ' || (body->>'last') as name from record where source = 'patients' and patient_id = any(%s)", ([b["patient"] for b in shown] + [r["patient_id"] for r in mail] + ([sel["patient"]] if sel else []),)).fetchall()}
+            given = [o for o in open_offers(c, to=me["person_id"]) if o["state"] == "offered"]; asks = [r for r in c.execute("select record_key key, patient_id, body from record where source = 'message' and body->'about'->>'kind' = 'Review' order by first_known desc").fetchall()]; settled = {r["body"]["about"].get("answers") for r in asks}
+            reviews = [r for r in asks if not r["body"]["about"].get("answers") and r["key"] not in settled and (r["body"]["to"].get("person") == me["person_id"] or (r["body"]["about"].get("backup") or {}).get("person") == me["person_id"] and now.isoformat()[:16] > r["body"]["about"]["due_at"])]; heads |= {r["patient_id"]: r["name"] for r in c.execute("select patient_id, (body->>'first') || ' ' || (body->>'last') as name from record where source = 'patients' and patient_id = any(%s)", ([r["patient_id"] for r in reviews],)).fetchall()}
             recent = c.execute("select x.known_at, x.patient_id, x.body, p.name from part x join batch b using (batch_id) left join person p on p.person_id = b.added_by where x.source = 'need-line' and x.known_at > %s order by x.known_at desc, x.part_id desc limit 5", (now - timedelta(1),)).fetchall() if whole else []; x = Look(k, c, sel["patient"]) if sel else None; mates = []
             if sel and sel["state"] != "done" and k.may_write("need-line"): from .needs import takers; mates = takers(c, x, sel)
             k.note(c, "read", "Assigned work", lines=len(live))
         Q = lambda **n: "/operations/tasks?" + urlencode({y: z for y, z in {"whose": a.get("whose", ""), "open": a.get("open", ""), "line": a.get("line", ""), "p": p if p > 1 else "", **n}.items() if z}); late = sum(b["state"] == "overdue" for b in live); inbox = [r for r in mail if r["body"]["to"].get("person") == me["person_id"] and not r["body"].get("acknowledged_at") and r["key"] not in said]
         rows = [d.R(d.sub(b["what"], heads.get(b["patient"], b["patient"])), who(b["from_whom"]), b["by_when"]["words"], state(b), on=b is sel, data_href=Q(line=b["line_id"])) for b in shown]; turn = d.wrap("between pad", d.txt(f"{(p - 1) * size + 1 if every else 0} to {min(p * size, len(every))} of {len(every)}"), d.flex(d.btn("Previous page", Q(p=p - 1, line=""), off=None if p > 1 else "This is the first page"), d.btn("Next page", Q(p=p + 1, line=""), off=None if p < pages else "This is the last page"))) if pages > 1 else ""
         offers = d.flush("Someone wants to hand you these", d.stack(*[d.wrap("pad", d.stack(d.between(d.sub(r["body"]["about"].get("what") or "A line", f"{heads.get(r['patient_id'], r['patient_id'])} · from {r['body']['about'].get('sent_by_name', 'someone')}" + (f" · answer by {r['body']['about']['due']}" if r["body"]["about"].get("due") else "")), late_tag(r["body"], now)), d.well(r["body"].get("words", "")), d.flex(d.do("I have it", f"/handoffs/{r['key']}/taken", "primary"), d.do("I can't take it", f"/handoffs/{r['key']}/no")))) for r in inbox]), d.tag(f"{len(inbox)} waiting", "warn")) if inbox else ""
+        offers = j(d.flush("A visit is offered to you", d.stack(*[d.wrap("pad", d.stack(d.between(d.sub(f"{words.VISIT.get(o['visit_type'], 'A visit')}, {words.short_day(o['day'])}{at_time(o)}", f"{o.get('town') or o['branch']} · about {o.get('minutes') or 45} minutes · {'you have seen them' if o.get('seen') else 'new to you'}"), d.tag(f"Until {at_time(dict(start=o['expires']))[4:]}", "violet")), d.txt("You see the name and the chart once you say yes."), d.flex(d.do("Yes, I'll take it", f"/my/offers/{o['key']}/yes", "primary"), d.do("I can't", f"/my/offers/{o['key']}/no")))) for o in given]), d.tag(f"{len(given)} waiting", "violet")) if given else "",
+            d.flush("Decisions waiting on you", d.stack(*[d.wrap("pad", d.between(d.sub(r["body"]["about"]["purpose"], f"{heads.get(r['patient_id'], r['patient_id'])} · {r['body']['about'].get('what', '')} · from {r['body']['about'].get('sent_by_name', 'someone')}"), d.btn("Decide", k.url("OP08", eid=r["body"]["about"]["item"]), "primary"))) for r in reviews]), d.tag(f"{len(reviews)} waiting", "red")) if reviews else "", offers)
         acts = [(stamp(r["known_at"]), f"{r['name'] or 'FAITH'} {'passed a line to ' + who(r['body']['from_whom']) if r['body'].get('from_whom') else 'said what is in the way'}", heads.get(r["patient_id"], r["patient_id"] or "")) for r in recent] + [(stamp(r["body"]["made_at"]), f"{'You' if r['body']['about'].get('sent_by') == me['person_id'] else r['body']['about'].get('sent_by_name', 'Someone')} offered “{r['body']['about'].get('what', 'a line')}” to {'you' if r['body']['to'].get('person') == me['person_id'] else r['body']['to']['name']}", "They have it" if r["body"].get("acknowledged_at") else "They can't take it" if r["key"] in said else "No answer yet") for r in mail[:4]]
         feed = d.panel("Recent activity", d.stack(*[v.time(t.split(" · ")[-1], n, u) for t, n, u in acts[:6]]) if acts else d.txt("Nothing has changed hands in the last day."), "Last 24 hours")
         if sel:

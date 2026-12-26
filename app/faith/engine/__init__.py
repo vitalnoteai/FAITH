@@ -18,7 +18,7 @@ from collections import defaultdict, namedtuple
 from datetime import datetime, date, timedelta
 from .. import db
 
-MODULES = ["status", "needs", "windows", "payers", "referral", "visits", "lines"]        # each step adds its own module here, in the order they run
+MODULES = ["status", "needs", "windows", "payers", "referral", "visits", "lines", "between"]        # each step adds its own module here, in the order they run
 ME = "FAITH-ENGINE"
 Row = namedtuple("Row", "key patient branch body")
 PATIENT, AGENCY, LOADED = [], [], []; TROUBLE = "not-worked-out"
@@ -33,7 +33,7 @@ def works_agency(kind):
 def load():
     if not LOADED:
         for m in MODULES: importlib.import_module(f"{__name__}.{m}")
-        for l in (PATIENT, AGENCY): l.sort(key=lambda x: MODULES.index(x[1].__module__.rsplit(".", 1)[1]) if x[1].__module__.startswith(__name__ + ".") else 99)          # whatever was imported first, they run in the order above
+        for l in (PATIENT, AGENCY): l.sort(key=lambda x: (getattr(x[1], "last", False), MODULES.index(x[1].__module__.rsplit(".", 1)[1]) if x[1].__module__.startswith(__name__ + ".") else 99))          # whatever was imported first, they run in the order above, and the ones that read all the others run last
         LOADED.extend(MODULES)
 
 @functools.lru_cache

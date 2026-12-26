@@ -50,8 +50,9 @@ def load(c, base, added_by, name):
                 p = r.get("patient_id") or claim_patient.get(r.get("claim_id"))
                 b = home.get(p) or r.get("branch") or office.get(r.get("office_id")) or staff.get(r.get("staff_id") or r.get("rep") or r.get("from"), {}).get("branch") or None
                 if src == "visits":
-                    t = timing.plan(r["date"]).replace(hour=0); q = (r["staff_id"], p); team[q] = min(t, team.get(q, t))
+                    q = (r["staff_id"], p)
                 for when, body in timing.parts(f, r, ctx):
+                    if src == "visits": team[q] = min(when.replace(hour=0, minute=0, second=0), team.get(q, when))          # on the team from the day the visit is on the schedule
                     leaks += timing.leaks(src, when, body)
                     cp.write_row((src, key, p, b, when, Jsonb(body), batch)); k += 1
     c.cursor().executemany("insert into care_team values (%s,%s,%s)", [(*q, t) for q, t in team.items()])

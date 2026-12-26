@@ -23,7 +23,7 @@ from .ui.html import j, el, Markup, post, hidden
 
 DOOR = {"AD01": "AD07", "AC01": "AC04"}      # where a menu item leads when its own screen isn't built, or is only for people who aren't in yet
 FIELD_ROLES = ("RN", "LPN", "PT", "PTA", "OT", "COTA", "ST", "MSW", "AIDE")
-SAFE = {"Cache-Control": "no-store", "X-Frame-Options": "DENY", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer",
+SAFE = {"Cache-Control": "no-store", "X-Frame-Options": "DENY", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "same-origin",
         "Content-Security-Policy": "default-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; frame-ancestors 'none'; form-action 'self'"}
 
 def zoom(html):

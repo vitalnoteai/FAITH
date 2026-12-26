@@ -27,7 +27,7 @@ def choices(kind, items):
     """The switch over a list: All 5, or By 9 AM."""
     return d.wrap("fh-toggle", *[el("button", t, cls="fh-btn", type="button", aria_pressed="true" if i == 0 else "false", data_toggle=kind, data_show=show) for i, (t, show) in enumerate(items)], role="group", aria_label="Filter work")
 
-ANSWER = {ASKS["oversight"]: "State law and the agency's own policy set it, and neither is on file. The rules page is where it goes once a qualified person has read them.", ASKS["photo"]: "No photo of these wounds has reached FAITH. They may be on a work phone or in the other chart.",
+ANSWER = {ASKS["calendar"]: "Both are common, and the orders don't say which. The visits match the orders if the weeks run Sunday to Saturday. The director of nursing can say, and it settles every one of these.", ASKS["oversight"]: "State law and the agency's own policy set it, and neither is on file. The rules page is where it goes once a qualified person has read them.", ASKS["photo"]: "No photo of these wounds has reached FAITH. They may be on a work phone or in the other chart.",
           ASKS["week"]: "The orders don't say. A clinician can settle it on each chart, or the agency can write one policy for all of them."}
 LEAD = {"overdue": ("red", "alert", "Late"), "can't tell": ("violet", "users", "Your call"), "due soon": ("warn", "clock", "Due soon")}
 

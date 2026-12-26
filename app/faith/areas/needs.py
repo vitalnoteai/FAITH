@@ -58,6 +58,10 @@ def door(k, pid, record):
     s, key = record[:2]
     if s == "visits": return k.url("CL09", encounterId=key) or f"/patients/{pid}?tab=records&show=visits"
     if s == "assessments": return k.url("CL05", assessmentId=key) or f"/patients/{pid}?tab=records&show=assessments"
+    if s == "concern": return k.url("OP08", eid=key)
+    if s == "orders": return k.url("CL06", orderId=key, patientId=pid) or f"/patients/{pid}?tab=records&show=orders"
+    if s == "medicines": u = k.url("CL07", patientId=pid); return u and f"{u}?m={key}" or f"/patients/{pid}?tab=records&show=medicines"
+    if s == "hospital-stays": return k.url("CL17", episodeId=key) or f"/patients/{pid}?tab=records&show=hospital-stays"
     if s == "referrals": return k.url("RF02", referralId=key) or f"/patients/{pid}?tab=records&show=referrals"
     return f"/patients/{pid}?tab=records&show={s}" if k.may(s) else f"/patients/{pid}"
 
@@ -69,12 +73,17 @@ class Look:
         self.name = f"{self.head['first']} {self.head['last']}"; self.names = k.names(c); self.status = people.status(c, pid); self.lines = ranked(lines(k, c, pid)); top = store.worked(c, "needs-list", pid); self.top = top[0]["body"] if top else None
         see = lambda s: [r["body"] for r in store.worked(c, s, pid)] if k.may(s) else []
         self.needs, self.goals, self.function = see("need-standing"), sorted(see("episode-goal"), key=lambda b: b["episode"]), sorted(see("function"), key=lambda b: b["episode"])
-        self.goal = self.goals[-1] if self.goals else None; self.now_fn = self.function[-1] if self.function else None; self.clocks = see("clock")
+        self.goal = self.goals[-1] if self.goals else None; self.now_fn = self.function[-1] if self.function else None; self.clocks = see("clock"); self.gaps = see("visit-gap")
         self.readings = sorted(see("reading"), key=lambda b: b["date"]); self.visits = sorted((r["body"] for r in store.find(c, "visits", pid)), key=lambda b: (b["date"], b.get("start") or "")) if k.may("visits") else []
         self.mates = field.team(c, people.record_rows(c, pid), self.names); self.sent = [r["body"] | {"key": r["key"]} for r in store.find(c, "message", pid)] if k.may("message") else []
         nurse = next((v for v in reversed(self.visits) if v["status"] == "done" and v["role"] in ("RN", "PT", "OT", "ST")), None); self.lead = nurse and dict(id=nurse["staff_id"], name=self.names.get(nurse["staff_id"], "Someone"), role=nurse["role"])
         on = self.goal and not self.goal["ended"] and self.status in ("On service", "In the hospital"); self.day = (self.now.date() - datetime.fromisoformat(self.goal["started"]).date()).days + 1 if on else None
         self.mine = next((v for v in self.visits if v["staff_id"] == g.me["person_id"] and v.get("arrived") and not v.get("left") and v["status"] != "done"), None)          # the visit this person is on right now
+    def gap(self, b):
+        """The gap on the schedule behind a line, when there's one."""
+        k, v = b["kind"], b["record"][1]; tail = b["line_id"].rsplit(":", 1)[-1]
+        fits = lambda y: y["visit"] == v if k == "missed-visit-note" else y["discipline"] == tail and y["kind"] != "no day yet" if k == "missed" else y["kind"] == "no day yet" and f":{y['discipline']}:" in b["line_id"]
+        return next((f"{y['patient']}:{y['visit'] or y['discipline'] + ':' + y['week'][0]}" for y in self.gaps if fits(y)), None)
     def under(self): return " · ".join(x for x in (self.pid, f"Day {self.day}" if self.day else self.status, f"{self.lead['name']}, {self.lead['role']}" if self.lead else self.head["branch"] + " branch") if x)
     def heading(self, sid, act=""):
         tabs = [(s, t, u) for s, t in (("CN01", "Needs list"), ("CN02", "Skilled need"), ("CN03", "Function vs. plan")) if (u := self.k.url(s, patientId=self.pid))]
@@ -127,7 +136,18 @@ def routes(app, k):
             out.append(("Decide", "decide", f.dialog("decide", b["what"], f.form(f"/patients/{x.pid}/close-call", el("p", q["why"]), "" if q.get("pick") else f.note("FAITH can't tell which one", "The record doesn't settle it, so nothing is marked.", "violet"), *pick, f.say("why", "Why", rows=2, hint="Only if there's something the record doesn't say"), save="That's the one", call="|".join(q["settles"]), name=q["name"], back=here(x.pid, b)))))
         if kind in ("still", "fits") and (u := url("CN02")): out.append(("Review skilled need", u + (f"?need={b['needs'][0]}" if b.get("needs") else f"?need={b['record'][1]}" if kind == "fits" else ""), None))
         if kind in ("recertification", "therapy-reassessment") and (u := url("CN03")): out.append(("Compare function", u, None))
+        go = lambda s, words, **a: out.append((words, u, None)) if (u := url(s, **a)) else None          # the page that settles it
+        if kind == "hold": go("CL17", "Decide on the visits", episodeId=b["record"][1])
+        elif kind in ("resumption", "transfer-record", "transfer-summary", "transfer-stay"): go("CL17", "Open the hospital path")
+        elif kind in ("recertification", "certification-period"): go("CL15", "Open the renewal")
+        elif kind in ("discharge-assessment", "discharge-summary", "call-after-discharge", "coverage-ending-notice"): go("CL13", "Open the discharge")
+        elif kind == "medicine" and (u := url("CL07")): out.append(("Compare the lists", f"{u}?m={b['record'][1]}", None))
+        elif kind == "plan" and (u := url("APR")) and b.get("record"): out.append(("Ask for more visits", f"{u}?for={x.pid}:{b['record'][1]}", None))
+        elif kind == "coverage" and (u := url("COV")): out.append(("Open coverage checks", u + "?show=changed", None))
+        elif kind in ("missed", "week", "missed-visit-note") and (u := url("OP06")) and (s := x.gap(b)): out.append(("See who can go" if kind == "week" else "Say why, or fill it", f"{u}?for={s}", None))
+        if kind == "concern" and (u := door(k, x.pid, b["record"])): out.append(("Answer it", u, None))
         if (u := door(k, x.pid, b["record"])) and not (out and out[0][1] == u): out.append(("Open the record", u, None))
+        if b["state"] == "overdue" and kind != "concern" and (u := url("OP08", eid=b["line_id"])): out.append(("Ask somebody to decide", u, None))
         return out
 
     def here(pid, b): return f"/patients/{pid}/needs?line={short(b['line_id'])}"

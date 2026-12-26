@@ -25,10 +25,10 @@ def call_id(b): return "call-" + re.sub(r"\W+", "-", f"{b['limit']}-{b['opened_a
 def decide(b, tone=""):
     """The button that opens a close call, for someone who may settle it."""
     return d.btn("Decide" if b.get("confirm") else "Change the answer", tone=tone, open=call_id(b)) if b.get("settles") and g.me["role"] in DECIDES else ""
-def call_sheet(pid, b):
+def call_sheet(pid, b, back=None):
     """The choices, with the one the rule points to already marked. When FAITH can't tell, none is."""
     options = [el("label", el("input", type="radio", name="choice", value=c, required=True, checked=c == b.get("pick")), d.sub(c, "What the rule points to" if b.get("confirm") and c == b.get("pick") else "What was decided" if c == b.get("pick") else ""), cls="choice") for c in b["choices"]]
-    return d.dialog(call_id(b), b["name"], d.form(f"/patients/{pid}/close-call", d.txt(b["why"], ""), d.note("FAITH can't tell which one", "The record doesn't settle it, so nothing is marked.", "violet") if not b.get("pick") else "", *options, d.say("why", "Why", rows=2, hint="Only if there's something the record doesn't say"), save="That's the one", call="|".join(b["settles"]), name=b["name"]))
+    return d.dialog(call_id(b), b["name"], d.form(f"/patients/{pid}/close-call", d.txt(b["why"], ""), d.note("FAITH can't tell which one", "The record doesn't settle it, so nothing is marked.", "violet") if not b.get("pick") else "", *options, d.say("why", "Why", rows=2, hint="Only if there's something the record doesn't say"), save="That's the one", call="|".join(b["settles"]), name=b["name"], back=back))
 
 def clock_line(b):
     tone, tag = CLOCK.get(b["state"], ("cyan", b["state"].capitalize()))
@@ -156,7 +156,7 @@ def routes(app, k):
                 with c.transaction(): store.put(c, source, key, {"confirmed": [*(was.get("confirmed") or []), first + f["choice"]]}, pid, why=(f.get("why", "").strip() or f"{b['name']}: {f['choice']}")[:200])
             except psycopg.errors.InsufficientPrivilege: return k.refuse("Settle a close call for a patient who isn't yours", pid)
             k.note(c, "changed", "Settled a close call", pid, was=b.get("pick") if not b.get("confirm") else None, now=f["choice"], why=f.get("why", "").strip() or None)
-        there = f.get("back", ""); return k.back("Decided. Every date that hangs on it has moved.", to=there if there.startswith(f"/patients/{pid}") else f"/patients/{pid}")
+        there = f.get("back", ""); return k.back("Decided. Every date that hangs on it has moved.", to=there if there.startswith((f"/patients/{pid}", "/episodes/")) else f"/patients/{pid}")
 
 def overview(k, x):
     k.fresh(); today = x.now.date().isoformat(); h = x.head
@@ -224,7 +224,7 @@ def timeline_page(k, x):
         at = next(i for i, y in enumerate(hist) if y["part_id"] == r["part_id"]); before = {}
         for y in hist[:at]: before.update(y["body"])
         role = g.me["role"]; new = dict(words.facts(access.strip(role, r["body"]), x.names)); old = dict(words.facts(access.strip(role, {n: y for n, y in before.items() if n in r["body"]}), x.names)); src = words.source(r["source"])[0]
-        sofar = {**before, **r["body"]}; happened = next((src_[n] for src_ in (r["body"], sofar) for n in ("start", "date", "at", "decided_at", "signed", "sent", "taken", "completed", "dated", "from", "to", "received_at", "decided_at", "opened", "asked", "ordered") if src_.get(n)), None)
+        sofar = {**before, **r["body"]}; happened = next((src_[n] for src_ in (r["body"], sofar) for n in ("start", "date", "at", "decided_at", "signed", "sent", "taken", "completed", "dated", "from", "to", "received_at", "decided_at", "opened", "asked", "ordered") if isinstance(src_.get(n), str)), None)          # a message's "to" is a person
         say = lambda m: d.stack(*[d.sub(a_, str(b_)[:240]) for a_, b_ in list(m.items())[:6]]) if m else d.txt("Nothing was there before")
         right = j(d.panel("Selected event", d.stack(el("div", d.tag(f"Part {at + 1} of {len(hist)}", "cyan")), v.h(e[0]), v.cmp(d.sub("Happened", when(happened) if happened and len(str(happened)) >= 10 else "Not written"), d.sub("Agency knew", when(r["known_at"]))), v.box(v.label("Before"), say(old)) if at else "", v.box(v.label("Now" if at else "What it says"), say(new), tone="mint"),
             d.sub(src, f"{r['record_key']}   ·   Added by {hist[at]['name'] or 'FAITH'}"), d.btn("Open the record", f"/patients/{x.pid}?tab=records&show={r['source']}#{r['record_key']}") if r["source"] in x.by else ""), f"{r['known_at']:%H:%M}"), v.muted("Looking at an earlier time leaves the record as it is."))

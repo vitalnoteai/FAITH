@@ -103,7 +103,8 @@ def test_ruths_list_on_day_21_has_the_six_lines_in_the_document(film):
     assert said(l["aide-supervision-skilled"])[:3] == ("Aide supervision", "By May 30", "Dana Greyling")          # 14 days after May 16
     s = l["still"]; assert s["what"] == "Is a nurse still needed?" and s["by_when"]["words"].startswith("At the next nursing visit") and s["whats_in_the_way"] == "Right hip incision healed, closed and dry; 2 of 3 teaching points said back"
     assert said(l["recertification"])[:2] == ("Decide on recertification or discharge", "Before day 56, Jun 29") and "isn't due yet" in l["recertification"]["whats_in_the_way"] and l["recertification"]["from_whom"]["also"] == "the therapist and the doctor"
-    assert set(l) - {"usual", "order-late", "therapy-reassessment", "aide-supervision-skilled", "still", "recertification"} == {"missed", "week"}          # two more, and they're real: a therapy visit with no reason, and a part week the order doesn't settle
+    assert set(l) - {"usual", "order-late", "therapy-reassessment", "aide-supervision-skilled", "still", "recertification"} == {"week"}          # one more, and it's real: a part week the order doesn't settle
+    t = [b for k, b in m["clock"].items() if ":visits:PT:" in k and b["state"] == "can't tell"]; assert t and all("Sunday to Saturday" in json.dumps(b) for b in t)          # step 6: her therapy week is short from the day care started and whole on the calendar, so FAITH asks the agency once and doesn't call it missed
     v = l["usual"]["voices"]; assert v["documentation"]["says"] == "The aide has helped by hand on 6 visits in a row" and v["clinician"]["says"] == "She uses the toilet with no help" and v["order"]["says"].startswith("Home health aide 2 a week") and "usual" in v["twins"]["says"]
 
 def test_one_new_order_changes_the_right_line_and_nothing_else(film):

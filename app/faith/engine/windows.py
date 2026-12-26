@@ -30,7 +30,7 @@ from ..words import VISIT, DISCIPLINE, short_day
 
 SKILLED, THERAPY = ("SN", "PT", "OT", "ST"), ("PT", "OT", "ST")
 ROUTINE = {"SN": ("NURSE", ["RN", "LPN"]), "PT": ("THERAPY", ["PT", "PTA"]), "OT": ("THERAPY", ["OT", "COTA"]), "ST": ("THERAPY", ["ST"]), "AIDE": ("AIDE", ["AIDE"]), "MSW": ("MSW", ["MSW"])}
-ASKS = dict(oversight="How often does someone have to check on an assistant's work?", photo="Where does the agency keep wound photos?", week="When a discipline starts partway through a week, does that week count in full?")
+ASKS = dict(calendar="Do the agency's ordered weeks run Sunday to Saturday, or from the day care started?", oversight="How often does someone have to check on an assistant's work?", photo="Where does the agency keep wound photos?", week="When a discipline starts partway through a week, does that week count in full?")
 HELPERS = {"LPN": ("a practical nurse", "RN"), "PTA": ("a physical therapy assistant", "PT"), "COTA": ("an occupational therapy assistant", "OT")}
 FACE = ("Visit note from the ordering office", "Hospital doctor note")
 WORDS = {"SN": "nurs", "PT": "physical|therapy visit", "OT": "occupational|therapy visit", "ST": "speech|therapy visit", "AIDE": "aide", "MSW": "social"}
@@ -378,14 +378,25 @@ class Book:
                         choices = PART; told = said(o, PART, f"{d} {a}: "); more = f"{name} visits began partway through that week, on {short_day(on(got[0]))}, and the order doesn't say if a part week counts in full."
                         if told: more += " A clinician decided " + ("it counts in full." if told == PART[0] else "to count from the first visit.")
                         if told != PART[0]: state = "closed" if told else "can't tell"
+                turn = bool(over and not at and not state and not closed and not loose and b.by_calendar(mine, weeks, a))
+                if turn: state = "can't tell"; more = "Counted in calendar weeks, Sunday to Saturday, the visits match the order."
                 for x in b.orders:
                     if x["kind"] == "Change of plan" and a <= day(x["taken"]) <= z and "visit" in x["text"] and (re.search(WORDS[d], x["text"].lower()) or d in SKILLED and not re.search("|".join(WORDS.values()), x["text"].lower())): more += f" An order on {short_day(x['taken'])} says: {x['text']} FAITH hasn't counted that in."
                 if loose: more = f"The visit on {' and '.join(short_day(v['date']) for v in loose)} has no note and no reason. " + more
                 tail = f"{len(got)} {'was' if len(got) == 1 else 'were'} made" + (f", {closed}" if closed else ", and nothing says why the rest weren't" if over and not at and not state else "")
-                b.row(f"visits:{d}:{a}", "", "", a, opened_by=f"Order for {n} a week", name=f"{name} visits, week of {short_day(a)}", code=ROUTINE[d][0], who=ROUTINE[d][1], opens=a, due=day_end(z), done=at, closed=closed, state=state, owner=(got or mine or [ep.first])[-1]["staff_id"], based=[o, *got, *wrote, *loose], choices=choices, pick=told, confirm=bool(choices and not told), asks=ASKS["week"] if choices and not told else None, settles=(o, f"{d} {a}: "), more=more.strip(),
+                b.row(f"visits:{d}:{a}", "", "", a, opened_by=f"Order for {n} a week", name=f"{name} visits, week of {short_day(a)}", code=ROUTINE[d][0], who=ROUTINE[d][1], opens=a, due=day_end(z), done=at, closed=closed, state=state, owner=(got or mine or [ep.first])[-1]["staff_id"], based=[o, *got, *wrote, *loose], choices=choices, pick=told, confirm=bool(choices and not told), asks=ASKS["calendar"] if turn else ASKS["week"] if choices and not told else None, settles=(o, f"{d} {a}: "), more=more.strip(),
                       why=f"The order asks for {n} in the week of {short_day(a)} to {short_day(z)}, and {tail}.", ordered=str(n), made=str(len(got)), missed=str(len(wrote))); first = False
             end = b.last_ordered(ep, d); past = [v for v in done if end and on(v) > end]
             if past: b.row(f"visits:{d}:after-{end}", "", "", past[0]["date"], opened_by="The ordered weeks ran out", name=f"{name} visits after the ordered weeks", code=ROUTINE[d][0], who=ROUTINE[d][1], state="can't tell", owner=past[-1]["staff_id"], based=[weeks[-1][2], *past], why=f"The ordered weeks ended {short_day(end)}, and {many(len(past), 'visit')} came after. No order on file says how many a week from then on, so FAITH can't tell if they match.", ordered="", made=str(len(past)), missed="")
+
+    def by_calendar(b, mine, weeks, a):
+        """Whether a week that came up short is whole when the same order is counted Sunday to Saturday, the way many agencies do."""
+        i = next(i for i, w in enumerate(weeks) if w[0] == a); start = shift(a, -(a.isoweekday() % 7))
+        for j, n in ((0, weeks[i][1]), (1, weeks[i + 1][1] if i + 1 < len(weeks) else 0)):
+            s = shift(start, 7 * j)
+            if any(x.counts is not False and x.start <= shift(s, 6) and (not x.back or x.back >= s) for x in b.stays): continue          # part of that week was in the hospital
+            if sum(v["status"] in ("done", "missed") and s <= on(v) <= shift(s, 6) for v in mine) < n: return False
+        return True
 
     def as_needed(b, ep):
         orders = [(o, m) for o in b.orders if (m := AS_NEEDED.search(o["text"] or "")) and ep.soc <= day(o["taken"])]; used = defaultdict(int)
@@ -411,7 +422,7 @@ class Book:
             sent = f"Sent for signature {short_day(o['sent'])}"
             for i, limit in enumerate(("order-reminder-1", "order-reminder-2")):
                 due = b.due(limit, o["sent"])
-                if not o["signed"] and due and b.today >= due.date(): b.row(f"{limit}:{o.key}", limit, sent, o["sent"], opened_by="Order sent for signature", name=("First" if not i else "Second") + f" reminder: {kind}", **who)
+                if not o["signed"] and due and b.today >= due.date(): b.row(f"{limit}:{o.key}", limit, sent, o["sent"], opened_by="Order sent for signature", name=("First" if not i else "Second") + f" reminder: {kind}", done=o["reminded"][i]["at"] if len(o["reminded"] or []) > i else None, did="the office was reminded", **who)
             b.row(f"order-signed:{o.key}", "order-late", sent, o["sent"], opened_by="Order sent for signature", name=f"Signature: {kind}", done=o["signed"], did="it was signed", **who)
 
     def photos(b, ep):

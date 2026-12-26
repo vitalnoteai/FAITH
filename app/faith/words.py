@@ -26,7 +26,7 @@ def nice_day(v):
     return d.strftime("%b %-d, %Y")
 
 def short_day(v): return nice_day(v).rsplit(",", 1)[0]
-def a(t): return f"{'an' if t[:1].lower() in 'aeiou' else 'a'} {t}"
+def a(t): return f"{'an' if t[:1].lower() in 'aeiou' or t[:1] in 'FHLMNRSX' and t[1:3].isupper() else 'a'} {t}"          # an LPN and an RN, the way they're said
 
 def visit(b):
     """Title, line under it, tag, tone."""

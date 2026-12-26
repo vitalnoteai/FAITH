@@ -75,3 +75,8 @@ def test_a_whole_visit_from_a_desk_and_every_button_there(a, morning):
     assert "Signed 8:52 AM" in r["did"]["after"] and "Unsigned" in r["did"]["before"], r["did"]; assert r["did"]["stored"] == dict(local=r["did"]["stored"]["local"], bases=[], caches=[]) and not [x for x in r["did"]["stored"]["local"] if "MU-" in x], r["did"]["stored"]          # a desk keeps nothing on the computer
     assert not r["dead"], r["dead"]; assert r["pressed"] > 100 and all(r["ids"].values()), r["ids"]; e = kept(a, "visit-entries")[v["v"]]["entries"]; note = max((x for x in kept(a, "note-version").values() if x["visit"] == v["v"] and x.get("signed_by")), key=lambda x: x["signed_at"]); lines = kept(a, "note-line")
     assert '"I made it to the porch. I want to walk to the garden again."' in " ".join(lines[i]["sentence"] for i in note["lines"]["ids"]) and any("122/76" in x["text"] for x in e)
+
+def test_saving_on_the_desk_comes_back_to_the_same_page_and_says_so(a, morning):
+    """A save sends no address of its own here, so the browser has to be allowed to say where the person was."""
+    page = "/operations/coverage-checks?show=ok"; r = run(a, "lands", people=["emp-097"], page=page, press='form[action="/operations/coverage-checks/run"] button'); assert r["at"] == page, r["at"]; assert "Checked " in r["text"]
+    assert morning.get("/").headers["Referrer-Policy"] == "same-origin"          # FAITH's own pages can say where they came from, and no other site is ever told

@@ -56,15 +56,6 @@ def count(a, sql="select count(*) n from part", *v):
     with db.connect(a, "owner") as c: return c.execute(sql, v).fetchone()["n"]
 def slots(page): return re.findall(r'name="slot" value="([^"|]+\|[^"]+)"', page)
 
-@pytest.fixture(scope="module", autouse=True)
-def tidy(a):
-    """Takes out what this file added, so the next file on this agency finds the 1,000 patients it expects."""
-    with db.connect(a, "owner") as c: top = c.execute("select max(batch_id) b from batch").fetchone()["b"]; team = {(r["staff_id"], r["patient_id"]) for r in c.execute("select staff_id, patient_id from care_team")}
-    yield
-    with db.connect(a, "owner") as c:
-        c.execute("delete from device_sent where visit in (select record_key from part where batch_id > %s and source = 'visits')", (top,)); c.execute("delete from part where batch_id > %s", (top,)); c.execute("update worked_state set version = 'none'")
-        for r in c.execute("select staff_id, patient_id from care_team").fetchall():
-            if (r["staff_id"], r["patient_id"]) not in team: c.execute("delete from care_team where staff_id = %s and patient_id = %s", (r["staff_id"], r["patient_id"]))
 @pytest.fixture
 def june(cody): clock(cody, "2026-06-02", "13:05"); return cody
 

@@ -3,7 +3,7 @@ from psycopg.rows import dict_row
 from contextlib import contextmanager
 
 def connect(s, who="app", **kw):
-    return psycopg.connect(host=s["host"], port=s["port"], dbname=s["db"], user=s[who], password=s[who + "_password"], row_factory=dict_row, **kw)
+    return psycopg.connect(host=s["host"], port=s["port"], dbname=s["db"], user=s[who], password=s[who + "_password"], row_factory=dict_row, options="-c jit=off", **kw)          # compiling a query took ten times as long as running it
 
 @contextmanager
 def as_person(s, person_id, typed_by=None):

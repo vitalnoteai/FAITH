@@ -37,17 +37,28 @@ class Context:
     """Facts from other files that say when a field became known."""
     def __init__(self, rows):
         self.referral = {r["patient_id"]: r for r in rows("operations/referrals.jsonl")}
-        self.visit = {}; self.last = {}; self.first = {}
+        self.visit = {}; self.last = {}; self.first = {}; self.began = {}
         for b in ("north", "south", "east", "west"):
             for v in rows(f"patients/{b}-visits.jsonl"):
                 k = end(v["synced_at"] or v["date"]); p = v["patient_id"]
                 self.visit[v["visit_id"]] = k
-                self.last[p] = max(k, self.last.get(p, k)); self.first[p] = min(k, self.first.get(p, k))
+                self.last[p] = max(k, self.last.get(p, k)); self.first[p] = min(k, self.first.get(p, k)); self.began[p, v["episode"]] = min(k, self.began.get((p, v["episode"]), k))
+        self.stays = {}
+        for r in rows("operations/hospital-stays.jsonl"): self.stays.setdefault(r["patient_id"], []).append((r["from"], r["to"], end(r["agency_learned"])))
         self.gone = {r["patient_id"]: end(r["discharged"]) for r in rows("operations/after-discharge.jsonl")}
         self.paid = {}
         for r in rows("operations/remittances.jsonl"):
             self.paid.setdefault(r["claim_id"], []).append(end(r["paid"]))
         self.denied = {r["claim_id"]: end(r["denied"]) for r in rows("operations/denials.jsonl")}
+
+    def scheduled(self, v):
+        """When a visit went on the schedule. The data has no booking time, so the choice is that a week's schedule is set by its Monday, and never before
+        what the visit depends on: the referral's decision, the admission that began this stretch of care, or the return from a hospital."""
+        p, d = v["patient_id"], v["date"]; day = date.fromisoformat(d); monday = start_of((day - timedelta(days=day.weekday())).isoformat())
+        needs = [end(self.referral[p]["decided_at"])]
+        if self.began[p, v["episode"]] != self.visit[v["visit_id"]]: needs.append(self.began[p, v["episode"]])
+        needs += [max(learned, end(to)) for start, to, learned in self.stays.get(p, []) if to and start <= d and to <= d]
+        return max(monday, min(max(needs), start_of(d)), end(self.referral[p]["decided_at"]))
 
 def parts(source, r, c):
     """Yields (known_at, {fields}) for one record."""
@@ -74,8 +85,8 @@ def parts(source, r, c):
             if r.get("signed_at") and end(r["signed_at"]) > when and r["signed_at"][:10] > r["known_at"][:10]:
                 take(end(r["signed_at"]), "signed_at")
         elif s == "visits":
-            # The day's schedule is known that morning. How a visit went is known when it syncs. The data has no booking time.
-            done = end(r["synced_at"] or r["date"]); when = max(start_of(r["date"]), end(c.referral[p]["decided_at"]))
+            # The week's schedule is known ahead. How a visit went is known when it syncs.
+            done = end(r["synced_at"] or r["date"]); when = c.scheduled(r)
             if r["status"] != "scheduled" and (r["visit_type"] in UNPLANNED or when >= done):
                 when = done
             elif r["status"] != "scheduled":
@@ -181,7 +192,7 @@ def leaks(source, when, body):
         return []
     out = []
     for k, v in body.items():
-        if k in PLANNED:
+        if k in PLANNED or k == "date" and body.get("status") == "scheduled":
             continue
         for m in FULL.finditer(str(v)):
             t = m.group(0)

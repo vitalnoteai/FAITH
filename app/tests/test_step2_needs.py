@@ -71,7 +71,7 @@ def test_needs_end_when_the_record_says_so(at):
         if closed and "Taught" in last: n["and new teaching goes on"] += 1; assert b["teaching"]["state"] == "Active", p
         if any("nothing left to teach" in x for x in notes): n["nursing goals met"] += 1; assert all(x["state"] == "Ended" for x in v if x["discipline"] == "Nurse"), p
         if "Cleaned, packed and dressed the wound" in last: n["wound still open"] += 1; assert b["wound_care"]["state"] == "Active", p
-        for d in {x["discipline"] for x in pt.all("visits") if x["visit_type"] == "DISC_DC"} & {d for d, k in N.THERAPY.items() if k in b}: n["therapist finished"] += 1; assert b[N.THERAPY[d]]["state"] == "Ended", p
+        for d in {x["discipline"] for x in pt.all("visits") if x["visit_type"] == "DISC_DC" and x["status"] == "done"} & {d for d, k in N.THERAPY.items() if k in b}: n["therapist finished"] += 1; assert b[N.THERAPY[d]]["state"] == "Ended", p
     print(dict(n)); assert len(n) == 5
 
 def test_no_improvement_never_ends_a_need(at):

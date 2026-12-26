@@ -221,7 +221,8 @@ def test_every_count_matches_the_files_on_seven_days(at, files):
             b = got[i][files.patients[i]["payer_id"]]; over, usable, rows = recount(files, i, day)
             assert sorted(b["over"]) == sorted(over), (day, i); assert b["left_in_all"] == usable, (day, i); past[day] += bool(over)
             assert (b["auth_id"] is None and not rows) or (b["approved"], b["used"], b["first_day"], b["last_day"]) == rows[b["auth_id"]], (day, i)
-            assert (b["state"] == "visits past approval") == bool(over or b["over_next"]), (day, i)
+            today = any(v["date"] <= day for v in files.visits[i] if v["visit_id"] in b["over_next"]); assert (b["state"] == "visits past approval") == bool(over or today), (day, i)          # one later this week is something to ask about and hasn't gone past yet
+            assert not b["over_next"] or b["state"] in ("visits past approval", "ask now", "waiting for an answer"), (day, i)
     print("\nPatients with a visit past approval, by day:", dict(past)); assert past["2026-11-30"] == 40 and list(past.values()) == sorted(past.values())
 
 def test_every_visit_past_its_approval_is_caught_that_day_and_before_the_claim(at, files):

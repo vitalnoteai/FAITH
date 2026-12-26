@@ -9,7 +9,7 @@ import { mismatch } from './inbox.js'
 
 const differing = (x) => (x.c.medicines || []).filter(differs).length, asking = () => (d.it.pack.sent || []).filter((m) => !m.taken).length + d.it.out.filter((r) => r.kind === 'ask').length, handTo = () => { const v = current() || today().find((y) => y.may_open); return v ? to('CL12', v.id) : () => { state.queue = 'Messages'; go('INBOX') } }
 const lastNote = (x) => (x.c.documents || []).filter((y) => y.visit_id && y.dated).sort((a, z) => a.dated < z.dated ? 1 : -1)[0]
-const LOGO = '/static/horizontal.svg', GLOBAL = ['FD01', 'WEEK', 'STOP', 'PATIENTS', 'INBOX', 'MORE', 'INDEX', 'SYNC'], small = () => innerWidth < 700
+const LOGO = '/static/horizontal.svg', GLOBAL = ['FD01', 'WEEK', 'STOP', 'PATIENTS', 'INBOX', 'OFFER', 'MORE', 'INDEX', 'SYNC'], small = () => innerWidth < 700
 let page = 'FD01', arg = '', prev = [], x = {}, asleep = true, touched = Date.now(), gate = ''
 const chartPage = (p = page) => /^CL/.test(p) && !['CL08', 'CL12'].includes(p), VISITS = ['PREP', 'ARRIVAL', 'MISSED', 'VISIT', 'VITALS', 'ASSESS', 'SCORES', 'TASKS', 'REPORT', 'SIGNED', 'MARA', 'CL08', 'SECT', 'REVIEW', 'SIGN', 'DONE', 'PLACE', 'RECONNECT']
 
@@ -30,7 +30,7 @@ const back = () => go(prev.pop() || (chartPage() && page !== 'CL01' ? to('CL01',
 wire(go, () => { const at = (s) => D.querySelector(s)?.scrollTop || 0, a = at('.content'), s = at('.side'), el = D.activeElement, k = el?.dataset?.key, i = el?.selectionStart, j = el?.selectionEnd; render(); if (D.querySelector('.content')) D.querySelector('.content').scrollTop = a; if (D.querySelector('.side')) D.querySelector('.side').scrollTop = s; if (k) { const n = D.querySelector(`[data-key="${CSS.escape(k)}"]`); if (n) { n.focus({ preventScroll: true }); try { n.setSelectionRange(i, j) } catch {} } } })
 
 function navigation() {
-  const on = page === 'PATIENTS' || chartPage() ? 'PATIENTS' : ['INBOX', 'THREAD', 'MARA', 'CONFLICT'].includes(page) ? 'INBOX' : ['MORE', 'INDEX', 'SYNC', 'RECONNECT'].includes(page) ? 'MORE' : 'FD01'
+  const on = page === 'PATIENTS' || chartPage() ? 'PATIENTS' : ['INBOX', 'THREAD', 'MARA', 'CONFLICT', 'OFFER'].includes(page) ? 'INBOX' : ['MORE', 'INDEX', 'SYNC', 'RECONNECT'].includes(page) ? 'MORE' : 'FD01'
   return h('<nav class="nav" aria-label="Main">' + [['calendar', 'Today', 'FD01'], ['users', 'Patients', 'PATIENTS'], ['message', 'Inbox', 'INBOX'], ['grid', 'More', 'MORE']].map(([i, l, g]) => t(tap([icon(i, 25), l], g, on === g ? 'active' : '', '', on === g ? 'aria-current="page"' : ''))).join('') + '</nav>')
 }
 function header() { const [s, c] = link(); return h(`<header class="top"><img alt="FAITH" src="${LOGO}">${navigation()}${div('flex topright', [tap([icon(c === 'amber' ? 'alert' : 'sync', 22), s], 'SYNC', 'status ' + c), tap(av(d.person().name), 'MORE', 'square', 'My settings')])}</header>`) }
@@ -47,7 +47,7 @@ const rail = (g, i, title, s) => tap([color(icon(i, 23), 'cyan'), col(b(title), 
 function side() {
   if (['FD01', 'WEEK', 'STOP', 'PREP', 'ARRIVAL', 'MISSED'].includes(page)) return stack(day(x), btn([icon('users'), ' My patients'], 'PATIENTS'))
   if (chartPage() && x.pid) return stack(lg('Patient chart'), rail(to('CL01', x.pid), 'user', 'Overview'), LINKS.map(([id, i, n]) => rail(to(id, x.pid), i, n)))
-  if (['INBOX', 'THREAD', 'MARA', 'CONFLICT'].includes(page)) { const L = d.it.pack.inbox.slice(0, 7); return stack(lg('Team inbox'), rail('INBOX', 'message', 'All work'), L.map((i) => rail(i.kind === 'message' ? to('THREAD', i.id) : i.kind === 'mismatch' ? to('CONFLICT', i.id) : to(i.kind === 'two versions' ? 'RECONNECT' : 'REVIEW', i.visit), i.kind === 'message' ? 'users' : 'file', i.patient ? d.name(i.patient) : i.title, i.title))) }
+  if (['INBOX', 'THREAD', 'MARA', 'CONFLICT', 'OFFER'].includes(page)) { const L = d.it.pack.inbox.slice(0, 7); return stack(lg('Team inbox'), rail('INBOX', 'message', 'All work'), L.map((i) => rail(i.kind === 'message' ? to('THREAD', i.id) : i.kind === 'mismatch' ? to('CONFLICT', i.id) : i.kind === 'offer' ? to('OFFER', i.id) : to(i.kind === 'two versions' ? 'RECONNECT' : 'REVIEW', i.visit), i.kind === 'message' ? 'users' : 'file', i.patient ? d.name(i.patient) : i.title, i.kind === 'offer' ? `${d.day(i.about.day)}, ${i.about.town || i.about.branch}` : i.title))) }
   if (!x.v) return stack(lg('Workspace'), [['FD01', 'calendar', 'Today'], ['PATIENTS', 'users', 'My patients'], ['SYNC', 'sync', 'Sync status'], ['MORE', 'settings', 'Preferences'], ['INDEX', 'layers', 'All screens']].map((a) => rail(...a)), hint('Made-up patients', 'Nobody here is real.', 'cyan'))
   return stack(lg(kindOf(x.v)), col(b(d.name(x.v.patient)), muted(`${x.v.name} · ${d.day(x.v.date)}`)), bar(x.v), rail(to('VISIT', x), 'grid', 'Visit overview'), steps(x.v).map(([p, i, n, s]) => rail(place(p, x), i, n, s)), btn('Open patient chart', to('CL01', x.pid)))
 }

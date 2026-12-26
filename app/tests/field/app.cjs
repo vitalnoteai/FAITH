@@ -121,6 +121,13 @@ const SCENARIOS = {
       }
     } await b.close(); await close(); return { dead, pressed, ids, did }
   },
+  /** Saving something on the desk brings the person back to the page they were on, with one line that says what happened. */
+  async lands() {
+    await open(); const b = await chromium.launch(), p = await (await b.newContext({ viewport: { width: 1440, height: 900 } })).newPage(); p.setDefaultTimeout(60000); p.on('pageerror', (e) => seen.errors.push(String(e.stack || e).slice(0, 420)))
+    await p.goto(at + '/sign-in'); await p.fill('[name=login]', S.people[0]); await p.fill('[name=password]', S.password); await Promise.all([p.waitForNavigation(), p.click('form button:not([type=button])')])
+    await p.goto(at + S.page); await p.waitForLoadState('load'); await Promise.all([p.waitForNavigation({ timeout: 120000 }), p.click(S.press)]); await p.waitForLoadState('load')
+    const u = new URL(p.url()), r = { at: u.pathname + u.search, text: await p.locator('body').innerText() }; await b.close(); return r
+  },
   /** What's left on the device when it's locked, and what a wrong code gets. */
   async locked() {
     await open(); const x = await new Device(S.people[0]).start(); await x.signIn(); const names = await x.run((y, { d }) => d.it.pack.patients.map((q) => q.name)), id = await x.run((y, { d }) => d.visits().find((v) => v.may_open).id); await x.run(async (y, { d }) => { await d.enter(y, 'Zebra words nobody else would write') }, id); await x.settled(); await x.p.evaluate(() => document.dispatchEvent(new CustomEvent('faith:lock'))); await x.p.waitForSelector('.gate input')

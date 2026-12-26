@@ -27,6 +27,6 @@ def steps(a): return j(line(*x) for x in a)
 def opt(l, r, tone="cyan"): return box(bar(el("b", l), tag(r, tone)), tone=tone)
 def call(l, body, tone=""): return box(wrap("", l, style="font-weight:700;margin-bottom:6px"), body, tone=tone)
 def cmp(a, b): return grid(2, a, b)
-def step(when, head, detail="", tone="cyan"):
+def step(when, head, detail="", tone="cyan", w=52):
     """operations.js calls this steps()."""
-    return wrap("flex", wrap("mono " + tone, when, style="width:52px"), wrap("", sub(head, detail), style=f"border-left:2px solid var(--{tone});padding:6px 0 6px 12px;margin-bottom:4px"))
+    return wrap("flex", wrap("mono " + tone, when, style=f"width:{w}px;white-space:nowrap"), wrap("", sub(head, detail), style=f"border-left:2px solid var(--{tone});padding:6px 0 6px 12px;margin-bottom:4px"))

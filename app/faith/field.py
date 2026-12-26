@@ -9,7 +9,7 @@ What was entered is kept word for word and never changes. A note is a version: t
 picked, answered and opened. Two devices that both started from the same version leave two, and only the visit's own clinician picks."""
 import csv, functools, hashlib, json, os, re
 from datetime import datetime
-from . import access, adapt, db, engine, people, store, words
+from . import access, adapt, cover, db, engine, people, store, words
 from .adapt import chart, model
 from .adapt.check import check
 from .engine import visits as V
@@ -180,10 +180,20 @@ def settle(x, b, at, uid):
     num = list(ten.values()); x.put("function-comparison", s["record_key"], dict(settled=done, ten_items=ten, total=sum(num) if all(isinstance(n, int) for n in num) else None), "Settled the comparison"); x.load(); return dict(settled=done, ten_items=ten)
 
 def report(x, b, at, uid):
-    """HH-647. A change an aide saw, on its way to the nurse the same day."""
-    t = (b.get("text") or "").strip()
+    """HH-647, HH-676, HH-688. What anybody on the care noticed, or heard from the family. It goes on the patient's one list of concerns, and to the nurse the same day."""
+    t = " ".join((b.get("text") or "").split()); by = b.get("said_by") if b.get("said_by") in ("The patient", "Family or a caregiver") else None
     if not t: raise No("Say what changed.")
-    nurse, why = nurse_for(x); x.put("message", uid, dict(message_id=uid, about=dict(visit=x.id, patient=x.pid, kind="A change an aide saw"), to=dict(person=nurse, seat="Nurse" if nurse else "Patient care manager"), why_them=why, why_now="It was seen at today's visit, and the next nurse to go needs it.", words=t, where="Inbox", made_at=at, was_it_needed="not known yet", after_hours=False), "A change to report"); return dict(to=nurse and x.k.names(x.c).get(nurse) or "The patient care manager")
+    x.put("concern-report", f"{uid}-c", {"patient": x.pid, "visit": x.id, "words": t, "said_by": by, "taken_by": x.me["person_id"], "role": x.me["role"], "at": at, "how": "At a visit"}, "Something changed"); nurse, why = nurse_for(x)
+    if nurse == x.me["person_id"]: return dict(to="Your own list. You're the nurse on this case.")
+    x.put("message", uid, dict(message_id=uid, about=dict(visit=x.id, patient=x.pid, kind="A change an aide saw" if x.me["role"] == "AIDE" else "Something changed", sent_by=x.me["person_id"], sent_by_name=f"{x.me['name']}, {x.me['role']}"), to=dict(person=nurse, seat="Nurse" if nurse else "Patient care manager"), why_them=why, why_now="It was seen at today's visit, and the next nurse to go needs it.", words=t, where="Inbox", made_at=at, was_it_needed="not known yet", after_hours=False), "A change to report"); return dict(to=nurse and x.k.names(x.c).get(nurse) or "The patient care manager")
+
+def looked(x, b, at, uid):
+    """HH-688. What somebody raised, answered at the bedside by whoever looked."""
+    key, t = str(b.get("concern") or ""), " ".join((b.get("text") or "").split())[:1000]; r = store.worked(x.c, "concern", x.pid, key)
+    if not r: raise No("That concern isn't on this patient's list.")
+    if not t: raise No("Write down what you found.")
+    if r[0]["body"]["state"] != "closed": x.put("concern-work", key, dict(closed_at=at, closed_by=x.me["person_id"], did=t), "A concern was answered")
+    return {}
 
 def nurse_for(x):
     """The registered nurse who saw this patient last, or is next."""
@@ -280,7 +290,13 @@ def left(l):
     out = [say[x["kind"]](x) for x in l if x["kind"] in say]; shut = [NAMES[x["section"]] for x in l if x["kind"] == "open"]
     return "; ".join(out + ([f"{', '.join(shut)} {'hasn' if len(shut) == 1 else 'haven'}'t been opened"] if shut else [])).capitalize() + "."
 
-DO = dict(arrive=arrive, entry=entry, version=version, pick=pick, scores=scores, settle=settle, report=report, leave=leave, missed=missed, sign=sign, placed=lambda x, b, at, uid: chart.placed(x, b, at), again=lambda x, b, at, uid: chart.send(x, b.get("version")))
+def offer(k, c, me, b, at):
+    """A yes or a no to a visit scheduling offered. The database checks a yes, so one visit never goes to two people."""
+    o = store.get(c, "visit-offer", str(b.get("offer") or "")); why = "not yours" if not o or o.get("to") != me["person_id"] else cover.settle(c, b["offer"], o, "yes" if b.get("said") == "yes" else "no", me["person_id"], (b.get("words") or "").strip()[:300] or None)
+    if why: raise No(cover.NO.get(why, "That offer is over."))
+    return dict(said=b.get("said"), patient=o["patient"], day=o["day"])
+
+DO = dict(arrive=arrive, entry=entry, version=version, pick=pick, scores=scores, settle=settle, report=report, looked=looked, leave=leave, missed=missed, sign=sign, placed=lambda x, b, at, uid: chart.placed(x, b, at), again=lambda x, b, at, uid: chart.send(x, b.get("version")))
 ABOUT = dict(ask=ask_someone, got=got_it, amend=amend)          # these belong to a chart, and carry the patient where the others carry the visit
 
 def take(k, device, batch):
@@ -289,13 +305,13 @@ def take(k, device, batch):
     with db.as_person(k.s, me["person_id"], me["signed_in"]) as c:
         for e in batch:
             uid, kind, vid = str(e.get("uid") or ""), e.get("kind"), str(e.get("visit") or "")
-            if not re.fullmatch(r"[A-Za-z0-9-]{8,80}", uid) or kind not in {**DO, **ABOUT} or not re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d)?", str(e.get("at") or "")): out.append(dict(uid=uid, state="refused", why="FAITH couldn't read this.")); continue
+            if not re.fullmatch(r"[A-Za-z0-9-]{8,80}", uid) or kind not in {**DO, **ABOUT, "offer": 1} or not re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d)?", str(e.get("at") or "")): out.append(dict(uid=uid, state="refused", why="FAITH couldn't read this.")); continue
             c.execute("savepoint one"); c.execute("select pg_advisory_xact_lock(hashtext(%s))", (vid,))
             try:
                 if not c.execute("insert into device_sent(uid, person_id, device, kind, visit) values (%s, %s, %s, %s, %s) on conflict do nothing returning uid", (uid, me["person_id"], str(device)[:80], kind, vid)).fetchone():
                     r = c.execute("select answer, person_id from device_sent where uid = %s", (uid,)).fetchone(); out.append(dict(uid=uid, state="already here", **(r["answer"] or {})) if r["person_id"] == me["person_id"] else dict(uid=uid, state="refused", why="That number was already used.")); c.execute("release savepoint one"); continue
-                b = e.get("body") or {}; got = ABOUT[kind](Folder(k, c, vid, me), b, e["at"], uid) if kind in ABOUT else version(Visit(k, c, vid, me), b, e["at"], uid, device) if kind == "version" else DO[kind](Visit(k, c, vid, me), b, e["at"], uid)
-                c.execute("update device_sent set answer = %s where uid = %s", (db.psycopg.types.json.Jsonb(got), uid)); k.note(c, "changed", f"Visit: {kind}", vid if kind in ABOUT else (store.get(c, "visits", vid) or {}).get("patient_id"), visit=vid); c.execute("release savepoint one"); out.append(dict(uid=uid, state="kept", **got))
+                b = e.get("body") or {}; got = offer(k, c, me, b, e["at"]) if kind == "offer" else ABOUT[kind](Folder(k, c, vid, me), b, e["at"], uid) if kind in ABOUT else version(Visit(k, c, vid, me), b, e["at"], uid, device) if kind == "version" else DO[kind](Visit(k, c, vid, me), b, e["at"], uid)
+                c.execute("update device_sent set answer = %s where uid = %s", (db.psycopg.types.json.Jsonb(got), uid)); k.note(c, "changed", f"Visit: {kind}", vid if kind in ABOUT else got["patient"] if kind == "offer" else (store.get(c, "visits", vid) or {}).get("patient_id"), visit=vid); c.execute("release savepoint one"); out.append(dict(uid=uid, state="kept", **got))
             except No as n: c.execute("rollback to savepoint one"); k.note(c, "refused", f"Visit: {kind}", None, visit=vid, why=str(n)[:200]); out.append(dict(uid=uid, state="refused", why=str(n)))
             except db.psycopg.errors.InsufficientPrivilege: c.execute("rollback to savepoint one"); k.note(c, "refused", f"Visit: {kind}", None, visit=vid); out.append(dict(uid=uid, state="refused", why="Your job doesn't include this."))
     return out
@@ -352,6 +368,8 @@ def inbox(k, c, visits, names):
     for r in store.find(c, "message"):
         b = r["body"]
         if isinstance(b.get("to"), dict) and b["to"].get("person") == me["person_id"]: out.append(dict(kind="message", id=r["key"], title=(b.get("about") or {}).get("kind") or "A message", words=b["words"], patient=r["patient"], visit=(b.get("about") or {}).get("visit"), at=b["made_at"], tone="cyan", seen=b.get("received_at"), taken=b.get("acknowledged_at"), sent_by=(b.get("about") or {}).get("sent_by_name"), due=(b.get("about") or {}).get("due")))
+    for o in cover.offers(c, to=me["person_id"]):
+        if o["state"] == "offered": out.append(dict(kind="offer", id=o["key"], title="A visit is offered to you", words=f"{words.VISIT.get(o['visit_type'], 'A visit')}, {words.short_day(o['day'])}{cover.at_time(o)}, in {o.get('town') or o['branch']}", patient=None, visit=None, at=o["at"], tone="violet", about={f: o.get(f) for f in ("day", "start", "end", "town", "minutes", "drive", "seen", "expires", "asked", "branch")} | dict(name=words.VISIT.get(o["visit_type"], "A visit"), discipline=o["discipline"], sent_by=names.get(o["sent_by"]))))
     for r in store.worked(c, "mismatch-visit"):
         if r["body"]["state"] == "open" and r["body"]["who"] == me["name"]: out.append(dict(kind="mismatch", id=r["key"], title=HEADS.get(r["body"]["flag"], "Two parts of the chart don't match"), about=r["body"], words=r["body"]["sentence"], patient=r["patient"], visit=r["body"]["visit"], at=r["body"]["opened_at"], tone="amber"))
     return sorted(out, key=lambda x: str(x["at"]), reverse=True)

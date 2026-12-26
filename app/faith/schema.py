@@ -86,6 +86,15 @@ create policy seen on part for select using (
 -- A message can always be read by the one it was sent to and the one who sent it, whatever their job. Nobody else gains anything from this.
 create policy to_me on part for select using (source = 'message' and known_at <= (select now_at from agency_clock) and part_id not in (select part_id from set_aside)
   and (select (me()).person_id) in (body->'to'->>'person', body->'about'->>'sent_by'));
+-- A complaint or an incident can be opened by the person who has it. Its owner's job and the compliance lead come from the rules above (HH-687).
+create function owns_case(s text, k text) returns boolean language sql stable security definer set search_path = public as $$
+  select coalesce((select body->>'owner_person' from part where source = s and record_key = k and body ? 'owner_person' order by known_at desc, part_id desc limit 1) = (me()).person_id, false) $$;
+create policy my_case on part for select using (source in ('complaints', 'incidents') and known_at <= (select now_at from agency_clock) and owns_case(source, record_key));
+-- An offer of a visit is seen and answered by the person it was made to, before the patient is theirs.
+create function offered(k text) returns boolean language sql stable security definer set search_path = public as $$
+  select coalesce((select body->>'to' from part where source = 'visit-offer' and record_key = k and body ? 'to' order by part_id limit 1) = (me()).person_id, false) $$;
+create policy my_offer on part for select using (source = 'visit-offer' and known_at <= (select now_at from agency_clock) and offered(record_key));
+create policy answers_offer on part for insert with check (source = 'visit-offer' and known_at = (select now_at from agency_clock) and offered(record_key) and not body ? 'to');
 create policy added on part for insert with check (known_at = (select now_at from agency_clock)
   and exists (select 1 from write_rule a where a.role = (select (me()).role) and a.source = part.source and (a.scope = 'all'
     or (a.scope = 'branch' and part.branch = (select (me()).branch))
@@ -101,6 +110,8 @@ create policy seen on worked_out for select using (
   exists (select 1 from access_rule a where a.role = (select (me()).role) and a.source = worked_out.source and (a.scope = 'all'
     or (a.scope = 'branch' and worked_out.branch = (select (me()).branch))
     or (a.scope = 'mine' and worked_out.patient_id in (select t.patient_id from care_team t where t.staff_id = (select (me()).person_id) and t.from_at <= (select now_at from agency_clock))))));
+-- Whoever has a concern can read it, whatever their job. So can whoever wrote it down, so they see it was answered.
+create policy my_concern on worked_out for select using (source = 'concern' and (body->'owner'->>'person' = (select (me()).person_id) or body->'reports' @> jsonb_build_array(jsonb_build_object('taken_by', (select (me()).person_id)))));
 create policy works on worked_out for all using ((select (me()).kind) = 'part of FAITH') with check ((select (me()).kind) = 'part of FAITH');
 
 alter table library enable row level security;
@@ -140,6 +151,33 @@ begin
     and exists (select 1 from part where source = 'patients' and patient_id = p_patient and branch = (me()).branch))) then raise exception 'Only the people who schedule for this branch put someone on a care team'; end if;
   insert into care_team select p_staff, p_patient, now_at from agency_clock on conflict (staff_id, patient_id) do update set from_at = least(care_team.from_at, excluded.from_at);
 end $$;
+-- When a person holds a visit, gives it to someone else or moves it, what the made-up data says happened to it later no longer applies.
+create function own_visit(p_visit text) returns int language plpgsql security definer set search_path = public as $$
+declare n int; t timestamp; pid text; br text; begin
+  select now_at into t from agency_clock; select max(patient_id), max(branch) into pid, br from part where source = 'visits' and record_key = p_visit and known_at <= t;
+  if not exists (select 1 from write_rule where role = (me()).role and source = 'visits' and (scope = 'all' or scope = 'branch' and br = (me()).branch)) and not exists (select 1 from care_team where staff_id = (me()).person_id and patient_id = pid) then raise exception 'Only the people who schedule for this branch change a visit'; end if;
+  insert into set_aside select part_id, p_visit, t, (me()).person_id from part join batch b using (batch_id) where b.added_by = 'FAITH-LOADER' and patient_id = pid and known_at > t and (record_key = p_visit or body->>'visit_id' = p_visit
+      or (source = 'assessments' and record_key in (select body->>'assessment_id' from part where source = 'visits' and record_key = p_visit))) on conflict do nothing;
+  get diagnostics n = row_count; return n; end $$;
+-- Which visits somebody has already said yes to. Everyone who was offered one can learn that much, and not who took it.
+create function taken_slots(p_slots text[]) returns setof text language sql stable security definer set search_path = public as $$
+  select body->>'slot' from (select merged(body order by known_at, part_id) body from part where source = 'visit-offer' and known_at <= (select now_at from agency_clock) group by record_key) o where body->>'state' = 'accepted' and body->>'slot' = any(p_slots) $$;
+-- Taking an offered visit. Two people can say yes at the same moment, so the check and the yes happen together, one at a time for each visit and
+-- each person's day. Says why not, or nothing when the visit is theirs. The scheduler who offered it can write down a yes said by phone.
+create function take_offer(p_offer text) returns text language plpgsql security definer set search_path = public as $$
+declare o jsonb; v jsonb; t timestamp; begin
+  select now_at into t from agency_clock; select merged(body order by known_at, part_id) into o from part where source = 'visit-offer' and record_key = p_offer and known_at <= t;
+  if o is null or not ((me()).person_id = o->>'to' or exists (select 1 from write_rule where role = (me()).role and source = 'visit-offer' and (scope = 'all' or scope = 'branch' and o->>'branch' = (me()).branch))) then raise exception 'That offer was made to someone else'; end if;
+  perform pg_advisory_xact_lock(hashtext('slot ' || (o->>'slot'))); perform pg_advisory_xact_lock(hashtext('day ' || (o->>'to') || (o->>'day')));
+  select merged(body order by known_at, part_id) into o from part where source = 'visit-offer' and record_key = p_offer and known_at <= t;
+  if o->>'state' <> 'offered' then return o->>'state'; end if;
+  if exists (select 1 from taken_slots(array[o->>'slot'])) then return 'filled'; end if;
+  if o->>'expires' <= to_char(t, 'YYYY-MM-DD"T"HH24:MI') then return 'expired'; end if;
+  if o->>'visit' is not null then select merged(body order by known_at, part_id) into v from part where source = 'visits' and record_key = o->>'visit' and known_at <= t; if v->>'status' <> 'scheduled' or v->>'staff_id' is distinct from o->>'from' or v->>'start' is not null then return 'changed'; end if; end if;
+  if exists (select 1 from part where source = 'time-off' and body->>'staff_id' = o->>'to' and o->>'day' between body->>'from' and body->>'to' and known_at <= t) then return 'off'; end if;
+  if o->>'start' is not null and exists (select 1 from (select record_key, merged(body order by known_at, part_id) b from part where source = 'visits' and known_at <= t and record_key in (select record_key from part where source = 'visits' and body->>'staff_id' = o->>'to') group by record_key) x
+      where x.record_key is distinct from o->>'visit' and b->>'staff_id' = o->>'to' and b->>'status' in ('scheduled', 'done') and b->>'date' = o->>'day' and coalesce(b->>'start', b->>'planned_start') < o->>'end' and coalesce(b->>'end', b->>'planned_end') > o->>'start') then return 'busy'; end if;
+  insert into care_team select o->>'to', o->>'patient', t on conflict (staff_id, patient_id) do update set from_at = least(care_team.from_at, excluded.from_at); return null; end $$;
 -- A clinician reads their own visit whole, whatever their job lets them see of other people's.
 create function my_visit(p_visit text) returns table(source text, record_key text, first_known timestamp, last_known timestamp, body jsonb) language sql stable security definer set search_path = public as $$
   with v as (select max(patient_id) pid, merged(body order by known_at, part_id) b from part where source = 'visits' and record_key = p_visit and known_at <= (select now_at from agency_clock) and part_id not in (select part_id from set_aside)),
@@ -160,6 +198,10 @@ declare n int; begin
   insert into outside select p_service, p_key, now_at, p_body from agency_clock on conflict do nothing; get diagnostics n = row_count;
   return query select o.body, o.at_clock, n = 1 from outside o where o.service = p_service and o.key = p_key; end $$;
 -- The next free chart number. It looks past the clock, because a number that shows up next week is already taken.
+-- Which licenses on file had ended by a day. A scheduler learns that much and nothing else from anybody's file.
+create function lapsed(p_day text) returns table(staff_id text, credential text, expires text) language sql stable security definer set search_path = public as $$
+  select body->>'staff_id', body->>'credential', body->>'expires' from (select merged(body order by known_at, part_id) body from part where source = 'credentials' and known_at <= (select now_at from agency_clock) group by record_key) x
+  where body->>'expires' < p_day and body->>'credential' ~* 'license|registry' and body->>'credential' !~* 'driver' $$;
 create function next_patient() returns text language sql stable security definer set search_path = public as $$
   select 'MU-' || lpad(n, greatest(4, length(n)), '0') from (select (coalesce(max(substring(record_key from 4)::int), 0) + 1)::text n from part where source = 'patients' and record_key ~ '^MU-[0-9]+$') x $$;
 create function ai_spend(p_what text, p_model text, p_cost numeric, p_month text) returns text language plpgsql security definer set search_path = public as $$
@@ -187,5 +229,5 @@ grant usage on schema public to {app};
 grant select on all tables in schema public to {app};
 grant insert on log, part, batch to {app}; grant insert, update, delete on worked_out to {app}; grant update on worked_state to {app}; grant insert, update, delete on session to {app}; grant insert, update on preference to {app};
 grant insert, update on device_sent to {app};
-grant execute on function me(), my_visit(text), my_notes(), make_visit(text), outside_once(text,text,jsonb), add_rule(text,text,date,text,jsonb,text,text,text,text), set_clock(timestamp), stop_chart(boolean), join_team(text,text), next_patient(), ai_spend(text,text,numeric,text), ai_set_limits(numeric,numeric), merged(jsonb), jsonb_concat(jsonb,jsonb) to {app};
+grant execute on function me(), owns_case(text,text), offered(text), my_visit(text), my_notes(), make_visit(text), own_visit(text), taken_slots(text[]), take_offer(text), outside_once(text,text,jsonb), add_rule(text,text,date,text,jsonb,text,text,text,text), set_clock(timestamp), stop_chart(boolean), join_team(text,text), next_patient(), lapsed(text), ai_spend(text,text,numeric,text), ai_set_limits(numeric,numeric), merged(jsonb), jsonb_concat(jsonb,jsonb) to {app};
 """

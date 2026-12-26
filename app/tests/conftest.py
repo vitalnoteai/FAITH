@@ -33,3 +33,17 @@ def staff(a):
             x = c.execute("select * from person where role = %s and (%s::text is null or branch = %s) order by person_id limit 1", (role, branch, branch)).fetchone()
         p = Person(a, x["login"], a["staff_password"]); p.row = x; return p
     return go
+
+@pytest.fixture(scope="module", autouse=True)
+def tidy():
+    """Takes out what a file added, so the next file on this agency finds the 1,000 patients it expects."""
+    s = settings.load(A)
+    with db.connect(s, "owner") as c: top = c.execute("select max(batch_id) b from batch").fetchone()["b"]; out = c.execute("select count(*) n from outside").fetchone()["n"]; team = {(r["staff_id"], r["patient_id"]) for r in c.execute("select staff_id, patient_id from care_team")}; aside = [r["part_id"] for r in c.execute("select part_id from set_aside")]
+    yield
+    with db.connect(s, "owner") as c:
+        c.execute("delete from device_sent where visit in (select record_key from part where batch_id > %s and source = 'visits')", (top,))
+        back = c.execute("delete from set_aside where not part_id = any(%s)", (aside,)).rowcount          # charting a visit sets the agency's own later version of it aside
+        if c.execute("delete from part where batch_id > %s", (top,)).rowcount or back: c.execute("update worked_state set version = 'none'")
+        if not out: c.execute("delete from outside")
+        for r in c.execute("select staff_id, patient_id from care_team").fetchall():
+            if (r["staff_id"], r["patient_id"]) not in team: c.execute("delete from care_team where staff_id = %s and patient_id = %s", (r["staff_id"], r["patient_id"]))

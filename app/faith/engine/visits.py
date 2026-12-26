@@ -96,6 +96,7 @@ def aide(p, ag):
 def brief(p, ag):
     today = p.today.isoformat(); visits = [v for v in p.all("visits") if v["date"] == today]
     if not visits: return
+    from .between import in_the_home, new_since
     said = papers(p); why, order = purpose(p); before = [v for v in made(p) if v["date"] < today or v["start"] and v["start"] <= p.now.isoformat()]
     late = sorted((v for v in p.all("visits") if v["status"] == "scheduled" and v["date"] < today), key=lambda v: v["date"])
     for v in visits:
@@ -110,7 +111,8 @@ def brief(p, ag):
         if src:
             nxt = [l for l in re.split(r"(?<=[.!?;])\s+|\n", said[src.key][0]) if re.match(r"(?:Narrative: )?(?:Next|Plan for|Will )", l)]
             plan = fact(" ".join(l.removeprefix("Narrative: ") for l in nxt), ag.name(src["staff_id"]), src["date"], src) if nxt else unknown(f"{ag.name(src['staff_id'])}'s note from {short_day(src['date'])} doesn't say what comes next.")
-        yield v.key, dict(visit=v.key, patient=p.id, plan=plan_says(p, ag), why=why, changed=new[:4] or [unknown(f"Nothing new in the chart since {short_day(since)}." if other else "This is the first visit.")], more=max(0, len(new) - 4), order=now, last_plan=plan, questions=waiting(p, ag)[:3] or [unknown("No question is open from intake.")], missing=missing)
+        yield v.key, dict(visit=v.key, patient=p.id, plan=plan_says(p, ag), why=why, changed=new[:4] or [unknown(f"Nothing new in the chart since {short_day(since)}." if other else "This is the first visit.")], more=max(0, len(new) - 4), order=now, last_plan=plan, questions=waiting(p, ag)[:3] or [unknown("No question is open from intake.")], missing=missing, supplies=in_the_home(p, v["date"]), raised=new_since(p, since), hold=next((r.body["stay"] for r in p.made["hospital-path"] if v.key in (*r.body["visits"], *r.body["held"])), None))
+brief.last = True          # it reads what the others found
 
 def plan_says(p, ag):
     """What this patient's plan asks for, for a clinician. How many visits it approved and what it looks at, and never a word about money (HH-631)."""

@@ -148,6 +148,8 @@ function merge() {
   }
   for (const [id, w] of Object.entries(it.works)) if (!visit(id) && !waitingFor(id).length && !Object.values(w.box).some(Boolean)) delete it.works[id]          // finished, sent and off the list
 }
+/** A yes or a no to an offered visit. It needs signal, because the office has to be sure nobody else took it. */
+export async function answer(offer, said, words) { if (it.paused || !navigator.onLine) throw new Error('offline'); await whoami(); const { got } = await call('/field/api/sync', { device: store.deviceId(), batch: [{ uid: uid(), kind: 'offer', visit: 'offer', at: now(), body: { offer, said, words } }] }); await pull(); bump(); return got[0] }
 /** A chart that isn't one of today's. */
 export async function fetchChart(pid) { const j = await call('/field/api/chart/' + encodeURIComponent(pid)); (it.more ||= {})[pid] = j.chart; it.pack.charts[pid] = j.chart; await store.write({ pack: it.pack }); bump() }
 export async function resend(all = false) { for (const r of await store.waiting()) if (r.why && (all || all === r.uid)) await store.mark(r, undefined); it.out = await store.waiting(); await sync(true) }

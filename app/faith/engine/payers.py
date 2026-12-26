@@ -188,7 +188,8 @@ def verdict(f):
     if f.over: them = "it" if len(f.over) == 1 else "them"; return "visits past approval", which(f, f.over) + " " + (asked or f"Ask the plan to cover {them}, or take {them} off the claim.")
     if f.soon:
         ahead = [v for v in f.soon if day(v["date"]) >= f.today]; it, made = ("it", "it was made") if len(ahead or f.soon) == 1 else ("them", "they were made")
-        return "visits past approval", which(f, ahead or f.soon) + " " + (f"Nobody has closed {it}, so find out if {made}." if not ahead else f"{asked} Hold {it} until it answers." if asked else f"Ask the plan before making {it}.")
+        if ahead and len(ahead) == len(f.soon) and day(ahead[0]["date"]) > f.today: return ("waiting for an answer" if w else "ask now"), which(f, ahead, True) + " " + (f"{asked} Hold {it} until it answers." if asked else f"Ask the plan {by()}, before anybody makes {it}.")
+        return "visits past approval", which(f, ahead or f.soon, bool(ahead)) + " " + (f"Nobody has closed {it}, so find out if {made}." if not ahead else f"{asked} Hold {it} until it answers." if asked else f"Ask the plan before making {it}.")
     if kind == "never": return "not needed", f"{X} needs no approval."
     if f.never: return "not needed", "Care didn't start, so there's nothing to ask."
     if f.unsaid: return "not known", f"{X} needs no approval through {short_day(free)}. Its rules don't say what it needs after that, and {many(len(f.unsaid), 'visit')} came later. The authorization clerk asks the plan."
@@ -207,8 +208,9 @@ def verdict(f):
     if (f.need and (f.low or f.ask_by <= f.today)) or (f.orders is None and f.low): return "ask now", f"{said}Ask {X} for more visits {by()}. {count}"
     return "fine", f"{said}{count}" + (f" Ask for more by {short_day(f.ask_by)}." if f.ask_by else " That covers the visits still ordered." if f.orders is not None else "")
 
-def which(f, visits):
+def which(f, visits, ahead=False):
     """Which visits have no approval behind them, in words."""
     a, z, n = visits[0]["date"], visits[-1]["date"], len(visits); why = Counter(f.why[v.key] for v in visits).most_common(1)[0][0]
     it = f"The visit on {short_day(a)}" if n == 1 else f"{n} visits on {short_day(a)}" if a == z else f"{n} visits from {short_day(a)} to {short_day(z)}"
+    if ahead: return it + (f" would go past the number {f.X} approved." if why == PAST else f" would have no approval from {f.X}." if why == NONE else f" would come after coverage with {f.X} ended." if why == OVER else f" would fall outside the dates {f.X} approved.")
     return it + (f" went past the number {f.X} approved." if why == PAST else f" {'has' if n == 1 else 'have'} no approval from {f.X}." if why == NONE else f" came after coverage with {f.X} ended." if why == OVER else f" fell outside the dates {f.X} approved.")
