@@ -1,0 +1,69 @@
+words,section,origin
+"BP 138/76, HR 82 regular, resp 18, temp 98.2, sats 95% on room air",vital_signs,measured
+"Vitals 142/88, 76, 18, 97.9",vital_signs,measured
+"T 99.1 oral, P 90, R 20",vital_signs,measured
+"Bibasilar crackles, no wheezing",assessment,seen
+"2+ pitting edema both ankles, up from trace last week",assessment,seen
+"Alert and oriented to person, place and time",assessment,seen
+"Rates her hip pain 6/10 with walking, 2/10 sitting",assessment,told
+"Pt denies chest pain or shortness of breath",assessment,told
+"Daughter says he's been up four times a night to pee",assessment,told
+"Fasting blood sugar 212 this morning",assessment,measured
+"Sit to stand from the kitchen chair took three tries",assessment,seen
+"Ambulated 45 feet with a rollator and standby assist",assessment,measured
+"Timed up and go 24 seconds",assessment,measured
+"Right knee flexion 85 degrees, extension lacks 10",assessment,measured
+"Quad strength 3+/5 on the left",assessment,measured
+"Unable to leave the house without her son and a wheelchair, winded after 15 feet",assessment,seen
+"Bowel sounds active all four quadrants, last BM yesterday",assessment,seen
+"Appetite poor, ate half a sandwich all day",assessment,told
+"Left shin wound measures 3.2 x 1.8 x 0.4 cm, 80 percent granulation, scant serous drainage",skin,measured
+"Periwound skin macerated",skin,seen
+"Staples intact, incision approximated, no redness or warmth",skin,seen
+"New blister on the right heel the size of a dime",skin,seen
+"Sacrum blanches, no breakdown",skin,seen
+"Skin tear to left forearm, steri-strips in place",skin,seen
+"Bruise on the left forearm from the lab draw, fading",skin,seen
+"Type 2 diabetes with neuropathy",diagnoses,
+"COPD, CHF, hypertension",diagnoses,
+"Status post left total knee replacement",diagnoses,
+"Reconciled meds against the discharge list, metoprolol dose is different",medicines,done
+"Pill planner filled through Sunday",medicines,done
+"She stopped taking the gabapentin two days ago because it made her dizzy",medicines,told
+"Out of lisinopril, refill requested from the pharmacy",medicines,
+"Takes 5 mg of warfarin every evening",medicines,
+"Cleansed the wound with saline, patted dry, applied calcium alginate and a foam cover",interventions,done
+"Instructed on low sodium diet and reading labels, she picked the right soup can",interventions,done
+"Drew a CBC and BMP from the right hand, one stick",interventions,done
+"Flushed the PICC with 10 mL saline, good blood return",interventions,done
+"Educated wife on signs of a clot",interventions,done
+"Verbalized understanding and gave a correct return demonstration",interventions,
+"Gait training on the back step, needed cues for foot placement",interventions,done
+"Therapeutic exercise, 2 sets of 10 heel raises and mini squats",interventions,done
+"Practiced car transfers with her husband",interventions,done
+"Administered B12 1000 mcg IM left deltoid",interventions,done
+"Removed the staples, 14 total, and placed steri-strips",interventions,done
+"Foley changed, 16 French, 10 mL balloon, clear urine back",interventions,done
+"Took her through the breathing exercises and pursed lip breathing",interventions,done
+"His goal is to drive to his granddaughter's graduation in May",plan_of_care,told
+"She hopes to be off the walker by Easter",plan_of_care,told
+"Plan to discharge in two weeks if the wound stays closed, patient agrees",plan_of_care,
+"Long term goal met, walks to the mailbox alone",plan_of_care,
+"Verbal order from Dr. Patel to increase furosemide to 40 mg daily, read back",orders,done
+"Nursing frequency is twice a week for four weeks",orders,
+"Need an order for a bedside commode",orders,
+"Notified Dr. Lee's office of the weight gain",coordination,done
+"Left a voicemail for the case manager about the ramp",coordination,done
+"Spoke with the pharmacist about the interaction",coordination,done
+"Updated PT on the new weight bearing limit",coordination,done
+"Texted the RN about the low blood pressure",coordination,done
+"Steady improvement since the start of care",narrative,
+"Will recheck the wound and draw labs next visit",narrative,
+"Plan for Thursday is to repeat the teaching on insulin",narrative,
+"No real change from Monday",narrative,
+"Patient unable to sign due to tremor, daughter signed for him",signatures,
+"Signed by patient on the tablet",signatures,
+"Supervised the aide during the bath, following the care plan",aide_plan,
+"Two boxes of 4x4 gauze and one roll of tape left in the closet",supplies,
+"Ordered more ostomy bags, she has three left",supplies,
+"He fell in the bathroom Tuesday night, no injury",incidents,told
