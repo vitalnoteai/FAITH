@@ -1,0 +1,66 @@
+flow,step,stage,name,asks,owner,backup,rule,closes,writes,page,holds
+referral-intake,packet,It comes in,The packet comes in,One packet makes one referral with its own number. The same packet twice still makes one,Intake coordinator,Intake nurse,HH-695,The referral is on the desk with its pages,referrals,OP02,
+referral-intake,coverage,It comes in,Check who pays,"Ask the plan if it's active, and if another agency or a hospice has a case open",Intake coordinator,Intake nurse,HH-672,"The plan's answer, with the day it was asked",eligibility-checks,OP04,
+referral-intake,face-to-face,Ten checks,Face-to-face visit,"Look at its date, its reason and who made it",Intake nurse,Intake coordinator,face-to-face,,outside-request,RF01,The claim
+referral-intake,skilled-need,Ten checks,Skilled need,"Say what makes the care skilled, and what the record has to show",Intake nurse,Intake coordinator,HH-658,"A need Medicare names, in the provider's words",outside-request,RF01,The claim
+referral-intake,homebound,Ten checks,Homebound,Find what the pages say about leaving home,Intake nurse,Intake coordinator,HH-696,"A page that says why leaving home is hard, or a clinician's note",outside-request,RF01,The claim
+referral-intake,order,Ten checks,The order,Hold the order against what the doctor's note says,Intake nurse,Intake coordinator,HH-696,"A signed order for each service, or a note saying it isn't wanted",outside-request,RF01,The claim
+referral-intake,diagnoses,Ten checks,Diagnoses,Find each diagnosis in a provider's own words,Intake nurse,Intake coordinator,HH-696,The provider's words for each one,outside-request,RF01,The claim
+referral-intake,medicines,Ten checks,Medicines,Hold the medicine lists beside each other,Intake nurse,Intake coordinator,HH-696,"One settled list, with who settled it",outside-request,RF01,
+referral-intake,who-signs,Ten checks,Who will sign,Know which doctor signs the plan of care,Intake nurse,Intake coordinator,HH-696,A doctor who says they'll follow the patient,outside-request,RF01,The claim
+referral-intake,payer,Ten checks,Payer,Know what this plan wants before care starts,Intake nurse,Intake coordinator,HH-670,"The plan's own rule, and what it still needs",outside-request,RF01,The claim
+referral-intake,getting-there,Ten checks,Getting there safely,"Know how a nurse gets in, and what to look out for",Intake nurse,Intake coordinator,HH-696,"The address, the way in and who'll be there",outside-request,RF01,
+referral-intake,other-care,Ten checks,Other care,Find out if somebody else gives care at home,Intake nurse,Intake coordinator,HH-696,A word on who gives which care,outside-request,RF01,
+referral-intake,decide,Yes or no,A person says yes or no,The facts are laid out and a person decides. An open question never stops a yes,Intake nurse,Intake coordinator,HH-700,"A name, a time and the answer",referrals,RF02,
+referral-intake,tell-the-office,Yes or no,The office hears a no,The reason goes on the record and the office hears the same day,Intake coordinator,Intake nurse,HH-701,"The office was told, and who told them",referrals,OP03,
+referral-intake,register,Before the first visit,Finish registration,"A name, a birth date, an address, a phone and who pays",Intake coordinator,Intake nurse,HH-542,Every answer it can't go without,patients,OP04,
+referral-intake,first-visit,Before the first visit,The first visit,It's set and made in time,Intake nurse,Intake coordinator,first-visit,,visits,OP03,
+referral-intake,brief,Before the first visit,What the first clinician needs to know,"Why this patient has home health, what changed and what's still open",Intake nurse,Intake coordinator,HH-626,The brief goes with the visit,referrals,RF01,
+patient-dates,full-assessment,Start,Finish the full assessment,The clinician who made the first visit finishes it,RN,PT,full-assessment,,assessments,CL05,The claim
+patient-dates,recertification,Every 60 days,Decide on the next 60 days,"See the patient inside the window, then get an order to go on or discharge",RN,PT,recertification,,assessments,CL12,The claim
+patient-dates,therapy-reassessment,During care,The therapist measures again,"A therapist, and not an assistant",PT,Patient care manager,therapy-reassessment,,visits,CL08,The claim
+patient-dates,aide-supervision-skilled,During care,Check how the aide is doing,Hold what the aide did against the plan,RN,Patient care manager,aide-supervision-skilled,,visits,CL08,
+patient-dates,missed-visit-note,During care,Write up a missed visit,"The reason, and that the doctor was told",RN,Patient care manager,missed-visit-note,,visits,OP05,
+patient-dates,wound-photo,During care,Take the wound photo,On the work device,RN,LPN,wound-photo,This week's photo is in the chart,documents,CL08,
+patient-dates,order-sent,Orders,Send the order for signature,It goes to the doctor who gave it,Orders clerk,Patient care manager,order-sent,,orders,OP09,The claim
+patient-dates,order-late,Orders,Get the signature,"Remind them, then call",Orders clerk,Patient care manager,order-late,,orders,OP09,The claim
+patient-dates,resumption,After a hospital stay,See the patient again,A visit after they're home,RN,PT,resumption,,assessments,CL17,The claim
+patient-dates,transfer-record,After a hospital stay,Write the transfer record,No visit is needed,RN,PT,transfer-record,,assessments,CL17,
+patient-dates,discharge-assessment,Discharge,Do the discharge assessment,The last clinician does it,RN,PT,discharge-assessment,,assessments,CL05,
+patient-dates,discharge-summary,Discharge,Send the discharge summary,To whoever takes over the care,RN,Patient care manager,discharge-summary,,documents,CL14,
+patient-dates,call-after-discharge,After,Call after discharge,Ask how they're doing,RN,LPN,call-after-discharge,,assessments,CL14,
+claim,coverage,The checks,Coverage,Who pays for these dates,Authorization clerk,Biller,HH-672,The plan says they're active,eligibility-checks,COV,The claim
+claim,notice,The checks,Notice of admission,Tell Medicare that care started,Biller,Billing lead,notice-of-admission,,admission-notices,CLM,The claim
+claim,plan,The checks,Plan of care,"Signed, and it covers these dates",Orders clerk,Patient care manager,certification-period,,orders,OP09,The claim
+claim,orders,The checks,Other orders,Each one is signed,Orders clerk,Patient care manager,order-late,,orders,OP09,The claim
+claim,face,The checks,Face-to-face visit,"A visit about the reason for home health, inside the dates",Intake nurse,Intake coordinator,face-to-face,,outside-request,RF01,The claim
+claim,notes,The checks,Signed visit notes,Whoever made the visit signs it,RN,LPN,missing-signature,The clinician's own signature,documents,CLM,The claim
+claim,diagnosis,The checks,Diagnoses,Each one rests on a provider's own words,Coder,Biller,HH-634,"The words found, or the code comes off",code-work,COD,The claim
+claim,group,The checks,Medicare's payment group,A main diagnosis Medicare takes,Coder,Biller,HH-116,A coder decides on the main diagnosis,code-work,COD,The claim
+claim,approval,The checks,The plan's approval,Every visit is inside what the plan approved,Authorization clerk,Billing lead,HH-673,The plan's approval,authorizations,APR,The claim
+claim,evv,The checks,Visit records with the state,Medicaid's proof that the visit happened,Scheduler,Patient care manager,HH-150,The state's record matches the visit,visits,CLM,The claim
+claim,assessment,The checks,Assessment sent to Medicare,Medicare has it and accepted it,Patient care manager,Director of nursing,send-assessment,,assessments,CLM,The claim
+claim,visits,The checks,Visits on the claim,Every one was made and none is on it twice,Biller,Billing lead,HH-317,The claim matches the chart,claims,CLM,The claim
+claim,filing,The checks,Time left to file,It goes before the last day,Biller,Billing lead,claim-filing,The claim is filed,claims,CLM,The claim
+claim,yes,A person sends it,A person says yes,"They see what's on it, and one change takes the yes away",Biller,Billing lead,HH-374,A name and a time,claim-work,CLM,The claim
+claim,receipt,After it's sent,Word that it arrived,"If nothing says so, FAITH can't tell and says so",Biller,Billing lead,claim-receipt,The payer's own receipt,claim-work,CLM,
+claim,decision,After it's sent,The payer decides,It goes on somebody's list when nothing comes,Biller,Billing lead,claim-decision,A payment or a denial,claim-work,CLM,
+denials,reason,It comes in,Find what was missing,Tie the denial to one piece,Biller,Billing lead,HH-685,"The piece, or that the payer was right",appeal-work,DNL,
+denials,ask,It comes in,Ask whoever holds the piece,"The question goes to a person, with a day",Biller,Billing lead,HH-685,The piece is in the chart,outside-request,DNL,
+denials,appeal,A person sends it,A person says yes to the appeal,Before the plan's own last day,Biller,Billing lead,HH-670,"A name, and proof it was filed",appeal-work,RV06,
+denials,lesson,Afterward,The lesson goes back,To where the gap began,Biller,Billing lead,HH-685,Whoever can stop it next time has seen it,appeal-work,RV10,
+denials,request,Medicare asks for records,Put the packet together,"Page by page, with what's missing",Compliance lead,Quality lead,packet-ready,"Every page is in, or a person said to send it short",packet-work,RRL,
+denials,send,Medicare asks for records,A person says it can go,FAITH never sends it alone,Compliance lead,Quality lead,HH-684,"A name, and proof it was sent",packet-work,RRL,
+messages,sort,It comes in,Sort what it's about,"FAITH reads it by plain rules, and a person can move it",Scheduler,Patient care manager,HH-547,It has a kind and a person,conversation,CM01,
+messages,now,Somebody has it,A patient who can't wait,A person talks with them,RN,Patient care manager,reply-now,A person talked with them,communication-event,CM03,
+messages,today,Somebody has it,An answer the same day,A person answers in their own words,RN,Patient care manager,reply-today,"The answer, and that it arrived",message,CM02,
+messages,arrived,Did it get there,See that it arrived,"Sent isn't delivered, and delivered isn't read",Scheduler,Patient care manager,HH-596,"Proof it arrived, or another way was tried",communication-event,CM03,
+messages,concern,A worry,Answer a concern,A named person has it the same day,Patient care manager,Director of nursing,concern-answer,"The answer, written down",promise,CM04,
+messages,urgent,A worry,An urgent concern,Looked into the same day,RN,Patient care manager,concern-urgent,A clinician looked into it,communication-event,WF05,
+messages,holding,Afterward,See that it stayed fixed,A look on a day picked ahead of time,RN,Patient care manager,HH-596,A later note says it held,visits,WF05,
+visit-follow-up,seen,Seen,Something changed on a visit,The clinician writes it down and FAITH opens a line,RN,LPN,concern-urgent,"It's on the record, word for word",visit-entries,WF05,
+visit-follow-up,doctor,The doctor,Call the doctor,FAITH writes the summary and a nurse reads it out,RN,LPN,concern-urgent,"Who picked up, when and for how long",communication-event,WF05,
+visit-follow-up,order,The doctor,Write down the order,"Read it back, then sign it",RN,LPN,spoken-orders,The nurse's signature on the spoken order,orders,WF05,
+visit-follow-up,hold,The team,Hold the next visit,A therapist puts the hold on the schedule,PT,OT,HH-551,The hold is on the schedule,visits,WF05,
+visit-follow-up,result,The result,Read the result,A nurse reads it and decides,RN,Patient care manager,concern-urgent,"A nurse read it, and what comes next",communication-event,WF05,
+visit-follow-up,holding,Afterward,See that it held,FAITH reads the next visit's note,RN,Patient care manager,HH-596,The next note says so,visits,WF05,

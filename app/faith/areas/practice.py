@@ -2,17 +2,22 @@
 
 Nothing on this page decides anything for FAITH. It changes what the made-up phone companies do and what made-up people say, and FAITH finds out the way it would for real.
 A part that isn't built says so here."""
+import re
 from datetime import timedelta
 from urllib.parse import quote
 from flask import g, redirect, request
 from psycopg.types.json import Jsonb
-from .. import db, line, messages as m, phones, store, words
+from .. import db, intake, line, messages as m, phones, store, words
 from ..ui import desk as d
 from ..ui.html import el, j
 from .needs import many, stamp
 
 one = lambda n, most=300: " ".join(request.form.get(n, "").split())[:most]
 NOT_HERE = [("Real texts and calls", "Every phone here is a stand-in. A real phone company costs money, and it needs a signed agreement first."), ("A voicemail somebody speaks", "Type what they said. Turning a voice into words isn't built."), ("The after-hours nurse company", "No agreement exists, so nothing reaches one."), ("Translation", "The emergency words are in Spanish and Vietnamese. A person has to translate everything else.")]
+
+OURS = "555-0100"          # the practice agency's made-up fax number. A real one costs money, so nothing is connected
+def fax_number(t): n = re.sub(r"\D", "", t or ""); return n[-10:] if len(n) >= 7 else None
+def pretty(n): return f"{n[:-7]}{'-' if n[:-7] else ''}{n[-7:-4]}-{n[-4:]}"
 
 def routes(app, k):
     k.live.add("PRC", path="", needs=["message"], only={"Founder"}, find=None); k.live.made["PRC"].update(title="Practice agency", area="FAITH", edition="desktop", role="Founder", purpose="Break the made-up phones, write in as a patient, answer for one, and watch FAITH bring it to an end.", rule="FAITH never reads what's set here. It only sees what comes back.")
@@ -46,8 +51,13 @@ def routes(app, k):
         dept = d.flush("Every department's open work", d.table(["Who it's with", "Open", "Late", "Finished"], [[s, x[0], d.u(str(x[1]), "red" if x[1] else ""), x[2]] for s, x in sorted(seats.items(), key=lambda y: -y[1][0])], empty="Nobody has asked for anything yet."), d.btn("All of it", "/workflows/runs"))
         nights = d.panel("Who's on tonight", d.stack(d.rows([(b, d.tag(s, {"Covered": "mint", "Covered by backup": "cyan", "Limited": "warn"}.get(s, "red"))) for b, s in off]), d.btn("Who's watching the line", "/communications/coverage")))
         never = d.flush("What nobody can turn on", d.table(["What", "Where it stands"], [["The eleven texting actions, by themselves", "Every one waits for a person's tap. No clinician or lawyer has approved the words"], ["Patients changing visits with no limits", "Off. A change goes to the scheduler"], ["Clinical conversations FAITH has alone", "Off. A nurse has those"], ["Recording or listening to calls", "Never. Nothing here can"]], stacks=True))
+        list_, came_ = p.get("fax_from", []), p.get("faxes_held", [])
+        fax = d.panel("Fax a referral in", d.stack(d.txt(f"This stands in for a real number. {OURS} takes a fax only from a number on the list, with MADE UP on every page. A fax from any other number is deleted unread, because a real number can get a wrong fax about a real person."),
+            d.form("/practice/fax", d.say("from", "The number it comes from", "tel", need=True, hint="Like 555-0186"), el("label", el("span", "The PDF"), el("input", type="file", name="packet", accept="application/pdf,.pdf", required=True), cls="ask"), save="Send the fax", enctype="multipart/form-data"),
+            el("b", "Who may fax this number"), *([d.row(pretty(x), d.do("Take it off", "/practice/fax-list", number=x)) for x in list_] or [d.txt("Nobody yet, so every fax is turned away.")]), d.form("/practice/fax-list", d.say("number", "Add a number", "tel", need=True), save="Add it", tone=""),
+            *([el("b", "Turned away")] + [d.sub(f"A fax from {pretty(x['from'])}", f"{stamp(x['at'])}. {x['why']}") for x in reversed(came_[-5:])] if came_ else [])))
         gone = d.panel("What isn't built, or isn't real", d.stack(*[d.sub(a, b) for a, b in NOT_HERE])); lack = d.panel("Something FAITH missed", d.stack(d.form("/practice/missing", d.say("words", "What went wrong that nothing here covers?", rows=2, need=True), save="Write it down", tone=""), *[d.sub(x["detail"].get("words", ""), f"Not covered yet. {stamp(x['clock_at'])}") for x in missing]))
-        return k.desk("PRC", d.wrap("fh-pile", stats, d.cols(1, 1, say, broken), let, heard, d.cols(1.65, 1, dept, nights), never, d.cols(1, 1, gone, lack)), actions=[d.btn("Move the clock", "/more"), d.btn("Try what's held again", open="again") if count["held"] else ""], dialogs=[d.dialog("again", "Try the held messages again", d.stack(d.txt("FAITH asks each one whether it still matters. One that stopped being true is dropped, and a person is told."), d.do("Try them", "/practice/again", "primary")))] if count["held"] else [])
+        return k.desk("PRC", d.wrap("fh-pile", stats, d.cols(1, 1, say, broken), fax, let, heard, d.cols(1.65, 1, dept, nights), never, d.cols(1, 1, gone, lack)), actions=[d.btn("Add to the agency", "/practice/add"), d.btn("Move the clock", "/more"), d.btn("Staged scenes", k.url("SCN")) if k.url("SCN") else "", d.btn("Try what's held again", open="again") if count["held"] else ""], dialogs=[d.dialog("again", "Try the held messages again", d.stack(d.txt("FAITH asks each one whether it still matters. One that stopped being true is dropped, and a person is told."), d.do("Try them", "/practice/again", "primary")))] if count["held"] else [])
     def people():
         with mine() as c: return c.execute("select person_id, name, role from person where kind = 'person' and active and role <> 'Founder'").fetchall()
 
@@ -99,6 +109,27 @@ def routes(app, k):
         with mine() as c: r = c.execute("select patient_id pid from record where source = 'conversation' and record_key = %s", (request.form.get("key"),)).fetchone()
         if not r: raise line.Not("That message isn't here.")
         line.take_in(k.s, r["pid"], request.form.get("words", "1")[:20], by=g.me["signed_in"]); return "Answered. What it changed is below."
+    @step("fax-list")
+    def fax_list():
+        "Changed who may fax the practice number"
+        n = fax_number(request.form.get("number"))
+        if not n: raise line.Not("That isn't a whole fax number.")
+        return f"{pretty(n)} may fax this number now." if flip("fax_from", n) else f"{pretty(n)} is off the list."
+    @step("fax")
+    def fax_in():
+        "Sent a made-up fax"
+        n, f = fax_number(request.form.get("from")), request.files.get("packet")
+        if not n: raise line.Not("Say which number it comes from.")
+        if not f: raise line.Not("Choose a PDF first.")
+        with mine() as c: known, at = n in phones.practice(c).get("fax_from", []), line.iso(line.now_of(c))
+        why = None if known else "That number isn't on the list, so it was deleted unread."          # the file isn't opened before this
+        if known:
+            try: got = intake.take_in(k.s, g.me["signed_in"], f.read(intake.BYTES + 1), via="Fax")
+            except intake.Held as e: why = str(e)
+        if why:
+            with mine() as c: line.lock(c, "practice"); p = phones.practice(c); c.execute("select set_practice(%s)", (Jsonb({**p, "faxes_held": [*p.get("faxes_held", []), {"from": n, "at": at, "why": why}][-20:]}),)); k.note(c, "refused", "Turned a fax away", None, came_from=n[-4:])
+            return f"A fax came from {pretty(n)}. {why}"
+        return f"That packet is already here, as {got['name']}'s referral." if got["same"] else f"It came in. {got['name']} is on the {got['branch']} branch's referral desk as {got['patient']}."
     @step("again")
     def try_again():
         "Tried the held messages again"

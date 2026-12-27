@@ -32,6 +32,7 @@ def limit(ag, name, start):
 
 # ---- Ordered, scheduled and done (HH-674)
 
+def here(b, d, first): return any(w[2]["here"] or any(x["discipline"] == d and w[0] <= day(x["by"]) <= shift(w[0], 6) for x, _ in b.extras(ep)) for ep in b.eps[-1:] for w in ep.plan.get(d, ()) if text(w[0]) == first)
 @works("visit-gap")
 def gaps(p, ag):
     """Late visits with no word at all, weeks that came up short, and this week's visits that nobody has given a day."""
@@ -49,9 +50,9 @@ def gaps(p, ag):
         base = dict(patient=p.id, discipline=d, visit=None, visit_type={"SN": "NURSE", "AIDE": "AIDE"}.get(d, "THERAPY"), week=[text(a_), text(z)], staff=c["owner"], ordered=int(c["ordered"]), made=int(c["made"]), missed=int(c["missed"]))
         if c["state"] == "overdue" and short > quiet:          # the ones with no word are above, each by itself
             yield f"{p.id}:{d}:{first}", dict(base, kind="short week", date=None, count=short - quiet, opened_at=text(shift(z, 1)), what=f"{many(short - quiet, DISCIPLINE[d].lower() + ' visit')} short in the week of {short_day(a_)}", why=c["why"], closes="The reason it wasn't made, or an order that changes how often")
-        elif c["state"] in ("open", "due soon") and z <= shift(monday(p.today), 6):          # the whole week is on the schedule by now
+        elif c["state"] in ("open", "due soon") and (z <= shift(monday(p.today), 6) or here(b, d, first)):          # the whole week is on the schedule by now, or the order was written here and its visits get their days here
             on_it = sum(v["status"] == "scheduled" and day(v["date"]) >= p.today for v in mine); need = short - quiet - on_it; ending = any(v["status"] == "scheduled" and (v["visit_type"] == "DC" or v["discipline"] == d and v["visit_type"] == "DISC_DC") for v in b.visits); away = any(s.counts is not False and not s.back for s in b.stays)
-            if need > 0 and not ending and not away: yield f"{p.id}:{d}:{first}", dict(base, kind="no day yet", date=None, count=need, scheduled=on_it, opened_at=text(p.today), what=f"{many(need, DISCIPLINE[d].lower() + ' visit')} with no day yet", why=f"The order asks for {c['ordered']} by {short_day(z)}. {'None are' if int(c['made']) == 0 else c['made'] + (' is' if int(c['made']) == 1 else ' are')} made and {on_it or 'none'} {'is' if on_it == 1 else 'are'} on the schedule.", closes="A day and a person, or the reason it can't be made")
+            if need > 0 and not ending and not away: yield f"{p.id}:{d}:{first}", dict(base, kind="no day yet", date=None, count=need, scheduled=on_it, opened_at=text(p.today), what=f"{many(need, DISCIPLINE[d].lower() + ' visit')} with no day yet", why=f"The order asks for {c['ordered']} by {short_day(z)}. {'None are' if int(c['made']) == 0 else c['made'] + (' is' if int(c['made']) == 1 else ' are')} made and {on_it or 'none'} {'is' if on_it == 1 else 'are'} on the schedule." + (f" The doctor wants one by {short_day(w[0])}." if (w := b.waits(b.eps[-1], d, a_, z)) else ""), closes="A day and a person, or the reason it can't be made")
 
 # ---- Approvals (HH-673)
 
@@ -118,13 +119,14 @@ def medicines(p, ag):
     def quote(d, name):
         l = [x.strip(" .") for x in re.split(r"[;\n]|\. ", (d and d["text"] or "").split(": ", 1)[-1]) if name in x.lower()]; return l[0] if l else None
     for m in p.all("medicines"):
-        words = m["medicine"] or ""; name = re.split(r"\s+\d|,", words)[0].strip().lower(); known = packet.MEDICINES.get(name, {}); h, o, home = m["on_hospital_list"], m["on_office_list"], m["in_the_home"]
+        words = m["medicine"] or ""; name = m["name"] or re.split(r"\s+\d|,", words)[0].strip().lower(); known = packet.MEDICINES.get(name, {}); h, o, home = m["on_hospital_list"], m["on_office_list"], m["in_the_home"]
         if h is None and page["hospital"]: h = bool(quote(page["hospital"], name))
-        lists = [x for x in (h, o) if x is not None]; asked = m["asked"] or sent.get(m.key); apart = len(set(lists)) > 1 or home is False and any(lists) or home is True and lists and not any(lists)
+        lists = [x for x in (h, o) if x is not None]; asked = m["asked"] or sent.get(m.key); apart = len(set(lists)) > 1 or bool(m["dose_apart"]) or home is False and any(lists) or home is True and lists and not any(lists)
+        said = {k: dict(on=bool(on), words=m[k + "_words"], doc=m[k + "_doc"], dated=(d := m[k + "_doc"] and p.get("documents", m[k + "_doc"])) and d["dated"]) for k, on in (("hospital", h), ("office", o)) if m["from_packet"] and on is not None}
         settled = m["settled"] or (dict(at=ref["closed_at"], by=ref["closed_by"].get("what") if ref.get("closed_by") else None, words="Settled with the prescriber's office", doc=(ref.get("closed_by") or {}).get("doc_id")) if ref and ref["state"] == "closed" and len(set(lists)) > 1 else None); known_at = m.known("on_hospital_list") or m.first_known
-        yield m.key, dict(patient=p.id, medicine=words, name=name, group=known.get("group") or "", high_risk=str(known.get("high_risk")).lower() == "true", hospital=None if not page["hospital"] and h is None else dict(on=bool(h), words=quote(page["hospital"], name), doc=page["hospital"] and page["hospital"].key, dated=page["hospital"] and page["hospital"]["dated"]),
-            office=dict(on=bool(o), words=quote(page["office"], name), doc=page["office"] and page["office"].key, dated=page["office"] and page["office"]["dated"]), home=dict(on=home, last_filled=m["last_filled"], at=text(m.known("in_the_home"))) if home is not None else None,
-            apart=bool(apart), settled=settled, asked=asked, opened_at=text(known_at), state="agree" if not apart else "settled" if settled else "asked" if asked else "open")
+        yield m.key, dict(patient=p.id, medicine=words, name=name, group=known.get("group") or "", high_risk=str(known.get("high_risk")).lower() == "true", hospital=said.get("hospital") if m["from_packet"] else None if not page["hospital"] and h is None else dict(on=bool(h), words=quote(page["hospital"], name), doc=page["hospital"] and page["hospital"].key, dated=page["hospital"] and page["hospital"]["dated"]),
+            office=said.get("office") if m["from_packet"] else None if m["found_there"] and o is None else dict(on=bool(o), words=quote(page["office"], name), doc=page["office"] and page["office"].key, dated=page["office"] and page["office"]["dated"]), home=dict(on=home, last_filled=m["last_filled"], at=text(m.known("in_the_home"))) if home is not None else None, dose=bool(m["dose_apart"]),
+            apart=bool(apart), settled=settled, stopped=m["stopped"], now=m["now"], asked=asked, opened_at=text(known_at), state="agree" if not apart else "settled" if settled else "asked" if asked else "open")
 
 # ---- Supplies (HH-678)
 
@@ -134,9 +136,10 @@ def supplies(p, ag):
     if p.bad: return
     ahead = sorted((v for v in p.all("visits") if v["status"] in ("scheduled", "done")), key=lambda v: (v["date"], v["start"] or ""))
     for s in p.all("supplies"):
+        if s["dropped"]: continue          # somebody said it isn't needed any more, and why
         need, came = s["needed_by"], s["arrived"]; it = next((v for v in ahead if need and v["date"] >= need and v["discipline"] not in ("AIDE", "MSW") and v["role"] != "AIDE"), None) or next((v for v in ahead if need and v["date"] >= need), None)
-        state = "there" if came else "missing" if need and need <= p.today.isoformat() else "on the way"
-        yield s.key, dict(patient=p.id, item=s["item"], supplier=(s["supplier"] or "").replace(" (made up)", ""), ordered=s["ordered"], needed_by=need, arrived=came, state=state, late=bool(came and need and came > need or state == "missing"), visit=it and it.key, visit_date=it and it["date"], short=bool(it and (not came or came > it["date"])))
+        state = "there" if came else "asked" if not s["ordered"] else "missing" if need and need <= p.today.isoformat() else "on the way"
+        yield s.key, dict(patient=p.id, item=s["item"], supplier=(s["supplier"] or "").replace(" (made up)", ""), ordered=s["ordered"], needed_by=need, arrived=came, state=state, asked=(s["asked"] or "")[:10] or None, asked_by=s["asked_by"], why=s["why"], late=bool(came and need and came > need or state == "missing" or state == "asked" and need and need <= p.today.isoformat()), visit=it and it.key, visit_date=it and it["date"], short=bool(it and (not came or came > it["date"])))
 
 def in_the_home(p, on):
     """What a visit that day has to work with: each supply ordered for it or before it, as it stands."""
@@ -144,9 +147,9 @@ def in_the_home(p, on):
     for r in p.made["supply-need"]:
         s = r.body
         if s["arrived"] and s["arrived"] < text(shift(day(on), -13)): continue          # it came long before, so it isn't news
-        if s["state"] == "on the way" and s["needed_by"] and s["needed_by"] > text(shift(day(on), 7)): continue
-        out.append(dict(supply=r.key, item=s["item"], state=s["state"], needed_by=s["needed_by"], arrived=s["arrived"], words=f"Came {short_day(s['arrived'])}" if s["arrived"] else f"Needed by {short_day(s['needed_by'])}. It isn't here" if s["state"] == "missing" else f"Ordered {short_day(s['ordered'])}, needed by {short_day(s['needed_by'])}" if s["needed_by"] else f"Ordered {short_day(s['ordered'])}"))
-    return sorted(out, key=lambda x: ("missing", "on the way", "there").index(x["state"]))
+        if s["state"] in ("on the way", "asked") and s["needed_by"] and s["needed_by"] > text(shift(day(on), 7)): continue
+        out.append(dict(supply=r.key, item=s["item"], state=s["state"], needed_by=s["needed_by"], arrived=s["arrived"], words=f"Came {short_day(s['arrived'])}" if s["arrived"] else f"Asked for {short_day(s['asked'])}. Nobody has ordered it yet" if s["state"] == "asked" else f"Needed by {short_day(s['needed_by'])}. It isn't here" if s["state"] == "missing" else f"Ordered {short_day(s['ordered'])}, needed by {short_day(s['needed_by'])}" if s["needed_by"] else f"Ordered {short_day(s['ordered'])}"))
+    return sorted(out, key=lambda x: ("missing", "asked", "on the way", "there").index(x["state"]))
 
 # ---- The hospital, and home again (HH-679, HH-680)
 
@@ -227,10 +230,12 @@ def leaving(p, ag):
             item_("Medicine lists agree", "open" if meds else "done", f"{many(len(meds), 'medicine')} not settled" if meds else "Nothing is open"),
             item_("Discharge assessment", state(test), f"Done {short_day(test['done_at'])}" if test.get("done_at") else f"Due {short_day(test['due'])}" if test.get("due") else "At the last visit")]
         rest = [item_("Summary to the doctor", state(summ), (f"Sent {short_day(summ['done_at'])}" + (f", {summ['late_by']} late" if summ["late_by"] else "") if summ.get("done_at") else f"Due {short_day(summ['due'])}" + (f", {summ['late_by']} late" if summ["late_by"] else "")) if summ else "Starts when care ends")]
-        if not ep.end: yield f"{p.id}-E{n}", dict(patient=p.id, episode=n, soc=text(ep.soc), end=t, planned=True, from_="the notice" if notice else "the visit on the schedule" if dc else "the last week that's ordered", day=episode_day(ep.soc, end), stage="planning", before=before + rest, open=[], after=None); continue
+        if not ep.end: yield f"{p.id}-E{n}", dict(patient=p.id, episode=n, soc=text(ep.soc), end=t, planned=True, from_="the notice" if notice else "the visit on the schedule" if dc else "the last week that's ordered", day=episode_day(ep.soc, end), stage="planning", before=before + rest, open=[], after=None, notice_by=by and not given and asks_notice and (dc or notice) and text(by), on_the_way=dc and dc.key); continue
         till = limit(ag, "days-after-discharge", t); after = next((r for r in p.all("after-discharge") if r["discharged"] == t), None); day31 = till.date() if till else shift(end, 31); over = p.today > day31
         claims = [r for r in p.all("claims") if day(r["to"]) >= ep.soc and (not ep.next or day(r["from"]) < ep.next)]; asked = [r for r in p.all("record-requests") if any(r["claim_id"] == x.key for x in claims)]; no = {r["claim_id"]: r for r in p.all("denials")}; paid = lambda r: r["paid_cents"] is not None or r["status"] in PAID or no.get(r.key) and (no[r.key]["outcome"] or "Open") != "Open"
         goal = next((r.body for r in p.made["episode-goal"] if r.body["episode"] == n), None); lessons = [r for r in p.all("lesson") if r["episode"] == n]; why = p.get("episode-close", f"{p.id}-E{n}"); left = []
+        gone = lambda x: x["sent"] or max((w["at"][:10] for w in p.all("claim-work") if w["claim_id"] == x.key and w["step"] == "sent"), default=None)          # sent from FAITH, or before it
+        stands = lambda x: "Sent" if gone(x) and x["status"] in (None, "Not sent yet", "On hold") else x["status"] or "Not sent yet"
         def keep(what, words, closes, who, rec=None): left.append(dict(what=what, words=words, closes=closes, who=who, record=rec))
         if summ and state(summ) == "open" or summ and summ["state"] == "overdue": keep("Summary to the doctor", rest[0]["words"], "It's sent", "Patient care manager")
         if call and not over and call["state"] in ("open", "due soon", "overdue"):          # after the 31 days a call can't do what it was for, so it's a lesson and not work
@@ -238,14 +243,14 @@ def leaving(p, ag):
         if not over: keep("The 31 days", f"They end {short_day(day31)}", "The 31st day passes", "Patient care manager")
         elif not after or after["home_at_31_days"] is None: keep("Was the patient still home on day 31?", "Nobody has written it down", "One call, or a check with the hospital", "Patient care manager")
         for x in claims:
-            if not paid(x): keep(f"Claim for {short_day(x['from'])} to {short_day(x['to'])}", (f"{x['status'] or 'Not sent yet'}, sent" if x["status"] != "Sent" else "Sent") + f" {short_day(x['sent'])}" if x["sent"] else x["status"] or "Not sent yet", "The payer pays it, or a person closes it", "Biller", ["claims", x.key])
+            if not paid(x): keep(f"Claim for {short_day(x['from'])} to {short_day(x['to'])}", stands(x) + ("" if stands(x) == "Sent" else ", sent") + f" {short_day(s)}" if (s := gone(x)) else stands(x), "The payer pays it, or a person closes it", "Biller", ["claims", x.key])
         if not claims: keep("The claim", "Nothing has been billed yet", "The claim is paid", "Biller")
         for x in asked:
             if not x["outcome"]: keep("A request for records", f"Due {short_day(x['due'])}" + (f", sent {short_day(x['sent'])}" if x["sent"] else ""), "The payer answers it", "Compliance lead", ["record-requests", x.key])
         if over and not (goal and goal["result"]): keep("How it went", "The result isn't worked out", "The result against the goal", "Patient care manager")
         stage = "watching" if not over else "closed" if not left else "waiting"
         yield f"{p.id}-E{n}", dict(patient=p.id, episode=n, soc=text(ep.soc), end=t, planned=False, from_="the record", day=episode_day(ep.soc, end), stage=stage, before=before + rest, open=left, lessons=[dict(key=r.key, words=r["words"], state=r["state"], by=r["by"], goes_to=r["goes_to"]) for r in lessons],
-            after=dict(day31=text(day31), last_day=episode_day(ep.soc, day31), days=min((p.today - end).days, (day31 - end).days), of=(day31 - end).days, call=call.get("done_at"), stay=after and after["unplanned_hospital_stay"], home=after and after["home_at_31_days"], claims=[dict(claim=x.key, start=x["from"], to=x["to"], paid=paid(x), words=x["status"]) for x in claims]), closed_by=why and dict(by=why["by"], at=why["at"], words=why["words"]))
+            after=dict(day31=text(day31), last_day=episode_day(ep.soc, day31), days=min((p.today - end).days, (day31 - end).days), of=(day31 - end).days, call=call.get("done_at"), stay=after and after["unplanned_hospital_stay"], home=after and after["home_at_31_days"], claims=[dict(claim=x.key, start=x["from"], to=x["to"], paid=paid(x), words="Paid" if paid(x) and stands(x) in ("Sent", "Not sent yet") else stands(x) + (f" {short_day(gone(x))}" if stands(x) == "Sent" and gone(x) else "")) for x in claims]), closed_by=why and dict(by=why["by"], at=why["at"], words=why["words"]))
 
 # ---- Coverage (HH-672)
 

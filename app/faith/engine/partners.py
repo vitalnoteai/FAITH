@@ -21,7 +21,7 @@ from datetime import timedelta
 from math import erfc, exp, lgamma, sqrt
 from statistics import mean, median, pvariance
 from . import works_agency
-from .lines import many
+from .lines import many, working
 from .referral import CHECKS, both, cap
 from .windows import day, moment, shift, text
 from ..words import short_day
@@ -271,7 +271,7 @@ def openings(ag, made):
 def opening_desk(ag, made):
     """Whose word the openings are, and their work number, for a week nobody has posted (HH-707)."""
     for branch in sorted({r["branch"] for r in ag.all("open-capacity")}):
-        r = next((r for r in sorted(ag.all("staff"), key=lambda r: r.key) if r["role"] == "Scheduler" and r["branch"] == branch), None)
+        r = next((r for r in sorted(working(ag), key=lambda r: r.key) if r["role"] == "Scheduler" and r["branch"] == branch), None)
         if r: yield branch, None, branch, dict(branch=branch, name=f"{r['first']} {r['last']}", phone=r["phone"])
 
 # ---- Is anyone being turned away? (HH-709)

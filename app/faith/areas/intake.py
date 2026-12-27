@@ -7,7 +7,7 @@ import csv, functools, os, re
 from datetime import datetime, timedelta
 from itertools import groupby
 from flask import g, request, abort
-from .. import access, intake, store, words
+from .. import access, drafts, intake, medicines, store, words
 from ..engine.needs import pattern
 from ..intake import Gone, Held
 from ..kernel import FIELD_ROLES
@@ -16,6 +16,7 @@ from ..rules.dates import day, day_end, moment
 from ..reading import packet as packet_words
 from ..ui import desk as d, care as v
 from ..ui.html import j, el, post
+from . import workflows
 from .denials import lesson_panel
 from .patients import when
 
@@ -88,6 +89,7 @@ class Case:
         self.offices = {r["key"]: r["body"] for r in store.find(c, "referral-offices")} if k.may("referral-offices") else {}; self.office = self.offices.get(b.get("office_id"), {}); self.payers = [r["body"]["name"] for r in store.find(c, "payers")] if k.may("payers") else []
         self.promise = next((r["body"] for r in store.find(c, "promises", pid) if r["body"].get("referral_id") == rid), None) if k.may("promises") else None
         self.plan_seen = max((r["body"] for r in store.find(c, "eligibility-checks", pid)), key=lambda x: x["checked_at"], default=None) if k.may("eligibility-checks") else None
+        self.own = workflows.of(c, rid)          # The agency's own steps on this referral
         self.mine = [f for f in self.faxes if f.get("referral_id") in (None, rid)]; self.state = b.get("decision") or "Waiting"; self.owes = not b.get("office_told_at") and (self.state == "Declined" and not self.letter or bool(b.get("closed_at")))          # owes: the office still has to hear a no
         self.route = self.faxes[-1]["route"] if self.faxes else b.get("via") or self.office.get("route") or ""
     @property
@@ -102,7 +104,7 @@ def queue(k, c, now):
     """Every referral somebody still has to do something about, with the least time left first."""
     rows = [r for r in store.find(c, "referrals") if not r["body"].get("decision") or r["body"]["decision"] == "Accepted" and not r["body"].get("first_visit") or (r["body"]["decision"] == "Declined" or r["body"].get("closed_at")) and not r["body"].get("office_told_at")]
     pids = [r["patient"] for r in rows]; folk = {r["record_key"]: r["body"] for r in c.execute("select record_key, body from record where source = 'patients' and record_key = any(%s)", (pids,))}; worked = {}
-    for r in c.execute("select source, record_key k, body from worked_out where source in ('referral','referral-check') and patient_id = any(%s) order by record_key", (pids,)): worked.setdefault(r["source"], {})[r["k"]] = r["body"]
+    for r in c.execute("select source, record_key k, body from worked_out where source in ('referral','referral-check','referral-step') and patient_id = any(%s) order by record_key", (pids,)): worked.setdefault(r["source"], {})[r["k"]] = r["body"]
     routes = {}
     for r in c.execute("select patient_id p, body from record where source = 'faxes' and patient_id = any(%s) order by first_known", (pids,)):
         if r["body"].get("direction") == "In" and r["body"].get("documents"): routes[r["p"]] = r["body"]
@@ -115,7 +117,7 @@ def queue(k, c, now):
         due = (w.get("first_visit_due") or {}).get("at"); hours = w.get("hours_left") if state != "Declined" else (day_end(b.get("closed_at") or b["decided_at"]) - now).total_seconds() / 3600
         short = [m for _, x in open_ if x["result"] == "not met" for m in x.get("missing") or [x["question"].lower()]] or [m for _, x in open_ for m in x.get("missing") or [x["question"].lower()]]
         stage = ("Tell the office", "warn") if state == "Declined" else ((f"First visit {words.short_day(visit['date'])}", "mint") if visit else ("Needs a first visit", "warn")) if state == "Accepted" else ("Still coming in", "mute") if coming else ("Unsafe until checked", "red") if any(x.get("urgent") for _, x in open_) else (f"Missing {short[0]}", "warn") if short else ("Review", "cyan")
-        out.append(dict(key=r["key"], pid=r["patient"], b=b, name=f"{p['first']} {p['last']}", state=state, hours=hours, due=due, open=open_, short=short, stage=stage, route=(routes.get(r["patient"]) or {}).get("route") or b.get("via") or "", docs=len((routes.get(r["patient"]) or {}).get("documents") or []), visit=visit, checked=bool(any(x for _, x in checks))))
+        out.append(dict(own=[y for y in worked.get("referral-step", {}).values() if y["referral"] == r["key"] and y["state"] not in ("done", "not needed")], key=r["key"], pid=r["patient"], b=b, name=f"{p['first']} {p['last']}", state=state, hours=hours, due=due, open=open_, short=short, stage=stage, route=(routes.get(r["patient"]) or {}).get("route") or b.get("via") or "", docs=len((routes.get(r["patient"]) or {}).get("documents") or []), visit=visit, checked=bool(any(x for _, x in checks))))
     return sorted(out, key=lambda x: (x["hours"] is None, x["hours"] or 0, x["key"]))
 
 def routes(app, k):
@@ -170,12 +172,12 @@ def routes(app, k):
         if sel:
             b = sel["b"]; t_, tone = left(sel["hours"]); need = next((x for x in ("SN", "PT", "ST", "OT") if x in (b.get("disciplines") or ())), "SN"); free = room.get((b["branch"], need)); kin = {"SN": "nursing", "PT": "PT", "OT": "OT", "ST": "speech"}[need]
             facts = [("First visit due" if sel["state"] != "Declined" else "Tell the office by", el("span", when(sel["due"]) if sel["state"] != "Declined" and sel["due"] else "The end of the day", cls=tone)), ("Time left", el("span", t_, cls=tone)) if t_ else None, ("Asked to start", words.short_day(b["ordered_start"]) if b.get("ordered_start") else b.get("asked_start") or "No date given"), ("Home", words.short_day(b["home_on"]) if b.get("home_on") else "Not in the packet"),
-                ("Record packet", many(sel["docs"], "document") if sel["docs"] else "None yet"), ("Service area", f"{b['branch']} branch"), ("Room this week", d.tag(f"{free} {kin} openings", "mint" if free > 3 else "warn") if free else d.tag(f"No {kin} openings", "red") if free == 0 else d.tag("No list for this week", "warn"))]
+                ("Record packet", many(sel["docs"], "document") if sel["docs"] else "None yet"), ("Service area", f"{b['branch']} branch"), ("Steps we added", d.tag(f"{len(sel['own'])} open", "red" if any(y["late"] for y in sel["own"]) else "warn")) if sel["own"] else None, ("Room this week", d.tag(f"{free} {kin} openings", "mint" if free > 3 else "warn") if free else d.tag(f"No {kin} openings", "red") if free == 0 else d.tag("No list for this week", "warn"))]
             first = next((x for _, x in sel["open"] if x.get("urgent")), None) or (sel["open"][0][1] if sel["open"] else None)
             tip = d.note("Tell the office today", f"{b['decline_reason'].rstrip('.')}. The office hasn't been told.", "warn") if sel["state"] == "Declined" else d.note("First visit", f"{sel['visit']['name']}, {sel['visit']['role']}, on {words.nice_day(sel['visit']['date'])}.", "mint") if sel["visit"] else d.note("Accepted, and nobody is going yet", "Choose who makes the first visit.", "warn") if sel["state"] == "Accepted" else \
                 d.note("Look at this first", first["why"], "red" if first.get("urgent") else "warn") if first else d.note("Before accepting", "All ten checks are met. Choose who makes the first visit.") if sel["checked"] else d.note("The ten checks aren't worked out yet", "Go through the packet by hand.", "violet")
             side = d.panel(sel["name"], d.stack(d.sub(f"Referral {sel['key']}", f"{names.get(b.get('office_id'), 'Office not named').replace(' (made up)', '')} · {WAY.get(sel['route'], sel['route'])} · {at(b['received_at'])}"), d.rows(f for f in facts if f), tip, d.btn("Open the packet", k.url("OP03", referralId=sel["key"]))), "Selected", data_come_here="" if a.get("sel") else None)
-        else: side = d.panel("Nothing selected", d.txt("No open referral here. A new one shows up the moment a packet is taken in."))
+        else: side = d.panel("Nothing selected", d.none("No open referral here. A new one shows up the moment a packet is taken in."))
         kinds = sorted({x["route"] for x in live if x["route"]}); filt = d.dialog("sources", "Where it came from", d.stack(d.sheet_link("All sources", here(**{"from": ""}), "layers"), *[d.sheet_link(f"{s} ({sum(x['route'] == s for x in live)})", here(**{"from": s.replace(" ", "+")}), "mail") for s in kinds]))
         tools = [d.btn(src or "All sources", open="sources"), d.btn("Least time first" if newest else "Newest first", here(sort="" if newest else "new")), d.btn("Review referral", k.url("OP03", referralId=sel["key"]), "primary") if sel else ""]
         held = d.note("Not taken in", told, "red", ) if told else ""
@@ -192,6 +194,8 @@ def routes(app, k):
         if not f: return queue_page(told="Choose a PDF first.", typed=typed, code=400)
         try: got = intake.take_in(k.s, g.me["signed_in"], f.read(intake.BYTES + 1), typed)
         except Held as e: return turned_back(str(e), typed)
+        with k.seen() as c: r = store.get(c, "referrals", got["referral"])
+        if not got["same"] and r and r.get("decision") == "Accepted": medicines.from_packet(k.s, got["patient"], g.me["signed_in"])          # a later page can bring the list that was missing
         with k.seen() as c:
             mine = store.get(c, "referrals", got["referral"]) is not None
             k.note(c, "read" if got["same"] else "changed", "The same packet again" if got["same"] else "Took in a referral packet", got["patient"], referral=got["referral"], pages=got.get("pages"))
@@ -261,7 +265,7 @@ def routes(app, k):
         if x.state == "Waiting":
             promised = f"{x.names.get(x.promise.get('rep'), 'Business development')} promised a start on {words.short_day(x.promise['promised_start'])}: {join([SERVICE.get(s, s) for s in x.promise.get('disciplines') or []])}." if x.promise else "Nobody promised the office a start date. No visit has been made."
             due = b.get("follow_up_at") or ""; side = d.form(url + "/progress", d.field("Disposition", head), pick_person("Who has it", team, b.get("owner"), "Nobody yet"), d.wrap("pair two", d.say("on", "Follow up on", "date", due[:10], min=min(due[:10] or "9999", now.date().isoformat())), d.say("at", "Time", "time", due[11:16])),
-                d.say("why", "Why it's waiting", value=b.get("waiting_reason") or "", placeholder="What you're waiting on", maxlength=200), d.well(promised), d.row("Phone number checked", d.tag(f"By {x.names.get(b.get('contact_verified_by'), '')}", "mint")) if b.get("contact_verified_at") else d.say("contact", "I checked the patient's phone number with them or the office", "checkbox"), save="Save progress", tone="wide")
+                d.say("why", "Why it's waiting", value=b.get("waiting_reason") or "", placeholder="What you're waiting on", maxlength=200), d.well(promised), d.row("Phone number checked", d.tag(f"By {x.names.get(b.get('contact_verified_by'), '')}", "mint")) if b.get("contact_verified_at") else d.say("contact", "I checked the patient's phone number with them or the office", "checkbox"), save="Save progress", tone="wide", seen=drafts.marks(intake.on_page(b), ("owner", "on", "at", "why")))
             tag_ = f"{left(x.r.get('hours_left'))[0] or 'Not decided'}"; acts = [d.btn("Prepare decision", tone="primary", open="decide")]
         else:
             lines = [d.field("Disposition", head), d.field("Decided", f"{when(b['decided_at'])} by {x.names.get(b.get('decided_by'), 'someone who has left')}" if b.get("decided_at") else "No time written")]
@@ -281,7 +285,7 @@ def routes(app, k):
         sheets += [tell, d.dialog("original", "The packet as it came", d.stack(d.txt("These are the words on each page. FAITH doesn't keep a picture of it."), *[d.stack(d.sub(y["kind"], " · ".join(z for z in (words.nice_day(y["dated"]) if y.get("dated") else "No date", y.get("author")) if z)), marked(read(y), [])) for y in x.docs.values()] or [d.txt("No pages.")]))]
         if x.state == "Waiting": sheets.append(d.dialog("route", "Send it to someone", d.form(url + "/progress", d.txt("It stays on this page and in the queue under their name. The clock keeps running."), pick_person("Who looks at it next", team, b.get("owner"), "Choose who", need=True), d.say("why", "What you want them to look at", value=b.get("waiting_reason") or "", need=True, maxlength=200), save="Send it")))
         ask = ask_url(x, next((s for s, c_ in x.open if c_.get("goes_to") == "Office"), "order")); tools = [d.btn("Request records", ask) if ask else "", d.btn("Route for review", open="route") if x.state == "Waiting" else "", *acts]
-        return k.desk("OP03", d.cols(1.35, 1, j(packet, flag, page), j(decision, fits, ten)), actions=tools, dialogs=sheets, ctx=g.ctx)
+        ours, more = workflows.of_ours(k, x.id, x.own); return k.desk("OP03", d.cols(1.35, 1, j(packet, flag, page), j(decision, ours, fits, ten)), actions=tools, dialogs=sheets + more, ctx=g.ctx)
 
     def yes_no(v_): return d.tag("Yes", "mint") if v_ else d.tag("No", "red") if v_ is False else d.tag("Not checked yet", "warn")
     def saw(x):
@@ -320,7 +324,7 @@ def routes(app, k):
                         b = store.get(c, "referrals", referralId)
                         if not b: return k.refuse(what, None, 404)
                         said = f(c, referralId, b); k.note(c, "changed", what, b["patient_id"], referral=referralId)
-                except Gone as e: return k.back(str(e), to=to, again=True)
+                except Gone as e: return k.back(str(e), to=to, again=True, box=e.box)
                 return k.back(said, to=to)
             return go
         return keep
@@ -349,7 +353,7 @@ def routes(app, k):
         intake.not_admitted(c, me(), rid, r["says"].partition(": ")[2] or "The clinician didn't admit"); return "Closed. The office still has to hear it."
     @k.change(P + "/progress", writes="referrals", only=DESK)
     @act("Saved progress on a referral")
-    def save_progress(c, rid, b): return "Saved." if intake.progress(c, me(), rid, {n: v_[:200] for n, v_ in request.form.items() if n in ("owner", "on", "at", "why", "contact")}) else "Nothing had changed."
+    def save_progress(c, rid, b): return "Saved." if intake.progress(c, me(), rid, {n: v_[:200] for n, v_ in request.form.items() if n in ("owner", "on", "at", "why", "contact")}, request.form.get("seen")) else "Nothing had changed."
 
     # OP04
     @k.screen("OP04", needs=["referrals", "patients"], only=DESK, path="/operations/enrollment/<referralId>", find=who)
@@ -373,7 +377,7 @@ def routes(app, k):
             return "On file"
         def ask(field, kind="text", **a): return d.say(field, dict(intake.ASKED)[field], kind, value=p.get(field) or "", hint=came(field), form="reg", maxlength=None if kind == "date" else intake.LONG, **a)
         def choose(field, options=None): options = options or intake.LISTS[field]; v_ = p.get(field) or ""; return d.say(field, dict(intake.ASKED)[field], options=[("", "Not asked yet")] + options + ([v_] if v_ and v_ not in [o[0] if isinstance(o, tuple) else o for o in options] else []), value=v_, hint=came(field), form="reg")
-        t, tone = x.identity(); reviewing, done = request.args.get("review") == "yes", p.get("registered_at"); lacks = [dict(intake.ASKED)[f] for f in intake.MUST if not p.get(f)]; both = tone == "mint"
+        t, tone = x.identity(); reviewing, done = request.args.get("review") == "yes", p.get("registered_at"); holds = [b for b in x.own if b["holds"] == "registration" and b["state"] not in ("done", "not needed")]; lacks = [dict(intake.ASKED)[f] for f in intake.MUST if not p.get(f)] + [b["name"] for b in holds]; both = tone == "mint"
         step_ = f"Finished {when(done)}" if done else "Step 3 of 3" if reviewing else "On file" if x.ref.get("first_visit") else "Step 2 of 3"
         # What's there and what isn't, before it's finished
         ready = d.panel("Review registration", d.stack(d.rows([(dict(intake.ASKED)[f], d.sub({"payer_id": plan and plan["name"].replace(" (made up)", ""), "birth_date": words.nice_day(p["birth_date"]) if p.get("birth_date") else None}.get(f, p.get(f)) or "Not in the packet", came(f) if p.get(f) else "Ask the patient or the office")) for f in intake.MUST] + [("Same person already here", d.tag(f"{len(twins)} to look at", "warn") if twins else d.tag("Nobody", "mint"))]),
@@ -397,8 +401,9 @@ def routes(app, k):
             d.dialog("scope", "What the helper may hear", d.form(url + "/helper", d.txt("The patient decides this. It can change any day, and each change is kept."), d.grid(2, d.say("name", "Helper's name", value=p.get("helper_name") or "", need=True, maxlength=80), d.say("tie", "How they know the patient", value=p.get("helper") if p.get("helper") != "None" else "", need=True, maxlength=40)), d.say("phone", "Their phone", "tel", value=p.get("helper_phone") or "", maxlength=30), d.say("scope", "What they may hear", options=SCOPE, value=said or SCOPE[0]), d.say("asked", "I asked the patient, and this is what they said", "checkbox"))),
             d.dialog("invite", "The invitation", d.stack(d.well(invite), d.rows([("Goes to", p.get("phone") or "No number yet"), ("Can it go", d.tag(*tx))]), d.txt("FAITH isn't sending texts yet, so nothing goes out from here."))),
             d.dialog("cover", "What the plan's line said", d.form(url + "/coverage", d.txt("Ask the plan the way you do now, then write down the answer. FAITH isn't connected to the plan's line."), *[d.say(n, q, options=[("", "Choose")] + [("yes", "Yes"), ("no", "No")], need=True) for n, q in (("active", "Is the plan active today?"), ("other", "Does another home health agency have this patient open?"), ("hospice", "Is the patient on hospice?"))])) if k.may_write("eligibility-checks") else ""]
-        reg = post(url, id="reg", hidden=True); acts = [el("button", "Save draft", cls="btn", form="reg"), el("button", "Review registration", cls="btn primary", form="reg", name="next", value="review")] if not done else [el("button", "Save changes", cls="btn primary", form="reg")]
-        return k.desk("OP04", j(reg, d.cols(1.5, 1, j(ready, details, helper_, home, money), j(line, shared))), actions=acts, dialogs=sheets, ctx=g.ctx)
+        reg = post(url, d.hidden(seen=drafts.marks(p, dict(intake.ASKED))), id="reg", hidden=True); acts = [el("button", "Save draft", cls="btn", form="reg"), el("button", "Review registration", cls="btn primary", form="reg", name="next", value="review")] if not done else [el("button", "Save changes", cls="btn primary", form="reg")]
+        held = d.note("A step of ours holds this", j(", ".join(b["name"] for b in holds), ". Registration can't finish until it's done. ", d.link("Do it on the referral", f"/operations/referrals/{x.id}#own")), "warn") if holds and not done else ""
+        return k.desk("OP04", j(reg, d.cols(1.5, 1, j(ready, details, helper_, home, money), j(held, line, shared))), actions=acts, dialogs=sheets, ctx=g.ctx)
 
     R = "/operations/enrollment/<referralId>"
     def keep_reg(what, to=""):
@@ -411,13 +416,13 @@ def routes(app, k):
                         b = store.get(c, "referrals", referralId)
                         if not b: return k.refuse(what, None, 404)
                         said = f(c, b["patient_id"]); k.note(c, "changed", what, b["patient_id"], referral=referralId)
-                except Gone as e: return k.back(str(e), to=url, again=True)
+                except Gone as e: return k.back(str(e), to=url, again=True, box=e.box)
                 return k.back(said, to=url + ("?review=yes" if request.form.get("next") == "review" else ""))
             return go
         return keep
     @k.change(R, writes="patients", only=DESK)
     @keep_reg("Registration")
-    def save_registration(c, pid): n = len(intake.register(c, pid, request.form)); return f"Saved. {many(n, 'thing')} changed." if n else "Nothing had changed." if request.form.get("next") != "review" else ""
+    def save_registration(c, pid): n = len(intake.register(c, pid, request.form, seen=request.form.get("seen"))); return f"Saved. {many(n, 'thing')} changed." if n else "Nothing had changed." if request.form.get("next") != "review" else ""
     @k.change(R + "/finish", writes="patients", only=DESK)
     @keep_reg("Finished registration")
     def finish_registration(c, pid): intake.register(c, pid, {}, finish=True, me=me()); return "Registration is finished."
@@ -496,7 +501,7 @@ def routes(app, k):
                         visit = intake.first_visits(k, g.me["signed_in"], [b["patient_id"]]).get(b["patient_id"])
                         if b.get("decision") != "Accepted" or not visit or visit["status"] in ("done", "missed") or visit["date"] > k.now(c).date().isoformat(): raise Gone("This opens on the day of the first visit, and closes when the visit is charted.")
                         said = f(c, referralId, b, visit); k.note(c, "changed", what, b["patient_id"], referral=referralId)
-                except Gone as e: return k.back(str(e), to=url, again=True)
+                except Gone as e: return k.back(str(e), to=url, again=True, box=e.box)
                 return k.back(said, to=url)
             return go
         return keep

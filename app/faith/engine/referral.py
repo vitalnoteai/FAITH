@@ -95,7 +95,7 @@ class Case:
             for s in x.f["services"]: got.setdefault(s["discipline"], (x, s["words"], x.at))
             for s in x.f["refused"]: no.setdefault(s["discipline"], (x, s["words"], x.at))
         for o in w.p.all("orders"):
-            at = o["signed"] and o.known("signed")
+            at = counts(o)
             if at and at <= t:
                 for f in o["frequencies"] or (): got.setdefault(f["discipline"], (o, o["text"], at))
         w.kept[t] = got, no; return w.kept[t]
@@ -124,6 +124,9 @@ class Case:
         return blank(otherwise)
     def voices(w, t, doc=None, clin=None, twin=None, order=None): return dict(documentation=doc or blank("Nothing in the packet speaks to this"), order=order or w.order_voice(t), clinician=clin or blank("This isn't the clinician's to settle" if w.notes(t) else "Nobody from the agency has seen the patient yet"), twins=twin or blank("No rule speaks to this"))
 
+def counts(o):
+    """When an order speaks for the doctor: the day it's signed, or the day a clinician took it by phone, wrote it down here and read it back. The signature is still owed, and Orders keeps asking for it."""
+    return o["signed"] and o.known("signed") or (o.first_known if o["here"] and o["read_back"] else None)
 def asks_for(x):
     """What a page says the patient needs done: [(words, discipline, what for)]."""
     if not hasattr(x, "asks"): x.asks = [(n["words"], "SN", NEED.get(n["need"], "something a nurse is needed for")) for n in x.f["nurse"]] + [(s["words"], s["discipline"], None) for s in x.f["services"] if s["discipline"] in ("SN", "PT", "OT", "ST") and ASKS.search(s["words"])]
@@ -219,7 +222,7 @@ def left_off(w, t):
     def named(x):
         if not hasattr(x, "names"): x.names = {h["means"] for h in packet.said(x.text, "covers") if not h["no"]}
         return x.names
-    on_it = {n for x in w.orders(t) for n in named(x)} | {h["means"] for o in w.p.all("orders") if o["signed"] and o.known("signed") <= t for h in packet.said(o["text"], "covers")}
+    on_it = {n for x in w.orders(t) for n in named(x)} | {h["means"] for o in w.p.all("orders") if (at := counts(o)) and at <= t for h in packet.said(o["text"], "covers")}
     return [(x, n["need"], n["words"]) for x in w.pages(t, *TELLS) for n in x.f["nurse"] if n["need"] in NAMED and n["need"] not in on_it]
 NAMED = {m for *_, m in packet.WORDS["covers"]}
 
@@ -246,7 +249,7 @@ def order(w, t):
         return Out(NOT, line + ("" if how else " It doesn't say how often or for how long either."), [page(y, s) for y, _, s in loose[:3]] + mine, goes="Office", side="partner", missing=["what to do about " + NEED[n] for n in dict.fromkeys(n for _, n, _ in loose)] + ([] if how else ["how often and for how long"]), by=x, item=("order_vs_note", line, True, None),
                    voices=v(x, joined(x, [s for y, _, s in loose if y is x]), tw=twin(f"{cap(NEED[need])} takes an order that says what to do and how often", "Medicare Benefit Policy Manual, chapter 7", t)))
     if not signed: return Out(UNSURE, "FAITH can't see a signature on the order. Someone has to look at the page.", mine, goes="Intake", side="partner", missing=["a signature on the order"], voices=v())
-    by = answer or next((g[0] for d, g in got.items() if d in {s[2] for s in said} and getattr(g[0], "kind", "") != ORDER), None) or next((n[0] for n in no.values()), None)
+    by = answer or next((g[0] for d, g in got.items() if d in {s[2] for s in said} and getattr(g[0], "kind", "") != ORDER), None) or next((o for o in w.p.all("orders") if o["frequencies"] and (at := counts(o)) and at <= t), None) or next((n[0] for n in no.values()), None)
     return Out(MET, f"It's signed and asks for {both(SERVICE[d] for d in sorted(got))}." + ("" if how else " How often and for how long isn't on it, so the plan of care has to say."), mine + ([page(by, core(by))] if hasattr(by, "kind") and by not in l[:1] else []), missing=[] if how else ["how often and for how long"], voices=v(*(said[0][:2] if said else ())), by=by)
 
 def diagnoses(w, t):
@@ -339,6 +342,8 @@ def signs(w, t):
     if d and (not does or does in allowed or does == "someone else") and does != "someone else": return Out(MET, f"{d['name']}, {d['title']}, will follow the patient and sign.", quote, voices=v(order={"says": f"To follow: {d['name']}, {d['title']}", "from": "The referral", "at": text(w.got)}), by=x or w.r)
     if d: return Out(NOT, f"{d['name']} is a {d['title']}, who can't sign the plan of care.", quote, goes="Intake", side="partner", missing=["someone who may sign"], voices=v())
     if no and (not x or no.at > x.at): return Out(NOT, "The page says that office won't follow the patient.", [page(no, no.f["words"]["wont_follow"])], goes="Intake", side="partner", missing=["someone who will follow and sign"], voices=v())
+    plan = next((o for o in w.p.all("orders") if o["kind"] == "Plan of care" and o["prescriber"] and (at := counts(o)) and at <= t), None); gave = plan and w.ag.get("practitioners", plan["prescriber"])
+    if gave and packet.title(gave["title"]) in allowed: return Out(MET, f"{gave['name']}, {gave['title']}, gave the plan of care on {short_day(plan['taken'])}, and it goes to {gave['name']} to sign.", quote, voices=v(order={"says": f"Plan of care from {gave['name']}, {gave['title']}", "from": "The order on file", "at": plan["taken"]}), by=plan)
     if x or (answer := w.answered("who-signs", t)) and (packet.NAME.search(answer.text) or packet.yes("follows", packet.flat(answer.text))): return Out(MET, "The packet names who will follow the patient.", quote, voices=v(), by=x or answer)
     return Out(UNSURE, "The line for who will follow the patient is blank." if empty else "The packet doesn't say who will follow the patient and sign.", [page(empty, empty.f["words"]["follows_blank"])] if empty else [], goes="Intake", side="partner", missing=["someone who will follow and sign"], voices=v())
 
@@ -372,7 +377,7 @@ def getting(w, t):
     got = home(w, t); been = w.notes(t); lack = [n for k, n in (("address", "an address"), ("phone", "a phone number")) if k not in got]; soft = [n for k, n in (("helper", "who helps at home"), ("language", "the language spoken at home"), ("hazards", "hazards at the home")) if k not in got]
     sources = [k for k in ("address", "phone", "helper", "hazards") if k in got and got[k][1]]; pages = list({(p["doc_id"], p["words"]): p for k in sources for p in [page(got[k][1], got[k][2])]}.values())[:3]
     wants = {}; [wants.setdefault(s["is"], (x, s["words"])) for x in w.pages(t, ORDER, *TELLS) for s in x.f["supplies"]]
-    have = {s["item"].lower(): s for s in w.p.all("supplies") if s["item"] and s.first_known <= t}; from_ = next((x for x in w.pages(t) if x.f["supplier"]), None); bring = {k: next((s for n, s in have.items() if k.rstrip("s") in n), None) or (from_ if k == "oxygen" else None) for k in wants}
+    have = {s["item"].lower(): s for s in w.p.all("supplies") if s["item"] and s["ordered"] and not s["dropped"] and s.known("ordered") <= t}; from_ = next((x for x in w.pages(t) if x.f["supplier"]), None); bring = {k: next((s for n, s in have.items() if k.rstrip("s") in n), None) or (from_ if k == "oxygen" else None) for k in wants}
     short = {k: v for k, v in wants.items() if not bring[k] and (k == "oxygen" or not been)}; lacks = {} if been else {h["is"]: (x, h["words"]) for x in w.pages(t) for h in x.f["lacks"]}; risks = {} if been else {h["is"]: (x, h["words"]) for x in w.pages(t) for h in x.f["hazards"]}
     clin = {"says": got["hazards"][0], "from": "The first visit", "at": text(w.p.info.known("home_hazards"))} if been and "hazards" in got and got["hazards"][1] is None else w.clinician(t, lambda s: None, "Nothing is charted about getting there")
     v = w.voices(t, w.says(pages[0]["words"], got[sources[0]][1]) if pages else None, twin=twin("An address, a phone, a contact, and what the visit needs in the home", "What intake asks for before the door", t), clin=clin)
@@ -407,8 +412,8 @@ def when_for(w, slug):
     if slug == "medicines" and (names := {n for t in {w.landed, *(x.at for x in w.papers if w.landed < x.at <= w.now and x.f["medicines"])} for d in differ(w, t) for n in names_of(d[0])}):
         for x in w.ours:
             if any(n in x.text.lower() for n in names): put(x.at, x)
-    if slug == "order":
-        for o in w.p.all("orders"): o["signed"] and o["frequencies"] and put(o.known("signed"), o)
+    if slug in ("order", "diagnoses", "who-signs"):
+        for o in w.p.all("orders"): (o["frequencies"] or slug != "order") and put(counts(o), o)
     if slug == "face-to-face" and w.first: put(w.first.known("status"), w.first)
     if slug == "face-to-face" and w.now > w.landed: put(w.now, None)
     if slug in ("payer", "other-care"):
@@ -416,10 +421,10 @@ def when_for(w, slug):
     if slug == "payer":
         for a in w.p.all("authorizations"): a["answered"] and put(a.known("answered"), a)
     if slug == "getting-there":
-        for s in w.p.all("supplies"): put(s.first_known, s)
+        for s in w.p.all("supplies"): s["ordered"] and put(s.known("ordered"), s)
     return dict(sorted(out.items()))
 
-THING = {"orders": "A signed order", "visits": "The first visit", "eligibility-checks": "The coverage check", "authorizations": "The plan's approval", "supplies": "The supplier's order", "outside-request": "The office's answer", "referrals": "The referral"}
+THING = {"orders": "The order on file", "visits": "The first visit", "eligibility-checks": "The coverage check", "authorizations": "The plan's approval", "supplies": "The supplier's order", "outside-request": "The office's answer", "referrals": "The referral"}
 def closing(x, at):
     rec = getattr(x, "rec", x); ours = rec.source == "documents" and rec["visit_id"]
     return dict(what=f"{x.kind} from {x.by}" if hasattr(x, "kind") else THING.get(rec.source, rec.source), at=text(at), **({"doc_id": rec.key} if rec.source == "documents" else {"record": [rec.source, rec.key]}))

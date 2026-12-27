@@ -12,6 +12,7 @@ from ..engine.partners import ASK, FAIR, OUTCOMES, SERVICES
 from ..engine.lines import many
 from ..rules.dates import moment
 from ..ui import flow as f
+from ..ui.desk import cant_say
 from ..ui.html import el, j
 from ..words import nice_day, short_day
 from .office import seats
@@ -27,7 +28,7 @@ def when(t):
     except ValueError: return None
 def clock(t): t = moment(t) if isinstance(t, str) else t; return f"{t:%b %-d · %-I:%M %p}"
 def plain(n): return (n or "").replace(" (made up)", "")
-def pct(a, b): return f"{100 * a / b:.1f}%" if b else ""
+def pct(a, b): return "Can't tell" if b and cant_say() else f"{100 * a / b:.1f}%" if b else ""
 def sub(t): return el("span", t, cls="muted small")
 def ribbon(*items): return f.wrap("bp-ribbon", *[f.wrap("bp-key", sub(t), el("strong", v, cls=f"big {tone}"), sub(under)) for t, v, tone, under in items])
 def bar(n, of, tone): return f.wrap("bp-track", el("i", style=f"width:{100 * n / of if of else 0:.2f}%;background:var(--{tone})"))

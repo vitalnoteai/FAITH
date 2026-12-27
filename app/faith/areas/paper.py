@@ -11,7 +11,7 @@ from ..engine.paper import GROUPS, KINDS
 from ..rules.dates import moment
 from ..ui import desk as d
 from ..ui.html import el, j
-from ..words import short_day
+from ..words import BRANCHES, short_day
 from .growth import new
 from .partners import clock, plain, said
 
@@ -22,7 +22,7 @@ WHAT = {"Referrals": "Every page the office owed was there the day it came", "Vi
 LEADS = ("Patient care manager", "Branch manager", "Director of nursing")
 
 def routes(app, k):
-    def places(): return ("All", "North", "South", "East", "West") if g.me["branch"] in (None, "", "All") else (g.me["branch"],)
+    def places(): return ("All", *BRANCHES) if g.me["branch"] in (None, "", "All") else (g.me["branch"],)
     def heads(c, pids): return {r["patient_id"]: r["n"] for r in c.execute("select patient_id, (body->>'first') || ' ' || (body->>'last') n from record where source = 'patients' and patient_id = any(%s)", (list(pids),))} if k.may("patients") else {}
     def tabs(on, Q): return d.wrap("flex pad", *[d.btn("Every branch" if x == "All" else x, Q(branch=x), "primary" if on == x else "") for x in places()]) if len(places()) > 1 else ""
 

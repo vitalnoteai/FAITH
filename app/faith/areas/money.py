@@ -330,15 +330,15 @@ def routes(app, k):
         claim = f.get("claim", "").strip().upper(); n = cents(f.get("amount")); dated = a_day(f.get("dated")); bank = f.get("bank") == "yes"; bank_day = a_day(f.get("bank_day")); k.fresh()
         with k.seen() as c:
             lock(c, "claim " + claim); b = one(c, claim); today = k.now(c).date()
-            if not b: return k.back("There's no claim with that number.", again=True, to=form_page())
+            if not b: return k.back("There's no claim with that number.", box="claim", to=form_page())
             pays = sorted((r["body"] for r in store.find(c, "remittances", claim_id=claim) if r["body"]["paid_cents"] > 0), key=lambda r: r["paid"]); got = b["paid_cents"] or 0
             if not pays: return k.back("Nothing was ever paid on that claim, so there's nothing to take back.", again=True, to=form_page())
             wait = next((x for x in every(c) if x.r["claim_id"] == claim and x.state == "waiting for a release"), None)
             if wait: return k.back("One is already waiting for a release on this claim.", to=k.url("RV09", reversal=wait.key))
-            if not n: return k.back("Write the amount in dollars and cents, like 400.00.", again=True, to=form_page())
-            if n > got: return k.back(f"The plan has {dollars(got)} left on this claim to take back. If the bank shows a second taking, write it on the first reversal.", again=True, to=form_page())
+            if not n: return k.back("Write the amount in dollars and cents, like 400.00.", box="amount", to=form_page())
+            if n > got: return k.back(f"The plan has {dollars(got)} left on this claim to take back. If the bank shows a second taking, write it on the first reversal.", box="amount", to=form_page())
             if not dated or dated > today or bank and (not bank_day or bank_day > today): return k.back("Use a date that isn't after today, and say what day the bank took it if it did.", again=True, to=form_page())
-            if f.get("why") not in WHY or not said(): return k.back("Say why the plan is taking it back.", again=True, to=form_page())
+            if f.get("why") not in WHY or not said(): return k.back("Say why the plan is taking it back.", box="why", to=form_page())
             key = store.new_key("reversal"); store.put(c, "money-work", key, me(c, "reversal", reversal=key, claim_id=claim, patient_of=b["patient"], payer_id=b["payer_id"], payer=b["payer"], batch=f"{pays[-1]['paid']}-{pays[-1]['payer_id']}", amount_cents=n, dated=dated.isoformat(), why=f["why"], note=said(), bank="yes" if bank else "no", bank_day=bank_day.isoformat() if bank else None), why="A plan takes money back"); k.note(c, "changed", "Recorded a reversal", None, claim=claim, cents=n)
         return k.back(f"Recorded. {dollars(n)} opens again once a different person releases it.", to=k.url("RV09", reversal=key))
 

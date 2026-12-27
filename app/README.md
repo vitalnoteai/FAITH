@@ -1,6 +1,6 @@
 # FAITH app
 
-Steps 1 to 10 of 12: the base, the rule library, intake, ADAPT, tracking with the needs list, what happens between the visits, claims and denials, messages, business development, and the leaders' pages with Medicare's measures. Made-up patients only.
+Steps 1 to 11 of 12: the base, the rule library, intake, ADAPT, tracking with the needs list, what happens between the visits, claims and denials, messages, business development, the leaders' pages with Medicare's measures, and the whole agency run from the screens. Made-up patients only.
 
 ## What works
 
@@ -136,6 +136,20 @@ Steps 1 to 10 of 12: the base, the rule library, intake, ADAPT, tracking with th
 - Quality has Medicare's own measures counted from the record, what each one rests on, which assessments haven't gone or came back, the survey answers, and the 80 things the old quality company did with where each one stands here.
 - EX01, EX03, EX04, EX06, BD04 to BD06, IN05, IN06, ME01 to ME04 and QA01 to QA07 are built from the designs. Seven pages had no design and were drawn to match: the lines behind a count, the patients behind a measure, the patients behind a quality count, the visits behind a workload count, the patients in a comparison, your own work, and the 80 things the old quality company did.
 
+### The whole agency (step 11)
+
+- Ruth runs from her referral to day 79 with no hands on the database: intake, the visits, the missed medicine, the calf, the surgeon's order, the insurance change, her discharge and the claim.
+- A packet can be worked the same way. The practice packet comes in by fax, the ten checks match its guide, and the patient is worked through one start of care, nursing and therapy visits, a call to the doctor on day 9, a discharge and a claim, all from the screens. A fax from a number that isn't on the list, or without MADE UP on its pages, is held unread.
+- Cody can add to the agency with nobody writing code: a patient, a visit, an order, a payer or a person typed in, up to 500 from a file, a new visit type or payer rule, and a new step in intake. Each goes in as one batch with a name and a time on it, and one batch can be taken back out. One bad line means none of it goes in.
+- Another system's export comes in through a folder of small mapping files a person can read. What FAITH didn't read is listed by table and field, and nothing it brought is live until somebody says yes. Juniper Shoals, an agency somebody else made up, came in this way as its own agency.
+- An agency that leaves gets everything back in plain files, opens it, loads it somewhere empty and compares. Then its copy is destroyed, with a dated proof. Complaints, incidents and the log go to the compliance lead, because no other job opens them. The person who confirms the export can't be somebody the founder signed in this week.
+- Every kind of flag has three counts, caught, missed and false. When fewer than 8 of 10 are real, the kind moves to a quiet list and stops interrupting people. A protection or a notice a rule requires never goes quiet, whatever its count.
+- When the chart is down, everyone still has the last known schedule, addresses, allergies and high-risk medicines, each with its age. When it's back, each visit written in FAITH meanwhile is held beside the chart's copy, and a person settles the ones that differ.
+- Pressing a button twice, or again after the line dropped, does the thing once. A form that changed under somebody keeps what they typed and shows both versions. A list that didn't come whole says so and is never called empty.
+- Starting work, changing jobs and leaving each happen on a page, and what somebody can see follows their job that minute. Nobody can do it for themselves. A license that has ended, or was never written down, stops new visits. Only the founder gives the jobs that open private cases, and a password that replaces somebody's own is told to the compliance lead and the privacy officer.
+- Each of the ten outside connections has a page that says what it is today, a stand-in, and what it would take to make it real.
+- AD01 to AD06, AD09 to AD11, AC06, IN07, WF01 to WF04, AS02 to AS05, QA08, ST01 to ST06 and ST08 are built from the designs. These had no design and were drawn to match: adding, batches, what FAITH should catch, leaving, whether the flags were real, people, one person, the 42 protections, the day the chart is down, supplies, writing down an order, and what goes to Medicare.
+
 ## Start it
 
 It needs Python 3.13, PostgreSQL 16 and pdftotext (the poppler-utils package on Linux, poppler on a Mac).
@@ -159,16 +173,18 @@ python3 tests/run.py test_step2_windows.py one file
 
 It makes its own copies of the made-up agency and removes them when it ends. The test that keeps two agencies apart also needs one called test_b, built from a copy of data/made-up-agency/build with a different seed in agency.py.
 
-There are 883 tests. The last run was on December 27, 2026, in two parts. The first part turned up real mistakes, so it was stopped and the rest ran on the fixed code, along with every test the fixes touch.
+There are 1,229 tests. The last run was on December 27, 2026, and took a little over two hours. Eight tests failed in it. Four were on the recovery page, which said somebody whose access had ended was still signed in, and following that turned up a real fault: taking a batch back out left the people in it signed in. The other four were the tests' own fault. They leaned on what an earlier file had left behind, or on words step 11 had changed. Everything was fixed, and the files the fixes reach were run again on a new agency and passed. Every other test ran on the code as it was just before those fixes.
 
-It found these, and each one now has a test that fails without its fix:
+Before that, somebody who hadn't written step 11 tried to break it, and the tests ran on all of it joined together. These are the mistakes that mattered, and each one now has a test that fails without its fix:
 
-- The page that shows which markets referrals come from broke when an agency had no referrals yet, which is every new agency's first day.
-- If the clock went back before FAITH had read something just written, FAITH never read it later. Only a practice agency's clock goes back, so this could only happen in testing, but it made a visit look like nobody made it.
-- The renewal page broke for a patient whose next plan of care was written and still waiting for the doctor. It had been that way since step 6. The button test opens one page of each kind and hadn't landed on such a patient until now.
-- After one change, the list of patients behind an office's results could come out in a different order than a full count gives. The numbers were the same.
+- The export for an agency that's leaving, and the log of who opened what, both told the administrator that a private case existed and who had it. That job can't open those cases.
+- One person could give both yeses where two people are needed, by signing in as somebody whose password they had just made.
+- A nurse whose license was never written down could still be booked, because only an ended license stopped it.
+- Patients from an import showed before anybody said yes to it, and its staff could have signed in.
+- Taking a batch back out left behind the visits charted on its patients. It now says what it would leave, and takes a charted visit whole or not at all.
+- If the database stopped halfway down a page, the page could show a short list that looked finished, and work out a share from it.
 
-The tests that drive a real browser failed in both this step's first run and step 9's. The cause is now measured. After the clock moves, FAITH works out all 1,000 patients again. That takes about 17 seconds alone and up to 50 beside other tests, and the browser waited 60. The tests now let it finish first, and they pass.
+I also broke the code on purpose in 40 places to see whether the tests notice, and they noticed 38. The other two change nothing I could find a person would see: the browser puts the cursor back by itself, and two pages use the same words.
 
 A full run takes over an hour with three groups at a time when the computer has other work. Each group needs about 1.2 GB of memory, and the database restarts if the computer runs out, so use a smaller -j on a small one.
 
@@ -221,6 +237,16 @@ A full run takes over an hour with three groups at a time when the computer has 
 | 10 | No staff name reaches a leader | Passed on every page a leader can open, and straight at the database. The person's own manager sees a pattern in their work two business days after they do, or at once when a patient could be harmed |
 | 10 | Every number opens to the patients behind it, and the list adds up | Passed for every number on the leaders' pages |
 | 10 | A person can see everything FAITH holds about them (HH-690) | Passed for a nurse, checked record by record against the database. Complaints and incidents are the one thing left out, and the page says so |
+| 11 | Every kind of flag has its caught, missed and false counts (HH-671, HH-715) | Passed for all 24 kinds |
+| 11 | At least 8 of 10 are real for each kind | **23 of 24.** Late first visits are 33 of 60. The other 27 ran past 48 hours by 2 minutes to 3.5 hours and ended the same day, and the key counts whole days. FAITH counts hours, because the rule says hours. Those 27 sit on the chart as a quiet line and interrupt nobody. **Cody decides whether it's hours or days** |
+| 11 | Take one rule out and only that kind's score drops (HH-715) | Passed for the four tried. Each went from 33 caught to 0 and no other kind changed |
+| 11 | Push a kind under 8 of 10 and it stops interrupting. A protection doesn't (HH-671) | Passed |
+| 11 | Ruth from referral to day 79 with no hands on the database (HH-717) | Passed, ten checks on her days, and nothing but the clock was moved. In three places her record doesn't follow the walk-through, and there the test holds FAITH to the record |
+| 11 | The practice packet by fax, worked to day 79 (HH-727) | Passed, from the fax to 31 days after discharge, every step pressed on a screen or a phone. Whoever wrote the code had read the packet's guide, so it proves the steps join up and isn't a blind test |
+| 11 | A packet Cody made up himself (HH-727) | **Not done.** It needs Cody's own packet |
+| 11 | Every page about a patient opens, for the patients FAITH hadn't been tried on | Passed for 25 patients spread over the list on each of two days, more than 20 pages each. All 1,000 takes hours and hasn't been run |
+| 11 | No sentence claims more than was measured (HH-722) | Passed for every file here and every page a buyer sees |
+| 11 | A nurse who didn't build FAITH reads 100 flags on another agency's patients | **Not done.** It needs a nurse |
 
 `tests/test_every_button.py` signs in as each kind of job, opens every page they can reach and presses everything on it.
 
@@ -241,9 +267,44 @@ A full run takes over an hour with three groups at a time when the computer has 
 - Why the sicker ones are hard to see: half the offices sent 20 patients or fewer in the whole year. 23 of every 100 patients come for a reason that usually goes worse, so 20 patients bring 4 or 5 by chance alone. An office that size with twice the usual share would be noticed about one time in four. With 70 patients it's nine times in ten. FAITH says nothing when the count can't tell.
 - After the count for step 9 was final, I searched a list of field names and it showed one sample row from the office answers. That one office's answer has been in front of me since. Nothing was changed because of it.
 - Danger words in a text (step 8). I wrote 490 made-up texts in two sets, and kept the first score of each, before any word was changed because of it. On the first 320, the list alone sent 45 of 100 emergencies in English and 13 of 20 in Spanish straight to 911 words, and a person was told now for 98 and 20 of them. After the list was widened it was tried on 170 new ones: 33 of 65 in English and 10 of 15 in Spanish went straight to 911, and a person was told now for all 80. Six of the 90 that weren't emergencies got 911 words too. After widening again it catches 78 of those 80, but that's no longer a blind score. I wrote the texts and the list, so real patients will do worse than this.
+- The whole agency (step 11): the same 775 of 776 caught, 1 missed and the same 41 the key doesn't have, with adding, imports, workflows and the rest in place. `python3 scorer/remove_one.py AGENCY` takes one rule out of a copy and scores what's left. For the four rules tried, that kind went from 33 caught to 0 and nothing else moved.
 - Copied vital signs: all 33 are caught now. Step 2's code caught 21, because an oxygen reading taken after suction was read as the first one.
 
 ## Known limits
+
+**Faults on the phone, found on December 27, 2026 by somebody who hadn't seen the code. Most have been there since step 4. They're being fixed now, before step 12. Until then, don't trust the phone as the only place something is written.**
+
+- One emoji in the wrong spot under "Something changed" stops the phone sending anything, for every patient, and it says Offline.
+- Adding a weight on a second device takes the blood pressure, pulse, pain and wound finding out of the note.
+- A line that was sent, and then the phone died within about a minute, isn't in the note on the next device. The office has it and nothing says so.
+- Picking between two versions of a note can leave it blank.
+- A note half typed and never saved, or a visit with only reasons why something wasn't done, is gone from sight the next day.
+- "Change what I said" and a second refusal on the same page can take out something said before.
+- A correction started on one note can be signed onto another one for the same patient.
+- A signature the office refused still reads as signed on two pages.
+- An answer cut off by a weak signal can empty the day. A full phone can say saved when it isn't. Two open tabs can write over each other.
+
+**The rest**
+
+- Juniper Shoals, the agency somebody else made up, came in as its own agency. 733,009 of its 2,705,507 rows were read. Several large tables were left out for size, 19,870 attachments weren't opened, and orders written like "up to 3 a week, taper" weren't turned into visits. The page lists what was left out.
+- A test script said yes to the Juniper Shoals import and settled its 122 unread items. A person hasn't. A nurse who didn't build FAITH still has to read 100 of its flags. Thousands of two kinds look wrong there: 4,821 say a visit has no note, and 1,088 say the chart disagrees about being homebound.
+- Juniper Shoals takes about three minutes to work out after a change and 5 GB of memory, and many of its pages take 8 to 16 seconds.
+- A flag kind that went quiet still shows in Measures, on paper pages and in the comparison during a visit. FAITH counts its wrong flags without being able to name the patient behind a missed one. One person's 20 answers could quiet a kind. Only four of the 24 kinds may go quiet at all, and which ones is my reading: the rest protect somebody or a rule requires them.
+- After two people settle that two charts belong to two different patients, nothing shows on either chart yet, and FAITH doesn't say who already got a copy of the mixed-up one.
+- The schedule board doesn't offer a visit to check on an aide, an as-needed visit or a therapist's oversight visit. FAITH says when each is due, and they go on the calendar from the Add page.
+- A denial shows in the denials queue and not in that patient's own needs list.
+- Whoever makes a first password sees it, so they could sign in with it before the person does. FAITH tells the compliance lead and the privacy officer each time one replaces a password somebody had, and the person finds theirs doesn't work. Sending it straight to the person needs a real text or email service.
+- The founder can hand out any job, and could wait a week and then stand in for the administrator who confirms an export. On a real agency the founder shouldn't hold a sign-in that hands out jobs.
+- Setup reviews and release proofs go by job, so the founder can do each one while working as somebody else. The log says whose hands they were.
+- There's no form for a new kind of job and no temporary access. Who sees what changes only in the code, on purpose, and the page says so.
+- Only the phone companies can be made to fail from the practice page. Fax, claims and the rest can't be shown down.
+- Breach notices need a lawyer for their deadlines, and the page says so. A case about a private matter can be held back for a harmless reason when somebody's last name is an ordinary word.
+- These numbers from step 11 are mine and nobody has approved them: 500 lines a file, a first password lasts 7 days and a person's own is at least 12 characters, a license is ending soon at 30 days, a connection is quiet when it's silent longer than any gap in 28 days, 20 answers before a count can quiet a kind, and a match is looked for over 14 days.
+- An agency's own steps can go into referral intake only. The other five workflows are maps of what FAITH does today, to read and not to change. A step can't hold back the yes to a referral or the first visit.
+- A step that's in place keeps its words after the policy it came from is taken back, and the next draft stops until somebody says what to do. A policy that's only a picture of a page wasn't tried.
+- When a policy is uploaded, FAITH looks for patients' names and numbers in it with plain patterns, so a misspelled name gets through.
+- The staged scene where an AI adds something nobody said uses a stand-in, because FAITH has no AI that drafts. The schedule kept for the day the chart goes down covers a week ahead.
+- The step 11 pages weren't tried with only a keyboard, with a screen reader, in another browser or on a real phone.
 
 - North's two causes are printed in the public test for this step, and I had seen the counts by branch before I picked the cutoffs. So this shows FAITH can count its way to them. It doesn't show it would find a cause nobody knows about.
 - These numbers from step 10 are mine and nobody has approved them. A branch stands out at five or more, half again as often as the others, when luck would explain it less than 5 times in 100 after allowing for how many things were looked at. A branch with fewer than 20 patients shows no share. A person hears about a pattern at 4 late in 30 days, or 2 when a patient could be harmed. An action is counted again after 14 days. News of a discharge is late after one day.
@@ -293,7 +354,7 @@ A full run takes over an hour with three groups at a time when the computer has 
 - When a hospital wrote the order, a question goes to the doctor following the patient at home unless a person picks another office.
 - A decline can't be undone on a screen yet, and weekend openings aren't known.
 - Eight or more made-up discharge summaries give an age one year off from the birth date. That's a flaw in the made-up data.
-- An agency made before step 10 has to be made again, because who may see what changed.
+- An agency made before step 11 has to be made again, because who may see what changed.
 - No qualified person has approved any rule's reading yet. The screen says so on each one.
 - Business days skip weekends and not federal holidays, so a date can come out a day early and never late. State rules aren't in.
 - On June 16, 278 patients on service wait on one answer, how often someone must check on an assistant's work, because state law and the agency's policy set it and neither is on file.

@@ -1,5 +1,15 @@
 # Version history
 
+## Step 11 of 12, the whole agency · 2026-12-27
+
+- Ruth runs from referral to day 79 from the screens alone, and so does a packet that comes in by fax (HH-717, HH-727).
+- Cody can add patients, visits, orders, payers, people, visit types, payer rules and intake steps with nobody writing code, and take any batch back out. Another system's export comes in through small mapping files, and an agency that leaves gets everything back before its copy is destroyed (HH-692).
+- Every kind of flag has its three counts. A kind that's wrong too often goes quiet, and a protection never does (HH-671, HH-715).
+- The day the chart is down, two people changing one visit, a button pressed twice, a list that came short and a phone with no signal each have a page or a rule for it, and eight of these can be staged and watched (HH-691).
+- People, sign-ins, licenses, branches, connections, mixed-up charts, incidents and releases each have a page. Screens AD01 to AD06, AD09 to AD11, AC06, IN07, WF01 to WF04, AS02 to AS05, QA08, ST01 to ST06 and ST08 come from edition 1.3.
+- Fixed: a hospital stay with no start date could take a patient off the lists. A menu or tab could lead to a page that doesn't exist, because one page's number means something else on the next. The finance lead's claims list led to charts that job can't open.
+- A reviewer who didn't write this step got past it 15 ways, and each one is closed with a test: the administrator's export carried complaints and incidents that job can't open, the log said who had one, the founder working as somebody else counted as a second person, a nurse with no license on file could be scheduled, people from an import showed before anybody said yes to it, and a batch taken back out left things behind, with the people in it still signed in.
+
 ## Step 10 of 12, leaders and Medicare · 2026-12-27
 
 - A leader's numbers open to the patients behind them, and FAITH counts where work gets stuck, what's behind it and whether an action worked. A pattern in one person's work goes to that person first and never to anyone above their manager by name. Everyone can see all FAITH holds about their own work (HH-664 to HH-666, HH-690, HH-724).

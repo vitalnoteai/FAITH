@@ -22,9 +22,9 @@ LIKE = {**{k: "assessments" for k in "window skilled-need-on-a-patient need-line
         **{k: "patients" for k in "contact line-now emergency visit-time confirmation episode clock needs-list work-line".split()}, **{k: "patient-messages" for k in "message conversation communication-event".split()},
         **{k: "referrals" for k in "referral referral-check mismatch-referral first-brief intake-line".split()}, "promise": "patient-messages", "visit-yes": "visits", "visit-hold": "visits", "follow-line": "assessments", "trouble": "assessments", "outside-request": "faxes", "coverage": "on-call", "plan-answer": "authorizations", "patient-day": "patients", "not-worked-out": "patients", "patient-visits": "visits", "aide-tasks": "visits", "aide-plan": "visits", "mismatch-visit": "assessments", "brief": "assessments", "reading": "assessments", "wound": "assessments", "plan-proposal": "orders", "result-receipt": "lab-and-imaging",
     "visit-gap": "visits", "visit-offer": "visits", "approval-request": "authorizations", "medicine-line": "medicines", "supply-need": "supplies", "hospital-path": "hospital-stays", "coverage-check": "eligibility-checks", "doctor-question": "orders", "case-pattern": "quality-and-board-meetings", "plan-line": "vendor-contracts",
-    **{k: "claims" for k in "claim-check claim-coming gap-line claim-work balance-work".split()}, **{k: "denials" for k in "denial-line appeal-work".split()}, **{k: "record-requests" for k in "record-packet packet-work".split()}, **{k: "bank-deposits" for k in "deposit-match money-tie money-work".split()}, "code-line": "orders", "code-work": "orders", "denial-lesson": "patients",
+    **{k: "claims" for k in "claim-check claim-coming claim-due gap-line claim-work balance-work".split()}, **{k: "denials" for k in "denial-line appeal-work".split()}, **{k: "record-requests" for k in "record-packet packet-work".split()}, **{k: "bank-deposits" for k in "deposit-match money-tie money-work".split()}, "code-line": "orders", "code-work": "orders", "denial-lesson": "patients",
     **{k: "assessments" for k in "renewal way-out lesson episode-close mismatch-between mismatch-claim".split()}, **{k: "home-readings" for k in "concern concern-report concern-work".split()}}
-LEADS_ONLY = "rule permission action result prediction connection translation match protection cause ai-call agency-setting".split()
+LEADS_ONLY = "rule permission action result prediction connection translation match protection cause ai-call agency-setting effect-check looked-at".split()          # the last two are A's: what somebody saw when they asked where something ended up (AD06), and who looked at a setup step or a job's access (AC06, AD02)
 
 def g(scope, *lists):
     return {s: scope for l in lists for s in l}
@@ -56,6 +56,7 @@ RULES["Compliance lead"] = {**RULES["Compliance lead"], **g("all", PRIVATE)}; RU
 for _r, _d in RULES.items():
     _d = RULES[_r] = dict(_d); _d.update({k: _d[v] for k, v in LIKE.items() if v in _d})
     if _r in ("Founder", "Administrator", "Compliance lead", "Privacy officer", "Director of nursing", "Quality lead", "Information systems lead"): _d.update({k: "all" for k in LEADS_ONLY})
+for _r in ("Intake nurse", "Intake coordinator"): RULES[_r]["supply-need"] = "branch"          # what's ordered for the first visit, and not what it cost (HH-700)
 # Referral offices, promises and openings (step 9). Nobody who accepts a referral at the desk has these, so what an office's patients cost or how they did can't be found on that screen (HH-700)
 PARTNERS = "partner promise-line mismatch-promise partner-five partner-fix partner-week partner-call partner-seat".split()
 for _r, _s in {"Founder": "all", "Administrator": "all", "Director of nursing": "all", "Quality lead": "all", "Compliance lead": "all", "Branch manager": "branch", "Patient care manager": "branch", "Business development": "branch"}.items(): RULES[_r].update(g(_s, PARTNERS + ["referral-line"]))
@@ -68,7 +69,8 @@ TRYING = "scenario improvement report measure-idea".split()          # what a le
 LEADING = "measure measure-rows stuck pattern action-check leader-action pattern-count team-week".split() + TRYING          # a leader's numbers, the rows behind each one, and what was tried (step 10). None of them holds a staff member's name except the person who took an action on
 for _r, _s in {"Founder": "all", "Administrator": "all", "Director of nursing": "all", "Quality lead": "all", "Compliance lead": "all", "Branch manager": "branch", "Patient care manager": "branch"}.items(): RULES[_r].update(g(_s, LEADING))
 for _d in RULES.values(): _d.update({"taught": _d["visits"]} if "visits" in _d else {})          # one question, with nobody's name in it
-KINDS = sorted(set(EVERYTHING + list(LIKE) + LEADS_ONLY + PARTNERS + PAPER + ["referral-line", "opening", "opening-desk", "acceptance", "taught"] + LEADING + ["own-pattern", "pattern-answer"]))
+SURE = "miss-review recovery release support-case".split()          # D: what was found about each missed flag, coming back from an outage, a release, and a problem reported to support. The same seven jobs that read about FAITH itself read these
+KINDS = sorted(set(EVERYTHING + list(LIKE) + LEADS_ONLY + PARTNERS + PAPER + ["referral-line", "opening", "opening-desk", "acceptance", "taught"] + LEADING + ["own-pattern", "pattern-answer"] + SURE + ["flag-kind", "flag-judgment", "quiet-line", "audit-review", "outage", "outage-match", "visit-draft", "report-share"]))
 RULES["Part of FAITH"] = g("all", KINDS)
 
 # Who may add to which records. The scope works as it does above. Signing has its own checks on top, because a screen that lets
@@ -100,11 +102,29 @@ for _r in ("Compliance lead", "Privacy officer"): WRITES[_r] = {**WRITES[_r], **
 for _r, _s in {"Administrator": "all", "Director of nursing": "all", "Branch manager": "branch", "Patient care manager": "branch", "Business development": "branch"}.items(): WRITES[_r] = {**WRITES[_r], **g(_s, ["partner-fix", "partner-week", "partner-call", "partner-seat"])}
 for _r, _s in {"Administrator": "all", "Director of nursing": "all", "Quality lead": "all", "Branch manager": "branch", "Patient care manager": "branch"}.items(): WRITES[_r] = {**WRITES[_r], "leader-action": _s}
 for _r, _s in {"Administrator": "all", "Director of nursing": "all", "Quality lead": "all", "Compliance lead": "all", "Branch manager": "branch", "Patient care manager": "branch"}.items(): WRITES[_r] = {**WRITES[_r], **g(_s, TRYING)}
+for _r in ("Intake nurse", "Intake coordinator"): WRITES[_r] = {**WRITES[_r], "supplies": "branch"}          # intake asks for what the first visit needs. Only the supply desk orders
+for _r in ("Biller", "Billing lead", "Administrator"): WRITES[_r] = {**WRITES[_r], "admission-notices": "all"}          # the notice to Medicare that care started (HH-115)
 RULES["Finance lead"]["scenario"] = WRITES["Finance lead"]["scenario"] = "all"          # a cash forecast is one too
 WRITES["Founder"].pop("pattern-answer")          # only the person it's about answers for their own work (HH-666)
 for _r, _s in {"Director of nursing": "all", "Branch manager": "branch", "Patient care manager": "branch"}.items(): WRITES[_r] = {**WRITES[_r], "loop-lesson": _s}          # a clinical lead approves what an episode taught
 for _r, _d in RULES.items():          # anybody who works with a patient can say what they noticed, or report a complaint or an incident. Few can open one
     if "patients" in _d and _r in WRITES: WRITES[_r] = {**{s: _d["patients"] for s in ("concern-report", "complaints", "incidents")}, **WRITES[_r]}
+# D: which flags may interrupt, what each person said about them, and FAITH's own records about itself (HH-671, HH-715). Whoever may read a line may read it on the quiet list, see why its kind is quiet and say if a flag was real.
+# The desks that only ever see their own lines may say so about their own patients. The scheduler can't, because a reason can say what's in the chart
+for _r, _d in RULES.items():
+    if _r == "Part of FAITH": continue
+    if "need-line" in _d: _d.update({"flag-kind": "all", "quiet-line": _d["need-line"], "flag-judgment": _d["need-line"]}); WRITES[_r] = {**WRITES.get(_r, {}), "flag-judgment": _d["need-line"]}
+    if _r in ("Intake nurse", "Intake coordinator", "Orders clerk", "Authorization clerk"): _d.update({"flag-kind": "all", "flag-judgment": "branch"}); WRITES[_r] = {**WRITES[_r], "flag-judgment": "branch"}
+    if "connection" in _d: _d.update({k: "all" for k in SURE}); _d.setdefault("flag-kind", "all")
+    if _r in ("Founder", "Administrator", "Director of nursing", "Quality lead", "Compliance lead"): WRITES[_r] = {**WRITES[_r], **g("all", ["miss-review", "flag-kind"])}          # flag-kind: only to say a kind was fixed, so it's counted afresh. No screen lets anybody quiet one
+    if _r in ("Founder", "Administrator", "Information systems lead", "Compliance lead", "Director of nursing"): WRITES[_r] = {**WRITES[_r], "recovery": "all"}
+    if "connection" in _d: WRITES[_r] = {**WRITES[_r], **g("all", ["release", "support-case"])}
+for _r in ("Founder", "Privacy officer", "Compliance lead", "Administrator"): RULES[_r]["audit-review"] = "all"; WRITES[_r] = {**WRITES[_r], "audit-review": "all"}
+# Administration. The administrator can put a renewal on file, so somebody else can do it for the human resources lead. A branch's settings stay with the administrator. The second look at two charts takes a clinician or privacy (PRO-34)
+WRITES["Administrator"] = {**WRITES["Administrator"], **g("all", ["credentials", "staff", "time-off", "agency-setting"])}
+for _r in ("Administrator", "Information systems lead"): WRITES[_r] = {**WRITES[_r], "effect-check": "all"}
+for _r in ("Director of nursing", "Privacy officer", "Compliance lead"): WRITES[_r] = {**WRITES[_r], "match": "all"}
+for _r in ("Administrator", "Information systems lead", "Director of nursing", "Privacy officer", "Compliance lead", "Quality lead"): WRITES[_r] = {**WRITES[_r], "looked-at": "all"}
 # What a patient, and the helper the patient named, may be handed about that one patient, field by field. They have no line in RULES or WRITES, so they can't
 # read or write a record. family() in schema.py hands over these fields and nothing else. A dot reaches inside. Anything added here is seen by the people outside.
 VISIT_TIMES = "date window status discipline role staff_name version facts.confirmed facts.made patient_yes.said patient_yes.who patient_yes.tie patient_yes.at patient_yes.version patient_yes.good versions.n versions.at versions.date versions.planned_start versions.planned_end answers.side answers.who answers.said answers.at answers.version"
@@ -118,8 +138,33 @@ FAMILY = {r: {s: f.split() for s, f in d.items()} for r, d in {
     "Office": {"referral-line": "referral came status why started outcome decided_at", "patients": "first last", "outside-request": "words sent_at answered_at our_owner.name"}}.items()}
 SEES_MONEY = {"Founder", "Administrator", "Finance lead", "Billing lead", "Biller", "Coder"}
 MAY_CHANGE = {"Founder": {"phone", "address"}, "Intake nurse": {"phone", "address"}, "Intake coordinator": {"phone", "address"}, "Scheduler": {"phone"}}
+LOG_OPEN = """(not (l.what = 'A private case' and not exists (select 1 from record r where r.source in ('complaints', 'incidents') and r.record_key = l.detail->>'case'))
+    and not (l.what = 'Opened a private case' and not exists (select 1 from record r where r.source in ('complaints', 'incidents') and r.patient_id = l.patient_id)))"""          # an opening of a complaint or an incident is only listed for somebody who can open that case too (HH-687)
 SEES_LOG = {"Founder", "Privacy officer", "Compliance lead", "Administrator"}
 
 def strip(role, body):
     """Takes money out before anything is sent, for people whose job doesn't need it."""
     return body if role in SEES_MONEY else {k: v for k, v in body.items() if not k.endswith("_cents")}
+# What Cody writes down that FAITH should catch. FAITH's own engine has no line for it, so the database never hands it over, and nobody else sees it (HH-728)
+for _r in ("Founder", "Administrator", "Director of nursing", "Quality lead"):
+    for _t in (RULES, WRITES): _t[_r] = {**_t[_r], **g("all", ["flag-draw", "flag-answer"])}          # the flags drawn for a nurse who didn't build FAITH, and what that nurse says (HH-726)
+RULES["Founder"]["expected-answer"] = WRITES["Founder"]["expected-answer"] = "all"
+WRITES["Administrator"] = {**WRITES["Administrator"], **g("all", ["staff", "practitioners", "referral-offices", "payers"])}          # an administrator adds people and places without code
+# When the chart stopped and started again, which holds nothing about a patient, and each visit FAITH matched to the chart afterward (HH-691). Whoever schedules for a visit settles it
+for _r, _d in RULES.items():
+    if "visits" in _d: _d.update({"outage": "all", "outage-match": _d["visits"]})
+for _r in ("Patient care manager", "Branch manager", "Director of nursing", "Administrator", "Scheduler"): WRITES[_r] = {**WRITES[_r], "outage-match": WRITES[_r]["visits"]}
+# What somebody typed for a visit and hasn't saved (ST04, ST06), for whoever may move that visit, and who was handed a saved report (ST05), for whoever may already open reports
+for _r, _d in RULES.items():
+    if "visit-time" in WRITES.get(_r, {}): _d["visit-draft"] = WRITES[_r]["visit-time"]; WRITES[_r] = {**WRITES[_r], "visit-draft": WRITES[_r]["visit-time"]}
+    if "report" in _d and "report" in WRITES.get(_r, {}): _d["report-share"] = _d["report"]; WRITES[_r] = {**WRITES[_r], "report-share": WRITES[_r]["report"]}
+# The agency's own steps in intake (HH-728). Whoever may read a referral sees where its steps stand, and the referral desk does them. The database lets only the job that has a step, or the one behind it, write one down
+for _r, _d in RULES.items():
+    if "referrals" in _d: RULES[_r] = {**_d, **g(_d["referrals"], ["referral-step", "step-work"])}
+for _r, _s in {"Founder": "all", "Administrator": "all", "Director of nursing": "all", "Patient care manager": "branch", "Branch manager": "branch", "Intake nurse": "branch", "Intake coordinator": "branch"}.items(): WRITES[_r] = {**WRITES[_r], "step-work": _s}
+# Workflows (WF01 to WF04). These jobs draft. Three of them, the same ones who may add a version of a rule, say yes and put it in place, and never to a draft they had a hand in (may_say_yes in schema.py).
+# FAITH's own engine has no line for a draft, so nothing anybody drafts reaches a patient's page
+DRAFTS = ["Founder", "Administrator", "Director of nursing", "Quality lead", "Compliance lead"]; APPROVES = ["Founder", "Administrator", "Compliance lead"]
+for _r in DRAFTS:
+    RULES[_r] = {**RULES[_r], **g("all", ["workflow-source", "workflow-words", "workflow-piece", "workflow-draft", "workflow-step", "workflow-clash", "workflow-run", "workflow-yes"])}
+    WRITES[_r] = {**WRITES[_r], **g("all", ["workflow-source", "workflow-words", "workflow-piece", "workflow-draft", "workflow-step", "workflow-clash", "workflow-run"] + (["workflow-yes"] if _r in APPROVES else []))}

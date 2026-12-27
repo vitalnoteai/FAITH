@@ -16,12 +16,12 @@ from ..rules.library import NoRule, read
 from ..ui import desk as d
 from ..ui.html import el, hidden, j
 from ..words import dollars, short_day
-from .claims import RESULT, STAGE, dates, lock, person, print_of
+from .claims import RESULT, STAGE, cents, dates, lock, person, print_of
 from .denials import later
 from .needs import door as opens, stamp
 
 # Each check on a claim: its name, and what it's called when it's the thing that's wrong
-CHECK = {"notes": ("Signed visit notes", "A note nobody signed"), "face": ("Face-to-face visit", "No good face-to-face visit"), "diagnosis": ("Diagnoses", "A diagnosis no provider wrote"), "group": ("Medicare's payment group", "A main diagnosis Medicare won't take"),
+CHECK = {"notes": ("Signed visit notes", "A note nobody signed"), "face": ("Face-to-face visit", "No good face-to-face visit"), "own": ("Our own steps in intake", "A step of our own in intake isn't done"), "diagnosis": ("Diagnoses", "A diagnosis no provider wrote"), "group": ("Medicare's payment group", "A main diagnosis Medicare won't take"),
          "approval": ("The plan's approval", "Visits past the approval"), "evv": ("Visit records with the state", "The state's visit record is off"), "plan": ("Plan of care", "Plan of care not signed"), "orders": ("Other orders", "An order not signed"), "assessment": ("Assessment sent to Medicare", "Assessment not accepted"),
          "notice": ("Notice of admission", "Notice of admission not accepted"), "coverage": ("Coverage", "Coverage in question"), "visits": ("Visits on the claim", "Visits that don't match the chart"), "filing": ("Time left to file", "Time to file ran out")}
 FOUND = {name: says for name, says in CHECK.values()} | {"Visits above the approved number": "Visits past the approval", "No timely face-to-face visit in the record": "No good face-to-face visit"}
@@ -42,9 +42,6 @@ def track(parts, high=20):
     """One bar in pieces: [(share of 100, tone)]."""
     return el("div", *[el("i", cls=t, style=f"width:{n:.3f}%") for n, t in parts if n > 0], cls="trackline", style=f"height:{high}px")
 def bars(rows, top): return j(el("div", el("span", label), track([(100 * n / top if top else 0, tone)], 10), el("b", dollars(n), cls=tone), cls="barrow") for label, n, tone in rows)
-def cents(t):
-    """What somebody typed as an amount, in whole cents, or None."""
-    m = re.fullmatch(r"\$?(\d{1,3}(?:,?\d{3})*|\d+)(?:\.(\d\d))?", (t or "").strip()); return int(m[1].replace(",", "")) * 100 + int(m[2] or 0) if m and len(m[1]) < 10 else None
 def said(name, most=600): return " ".join(request.form.get(name, "").split())[:most]
 def a_day(t):
     try: return date.fromisoformat(t or "")
@@ -101,7 +98,7 @@ def routes(app, k):
             table = d.table(["Plan", "Claims", "Could come in", "Could go back", "No price"], body, empty="Every claim matches its record.", id="gapplans", stacks=True)
         else: table = j(d.table(["Claim", "Finding", "Stage", "Difference", "Who has it"], [d.R(b["claim_id"], finding(b), d.tag(*WHERE[b["stage"]]), worth(b), brief(b["who"]["name"]), href=Q(**{"for": b["claim_id"]}, p=p if a.get("p") else None), on=b is sel) for b in rows], empty="Every claim matches its record.", id="gaps"), turn(p, n, Q))
         list_ = j(d.flush("Money that doesn't match its record", table, tools), d.note(f"Worked out at {now:%-I:%M %p}", f"{many(len(blind), 'claim')} with no price {'stays' if len(blind) == 1 else 'stay'} in the list and out of both totals. What could come in is before any plan decides, and it isn't added to what could go back."))
-        side, sheets = one_gap(sel, ck, name, no.get(sel["claim_id"])) if sel else (d.panel("Nothing to look at", d.txt("No claim here has money that doesn't match its record.")), [])
+        side, sheets = one_gap(sel, ck, name, no.get(sel["claim_id"])) if sel else (d.panel("Nothing to look at", d.none("No claim here has money that doesn't match its record.")), [])
         return k.desk("RV01", j(top, d.cols(1.8, 1, list_, side)), actions=head, dialogs=sheets, ctx=dict(patientId=sel["patient"]) if sel else None)
 
     def one_gap(b, ck, name, no):

@@ -36,11 +36,13 @@ def test_a_new_version_starts_on_its_day_and_never_reaches_back(a, cody, staff):
     boss = staff("Administrator"); assert boss.get(RULE + "?view=new").status_code == 200
     for bad, says in ((dict(source=""), "Say where the new rule comes from"), (dict(starts="soon"), "isn't a day on the calendar"), (dict(amount="two"), "whole number"), (dict(why=""), "Say why it changed"), (dict(says=""), "Say what the rule is"), (dict(starts="2019-01-01"), "has to start after that")):
         r = boss.post(RULE + "/version", **{**NEW, **bad}); assert r.status_code == 400 and says in text(r).replace("&#39;", "'"), says
+    said = "select count(*) n from log where what = 'The rule: First visit' and did = 'changed'"
+    with db.connect(a, "owner") as c: before = c.execute(said).fetchone()["n"]
     boss.post(RULE + "/version", **NEW); t = text(boss.get(RULE + "?version=2")); assert "24 hours" in t and "Nobody qualified has approved this yet" in t
     with db.connect(a, "owner") as c:
         v = c.execute("select version, starts_on, ends_on, added_by, approved_by from library where kind='limit' and item_id='first-visit' order by version").fetchall()
         assert [x["ends_on"] for x in v] == [date(2026, 5, 31), None] and v[1]["added_by"] == boss.row["person_id"] and v[1]["approved_by"] is None
-        assert c.execute("select count(*) n from log where what = 'The rule: First visit' and did = 'changed'").fetchone()["n"] == 1
+        assert c.execute(said).fetchone()["n"] == before + 1
     cody.post("/clock", day="2026-11-30", time="23:59"); engine.ensure(a); n = {24: 0, 48: 0}
     with db.connect(a, "owner") as c:
         for r in c.execute("select body from worked_out where source='clock' and body->>'limit'='first-visit'").fetchall():

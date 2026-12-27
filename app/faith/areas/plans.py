@@ -11,7 +11,7 @@ from .. import field, people, store, words
 from ..ui import care as v, desk as d, plot
 from ..ui.html import el, j
 from .needs import Look, stamp
-from .patients import chart_page, when
+from .patients import DECIDES, chart_page, when
 
 FLAGS = {"Routine": "mint", "Abnormal": "warn", "Critical": "red"}          # how the lab marked it. A person types what the lab said, and FAITH never decides what's critical
 PUT_OFF = {"60": "In one hour", "240": "In four hours", "tomorrow": "Tomorrow at 8:00 AM"}
@@ -58,7 +58,7 @@ def routes(app, k):
             mine = next((r for r in need if r["person"] == g.me["person_id"]), None); t = {"agreed": ("Agreed", "mint"), "not": ("Doesn't agree", "red"), None: ("Waiting", "warn")}
             answer = d.form(f"/patients/{patientId}/plan-proposal/{now_['key']}", d.say("why", "Anything the team should know", rows=2, hint="Needed if you don't agree"), d.flex(el("button", "I agree", cls="btn primary", name="said", value="agreed"), el("button", "I don't agree", cls="btn", name="said", value="not")), save=None) if mine and not mine["said"] else ""
             side = d.panel("Proposed revision", d.stack(d.field("What would change", now_["words"]), d.field("Source", now_["source"]), d.field("Proposed by", f"{now_['by_name']} · {stamp(now_['at'])}"), d.field(f"Review with {first}", stamp(now_["review"]) if now_.get("review") else "At the next visit"), d.rows([(f"{r['name']}, {r['role']}", d.tag(*t[r["said"]])) for r in need]), *[d.note(f"{r['name']} said", r["why"], "warn") for r in need if r.get("why")],
-                d.note("Everyone agrees", "The plan in force still doesn't change until the doctor signs an order for it.", "mint") if len(yes) == len(need) else d.note("Open question", now_["question"], "warn") if now_.get("question") else "", answer, d.btn("Withdraw it", open="withdraw") if now_["by"] == g.me["person_id"] or g.me["role"] == "Patient care manager" else ""), d.tag("Agreed" if len(yes) == len(need) else "Draft", "mint" if len(yes) == len(need) else "warn"))
+                d.note("Everyone agrees", "The plan in force still doesn't change until the doctor signs an order for it.", "mint") if len(yes) == len(need) else d.note("Open question", now_["question"], "warn") if now_.get("question") else "", answer, d.btn("Write the doctor's order", f"/patients/{patientId}/orders/write?kind=Change+of+plan", "primary") if len(yes) == len(need) and g.me["role"] in DECIDES and k.may_write("orders") else "", d.btn("Withdraw it", open="withdraw") if now_["by"] == g.me["person_id"] or g.me["role"] == "Patient care manager" else ""), d.tag("Agreed" if len(yes) == len(need) else "Draft", "mint" if len(yes) == len(need) else "warn"))
         else:
             last = props[-1] if props else None
             side = d.panel("Proposed revision", d.stack(d.txt("Nobody has proposed a change. The plan below is the one in force."), d.note(f"The last one was withdrawn {stamp(last['closed']['at'])}", f"{last['closed']['name']}: {last['closed']['why']}", "warn") if last else "", d.btn("Propose revision", open="propose") if may() else ""), d.tag("None", "mute"))

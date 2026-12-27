@@ -57,6 +57,9 @@ def active(sid):
     if sid == "LNS": return "BD04"
     if sid == "MEP": return "ME01"
     if sid == "MYW": return "AC04"
+    if sid in ("ADD", "BAT", "EXP", "LEV", "RVW"): return "AD01"          # Adding, batches, expected answers, leaving, and are the flags real
+    if sid == "DWN": return "OP05"
+    if sid in ("PPL", "PSN", "PRT", "AC06"): return "AD01"          # People, protections and setup sit under Settings
     if g == "CL": return "CL01"
     if g in ("EV", "CM"): return {"EV": "EV01", "CM": "CM02"}[g]
     if g == "OP": return "OP05" if h in ("05", "06", "10") else "OP07" if h in ("07", "08") else "OP09" if h == "09" else "OP01"
@@ -79,6 +82,7 @@ class Live:
         return bool(m) and (role in m["only"] if m["only"] is not None else all(n in access.RULES.get(role, {}) for n in m["needs"]))
     def url(self, sid, **ctx):
         """The page's own address when everything it needs is known. Otherwise /go works out the right one."""
+        if sid in ("IN01", "IN02"): ctx["case"] = ctx.get("patientId")          # a patient, whatever the page this came from calls a case
         p = self.made[sid]["path"]; need = names(p); ctx = {k: v for k, v in ctx.items() if v}
         if all(n in ctx for n in need):
             for n in need: p = re.sub(rf"<{n}>", str(ctx[n]), p)

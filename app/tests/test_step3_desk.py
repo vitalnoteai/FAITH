@@ -60,20 +60,6 @@ def slots(page): return re.findall(r'name="slot" value="([^"|]+\|[^"]+)"', page)
 def june(cody): clock(cody, "2026-06-02", "13:05"); return cody
 
 # HH-727, the front half: from the packet to the first visit, with no hands on the database
-def test_HH_727_the_patient_from_the_packet_is_on_the_nurses_phone_and_gets_charted(a, june, staff):
-    """The half that step 4 adds: on the day, the visit is on that nurse's device with the brief, the note is signed there, and it's in the chart the office opens."""
-    from conftest import Person
-    from device import Device, GOOD
-    from faith import adapt
-    desk = staff("Intake nurse", "North"); rid = drop(desk, practice()).headers["Location"].split("/")[-1]; pid = rid.removeprefix("RFL-")
-    if not (one(a, "referrals", rid) or {}).get("first_visit_id"): desk.post(f"/operations/referrals/{rid}/accept", slot=next(x for x in slots(desk.text(f"/operations/referrals/{rid}")) if not x.endswith("2026-06-02")))
-    vid = one(a, "referrals", rid)["first_visit_id"]; v = one(a, "visits", vid)
-    with db.connect(a, "owner") as c: login = c.execute("select login from person where person_id = %s", (v["staff_id"],)).fetchone()["login"]; other = c.execute("select login from person where role = 'RN' and person_id <> %s and branch = 'South' limit 1", (v["staff_id"],)).fetchone()["login"]
-    clock(june, v["date"], "08:30"); d = Device(Person(a, login, a["staff_password"])); assert vid in d.v, (v, d.pack["now"], d.pack["me"], list(d.v)); assert d.v[vid]["may_open"] and d.v[vid]["patient"] == pid and pid in d.pack["charts"] and any(x["id"] == pid and x["name"] == "Virgil Stonebraker" for x in d.pack["patients"]) and vid not in Device(Person(a, other, a["staff_password"])).v
-    assert d.v[vid]["scored"] and d.v[vid]["brief"]["why"]["words"]          # a first visit asks for the ten scores, and the brief says why home health
-    d.add("arrive", vid, 0, identified=True); e = d.text(vid, *GOOD[d.v[vid]["discipline"]]); d.add("scores", vid, 20, items={k: 4 for k in d.v[vid]["scale"]["items"]}); u, n = d.note(vid, e, not_done={q["section"]: "Nothing to add today" for q in adapt.draft(e, {}, d.v[vid]["ask"])["questions"] if q["kind"] != "two"}); s = d.sign(vid, u, n); d.add("leave", vid, 60); d.sync(); got = d.last[s]; assert got["state"] == "kept", str((got, d.last[u]))
-    clock(june, v["date"], "17:00"); done = one(a, "visits", vid); assert done["status"] == "done" and one(a, "documents", got["document"])["text"] and "Pain 2 of 10" in desk.text(f"/patients/{pid}/sources/{got['document']}") + one(a, "documents", got["document"])["text"]
-
 def test_HH_727_a_dropped_packet_becomes_a_patient_with_a_first_visit(a, june, staff):
     desk = staff("Intake nurse", "North"); r = drop(desk, practice()); rid = r.headers["Location"].split("/")[-1]; pid = rid.removeprefix("RFL-")
     assert r.status_code == 302 and pid == f"MU-{count(a, '''select max(substring(record_key from 4)::int) n from part where source = 'patients' '''):04d}" and int(pid[3:]) > 1000
@@ -102,6 +88,20 @@ def test_HH_727_a_dropped_packet_becomes_a_patient_with_a_first_visit(a, june, s
     desk.post(e, language="English", phone_kind="Mobile"); assert said(desk.post(e + "/finish")) == "Registration is finished."; p = one(a, "patients", pid); assert p["registered_by"] == desk.row["person_id"] and p["needs_interpreter"] is False and p["first"] == "Virgil"
     # The same PDF again is the same referral
     n = count(a); again = drop(desk, practice()); assert again.headers["Location"].endswith(rid) and "already here" in said(again) and count(a) == n
+
+def test_HH_727_the_patient_from_the_packet_is_on_the_nurses_phone_and_gets_charted(a, june, staff):
+    """The half that step 4 adds: on the day, the visit is on that nurse's device with the brief, the note is signed there, and it's in the chart the office opens."""
+    from conftest import Person
+    from device import Device, GOOD
+    from faith import adapt
+    desk = staff("Intake nurse", "North"); rid = drop(desk, practice()).headers["Location"].split("/")[-1]; pid = rid.removeprefix("RFL-")
+    if not (one(a, "referrals", rid) or {}).get("first_visit_id"): desk.post(f"/operations/referrals/{rid}/accept", slot=next(x for x in slots(desk.text(f"/operations/referrals/{rid}")) if not x.endswith("2026-06-02")))
+    vid = one(a, "referrals", rid)["first_visit_id"]; v = one(a, "visits", vid)
+    with db.connect(a, "owner") as c: login = c.execute("select login from person where person_id = %s", (v["staff_id"],)).fetchone()["login"]; other = c.execute("select login from person where role = 'RN' and person_id <> %s and branch = 'South' limit 1", (v["staff_id"],)).fetchone()["login"]
+    clock(june, v["date"], "08:30" if v["date"] > "2026-06-02" else "13:30"); d = Device(Person(a, login, a["staff_password"])); assert vid in d.v, (v, d.pack["now"], d.pack["me"], list(d.v)); assert d.v[vid]["may_open"] and d.v[vid]["patient"] == pid and pid in d.pack["charts"] and any(x["id"] == pid and x["name"] == "Virgil Stonebraker" for x in d.pack["patients"]) and vid not in Device(Person(a, other, a["staff_password"])).v
+    assert d.v[vid]["scored"] and d.v[vid]["brief"]["why"]["words"]          # a first visit asks for the ten scores, and the brief says why home health
+    d.add("arrive", vid, 0, identified=True); e = d.text(vid, *GOOD[d.v[vid]["discipline"]]); d.add("scores", vid, 20, items={k: 4 for k in d.v[vid]["scale"]["items"]}); u, n = d.note(vid, e, not_done={q["section"]: "Nothing to add today" for q in adapt.draft(e, {}, d.v[vid]["ask"])["questions"] if q["kind"] != "two"}); s = d.sign(vid, u, n); d.add("leave", vid, 60); d.sync(); got = d.last[s]; assert got["state"] == "kept", str((got, d.last[u]))
+    clock(june, v["date"], "17:00"); done = one(a, "visits", vid); assert done["status"] == "done" and one(a, "documents", got["document"])["text"] and "Pain 2 of 10" in desk.text(f"/patients/{pid}/sources/{got['document']}") + one(a, "documents", got["document"])["text"]
 
 @pytest.mark.parametrize("name, data, why", [
     ("one page isn't marked", lambda: pdf([OTHER[0], OTHER[1].replace(MARK, "Page 2")]), "1 of 2 pages doesn't"), ("no page is marked", lambda: pdf([x.replace(MARK, "") for x in OTHER]), "none of them does"),
@@ -260,7 +260,7 @@ def test_HH_700_an_insurance_page_or_a_plan_nobody_knows_stays_off_the_accept_sc
     note = f"{MARK}\nVisit note\nPatient: Cora Vellumbrook  DOB: 05/06/1941\nSeen in person 06/01/2026 for heart failure.\nShe has Sunrise Health Choice PPO and a $35 copay. Needs a walker to leave the house.\nPlan of care: teach a low salt diet."
     rid = new(june, "Cora", "Vellumbrook", "05/06/1941", [plan, plan.replace("Insurance page", "Insurance information"), note], "Sunrise Health Choice PPO"); desk = staff("Intake nurse", "North"); u = f"/operations/referrals/{rid}"; page = desk.text(u)
     for x in {u, *(html.unescape(h) for h in re.findall(r'href="([^"]+)"', page) if html.unescape(h).startswith(u + "?"))}:
-        t = html.unescape(desk.text(x))
+        t = html.unescape(re.sub(r'(name="(?:csrf|once)" value=)"[^"]*"', r'\1""', desk.text(x))); assert not re.search(r'"[\w-]{40,}[.\w-]*"', t), re.search(r'"[\w-]{40,}[.\w-]*"', t)          # a form's own random code can spell HMO, and once did
         for bad in ("Humana", "Gold Plus", "Sunrise", "PPO", "HMO", "777-555", "88123", "$35", "142.50", "80%", "AU-5521"): assert bad not in t, (x, bad)
     t = text(page); assert "Needs a walker to leave the house" in t and "Plan of care: teach a low salt diet" in t and "Read it on the registration page" in t          # only the plan goes
     for x in ("checks", "voices", "clock", "decision"):          # the ten checks and the four voices name the plan, which is one of the checks, and never an amount

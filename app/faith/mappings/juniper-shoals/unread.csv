@@ -1,0 +1,36 @@
+table,field,why
+*,id,It's the old system's own number for the row
+*,admission_id,FAITH works out each stretch of care from the start of care visit
+*,lat,FAITH doesn't keep where a person is
+*,lon,FAITH doesn't keep where a person is
+visits,gps_lat,FAITH doesn't keep where a person was
+visits,gps_lon,FAITH doesn't keep where a person was
+patients,race,"FAITH never uses it to decide anything, and has no field for it"
+patients,ethnicity,"FAITH never uses it to decide anything, and has no field for it"
+patients,contact_preference,It says how somebody likes to be reached and not what kind of phone it is or whether they said yes to texts. FAITH asks
+patients,email,FAITH doesn't send email to patients
+referrals,f2f_on,It's a day with no page behind it. FAITH looks for the visit note itself
+referrals,due_at,FAITH works out its own dates
+referrals,source,"The same office is called a hospital, a clinic and a rehab center on different rows, so FAITH can't say which it is"
+referrals,reason_delay,FAITH has no place for this yet
+staff,hourly_cents,"FAITH doesn't show pay, and nothing here needs it"
+staff,competencies,"The same words on everybody in a discipline, so they don't say what one person can do"
+staff,supervisor_id,FAITH goes by who manages the branch
+contracts,auth_limit,It says how many and not when to ask. Add this plan's rules on the page for that
+contracts,timely_days,Add this plan's rules on the page for that
+contracts,model,Add this plan's rules on the page for that
+contracts,rate_cents,Add this plan's rules on the page for that
+visits,labor_cents,FAITH doesn't show pay
+visits,mileage_cents,FAITH doesn't show pay
+visits,available_at,It's when FAITH counts the row as known
+incidents,staff_id,It names somebody who works there. A person's own name isn't put on an incident in FAITH
+incidents,description,The same sentence on every row
+documents,attachment_path,"19,870 files. FAITH kept the words the export gives beside each one and didn't open the files"
+documents,attachment_sha256,It goes with the files
+documents,file_name,It goes with the files
+documents,mime,It goes with the files
+schedule,reason,FAITH keeps the change itself and not why
+schedule,action,FAITH keeps the change itself
+schedule,event_at,It's when somebody typed the change. FAITH uses when the agency had it
+labs,flag,FAITH shows the number. A person says what it means
+labs,lab_name,FAITH has no place for this yet

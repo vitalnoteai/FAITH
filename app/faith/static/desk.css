@@ -382,4 +382,4 @@ button.legacyAction[disabled]{opacity:.56}
 @media(max-width:1180px){.workRail .bottomNav {padding-top:10px}}
 @container(max-width:1090px){.screenHTML:has(svg[aria-label^="Two visits overlap"]) .cardpair,.screenHTML:has(svg[aria-label^="Length in"]) .cardpair{grid-template-columns:1fr!important}}
 #CL16 svg[role=img],#IN03 svg[role=img]{max-width:860px;margin-inline:auto}
-.hero{background-image:linear-gradient(90deg,#060e1b,transparent 32%),linear-gradient(0deg,#060e1b,transparent 28%),url(reference.jpg);background-size:100% 100%,100% 100%,225% auto;background-position:right top;background-repeat:no-repeat}
+.hero{background-image:linear-gradient(90deg,#060e1b,transparent 32%),linear-gradient(0deg,#060e1b,transparent 28%),url(reference.jpg);background-size:100% 100%,100% 100%,225% auto;background-position:right top;background-repeat:no-repeat}.nw{white-space:nowrap}

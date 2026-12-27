@@ -92,6 +92,7 @@ def still_ordered(p, today, seen):
         for w, n in enumerate([f["visits_a_week"] for f in fs for _ in range(f["weeks"])]):
             last = shift(start, 7 * w + 6)
             if last > today: out += [(max(shift(start, 7 * w), shift(today, 1)), last)] * max(0, n - had[w])
+    out += [(shift(today, 1), day(x["by"])) for o in p.all("orders") for x in o["extra"] or () if day(x["by"]) > today and not any(v["discipline"] == x["discipline"] and o["taken"] < v["date"] <= x["by"] for v in seen) for _ in range(x["visits"])]
     # The discharge visit often comes on top of what's ordered, so one more is looked for until it's made
     if not any(v["visit_type"] == "DC" for v in seen): out.append(max(out, key=lambda x: x[1], default=(shift(today, 1), shift(today, 1))))
     return sorted(out)

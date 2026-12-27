@@ -4,7 +4,7 @@ from datetime import datetime, timedelta
 from urllib.parse import urlencode
 import psycopg
 from flask import request, abort, g, redirect
-from .. import access, engine, people, store, words
+from .. import access, drafts, engine, people, store, words
 from ..kernel import OFFICE_LEAD
 from ..screens import ALL
 from ..ui import desk as d, care as v
@@ -140,6 +140,7 @@ def routes(app, k):
         with k.seen() as c:
             was = store.get(c, "patients", pid)
             if not was: abort(404)
+            if request.form.get("seen", drafts.mark(was.get(field))) != drafts.mark(was.get(field)) and value != was.get(field): return k.back(f"The {field} changed after you opened this page. It's {was.get(field)} now, and yours wasn't saved.", to=f"/patients/{pid}", box="value")
             store.put(c, "patients", pid, {field: value}, pid, why=f"Changed {field} on {pid}"); k.note(c, "changed", "Patient " + field, pid, was=was.get(field), now=value)
         return k.back(f"{field.capitalize()} saved. The old one is still in the timeline.", to=f"/patients/{pid}")
 
@@ -190,14 +191,15 @@ def overview(k, x):
     waiting = d.note(f"{len(x.unsigned)} order{'' if len(x.unsigned) == 1 else 's'} waiting on a signature", "Oldest was taken " + words.short_day(min(r["body"]["taken"] for r in x.unsigned)) + ".", "warn") if x.unsigned else ""
     attention = d.stack(*[d.stack(d.note(b["name"], b["why"], "violet" if b.get("confirm") else CLOCK[b["state"]][0]), decide(b)) for b in worry[:3]], waiting, d.txt("Nothing is late or waiting.") if not worry and not waiting else "", d.btn("See every date", open="dates") if clocks else "")
     dates = d.dialog("dates", "Every date for " + h["first"], d.stack(*[clock_line(b) for b in sorted(clocks, key=lambda b: (b["state"] not in WORRY, b.get("due") or ""))] or [d.txt("No dates are running.")]))
-    changes = [d.dialog("change-" + f, f"Change the {f}", d.form(f"/patients/{x.pid}/change", d.say("value", f"New {f}", value="", need=True, hint=f"Now: {h.get(f)}"), field=f)) for f in sorted(access.MAY_CHANGE.get(g.me["role"], ()))]
+    changes = [d.dialog("change-" + f, f"Change the {f}", d.form(f"/patients/{x.pid}/change", d.say("value", f"New {f}", value="", need=True, hint=f"Now: {h.get(f)}"), field=f, seen=drafts.mark(h.get(f)))) for f in sorted(access.MAY_CHANGE.get(g.me["role"], ()))]
     about = [("Born", f"{words.nice_day(h['birth_date'])}, age {h['age']}"), ("Address", (h.get("address") or "").replace(" (made up)", "")), ("Insurance", x.names.get(h["payer_id"], h["payer_id"])), ("Allergies", h.get("allergies")), ("Home hazards", h.get("home_hazards")), ("Advance directive", h.get("advance_directive")), ("Diagnoses", "; ".join(q["words"] for q in (x.plan or {}).get("diagnoses") or []))]
     who = d.dialog("about", "About " + h["first"], d.stack(d.rows((a, b) for a, b in about if b), d.flex(*[d.btn(f"Change the {c_}", open="change-" + c_) for c_ in sorted(access.MAY_CHANGE.get(g.me["role"], ()))], style="flex-wrap:wrap")))
     body = j(x.strip(d.btn("Open chart", open="records")), broken, d.cols(1.7, 1,
-        j(d.panel("Today’s care" if now_ else "Last visit", care, f"{x.now:%b %-d}"), d.flush("Care plan", d.table(["What it's for", "Last evidence", "Responsibility", "Status"], rows, empty="No plan of care yet."), signed)),
+        j(d.panel("Today’s care" if now_ else "Last visit", care, f"{x.now:%b %-d}" if now_ else words.short_day(past[0]["date"]) if past else ""), d.flush("Care plan", d.table(["What it's for", "Last evidence", "Responsibility", "Status"], rows, empty="No plan of care yet."), signed)),
         j(d.panel("Patient voice", voice, when(last["at"]).split(",")[0] if last else ""), d.panel("Needs attention", attention, f"{len(worry) + bool(waiting)} open"))))
     going = next((r["record_key"] for r in x.by.get("referrals", []) if r["body"].get("decision") == "Accepted" and not r["body"].get("first_visit")), None)
-    tools = [d.btn("Admission assessment", k.url("CL14", referralId=going)) if going and k.may_open("CL14") else "", d.btn("Timeline", f"/patients/{x.pid}/timeline") if k.may_open("CL03") else "", d.btn(f"About {h['first']}", open="about"), d.btn("Visits", f"/patients/{x.pid}?tab=records&show=visits", "primary") if "visits" in x.by else ""]
+    no_plan = not x.plan and any(b["name"] == "Write the plan of care" for b in clocks); pen = d.btn("Write the plan of care", f"/patients/{x.pid}/orders/write", "primary") if no_plan and g.me["role"] in DECIDES and k.may_write("orders") else ""
+    tools = [pen, d.btn("Plan the visits", f"/patients/{x.pid}/weeks") if g.me["role"] in ("Scheduler", "Patient care manager") and k.may_open("WKS") else "", d.btn("Supplies", f"/operations/supplies?for={x.pid}") if k.may_open("SPL") and k.may_write("supplies") else "", d.btn("Admission assessment", k.url("CL14", referralId=going)) if going and k.may_open("CL14") else "", d.btn("Timeline", f"/patients/{x.pid}/timeline") if k.may_open("CL03") else "", d.btn(f"About {h['first']}", open="about"), d.btn("Visits", f"/patients/{x.pid}?tab=records&show=visits", "primary") if "visits" in x.by else ""]
     return k.desk("CL01", body, actions=tools, dialogs=[x.records(), dates, who, invite, *changes, *[call_sheet(x.pid, b) for b in clocks if decide(b)]])
 
 def timeline_days(k, x, upto=None):

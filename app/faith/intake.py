@@ -5,7 +5,7 @@ No AI and no outside service runs here. A dropped PDF stands in for the fax line
 name of whoever dropped it. A file that isn't marked MADE UP on every page is never read past that check and never kept (HH-727)."""
 import hashlib, re
 from datetime import date, datetime, timedelta
-from . import db, store
+from . import db, drafts, medicines, store
 from .rules import library
 from .rules.dates import day, day_end, moment
 from .reading import packet, pdf
@@ -16,12 +16,13 @@ FAX, OWN = "FAITH-STAND-IN", "FAITH-WEB"
 TURNED_AWAY, NOT_ADMITTED = "Declined at referral", "Not admitted after the first visit"          # the words the loaded patients carry
 LINES = ["SN", "PT", "OT", "ST", "AIDE", "MSW"]
 LEAD = {"SN": "RN", "PT": "PT", "ST": "ST", "OT": "OT"}
-LICENSE = {"RN": "Registered nurse license", "PT": "Physical therapist license", "OT": "Occupational therapist license", "ST": "Speech therapist license"}
+from .words import LICENSE          # A: one list, the same as license_for() in the database
 
 class Held(ValueError):
     """The packet wasn't taken in, and nothing of it was kept. The words say why."""
 class Gone(ValueError):
-    """Something changed since the page was opened, so nothing was saved."""
+    """Something changed since the page was opened, so nothing was saved. box: the box on the form it's about, when there is one."""
+    def __init__(self, words, box=None): super().__init__(words); self.box = box
 
 # ---- what the cover sheet says about who this is ----
 LABEL = dict(name=r"patient(?:'s)?(?: name)?|name|re", born=r"born|date of birth|birth ?date|d\.?o\.?b\.?", sex="sex|gender", address="(?:home |street )?address", phone="(?:home |cell |mobile )?(?:phone|telephone|tel)(?: number)?",
@@ -114,8 +115,8 @@ def branch_of(address, office, places, offices):
         if any(re.search(rf"\b{re.escape(t.strip())}\b", address or "", re.I) for t in towns.split(";")): return b
     return offices.get(office, {}).get("branch")
 
-def take_in(s, typed_by, data, told=None):
-    """Turns one dropped PDF into a referral, and a patient when the person is new here. told: what the person typed because the packet doesn't say it.
+def take_in(s, typed_by, data, told=None, via="Dropped in"):
+    """Turns one PDF into a referral, and a patient when the person is new here. told: what the person typed because the packet doesn't say it. via: how it came.
     Returns what happened. Raises Held when nothing was kept."""
     pages = opened(data); told = {k: v.strip() for k, v in (told or {}).items() if v and v.strip()}; told.update({k: (days_in(v) or [""])[0] for k, v in told.items() if k == "birth_date"}); mark = hashlib.sha256(data).hexdigest()
     with db.as_person(s, FAX, typed_by) as c:
@@ -148,9 +149,9 @@ def take_in(s, typed_by, data, told=None):
         for i, d in zip(ids, docs):
             put("documents", i, dict(doc_id=i, patient_id=pid, kind=d["kind"], dated=d["dated"], known_at=at, author=d["author"], signed_at=(days_in(d["signed"]) or [d["dated"]])[0] if d["signed"] else None, text=d["text"], page_from=d["page_from"], page_to=d["page_to"], made_up=True))
         fax = f"FAX-{pid}" + (f"-{nth}" if not new else "")
-        put("faxes", fax, dict(fax_id=fax, direction="In", from_office=f["office_id"], patient_id=pid, referral_id=rid, branch=branch, pages=len(pages), at=at, route="Dropped in", result="Received", documents=ids, digest=mark, made_up=True))
+        put("faxes", fax, dict(fax_id=fax, direction="In", from_office=f["office_id"], patient_id=pid, referral_id=rid, branch=branch, pages=len(pages), at=at, route=via, result="Received", documents=ids, digest=mark, made_up=True))
         services = [x["discipline"] for d in ([order] if order else docs) for x in d["read"]["services"]]; found_ = next((d["read"]["diagnoses"][0]["words"] for d in docs if d["read"]["diagnoses"]), None)
-        if not open_: put("referrals", rid, dict(referral_id=rid, patient_id=pid, branch=branch, office_id=f["office_id"], ordering_practitioner=signer, following_practitioner=following(docs, doctors), received_at=at, via="Dropped in", reason=order and said(order["text"], "why") or found_, disciplines=[x for x in LINES if x in services],
+        if not open_: put("referrals", rid, dict(referral_id=rid, patient_id=pid, branch=branch, office_id=f["office_id"], ordering_practitioner=signer, following_practitioner=following(docs, doctors), received_at=at, via=via, reason=order and said(order["text"], "why") or found_, disciplines=[x for x in LINES if x in services],
             ordered_start=order and order["read"]["start_date"], home_on=f["home_on"], asked_start=f["asked_start"], asked_by=f["asked_by"], payer_id=f["payer_id"], rep=offices.get(f["office_id"], {}).get("rep"), made_up=True))
         return dict(same=False, patient=pid, referral=rid, branch=branch, name=f"{f['first']} {f['last']}", new=new, more=bool(open_), documents=len(docs), pages=len(pages))
 
@@ -171,7 +172,7 @@ def openings(k, typed_by, branch, disciplines, days):
     The desk isn't shown staff records or anyone's schedule, so this reads them for it and hands back only what choosing takes."""
     lead = next((LEAD[x] for x in ("SN", "PT", "ST", "OT") if x in (disciplines or ())), "RN")
     with db.as_person(k.s, OWN, typed_by) as c:
-        folk = [r for r in store.find(c, "staff", role=lead) if r["branch"] == branch]; ids = [r["key"] for r in folk]; days = [d.isoformat() for d in days]
+        folk = [r for r in store.find(c, "staff", role=lead) if r["body"]["branch"] == branch]; ids = [r["key"] for r in folk]; days = [d.isoformat() for d in days]
         off = {(r["body"]["staff_id"], d) for r in store.find(c, "time-off") for d in days if r["body"].get("staff_id") in ids and r["body"]["from"] <= d <= (r["body"].get("to") or r["body"]["from"])}
         gone = {r["person_id"] for r in c.execute("select person_id from person where not active and person_id = any(%s)", (ids,))}
         held = {}
@@ -213,8 +214,8 @@ def make_visit(k, c, me, typed_by, rid, b, slot, now):
     """Puts the first visit on the schedule, after checking the clinician is still open that day."""
     staff, _, on = slot.partition("|")
     try: d = day(on)
-    except ValueError: raise Gone("Choose who goes first, and the day.") from None
-    if d < now.date(): raise Gone("That day has passed. Choose another one.")
+    except ValueError: raise Gone("Choose who goes first, and the day.", "day") from None
+    if d < now.date(): raise Gone("That day has passed. Choose another one.", "day")
     pid = b["patient_id"]; was = first_visits(k, typed_by, [pid]).get(pid)
     if was and was["status"] != "missed": raise Gone(f"The first visit is already on the schedule for {d:%B} {d.day}." if was["date"] == d.isoformat() else "The first visit is already on the schedule.")
     who_ = next((o for o in openings(k, typed_by, b["branch"], b.get("disciplines"), [d]) if o["staff_id"] == staff), None)
@@ -236,7 +237,7 @@ def accept(k, c, me, typed_by, rid, slot=None):
     if b.get("decision"): raise Gone("That referral is already accepted." if b["decision"].startswith("Accepted") else "Somebody has already said no to this one, so nothing was saved.")
     vid = make_visit(k, c, me, typed_by, rid, b, slot, now) if slot else None
     store.put(c, "referrals", rid, dict(decision="Accepted", decided_at=now.isoformat(timespec="minutes"), decided_by=me, decline_reason="", **({"first_visit_id": vid} if vid else {})), b["patient_id"], b["branch"], why="Accepted the referral")
-    return vid
+    medicines.from_packet(k.s, b["patient_id"], typed_by); return vid
 
 REASONS = ["Doesn't need skilled care now", "Needs more hours than we give", "Leaves home without trouble", "Has another agency already", "Nobody is open there this week", "Nobody here has the skill it takes", "Outside the area we serve",
            "The plan is out of network", "They chose another agency", "The patient said no", "Something else"]          # the agency's policy asks the same four things every time: needs, caseload, staffing and staff skills
@@ -245,7 +246,7 @@ def decline(c, me, rid, reason, more=""):
     """No, with the reason. It isn't finished until the office has been told (HH-701)."""
     b, now = _held(c, rid)
     if b.get("decision"): raise Gone("Somebody has already decided this one.")
-    if reason not in REASONS or reason == REASONS[-1] and not more.strip(): raise Gone("Write down the reason. Every no keeps one.")
+    if reason not in REASONS or reason == REASONS[-1] and not more.strip(): raise Gone("Write down the reason. Every no keeps one.", "reason")
     store.put(c, "referrals", rid, dict(decision="Declined", decided_at=now.isoformat(timespec="minutes"), decided_by=me, decline_reason=more.strip() if reason == REASONS[-1] else reason, decline_words=more.strip() or None), b["patient_id"], b["branch"], why="Declined the referral")
     store.put(c, "patients", b["patient_id"], {"status": TURNED_AWAY}, b["patient_id"], b["branch"])
 
@@ -271,20 +272,23 @@ def team(c, branch):
     """The people at this branch a referral can be handed to."""
     return c.execute("select person_id, name, role from person where kind = 'person' and active and role = any(%s) and (branch = %s or role = 'Director of nursing') order by role, name", (["Intake nurse", "Intake coordinator", "Patient care manager", "Branch manager", "Director of nursing"], branch)).fetchall()
 
-def progress(c, me, rid, f):
+def on_page(b): t = b.get("follow_up_at") or ""; return dict(owner=b.get("owner"), on=t[:10], at=t[11:16], why=b.get("waiting_reason"))          # what the progress form shows, by the name of each box
+def progress(c, me, rid, f, seen=None):
     """What's been done so far on a referral nobody has decided, and who has it next. A box that's emptied is emptied here too."""
-    b, now = _held(c, rid); new = {}
+    b, now = _held(c, rid); new = {}; f = {k: v for k, v in f.items()}
     if b.get("decision"): raise Gone("Somebody has already decided this one.")
+    f, late = drafts.touched(seen, on_page(b), f)
+    if late: raise Gone("Somebody else changed this after you opened the page, and theirs is newer. Look at it, then save yours again if it's right.", late)
     if "owner" in f:
         if f["owner"] and f["owner"] != b.get("owner") and f["owner"] not in {p["person_id"] for p in team(c, b["branch"])}: raise Gone("Choose someone at this branch.")
         new["owner"] = f["owner"] or None
-    if f.get("at") and not f.get("on"): raise Gone("Choose the day to follow up too.")
+    if f.get("at") and not f.get("on"): raise Gone("Choose the day to follow up too.", "on")
     if "on" in f and not f["on"]: new["follow_up_at"] = None
     if f.get("on"):
         try: t = datetime.fromisoformat(f"{f['on']}T{f.get('at') or '09:00'}")
         except ValueError: raise Gone("That follow-up time isn't on the calendar.") from None
         new["follow_up_at"] = t.isoformat(timespec="minutes")
-        if t < now and new["follow_up_at"] != b.get("follow_up_at"): raise Gone("That follow-up time has passed. Choose a later one.")
+        if t < now and new["follow_up_at"] != b.get("follow_up_at"): raise Gone("That follow-up time has passed. Choose a later one.", "on")
     if "why" in f: new["waiting_reason"] = f["why"].strip()[:200] or None
     if f.get("contact") and not b.get("contact_verified_at"): new.update(contact_verified_at=now.isoformat(timespec="minutes"), contact_verified_by=me)
     new = {x: v for x, v in new.items() if (b.get(x) or None) != v}
@@ -297,13 +301,18 @@ ASKED = [("first", "First name"), ("last", "Last name"), ("birth_date", "Birth d
 LISTS = dict(language=["English", "Spanish", "Vietnamese"], phone_kind=["Mobile", "Landline", "Family member's mobile"], advance_directive=["On file", "Offered and declined"], texting=["Yes", "No"]); LONG = 600          # the most one answer can hold
 MUST = ("first", "last", "birth_date", "phone", "address", "language", "payer_id")          # registration isn't finished without these
 
-def register(c, pid, f, finish=False, me=None):
+def steps_left(c, pid, what):
+    """The agency's own steps on this patient's referrals that hold this and aren't done (HH-728)."""
+    from .engine import own
+    return [b for r in store.find(c, "referrals", pid) for b in own.read(c, r["key"]).values() if b["holds"] == what and b["state"] not in own.SHUT]
+def register(c, pid, f, finish=False, me=None, seen=None):
     """Saves what changed, and nothing else. What the packet already said stays, so nobody types it twice (HH-695)."""
     b = store.get(c, "patients", pid)
     if not b: raise Gone("That patient isn't here.")
-    now = c.execute("select now_at from agency_clock").fetchone()["now_at"]; f = {k: v.replace("\r\n", "\n").strip() if k != "address" else " ".join(v.split()) for k, v in f.items() if k in dict(ASKED)}
+    now = c.execute("select now_at from agency_clock").fetchone()["now_at"]; f = {k: v.replace("\r\n", "\n").strip() if k != "address" else " ".join(v.split()) for k, v in f.items() if k in dict(ASKED)}; f, late = drafts.touched(seen, b, f)
+    if late: raise Gone(f"{dict(ASKED)[late]} changed after you opened this page, and it's newer. Look at it, then save yours again if it's right.", late)
     if f.get("birth_date"):
-        if (days_in(f["birth_date"]) or ["9999"])[0] > now.date().isoformat(): raise Gone("That birth date isn't a day on the calendar yet.")
+        if (days_in(f["birth_date"]) or ["9999"])[0] > now.date().isoformat(): raise Gone("That birth date isn't a day on the calendar yet.", "birth_date")
         f["birth_date"] = days_in(f["birth_date"])[0]
     if any(k in f and not f[k] for k in ("first", "last", "birth_date")): raise Gone("A patient needs a name and a birth date.")
     new = {k: v or None for k, v in f.items() if (v or None) != ((b.get(k) or "").strip() or None)}
@@ -315,6 +324,7 @@ def register(c, pid, f, finish=False, me=None):
     if finish:
         blank = [dict(ASKED)[k].lower() for k in MUST if not {**b, **new}.get(k)]
         if blank: raise Gone("Still needed before this is finished: " + ", ".join(blank) + ". Nothing was saved.")
+        if left := [b["name"] for b in steps_left(c, pid, "registration")]: raise Gone("A step of ours holds this, and it isn't done yet: " + ", ".join(left) + ". Nothing was saved.")
         if not b.get("registered_at"): new.update(registered_at=now.isoformat(timespec="minutes"), registered_by=me)
     if new: store.put(c, "patients", pid, new, pid, b["branch"], why="Registration")
     return new
@@ -360,7 +370,7 @@ def found(c, me, rid, said_, visit=None):
 
 def decide_admission(c, me, rid, admit, why, visit=None):
     """The clinician's own decision, kept apart from the referral's yes. Intake closes the referral when it's a no."""
-    if admit not in ("yes", "no"): raise Gone("Choose whether you're admitting.")
-    if admit == "no" and not why.strip(): raise Gone("Write down why you aren't admitting. Every no keeps its reason.")
+    if admit not in ("yes", "no"): raise Gone("Choose whether you're admitting.", "admit")
+    if admit == "no" and not why.strip(): raise Gone("Write down why you aren't admitting. Every no keeps its reason.", "why")
     if not findings(c, _held(c, rid)[0]["patient_id"], rid): raise Gone("Save what you found first.")
     return found(c, me, rid, dict(admission="Admitted" if admit == "yes" else "Not admitted: " + why.strip()), visit)

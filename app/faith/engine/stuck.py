@@ -11,7 +11,7 @@ that gets the branch, the step and the count. Nothing a leader opens here is mad
 from collections import defaultdict
 from datetime import timedelta
 from . import works_agency
-from .lines import OPEN, day, many, text
+from .lines import OPEN, day, many, text, working
 from .measures import LIVE, here, tally, trouble
 from .partners import book, luck, real
 from .windows import moment
@@ -96,7 +96,7 @@ HARM = {"urgent"}
 ABOVE = {**{r: ["Patient care manager"] for r in JOBS}, **{r: ["Branch manager"] for r in ("Patient care manager", "Scheduler", "Intake nurse", "Intake coordinator", "Orders clerk", "Authorization clerk", "Business development")}, **{r: ["Billing lead"] for r in ("Biller", "Coder")}, "Administrator": ["Founder"]}          # everyone else answers to the administrator
 def above(ag, s):
     """Whoever this person answers to, in their own branch when it has one. Never the person."""
-    l = [x for x in ag.all("staff") if x["role"] in ABOVE.get(s["role"], ["Administrator"]) and x.key != s.key]; return [x.key for x in ([x for x in l if x["branch"] == s["branch"]] or l)]
+    l = [x for x in working(ag) if x["role"] in ABOVE.get(s["role"], ["Administrator"]) and x.key != s.key]; return [x.key for x in ([x for x in l if x["branch"] == s["branch"]] or l)]
 def late_things(ag, made):
     """What was late, whose it was and the day it became late. (person, kind) -> [[day, patient, words, source, key]]"""
     out = defaultdict(list)

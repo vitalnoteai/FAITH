@@ -4,6 +4,7 @@ from collections import defaultdict
 from datetime import date
 from functools import lru_cache
 from types import SimpleNamespace
+from .. import words
 from .dates import add, day
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -60,7 +61,7 @@ def _value(v):
 
 def read(c):
     """The whole library from the database."""
-    rows = c.execute("select * from library order by library_id").fetchall()
+    rows = c.execute("select * from library order by library_id").fetchall(); words.VISIT.update({r["item_id"]: r["name"] for r in rows if r["kind"] == "visit type" and r["item_id"] not in words.VISIT})          # A visit type somebody added has its own name everywhere
     return Library([SimpleNamespace(**r) for r in rows])
 
 @lru_cache

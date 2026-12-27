@@ -18,7 +18,7 @@ from collections import defaultdict, namedtuple
 from datetime import datetime, date, timedelta
 from .. import db
 
-MODULES = ["status", "needs", "windows", "payers", "referral", "visits", "lines", "between", "claims", "messages", "partners", "paper", "measures", "stuck", "loop", "teams"]        # each step adds its own module here, in the order they run
+MODULES = ["status", "needs", "windows", "payers", "referral", "own", "visits", "lines", "between", "claims", "messages", "partners", "paper", "measures", "stuck", "loop", "teams"]        # each step adds its own module here, in the order they run
 ME = "FAITH-ENGINE"
 Row = namedtuple("Row", "key patient branch body")
 PATIENT, AGENCY, LOADED = [], [], []; TROUBLE = "not-worked-out"
@@ -43,6 +43,8 @@ def version():
     for d in ("engine", "reading", "rules", os.path.join("rules", "medicare")):
         for n in sorted(os.listdir(os.path.join(here, d))):
             if n.endswith((".py", ".csv", ".json", ".gz")): h.update(open(os.path.join(here, d, n), "rb").read())
+    from . import flags          # a new scored run can make a kind of flag go quiet or come back (HH-671)
+    if os.path.exists(flags.RESULTS): h.update(open(flags.RESULTS, "rb").read())
     return h.hexdigest()[:16]
 
 class Rec:
@@ -72,7 +74,7 @@ class Rec:
 class Patient:
     def __init__(self, pid, now):
         self.id, self.now, self.today, self.branch = pid, now, now.date(), None
-        self._by = defaultdict(dict)
+        self._by = defaultdict(dict); self.bad = []
     def add(self, source, key, branch, known_at, body):
         r = self._by[source].get(key)
         if r is None: r = self._by[source][key] = Rec(source, key, self.id, branch)
@@ -103,7 +105,7 @@ def _parts(c, at, now, aside):
     seen, upto, keep, read, had = _kept.get(at, (datetime(1900, 1, 1), 0, {}, None, aside))
     if had != aside:          # a visit was really made here since, so what the made-up year said about it is out
         gone = {r["part_id"] for r in c.execute("select part_id from set_aside")}; keep = {p: [r for r in l if r[1] not in gone] for p, l in keep.items()}; _kept[at] = (seen, upto, keep, read, aside)
-    new = c.execute("select part_id, source, record_key, patient_id, branch, known_at, body from part where (known_at > %s or part_id > %s) and source <> 'chart-activity'", (seen, upto)).fetchall()
+    new = c.execute("select part_id, source, record_key, patient_id, branch, known_at, body from part where (known_at > %s or part_id > %s) and source <> 'chart-activity' order by part_id", (seen, upto)).fetchall()
     if new or now > seen:
         more = defaultdict(list)
         for r in new: more[r["patient_id"]].append((r["known_at"], r["part_id"], r["source"], r["record_key"], r["patient_id"], r["branch"], r["body"]))
@@ -146,12 +148,13 @@ def ensure(s, whole=False):
     from ..rules import library
     load(); ours, counts = [k for k, _ in PATIENT] + [TROUBLE], [k for k, _ in AGENCY]
     with db.as_person(s, ME) as c:
-        ask = "select (select now_at from agency_clock) now_at, (select chart_stopped from agency_clock) stopped, (select count(*) from set_aside) aside, (select max(part_id) from part) top, (select max(library_id) from library) rule, w.* from worked_state w"
+        ask = "select (select now_at from agency_clock) now_at, (select chart_stopped from agency_clock) stopped, (select count(*) from set_aside) aside, (select coalesce(max(part_id), 0) from part) top, (select max(library_id) from library) rule, w.* from worked_state w"
         st = c.execute(ask).fetchone(); v = f"{version()} {st['rule']}"      # a new version of a rule means working it all out again
         same = lambda st: st["at_clock"] == st["now_at"] and st["upto_part"] == st["top"] and st["version"] == v and (st["counted"] or whole is not True or not AGENCY)
         if same(st): return st
         c.execute("select pg_advisory_xact_lock(727)"); st = c.execute(ask).fetchone()
         if same(st): return st
+        from . import flags; flags.settle(c, st["now_at"]); st = c.execute(ask).fetchone()          # before the records are read, because it may add one
         t = time.time(); at = (s["db"], st["epoch"], st["stopped"]); keep = _parts(c, at, st["now_at"], st["aside"]); top = st["top"]; lib = library.read(c); only = None; read = _kept[at][3]
         if st["at_clock"] == st["now_at"] and st["version"] == v:
             if (st["counted"] or not whole) and not c.execute("select 1 from part where part_id > %s and source <> all(%s) limit 1", (st["upto_part"], QUIET)).fetchone(): c.execute("update worked_state set upto_part = %s", (top,)); return dict(st, upto_part=top)

@@ -70,7 +70,7 @@ class Look:
     def __init__(self, k, c, pid):
         self.k, self.pid, self.head = k, pid, store.get(c, "patients", pid); self.now = k.now(c)
         if not self.head: return
-        self.name = f"{self.head['first']} {self.head['last']}"; self.names = k.names(c); self.status = people.status(c, pid); self.lines = ranked(lines(k, c, pid)); top = store.worked(c, "needs-list", pid); self.top = top[0]["body"] if top else None
+        self.name = f"{self.head['first']} {self.head['last']}"; self.names = k.names(c); self.status = people.status(c, pid); self.lines = ranked(lines(k, c, pid)); top = store.worked(c, "needs-list", pid); self.top = top[0]["body"] if top else None; self.hushed = store.worked(c, "quiet-line", pid) if k.may("quiet-line") else []
         see = lambda s: [r["body"] for r in store.worked(c, s, pid)] if k.may(s) else []
         self.needs, self.goals, self.function = see("need-standing"), sorted(see("episode-goal"), key=lambda b: b["episode"]), sorted(see("function"), key=lambda b: b["episode"])
         self.goal = self.goals[-1] if self.goals else None; self.now_fn = self.function[-1] if self.function else None; self.clocks = see("clock"); self.gaps = see("visit-gap")
@@ -164,20 +164,25 @@ def routes(app, k):
             f.wrap("small muted", " · ".join(t for t in ((f"{x.goal['said']['who']} wrote this down · {stamp(x.goal['said']['at'])}" if x.goal.get("said") else f"The goals in the plan · {stamp(x.goal['set_at'])}" if x.goal["set_at"] else "No plan of care gives a goal yet"), *(x.goal.get("so_far") or [])) if t))))
         q = lambda **a: "?" + "&".join(f"{n}={v}" for n, v in a.items() if v)
         rows = [el("a", el("span", f.icon(ICON.get(b["kind"], "clock"), 22), cls="cnTile"), f.detail(b["what"], f"{who(b['from_whom'])} · {b['by_when']['words']}"), f.pill(*PILL[b["state"]]), f.icon("chevron", 19), cls="cnItem", href=q(line=short(b["line_id"]), open=only and "1"), aria_current="true" if b is sel else None) for b in shown]
-        whole = k.may("need-line"); sure = x.top and x.top["can_tell"]
+        whole = k.may("need-line"); sure = x.top and x.top["can_tell"]; hushed = x.hushed
         empty = f.stack(f.note("Nothing is open", f"FAITH checked the chart, the plan, the schedule and the referral {stamp(x.now)}." if whole else "Nothing on this patient's list is for your desk today.", "mint") if sure else f.note("FAITH can't tell", "A source isn't answering, so an empty list here doesn't mean nothing's needed.", "violet"))
-        foot = j(el("span", f"{len(live)} open" + (f" · {late} late" if late else "") + (f" · {len(done)} done in the last two weeks" if done else ""), cls="muted"), f.button("Source history", tone="ghost", ico="clock", open="sources"))
+        foot = j(el("span", f"{len(live)} open" + (f" · {late} late" if late else "") + (f" · {len(done)} done in the last two weeks" if done else ""), cls="muted"), f.button(f"{len(hushed)} kept quiet", f"/quiet?patient={x.pid}", "ghost", "layers") if hushed else "", f.button("Source history", tone="ghost", ico="clock", open="sources"))
         left = f.card("Patient needs", f.wrap("cnList", rows) if rows else empty, f.button("All needs" if only else "Open only", q(open=not only and "1"), ico="filter") if done or only else "", foot)
         dialogs = [sources(x, sel)]; right = ""
         if sel:
             acts = closing(x, sel); dialogs += [a[2] for a in acts if a[2]]; tone = PILL[sel["state"]]
             hand = k.may_write("need-line") and sel["state"] != "done" and sel["kind"] != "feed"
             if hand: dialogs += [give(x, sel), stuck(x, sel)]
+            flag = sel.get("flag") and k.may_write("flag-judgment"); told = None          # was the flag real? It counts toward how often this kind is right, and closes nothing (HH-671)
+            if flag:
+                from .assurance import asks, heard, word
+                with k.seen() as c: told = word(c, sel["flag"], sel["flag_row"])
+                dialogs.append(asks(sel, here(x.pid, sel), f))
             facts = [f.row("Owner", el("strong", who(sel["from_whom"]) + (f", {sel['from_whom']['also']}" if (sel["from_whom"] or {}).get("also") else ""))), f.row("Check by" if sel["state"] != "done" else "Done", el("b", sel["by_when"]["words"]))]
             waiting = next((m for m in x.sent if (m.get("about") or {}).get("line") == whole_id(sel) and not m.get("acknowledged_at") and not any((y.get("about") or {}).get("answers") == m["key"] for y in x.sent)), None)
             right = el("div", f.card(sel["what"], f.stack(f.detail("Current evidence", el("span", sel["why"])), voices(sel), f.wrap("well small", f.icon("file", 19), " ", proof_words(x, sel)), f.note("What closes it", sentence(sel["closed_by"]["did"] or sel["closed_by"]["needs"]), "mint" if sel["state"] == "done" else "cyan"),
-                f.detail("In the way", sentence(sel["whats_in_the_way"])) if sel["whats_in_the_way"] and sel["state"] != "done" else "", f.note("Offered to " + (waiting["to"].get("name") or "someone"), f"It stays with {who(sel['from_whom'])} until they take it.", "warn") if waiting else "", *facts, f.wrap("small muted", sel["by_when"]["counted"]) if sel["by_when"].get("counted") else ""), f.pill(*tone),
-                j(*(f.button(t, u if not dlg else None, "primary" if i == 0 else "secondary", "arrow" if i == 0 else "file", open=u if dlg else None) for i, (t, u, dlg) in enumerate(acts[:2])), f.button("Hand it over", open="give", ico="users") if hand else "", f.button("What's in the way", open="stuck", tone="ghost", ico="edit") if hand else "")), data_come_here=True if want else None)
+                f.detail("In the way", sentence(sel["whats_in_the_way"])) if sel["whats_in_the_way"] and sel["state"] != "done" else "", f.note("Offered to " + (waiting["to"].get("name") or "someone"), f"It stays with {who(sel['from_whom'])} until they take it.", "warn") if waiting else "", *facts, f.wrap("small muted", sel["by_when"]["counted"]) if sel["by_when"].get("counted") else "", f.detail("Was this flag real?", heard(told)) if told else ""), f.pill(*tone),
+                j(*(f.button(t, u if not dlg else None, "primary" if i == 0 else "secondary", "arrow" if i == 0 else "file", open=u if dlg else None) for i, (t, u, dlg) in enumerate(acts[:2])), f.button("Hand it over", open="give", ico="users") if hand else "", f.button("What's in the way", open="stuck", tone="ghost", ico="edit") if hand else "", f.button("Was it real?" if not told else "Change that answer", open="real", tone="ghost", ico="search") if flag else "")), data_come_here=True if want else None)
         act = f.button("Review skilled need", k.url("CN02", patientId=x.pid), "primary", "arrow") if k.url("CN02", patientId=x.pid) and x.needs else ""
         return page("CN01", x, x.heading("CN01", act), say, f.split(left, right) if right else left, dialogs=dialogs)
 
@@ -213,7 +218,7 @@ def routes(app, k):
         with k.seen() as c:
             b = the_line(c, pid)
             if not b or b["state"] == "done": return k.refuse("A line on a needs list", pid, 404)
-            if not way: return k.back("Say what's in the way first.", again=True)
+            if not way: return k.back("Say what's in the way first.", box="way")
             store.put(c, "need-line", whole_id(b), dict(line_id=whole_id(b), patient=pid, whats_in_the_way=way), pid, why=f"What's in the way: {b['what']}"); k.note(c, "changed", "What's in the way of a line", pid, was=b["whats_in_the_way"], now=way)
         return k.back("Saved. Everyone on this list sees it.")
 
@@ -225,8 +230,10 @@ def routes(app, k):
             x = Look(k, c, pid); b = x.head and the_line(c, pid)
             if not b or b["state"] == "done": return k.refuse("A line on a needs list", pid, 404)
             to = next((m for m in takers(c, x, b) if m["id"] == t.get("to")), None); say = t.get("words", "").strip()
-            if not to: return k.back("Pick who should have it.", again=True)
-            if not say: return k.back("Say what they need to know.", again=True)
+            if not to: return k.back("Pick who should have it.", box="to")
+            if not say: return k.back("Say what they need to know.", box="words")
+            c.execute("select pg_advisory_xact_lock(hashtext(%s))", ("hand over " + whole_id(b),)); l = [r["body"] | {"key": r["key"]} for r in store.find(c, "message", pid)]; no = {(m.get("about") or {}).get("answers") for m in l if (m.get("about") or {}).get("kind") == "Can't take it"}
+            if any((m.get("about") or {}).get("line") == whole_id(b) and (m.get("to") or {}).get("person") == to["id"] and not m.get("acknowledged_at") and m["key"] not in no for m in l): return k.back(f"{to['name']} already has this one and hasn't answered yet, so nothing was sent twice.")          # one handoff, however many people ask (ST08)
             offer(c, x, b, to, say, t.get("due")); k.note(c, "changed", "Offered a line to someone else", pid, line=b["line_id"], to=to["id"])
         return k.back(f"Sent to {to['name']}. It stays with {who(b['from_whom'])} until they take it.")
 

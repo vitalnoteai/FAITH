@@ -1,0 +1,25 @@
+kind,name,found_in,limits,may_go_quiet,protects,why
+aide_supervision_late,Aide supervision late,clock,aide-supervision-skilled|aide-supervision-unskilled,no,PRO-21,"The rules set the days between checks on an aide, and an aide without supervision is named under PRO-21 (42 CFR 484.80(h)(1) and (2))."
+diagnosis_not_in_doctors_record,A diagnosis the doctor's record doesn't have,mismatch-claim,,yes,,"FAITH is comparing one page with another, and no date runs out. The claim still waits on its own diagnosis check until a coder settles it, so a quiet flag can't let it go out."
+discharge_summary_late,Discharge summary late,clock,discharge-summary,no,PRO-10,"A rule gives the date (42 CFR 484.110(a)(6)(i)), and PRO-10 covers a deadline set by law, again once it's missed."
+first_visit_late,First visit late,mismatch-referral,,no,"PRO-05, PRO-10",PRO-05 names it: first visits have a 48-hour limit (42 CFR 484.55(a)). A patient who hasn't been seen can't wait for a better score.
+goal_said_met_and_not_met,A goal called met and not met,mismatch-between,,yes,,"Two people wrote different things about one goal. No rule sets a date for settling it, and nobody loses care or a notice while it waits."
+homebound_contradicted,Two accounts of leaving home,mismatch-referral,,no,PRO-06,"Medicare pays only for a patient who's homebound (42 CFR 424.22), and no claim check looks for this one. If FAITH kept it quiet, nothing else would stop the claim."
+late_resumption,Late visit after coming home,clock,resumption,no,"PRO-10, PRO-19","A rule gives 48 hours after a hospital stay (42 CFR 484.55(d)(2)), and PRO-19 covers a patient who comes home and isn't seen."
+medicine_lists_disagree,Medicine lists disagree,mismatch-referral,,no,PRO-04,A serious problem with a patient's medicines. The next dose is the clock.
+need_ended_visits_went_on,Visits after the need ended,mismatch-visit,,no,PRO-06,"Visits with no skilled need may have to be paid back, and nothing that could start a duty to pay money back may go quiet."
+note_copied_forward,"The same vital signs, visit after visit",mismatch-visit,,no,PRO-08,PRO-08 names notes that repeat word for word.
+notice_late,Admission notice late,clock,notice-of-admission,no,PRO-10,PRO-10 names it: five days for the notice of admission (42 CFR 484.205(j)).
+order_never_signed,An order nobody signed,clock,order-late,no,PRO-20,Care given without a valid order (42 CFR 484.60(b)).
+order_vs_note,The order and the note disagree,mismatch-referral,,no,"PRO-03, PRO-20","The hospital's note asks for care the order leaves out, so a patient could go without it. In doubt, so it stays loud."
+ordered_visit_not_made,An ordered visit that wasn't made,mismatch-between,,no,PRO-05,"Ordered care that didn't happen. The patient has a right to it, and the doctor has to hear."
+promise_without_staff,A start promised with nobody open,mismatch-promise,,yes,,It's between the two leads who agree on the week's change. It has never stopped anybody. It shows on their own page.
+recertification_outside_window,Renewal outside its window,clock,recertification,no,PRO-10,"A rule gives the days, 56 to 60 (42 CFR 484.55(d)(1))."
+scores_contradict,Function scores that don't agree,mismatch-visit,,yes,,"Two honest people can both be right on different days, and a note saying so closes it. No rule sets a date for it."
+therapy_check_late,Therapy reassessment late,clock,therapy-reassessment,no,PRO-10,PRO-10 names it: 30 days for the therapist to measure again (42 CFR 409.44(c)(2)(i)).
+transfer_recorded_late,Transfer record late,clock,transfer-record,no,PRO-10,"The assessment manual gives 2 calendar days, and PRO-10 covers a deadline set by rule."
+unsigned_note_on_claim,An unsigned note on a claim,mismatch-claim,,no,"PRO-06, PRO-08",A payment with no signed visit behind it may have to go back.
+visit_note_out_of_window,Face-to-face visit outside its window,mismatch-referral,,no,PRO-10,"A rule gives the days, 90 before to 30 after the start (42 CFR 424.22(a)(1)(v))."
+visit_note_wrong_problem,The face-to-face visit was about something else,mismatch-referral,,no,"PRO-06, PRO-10","The visit has to be about the reason for home health, and there are only 30 days after the start to get one that is (42 CFR 424.22(a)(1)(v)). In doubt, so it stays loud."
+visits_past_approval,Visits past what the plan approved,mismatch-between,,no,PRO-06,"A visit the plan didn't approve may not be covered. In doubt, so it stays loud."
+wrong_person_did_assessment,The wrong person did the assessment,mismatch-visit,,no,PRO-21,Someone giving care who isn't allowed to.

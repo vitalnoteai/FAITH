@@ -69,6 +69,6 @@ def access_rules(c):
         c.cursor().executemany(f"insert into {t} values (%s,%s,%s)", [(role, s, scope) for role, x in d.items() for s, scope in x.items()])
     c.cursor().executemany("insert into family_rule values (%s,%s,%s)", [(role, s, f) for role, x in access.FAMILY.items() for s, l in x.items() for f in l])
 
-def rule_library(c):
+def rule_library(c, but=()):
     from .rules import library
-    cols = library.COLUMNS; c.cursor().executemany(f"insert into library({', '.join(cols)}) values ({', '.join(['%s'] * len(cols))})", [[Jsonb(r[k]) if k == "data" else r[k] for k in cols] for r in library.seed()])
+    cols = library.COLUMNS; c.cursor().executemany(f"insert into library({', '.join(cols)}) values ({', '.join(['%s'] * len(cols))})", [[Jsonb(r[k]) if k == "data" else r[k] for k in cols] for r in library.seed() if r["kind"] not in but])

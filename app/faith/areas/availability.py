@@ -12,17 +12,17 @@ from ..engine.partners import SERVICES, monday
 from ..rules.dates import moment
 from ..ui import desk as d
 from ..ui.html import el, j
-from ..words import DISCIPLINE, short_day
+from ..words import DISCIPLINE, LICENSE, short_day
 from .schedule import A, BRANCHES, SEES, Z, clock, laid, long_, look_after
 
 OF = {"RN": "SN", "LPN": "SN", "PT": "PT", "PTA": "PT", "OT": "OT", "COTA": "OT", "ST": "ST", "MSW": "MSW", "AIDE": "AIDE"}
 AHEAD = 4          # this week and the next three. How far out an agency posts is the agency's own choice, and this is a start
-READY = {"off": ("Off that day", "red"), "license": ("License ended", "red"), "held": ("Waiting on an offer", "warn"), "full": ("Full", "mute"), "call": ("On call that night", "violet"), "open": ("Open", "mint")}
+READY = {"off": ("Off that day", "red"), "license": ("No license to work on", "red"), "held": ("Waiting on an offer", "warn"), "full": ("Full", "mute"), "call": ("On call that night", "violet"), "open": ("Open", "mint")}
 
 def people_(n): return f"{n} {'person' if n == 1 else 'people'}"
 
 def routes(app, k):
-    def branch(): return g.me["branch"] if g.me["branch"] not in (None, "", "All") else next((b for b in (request.args.get("branch"), request.form.get("branch")) if b in BRANCHES), "North")
+    def branch(): return g.me["branch"] if g.me["branch"] not in (None, "", "All") else next((b for b in (request.args.get("branch"), request.form.get("branch")) if b in BRANCHES), BRANCHES[0])
 
     @k.screen("OP10", only=SEES, find=lambda c, ctx: {})
     def team():
@@ -34,7 +34,7 @@ def routes(app, k):
             day = Day(c, on.isoformat()); folk = [p for p in day.folk if p["branch"] == br and (not kind or OF[p["role"]] == kind)]; night = next((r["body"] for r in store.find(c, "on-call", branch=br, date=on.isoformat())), None); names = k.names(c)
             ends = {}          # the license each one works under, and when it runs out
             for r in store.find(c, "credentials"):
-                if "license" in r["body"]["credential"].lower() and "driver" not in r["body"]["credential"].lower(): ends[r["body"]["staff_id"]] = max(ends.get(r["body"]["staff_id"], ""), r["body"]["expires"])
+                if r["body"]["credential"] == LICENSE.get(next((p["role"] for p in folk if p["id"] == r["body"]["staff_id"]), None)): ends[r["body"]["staff_id"]] = max(ends.get(r["body"]["staff_id"], ""), r["body"]["expires"])
             gaps = [(r, x) for r in store.worked(c, "visit-gap") if r["branch"] == br and (x := look_after(c, r["key"])) and not x["no"] and x["from"] <= on.isoformat() <= x["to"]]
             posted = {(r["body"]["discipline"], r["body"]["week"]): r["body"] for r in store.worked(c, "opening") if r["body"]["branch"] == br}; first = monday(today); weeks = [(first + timedelta(7 * i)).isoformat() for i in range(AHEAD)]
             booked = {}

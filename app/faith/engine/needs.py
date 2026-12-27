@@ -71,7 +71,7 @@ def read(p, ag):
     for o in p.all("orders"):
         by = ag.get("practitioners", o["prescriber"]); by = by and by["name"]
         out += [("order", None, o, o["taken"], o["text"], None, by), ("chart", None, o, o["taken"], "\n".join(x["words"] for x in o["diagnoses"] or ()), None, by)]
-    out += [("chart", None, s, s["ordered"], s["item"], None, None) for s in p.all("supplies")]
+    out += [("chart", None, s, s["ordered"], s["item"], None, None) for s in p.all("supplies") if s["ordered"]]
     return sorted((x for x in out if not x[5] or x[5]["status"] == "done" and x[1] in WHO), key=lambda x: (x[3] or "")[:10])
 
 def seen(r, when, words): return dict(source=r.source, key=r.key, date=str(when or "")[:10], words=words)

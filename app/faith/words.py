@@ -6,6 +6,10 @@ from .schema import ROOT
 with open(os.path.join(ROOT, "registers", "VISIT-TYPES.csv"), encoding="utf-8") as h:
     VISIT = {r["visit_type"]: r["name"] for r in csv.DictReader(h)}
 with open(os.path.join(ROOT, "registers", "SKILLED-NEEDS.csv"), encoding="utf-8") as h: NEEDS = list(csv.DictReader(h))
+BRANCHES = ["North", "South", "East", "West"]          # One running copy serves one agency, and web.make puts that agency's own branches here
+def digits(t):
+    """A keyboard in another language can type a number in its own digits, which look right and aren't the ones a date is made of. The number stays the same."""
+    return t if not isinstance(t, str) or t.isascii() else "".join(str(int(x)) if x.isdecimal() else x for x in t)
 DISCIPLINE = {"SN": "Skilled nursing", "PT": "Physical therapy", "OT": "Occupational therapy", "ST": "Speech therapy", "AIDE": "Home health aide", "MSW": "Social work"}
 SOURCE = {"visits": ("Visits", "calendar"), "visit-entries": ("What was charted", "edit"), "documents": ("Documents", "file"), "orders": ("Orders & signatures", "check"), "assessments": ("Assessments", "chart"),
           "medicines": ("Medicines", "plus"), "referrals": ("Referral", "users"), "hospital-stays": ("Hospital stays", "activity"), "lab-and-imaging": ("Lab & imaging", "activity"), "home-readings": ("Home readings", "activity"),
@@ -14,7 +18,7 @@ SOURCE = {"visits": ("Visits", "calendar"), "visit-entries": ("What was charted"
           "denials": ("Denials", "alert"), "remittances": ("Payments", "money"), "claim-replies": ("Claim replies", "money"), "eligibility-checks": ("Coverage checks", "shield"), "promises": ("Promises made", "check"),
           "ambulance-runs": ("Ambulance runs", "alert"), "phone-number-checks": ("Phone checks", "phone"), "admission-notices": ("Notice to Medicare", "mail"), "electronic-visit-verification": ("Visit verification", "check"),
           "record-requests": ("Record requests", "file"), "chart-activity": ("Chart activity", "clock"), "partner-fix": ("Requests to offices", "message"), "partner-week": ("The week's one change", "check"), "partner-call": ("Calls owed to offices", "phone"), "staff": ("Your staff record", "user"), "credentials": ("Licenses and cards", "shield"), "training": ("Training", "check"), "time-off": ("Time off", "calendar"), "payroll-weeks": ("Pay by week", "money"), "sign-ins": ("Sign-ins to the chart", "lock"), "staff-messages": ("Messages with other staff", "message"),
-          "on-call": ("On call", "phone"), "pattern-answer": ("What you answered", "edit"), "own-pattern": ("Patterns in your work", "activity"), "leader-action": ("Actions a leader took on", "check"), "message": ("Messages in FAITH", "message"), "clock": ("Dates being counted", "clock"), "need-line": ("What a patient needs next", "layers"), "partner-seat": ("Office sign-ins", "lock"), "open-capacity": ("Openings posted", "calendar")}
+          "on-call": ("On call", "phone"), "pattern-answer": ("What you answered", "edit"), "own-pattern": ("Patterns in your work", "activity"), "leader-action": ("Actions a leader took on", "check"), "message": ("Messages in FAITH", "message"), "clock": ("Dates being counted", "clock"), "need-line": ("What a patient needs next", "layers"), "partner-seat": ("Office sign-ins", "lock"), "open-capacity": ("Openings posted", "calendar"), "flag-judgment": ("Whether a flag was real", "check"), "quiet-line": ("What FAITH keeps quiet", "layers"), "flag-kind": ("Kinds of flag", "shield"), "outage": ("Times the chart stopped", "activity"), "outage-match": ("Visits matched to the chart", "check"), "visit-draft": ("Changes typed and not saved", "edit"), "report-share": ("Reports shared", "file"), "step-work": ("Our own steps on a referral", "check"), "workflow-source": ("Sources for a workflow", "file"), "workflow-words": ("Words from a source", "file"), "workflow-piece": ("Lines from a source", "file"), "workflow-draft": ("Workflow drafts", "layers"), "workflow-step": ("Steps in a draft", "layers"), "workflow-clash": ("Steps two people changed", "layers"), "workflow-run": ("Workflow runs", "activity"), "workflow-yes": ("Yeses to a draft", "check")}
 CARE = "visits visit-entries documents orders assessments medicines referrals hospital-stays lab-and-imaging home-readings supplies patient-messages".split()
 SCORES = [("eating", "Eating"), ("oral_hygiene", "Oral hygiene"), ("toileting_hygiene", "Toileting"), ("roll_left_right", "Roll left and right"), ("lying_to_sitting", "Lying to sitting"), ("sit_to_stand", "Sit to stand"),
           ("chair_transfer", "Chair transfer"), ("toilet_transfer", "Toilet transfer"), ("walk_10_feet", "Walk 10 feet"), ("walk_50_feet", "Walk 50 feet")]
@@ -46,6 +50,8 @@ def record(src, b, names):
     if src == "orders": return b.get("kind", "Order"), "Taken " + nice_day(b.get("taken", "")), "Signed" if b.get("signed") else "Needs signature", "mint" if b.get("signed") else "amber"
     if src == "assessments": return b.get("reason_name", "Assessment"), " · ".join(x for x in (nice_day(b.get("completed", "")), who) if x), f"Function {b['function_total']}" if b.get("function_total") else "", "cyan"
     if src == "medicines":
+        if b.get("stopped"): return b["medicine"], "Stopped " + nice_day(b["stopped"]), "Stopped", ""
+        if b.get("settled"): return b.get("now") or b["medicine"], "Settled with the doctor", "", ""
         odd = b.get("on_hospital_list") != b.get("on_office_list"); return b.get("medicine", "Medicine"), "On one list and not the other" if odd else "Lists agree", "Check" if odd else "", "amber"
     if src == "claims": return "Claim " + short_day(b.get("from", "")) + " to " + short_day(b.get("to", "")), b.get("claim_id", ""), b.get("status", ""), {"Paid": "mint", "Paid on appeal": "mint", "Denied": "red", "On hold": "amber"}.get(b.get("status"), "cyan")
     if src == "referrals": return "Referral", "Received " + nice_day(b.get("received_at", "")), b.get("decision") or "Waiting", "mint" if b.get("decision") == "Accepted" else "amber"
@@ -91,3 +97,7 @@ def event(src, first, body, whole, names):
             t, tone = LATER[(src, k)]; v = body[k]
             return t, (record(src, whole, names)[0] if src in ("orders", "documents", "assessments", "supplies", "claims") else "") or (str(v) if k in ("status", "decision", "phone") else ""), tone
     return None
+
+# A: the license or registry each job works under. license_for() in schema.py says the same in the database, and a test holds them together
+LICENSE = {"RN": "Registered nurse license", "LPN": "Practical nurse license", "PT": "Physical therapist license", "PTA": "Physical therapist assistant license", "OT": "Occupational therapist license", "COTA": "Occupational therapy assistant license", "ST": "Speech therapist license", "MSW": "Social worker license", "AIDE": "Home health aide registry"}
+TITLE = {"RN": "Registered nurse", "LPN": "Practical nurse", "PT": "Physical therapist", "PTA": "Physical therapist assistant", "OT": "Occupational therapist", "COTA": "Occupational therapy assistant", "ST": "Speech therapist", "MSW": "Social worker", "AIDE": "Home health aide"}          # A

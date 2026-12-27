@@ -13,8 +13,9 @@ from ..engine.measures import LIVE
 from ..engine.stuck import AGAIN, FEW, SEAT, STEPS
 from ..rules.dates import day, moment
 from ..ui import flow as f
+from ..ui.desk import cant_say
 from ..ui.html import el, j
-from ..words import nice_day, short_day
+from ..words import BRANCHES, nice_day, short_day
 from .growth import new
 from .partners import bar, clock, plain, ribbon, said, sub
 
@@ -22,9 +23,8 @@ WAYS = {"step": "Step", "branch": "Branch", "discipline": "Discipline", "office"
 APART = {"role": "Who has it", "began": "Where it began", "way": "What's in the way"}
 STATE = {"waiting": ("Counting", "cyan"), "worked": ("It worked", "mint"), "came down": ("It came down", "mint"), "didn't": ("It didn't come down", "warn"), "can't tell": ("Can't tell", "violet")}
 NEXT = ["Keep doing it", "Look again in two weeks", "Stop, and try something else"]
-BRANCHES = ("North", "South", "East", "West")
-def share(late, of): return f"{100 * late / of:.0f}% of {many(of, 'patient')}" if of >= FEW else f"{late} of {many(of, 'patient')}"          # under 20 patients the count stands alone (HH-664)
-def rate(x, n): return f"{x} of {n}" + (f", {100 * x / n:.0f}%" if n >= FEW else "")
+def share(late, of): return f"{100 * late / of:.0f}% of {many(of, 'patient')}" if of >= FEW and not cant_say() else f"{late} of {many(of, 'patient')}"          # under 20 patients the count stands alone (HH-664)
+def rate(x, n): return f"{x} of {n}" + (f", {100 * x / n:.0f}%" if n >= FEW and not cant_say() else "")
 def waited(days): return "Nothing is late" if not days else "Since yesterday" if days == 1 else f"{days} days"
 
 def routes(app, k):

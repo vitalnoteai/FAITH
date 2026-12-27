@@ -1,0 +1,70 @@
+table,use,since,why
+agency,not read,,FAITH keeps an agency's own name and settings outside its records. The name went into the settings by hand
+branches,read,,
+staff,read,,
+providers,read,,
+contracts,read,,
+fee_schedule,read,,
+shifts,not read,,"Left out for its size, 82,125 rows. FAITH reads who's on from the visits, so days off and on-call turns aren't here"
+operations,not read,,Storms and closed roads by branch. FAITH has no record for them yet
+caseload,not read,,Daily counts somebody else worked out. FAITH counts from the visits themselves
+patients,read,,
+admissions,read,,
+contacts,not read,,"Who may be called, and who may sign, is asked again before FAITH shares anything with a family"
+home_context,read,,
+consents,not read,,A consent somebody gave to another system isn't a yes to FAITH. Each one is asked again
+coverage,read,,
+referrals,read,,
+declined_intakes,not read,,"These have no patient, no name and no number to tie them to anybody"
+episode_events,read,,
+history,read,,
+diagnoses,not read,,FAITH reads diagnoses from the order's own list. These rows don't say which order they belong to
+certifications,not read,,The dates went onto the plan of care order from the same day
+plans,not read,,"The order says up to a number of visits and taper. That isn't a set frequency, so FAITH doesn't turn it into one"
+orders,read,,
+order_actions,read,,
+authorizations,read,,"An exempt row says no approval was needed, so there's no approval to keep"
+medications,read,,
+med_events,not read,,FAITH keeps which lists a medicine is on. These rows say who looked and not what the lists said
+assessments,read,,
+assessment_items,not read,,"Left out for its size, 233,578 rows. The same answers are in oasis_records, and the ten FAITH scores were read from there"
+submissions,read,,
+oasis_index,not read,,A list of Medicare's items. FAITH has its own
+oasis_records,read,,
+goals,not read,,FAITH takes goals from the plan of care's own words
+goal_reviews,not read,,"Left out for its size, 116,072 rows, and FAITH has no record for a goal's number at each visit"
+schedule,read,,
+confirmations,not read,,"Left out for its size, 372,066 rows. FAITH asks for its own yes before a visit"
+visits,read,,
+notes,read,,
+observations,not read,,"Left out for its size, 116,072 rows. The blood pressure and weight a nurse wrote are in the note's own words"
+interventions,not read,,"Left out for its size, 348,216 rows. What was done is in the note's own words"
+pain_details,not read,,"Left out for its size, 48,240 rows"
+reviews,not read,,Another system's own reviews of notes. FAITH does its own
+wounds,not read,,FAITH reads a wound from the note. It has no record of its own for one
+wound_checks,not read,,FAITH reads a wound's size from the note
+supplies,not read,,These are supplies used at a visit. FAITH's supply record is for one that was ordered and has to arrive
+labs,read,,
+messages,read,,"Messages between staff, and with the pharmacy. FAITH keeps the ones with the patient"
+tasks,not read,,FAITH makes its own list of what's owed. Somebody else's open tasks need a person to look at them before the old system closes
+task_events,not read,,It goes with tasks
+outcomes,not read,,"The same falls, infections and stays are in incidents and episode_events"
+incidents,read,,
+surveys,not read,,"FAITH keeps survey results by month and not by patient, so nobody can see who said what"
+periods,not read,,FAITH works its own 30-day periods and payment groups out
+billing_events,read,,"Holds are about a 30-day period that has no claim yet, and FAITH keeps a hold on a claim"
+claims,read,,
+claim_lines,not read,,Every line's visit is listed on its claim
+transactions,read,,"Adjustments don't say what changed on the claim, so they weren't put on it"
+documents,read,,"Orders and claim summaries that are already here as orders and claims, and voicemails, which are sound only"
+followup,not read,,"It says who reported and what they said after care ended, and it doesn't say a nurse called. FAITH's call after discharge is a nurse's call"
+refill_log,not read,,FAITH has no record for a pharmacy's own log
+visit_quality,not read,,Another system's own checks of visits. FAITH does its own
+changes,not read,,The old system's own log of who changed what. It stays with the old system
+quality_projects,not read,,FAITH has no record for this yet
+cms_weights,not read,,Medicare's tables. FAITH has its own
+pricing,not read,,Another system's payment figures. FAITH works out its own
+service_requests,not read,,It goes with tasks
+fulfillment,not read,,It goes with tasks
+care_transitions,not read,,What one clinician passed on to another after a visit. FAITH makes its own when it sees a change
+service_plan,not read,,How many visits a month somebody planned. It isn't a doctor's order, and FAITH counts visits against the order

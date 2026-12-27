@@ -1,4 +1,5 @@
 """Safe page pieces. A plain string is escaped wherever it lands. Only Markup made here goes through as it is."""
+import secrets
 from markupsafe import Markup, escape
 
 def j(*xs):
@@ -27,7 +28,7 @@ def el(tag, *kids, **a):
 
 def csrf():
     from flask import g
-    return el("input", type="hidden", name="csrf", value=(g.get("me") or {}).get("csrf", ""))
+    me = g.get("me") or {}; return j(el("input", type="hidden", name="csrf", value=me.get("csrf", "")), el("input", type="hidden", name="once", value=secrets.token_urlsafe(12)) if "real_role" in me else "")          # once: this form's own number, so one press does one thing (once.py). Patients' and offices' pages have their own sign-in and don't carry it
 
 def hidden(**kv):
     return j(el("input", type="hidden", name=k, value=v) for k, v in kv.items() if v is not None)

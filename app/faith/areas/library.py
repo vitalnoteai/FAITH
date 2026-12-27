@@ -177,7 +177,7 @@ def routes(app, k):
         if bad: return k.back(bad, again=True)
         src = request.form.get("source"); b["source"] = src if src in {r["id"] for r in proposed()} else ""
         with k.seen() as c:
-            key = store.new_key("measure-idea"); at = k.now(c).isoformat(timespec="minutes"); store.put(c, "measure-idea", key, dict(b, state="proposed", by=g.me["person_id"], by_role=g.me["role"], at=at, review=None), None, None if g.me["branch"] in (None, "", "All") else g.me["branch"], why="Proposed a measure"); k.note(c, "changed", "Proposed a measure", about=b["name"])
+            key = store.new_key("measure-idea"); at = k.now(c).isoformat(timespec="minutes"); store.put(c, "measure-idea", key, dict(b, state="proposed", by=g.me["person_id"], typed_by=g.me["signed_in"], by_role=g.me["role"], at=at, review=None), None, None if g.me["branch"] in (None, "", "All") else g.me["branch"], why="Proposed a measure"); k.note(c, "changed", "Proposed a measure", about=b["name"])
         return k.back("Saved as an idea. Somebody else reviews it next.", to="/measures/candidates?idea=" + key)
     @k.change("/measures/candidates/<key>/change", writes="measure-idea")
     def rework(key):
@@ -196,7 +196,7 @@ def routes(app, k):
         with k.seen() as c:
             c.execute("select pg_advisory_xact_lock(hashtext(%s))", ("idea " + key,)); r = next((r for r in store.find(c, "measure-idea") if r["key"] == key), None)
             if not r: return k.refuse("An idea that isn't there", None, 404)
-            if r["body"]["by"] == g.me["person_id"]: return k.back("You wrote this one, so somebody else has to review it.")
+            if r["body"]["by"] in (g.me["person_id"], g.me["signed_in"]) or r["body"].get("typed_by") in (g.me["person_id"], g.me["signed_in"]): return k.back("You wrote this one, so somebody else has to review it.")
             if r["body"]["state"] != "proposed": return k.back("Somebody already reviewed it.")
             if state not in ("worth building", "needs a change", "not now") or len(why) < 3: return k.back("Pick what you think and say why.", again=True)
             try:

@@ -12,13 +12,14 @@ Nothing here ever gives a lack of improvement as a reason to end care (HH-660)."
 import functools, re
 from datetime import date, datetime, timedelta
 from . import works
+from .flags import mark, of_clock, quiet
 from .needs import WHO, lines as sentences
 from .visits import ITEM, helped, made, papers, readings
-from .windows import Book
+from .windows import Book, unbilled, unsigned, visit_words
 from .. import expected
 from ..rules.dates import day, episode_day
 from ..rules.library import NoRule
-from ..words import DISCIPLINE, VISIT, a, short_day
+from ..words import DISCIPLINE, LICENSE, VISIT, a, short_day
 
 CHART, PLAN, SCHEDULE, REFERRAL = "The chart", "The plan", "The schedule", "The referral"
 OPEN = ("overdue", "due soon", "open", "can't tell")
@@ -48,15 +49,17 @@ def shift(d, n): return d + timedelta(days=n)
 
 # ---- Who has it
 
+def working(ag): return [s for s in ag.all("staff") if not s.get("left_on")]          # A: somebody who left keeps their name on what they did, and gets nothing new
 def person(ag, pid):
     s = pid and ag.get("staff", pid); return dict(person=pid, name=f"{s['first']} {s['last']}", role=s["role"]) if s else None
 def desk(ag, role, branch):
     """Whoever does that job in this branch, or for the whole agency when no branch has its own."""
-    l = sorted((s for s in ag.all("staff") if s["role"] == role), key=lambda s: (s["branch"] != branch, s.key)); return dict(person=l[0].key, name=f"{l[0]['first']} {l[0]['last']}", role=role) if l else dict(person=None, name=role, role=role)
+    l = sorted((s for s in working(ag) if s["role"] == role), key=lambda s: (s["branch"] != branch, s.key)); return dict(person=l[0].key, name=f"{l[0]['first']} {l[0]['last']}", role=role) if l else dict(person=None, name=role, role=role)
 def clinician(p, ag, disc, may_assess=True):
     """The nurse or therapist who has this patient: the last one who may assess, and not an assistant."""
     l = made(p, disc); full = [v for v in l if v["role"] not in ("LPN", "PTA", "COTA")] if may_assess else l
-    return person(ag, (full or l)[-1]["staff_id"]) if l else None
+    if not l: return None
+    who = (full or l)[-1]["staff_id"]; s = ag.get("staff", who); return desk(ag, "Patient care manager", p.branch) if s and (s.get("left_on") or s["role"] not in LICENSE) else person(ag, who)          # A: when they've left, or have another job now, the care manager hands their patients out
 def said_by(w): return f"{w['name']}, {w['role']}" if w and w.get("role") and w["role"] != w["name"] else (w or {}).get("name") or "Nobody yet"
 def ahead(p, disc=None, kinds=(), roles=()):
     """The next visit on the schedule that isn't made yet, or None. FAITH knows only what's been scheduled by today."""
@@ -231,11 +234,11 @@ def needs(p, ag):
     for r in p.made["clock"]:
         c = r.body
         if c["state"] in ("done on time", "done late") and c["done_at"] and c.get("ordered") is None and 0 <= (p.today - day(c["done_at"])).days <= SHOWN_DONE:          # what closed it stays in sight for two weeks
-            a_, m_ = clock(p, ag, b, r.key, c, manager), clock_more(p, ag, b, c); add(*a_, **dict(m_, state="done", did=f"{a_[6]}, {short_day(c['done_at'])}" + (f". It was {c['late_by']} late" if c["late_by"] else ""), words=short_day(c["done_at"]), sort=c["done_at"], choices=[])); continue
+            a_, m_ = clock(p, ag, b, r.key, c, manager), dict(clock_more(p, ag, b, c), **of_clock(c, r.key)); add(*a_, **dict(m_, state="done", did=f"{a_[6]}, {short_day(c['done_at'])}" + (f". It was {c['late_by']} late" if c["late_by"] else ""), words=short_day(c["done_at"]), sort=c["done_at"], choices=[])); continue
         if c["state"] not in OPEN or c.get("asks") and not c.get("confirm") or c["limit"] in ("order-reminder-1", "order-reminder-2"): continue
         if c.get("ordered") is not None:          # a week of visits
             short.setdefault(c["name"].split(",")[0], []).append((r.key, c)); continue
-        add(*clock(p, ag, b, r.key, c, manager), **clock_more(p, ag, b, c))
+        add(*clock(p, ag, b, r.key, c, manager), **clock_more(p, ag, b, c), **of_clock(c, r.key))
     for name, l in short.items(): out += weeks(p, ag, ck, b, name, l)
 
     # Is each discipline still needed, asked only when nothing else would keep it coming
@@ -254,21 +257,33 @@ def needs(p, ag):
         c = r.body; due = c.get("ask_by") or (c.get("waiting") or {}).get("due")
         if c["pays"] == "first" and here and c["state"] in ("ask now", "waiting for an answer", "approval ran out", "visits past approval", "not known") and (active or status == "Starting"):
             late = c["state"] in ("approval ran out", "visits past approval") or past(due and str(due)[:10], p.today - timedelta(1)); wait = c.get("waiting")
-            add(f"plan:{c['payer_id']}", {"waiting for an answer": "The plan's answer on more visits", "not known": "Find out what the plan needs"}.get(c["state"], "The plan's approval for more visits"), c["next"], due and str(due)[:10], desk(ag, "Authorization clerk", p.branch), "Waiting on the plan" if wait else "Nobody has asked the plan yet", "The plan's written approval", "claim", state="overdue" if late else "open", jobs=["Authorization clerk"], sources=(PLAN,), record=["authorizations", c["auth_id"]] if c.get("auth_id") else None, kind="plan", words=None if due else "Before the next visit")
+            add(f"plan:{c['payer_id']}", {"waiting for an answer": "The plan's answer on more visits", "not known": "Find out what the plan needs"}.get(c["state"], "The plan's approval for more visits"), c["next"], due and str(due)[:10], desk(ag, "Authorization clerk", p.branch), "Waiting on the plan" if wait else "Nobody has asked the plan yet", "The plan's written approval", "claim", state="overdue" if late else "open", jobs=["Authorization clerk"], sources=(PLAN,), record=["authorizations", c["auth_id"]] if c.get("auth_id") else None, kind="plan", words=None if due else "Before the next visit", **(mark("visits_past_approval", f"{r.key}-visits_past_approval") if c["over"] else {}))
     if status in ("Referred", "Accepted", "Starting", "Waiting"):
         for r in p.made["mismatch-referral"]:
             c = r.body
-            if c["state"] == "open": add(f"referral:{r.key}", "Settle a mismatch in the referral", c["sentence"], c.get("due") and str(c["due"])[:16], desk(ag, "Intake nurse", p.branch), "Two pages don't agree", c["closes_with"], "referral", state="overdue" if past(c.get("due"), p.now) else "open", jobs=["Intake nurse", "Intake coordinator"], sources=(REFERRAL,), record=["referrals", r.key.rsplit("-", 1)[0]], words=None if c.get("due") else "Before the first visit", kind="referral", started=dict(step="referral", who=c.get("side")))
+            if c["state"] == "open": add(f"referral:{r.key}", "Settle a mismatch in the referral", c["sentence"], c.get("due") and str(c["due"])[:16], desk(ag, "Intake nurse", p.branch), "Two pages don't agree", c["closes_with"], "referral", state="overdue" if past(c.get("due"), p.now) else "open", jobs=["Intake nurse", "Intake coordinator"], sources=(REFERRAL,), record=["referrals", r.key.rsplit("-", 1)[0]], words=None if c.get("due") else "Before the first visit", kind="referral", started=dict(step="referral", who=c.get("side")), **mark(c["flag"], r.key))
+    for r in p.made["referral-step"]:          # The agency's own steps in intake
+        c = r.body
+        if c["state"] in ("open", "late", "asked again", "can't tell"): add(f"own:{r.key}", c["name"], f"{c['asks'].rstrip('.')}. {c['why']}", c["due"], c["who"], "Nobody could tell yet" if c["state"] == "can't tell" else "Nobody has done it yet", c["closes"], "referral", state="overdue" if c["state"] == "late" or c["late"] else "can't tell" if c["state"] == "can't tell" else "open", jobs=[c["owner"], c["backup"]], sources=(REFERRAL,), record=["referrals", c["referral"]], words=None if c["due"] else "When somebody says yes" if c["with_"] else "No time set", kind="referral", started=dict(step="referral", who=None))
     if here:
         for r in p.made["mismatch-visit"]:
             c = r.body
-            if c["state"] == "open": who = next((x for x in (clinician(p, ag, d) for d in WHO) if x and x["name"] == c["who"]), None) or (manager if c["who"] == "Patient care manager" else dict(person=None, name=c["who"], role=None)); add(f"mismatch:{r.key}", {"scores_contradict": "Settle a score that doesn't match the notes", "note_copied_forward": "Check vital signs that repeat exactly", "wrong_person_did_assessment": "An assessment by someone who may do it", "need_ended_visits_went_on": "Name the skilled need, or end the visits"}.get(c["flag"], "Settle a mismatch in the notes"), c["sentence"], None, who, "Two parts of the record don't agree", c["closes_with"], "visits", words="Before the claim", state="open", jobs=[x for x in [who["role"]] if x], record=["visits", c["visit"]] if c["visit"] else None, kind="mismatch", sort=c["opened_at"][:10])
+            if c["state"] == "open": who = next((x for x in (clinician(p, ag, d) for d in WHO) if x and x["name"] == c["who"]), None) or (manager if c["who"] == "Patient care manager" else dict(person=None, name=c["who"], role=None)); add(f"mismatch:{r.key}", {"scores_contradict": "Settle a score that doesn't match the notes", "note_copied_forward": "Check vital signs that repeat exactly", "wrong_person_did_assessment": "An assessment by someone who may do it", "need_ended_visits_went_on": "Name the skilled need, or end the visits"}.get(c["flag"], "Settle a mismatch in the notes"), c["sentence"], None, who, "Two parts of the record don't agree", c["closes_with"], "visits", words="Before the claim", state="open", jobs=[x for x in [who["role"]] if x], record=["visits", c["visit"]] if c["visit"] else None, kind="mismatch", sort=c["opened_at"][:10], **mark(c["flag"], r.key))
     if here: between(p, ag, b, manager, add)
     for r in p.made["mismatch-claim"]:          # these stay after care ends, because the record still has a hole in it. Nothing here says what it's worth
         c = r.body
         if c["state"] != "open": continue
-        if c["flag"] == "unsigned_note_on_claim": v = p.get("visits", c["visit"]); add(f"unsigned:{r.key}", f"Settle the unsigned note from {short_day(v['date'])}", f"{c['sentence'].split(' is on a claim')[0]} has {'a note nobody signed' if 'signed' in c['sentence'] else 'no note in the chart'}.", v["date"], person(ag, c["person"]) or manager, "The note was never signed", "The person who wrote it signs a statement that it's theirs, or the visit comes off the claim", "visits", state="overdue", record=["visits", c["visit"]], jobs=[(person(ag, c["person"]) or manager)["role"]], kind="note", sort=v["date"], visit=c["visit"])
-        else: add(f"code:{r.key}", "Find a provider's words for a diagnosis on the plan", c["sentence"], None, desk(ag, "Coder", p.branch), "No provider wrote it", c["closes_with"], "claim", words="Before the claim", jobs=["Coder"], record=["orders", c["order"]], kind="mismatch", sort=c["opened_at"][:10], code=c["code"])
+        if c["flag"] == "unsigned_note_on_claim": v = p.get("visits", c["visit"]); add(f"unsigned:{r.key}", f"Settle the unsigned note from {short_day(v['date'])}", f"{c['sentence'].split(' is on a claim')[0]} has {'a note nobody signed' if 'signed' in c['sentence'] else 'no note in the chart'}.", v["date"], person(ag, c["person"]) or manager, "The note was never signed", "The person who wrote it signs a statement that it's theirs, or the visit comes off the claim", "visits", state="overdue", record=["visits", c["visit"]], jobs=[(person(ag, c["person"]) or manager)["role"]], kind="note", sort=v["date"], visit=c["visit"], **mark(c["flag"], r.key))
+        else: add(f"code:{r.key}", "Find a provider's words for a diagnosis on the plan", c["sentence"], None, desk(ag, "Coder", p.branch), "No provider wrote it", c["closes_with"], "claim", words="Before the claim", jobs=["Coder"], record=["orders", c["order"]], kind="mismatch", sort=c["opened_at"][:10], code=c["code"], **mark(c["flag"], r.key))
+    for r in p.made["way-out"]:          # Medicare says the patient gets this notice, on paper, at least 2 days before everything ends
+        c = r.body
+        if c["planned"] and c.get("notice_by"): v = c["on_the_way"] and p.get("visits", c["on_the_way"]); add(f"ending-notice:{r.key}", "Give the notice that care is ending", f"The last visit is {short_day(c['end'])}. The patient gets the notice and signs it by {short_day(c['notice_by'])}, so there's time to ask for a review.", c["notice_by"], clinician(p, ag, "SN") or clinician(p, ag, "PT") or manager, "Nobody has given it yet", "The signed notice, on file", "discharge", state="overdue" if c["notice_by"] < text(p.today) else "open", jobs=["RN", "PT", "OT", "ST", "Patient care manager"], record=v and ["visits", v.key], kind="coverage-ending-notice", sort=c["notice_by"])
+    if not p.bad:          # a visit that was made and has no signed note by the end of the next day. Once it's on a claim the line above has it
+        on_claim = {i for c in p.all("claims") for i in c["visit_ids"] or ()}
+        for v, d in unsigned(p, [v.key for v in b.done if v["visit_type"] != "NOT_ADMITTED" and v.key not in on_claim and day(v["date"]) < p.today]):
+            w = person(ag, v["staff_id"]) or manager; due = shift(day(v["date"]), 1)
+            add(f"unwritten:{v.key}", f"Finish the note from {short_day(v['date'])}", f"The {visit_words(v)} was made and {'its note isn' + chr(39) + 't signed' if d else 'there' + chr(39) + 's no note in the chart'}.", text(due), w, "The note isn't signed", "The person who made the visit signs its note", "visits", state="overdue" if p.today > due else "open", record=["visits", v.key], jobs=[w["role"]], kind="note", sort=v["date"], visit=v.key)
+    still_ = quiet(ag); real = {(b["flag"], b["row"]) for b in p.all("flag-judgment") if b["real"]}; p.hushed = [x for x in out if x[1].get("flag") in still_ and x[1]["state"] != "done" and (x[1]["flag"], x[1]["flag_row"]) not in real]; out = [x for x in out if x not in p.hushed]          # a kind that's wrong too often stops taking anybody's time, and waits on the quiet list, except for one somebody said matters (HH-671, HH-363)
     yield from sorted(out, key=lambda x: (x[1]["kind"] != "feed", x[1]["state"] != "overdue", x[1]["sort"], x[0]))
 
 def between(p, ag, b, manager, add):
@@ -277,13 +292,16 @@ def between(p, ag, b, manager, add):
     for r in p.made["hospital-path"]:
         s = r.body
         if s["hold"] == "ask": add(f"hold:{r.key}", f"Hold {many(len(s['visits']), 'visit')} while they're in the hospital", f"FAITH heard {short_day(s['learned'])} that they were admitted {short_day(s['start'])}. {'It' if len(s['visits']) == 1 else 'They'} would be made to an empty house.", today, desk(ag, "Scheduler", p.branch), "Nobody has confirmed the hold", "A person confirms the hold, or says why the visits stand", "visits", state="due soon", jobs=["Scheduler", "Patient care manager"], record=["hospital-stays", r.key], kind="hold", sort=today + "T00")
-    apart = [r for r in p.made["medicine-line"] if r.body["state"] in ("open", "asked")]
+    apart = [r for r in p.made["medicine-line"] if r.body["state"] in ("open", "asked")]; two = next((r.key for r in p.made["mismatch-referral"] if r.body["flag"] == "medicine_lists_disagree"), None)
     for r in sorted(apart, key=lambda r: not r.body["high_risk"]):
         m = r.body; on = [n for n, k in (("the hospital's list", "hospital"), ("the office's list", "office"), ("in the home", "home")) if m[k] and m[k]["on"]]; off = [n for n, k in (("the hospital's list", "hospital"), ("the office's list", "office"), ("in the home", "home")) if m[k] and not m[k]["on"]]; due = m["opened_at"][:10]
-        add(f"medicine:{r.key}", f"Settle {m['name']} with the doctor", f"It's {' and '.join(('on ' if x.startswith('the') else '') + x for x in on) or 'on no list'} and not {' or '.join(('on ' if x.startswith('the') else '') + x for x in off)}." + (f" It's a {m['group']}, and taking it twice or not at all can do harm." if m["high_risk"] else ""), due, nurse, f"Asked {short_day(m['asked']['at'])}, no answer yet" if m["asked"] else "Nobody has asked the doctor", "The prescriber's answer, written down", "referral", state=late(due) if due != today else "due soon", jobs=["RN", "LPN", "PT", "Patient care manager"], record=["medicines", r.key], kind="medicine", sources=(REFERRAL, CHART))
+        add(f"medicine:{r.key}", f"Settle {m['name']} with the doctor", f"It's {' and '.join(('on ' if x.startswith('the') else '') + x for x in on) or 'on no list'} and not {' or '.join(('on ' if x.startswith('the') else '') + x for x in off)}." + (f" It's a {m['group']}, and taking it twice or not at all can do harm." if m["high_risk"] else ""), due, nurse, f"Asked {short_day(m['asked']['at'])}, no answer yet" if m["asked"] else "Nobody has asked the doctor", "The prescriber's answer, written down", "referral", state=late(due) if due != today else "due soon", jobs=["RN", "LPN", "PT", "Patient care manager"], record=["medicines", r.key], kind="medicine", sources=(REFERRAL, CHART), **(mark("medicine_lists_disagree", two) if two and m["hospital"] and m["office"] and m["hospital"]["on"] != m["office"]["on"] else {}))
     for r in p.made["supply-need"]:
         s = r.body
+        if s["state"] == "asked": add(f"supply:{r.key}", f"Order the {lower(s['item'])}", f"{ag.name(s['asked_by']) or 'Somebody'} asked {short_day(s['asked'])}, and it's needed by {short_day(s['needed_by'])}.", s["needed_by"], desk(ag, "Supply clerk", p.branch), "Nobody has ordered it", "The order, or why it isn't needed", "visits", state=late(s["needed_by"]) if s["needed_by"] < today else "due soon", record=["supplies", r.key], jobs=["Supply clerk"], kind="supply", sources=(PLAN,))
         if s["state"] == "missing": add(f"supply:{r.key}", f"Get the {lower(s['item'])} to the home", f"{s['supplier'] or 'The supplier'} was asked {short_day(s['ordered'])} for {short_day(s['needed_by'])}, and nothing says it came." + (f" The visit on {short_day(s['visit_date'])} needs it." if s["visit_date"] and s["visit_date"] >= today else ""), s["needed_by"], desk(ag, "Supply clerk", p.branch), "It hasn't arrived", "The day it came", "visits", state=late(s["needed_by"]) if s["needed_by"] < today else "due soon", jobs=["Supply clerk", "RN", "Scheduler"], record=["supplies", r.key], kind="supply")
+    for soc, first, last, vs in unbilled(p, book(p, ag)) if not p.bad else ():
+        add(f"claim:{text(first)}", f"Make the claim for {short_day(first)} to {short_day(last)}", f"The {many((last - first).days + 1, 'day')} ended {short_day(last)} with {many(len(vs), 'visit')} made, and no claim is on file.", text(shift(last, 1)), desk(ag, "Biller", p.branch), "Nobody has made it", "A claim on file for these dates", "claim", jobs=["Biller", "Billing lead"], record=["patients", p.id])
     for r in p.made["coverage-check"]:
         for c in r.body["untold"]: add(f"coverage:{c['check']}", "Tell billing the coverage changed", c["words"], str(c["at"])[:10], desk(ag, "Authorization clerk", p.branch), "Billing hasn't heard", "Billing says it has the change", "claim", state=late(str(c["at"])) if str(c["at"])[:10] < today else "due soon", jobs=["Authorization clerk", "Biller", "Billing lead"], record=["eligibility-checks", c["check"]], kind="coverage", sources=(PLAN,))
     for r in p.made["concern"]:
@@ -291,7 +309,7 @@ def between(p, ag, b, manager, add):
         if c["state"] in ("open", "overdue"): add(f"concern:{r.key}", (f"Look into the {lower(c['where'])}" if c["where"] else f"Answer a concern about {c['what'][0]}" if c["what"] else "Answer a concern"), f"“{c['words'].rstrip('.')}.” {many(len(c['reports']), 'report')}" + (f", the last on {short_day(c['last_at'][:10])}." if len(c["reports"]) > 1 else f", {short_day(c['opened_at'][:10])}."), c["due"] and c["due"][:10], c["owner"] or manager, "They have it" if c["accepted"] else "Nobody has answered it yet", "What was found and what was done", "visits", state="overdue" if c["state"] == "overdue" else "due soon" if c["urgent"] else "open", jobs=[x for x in [(c["owner"] or {}).get("role"), "Patient care manager"] if x], record=["concern", r.key], kind="concern")
     for r in p.made["mismatch-between"]:
         c = r.body
-        if c["flag"] == "goal_said_met_and_not_met" and c["state"] == "open": add(f"mismatch:{r.key}", "Settle whether the walking goal was met", c["sentence"], None, manager, "Two notes don't agree", c["closes_with"], "visits", words="Before the claim", jobs=["Patient care manager"], record=["visits", c["visit"]] if c["visit"] else None, kind="mismatch", sort=c["opened_at"][:10])
+        if c["flag"] == "goal_said_met_and_not_met" and c["state"] == "open": add(f"mismatch:{r.key}", "Settle whether the walking goal was met", c["sentence"], None, manager, "Two notes don't agree", c["closes_with"], "visits", words="Before the claim", jobs=["Patient care manager"], record=["visits", c["visit"]] if c["visit"] else None, kind="mismatch", sort=c["opened_at"][:10], **mark(c["flag"], r.key))
 
 def decided(n):
     """A clinician already answered since the last visit."""
@@ -310,6 +328,7 @@ def clock(p, ag, b, key, c, manager):
     elif lim == "face-to-face": what, whom = "A doctor's visit about the reason for home health", dict(desk(ag, "Intake nurse", p.branch), also="asks the doctor's office")
     elif lim == "certification-period": what, whom = "The order to go on past day 60", owner or manager
     elif lim == "notice-of-admission": what, whom = "Medicare's notice that care started", desk(ag, "Biller", p.branch)
+    elif ":plan-written:" in f":{key}": what, whom = "Write down the plan of care the doctor ordered", owner or manager
     elif lim == "call-after-discharge": what, whom = "The call after discharge", clinician(p, ag, "SN") or owner
     else: what, whom = c["name"], (clinician(p, ag, disc) if disc else None) or owner or (manager if role == "Patient care manager" else dict(person=None, name=role or "The care team", role=role))
     due = c["due"] and (c["due"][:10] if c["due"][11:16] in ("23:59", "00:00", "") else c["due"][:16])
@@ -357,7 +376,7 @@ def weeks(p, ag, ck, b, name, l):
     old = [(k, c) for k, c in l if c["state"] == "overdue"]; ask = [(k, c) for k, c in l if c.get("confirm")]; now = [(k, c) for k, c in l if c["state"] in ("due soon", "open") and c["opens_on"] <= p.today.isoformat()]; disc = l[0][0].split(":")[2]; svc = name.replace(" visits", "").lower()
     if old:
         n = sum(int(c["ordered"]) - int(c["made"]) for _, c in old); w = [short_day(c["opens_on"]) for _, c in old]
-        yield row(p, ag, ck, f"missed:{disc}", f"Say why {many(n, svc + ' visit')} {'was' if n == 1 else 'were'}n't made", (old[0][1]["why"] if len(old) == 1 else f"{len(old)} weeks came up short, starting {', '.join(w[:-1])} and {w[-1]}, and nothing says why."), old[0][1]["due"][:10], clinician(p, ag, disc, False) or desk(ag, "Scheduler", p.branch), "No reason in the chart", "A missed-visit note with the reason, and word to the doctor", "visits", state="overdue", jobs=["Scheduler", *old[0][1]["who"]], record=["orders", old[0][1]["based_on"][0][1]], kind="missed", started=dict(step="visits", who=None))
+        yield row(p, ag, ck, f"missed:{disc}", f"Say why {many(n, svc + ' visit')} {'was' if n == 1 else 'were'}n't made", (old[0][1]["why"] if len(old) == 1 else f"{len(old)} weeks came up short, starting {', '.join(w[:-1])} and {w[-1]}, and nothing says why."), old[0][1]["due"][:10], clinician(p, ag, disc, False) or desk(ag, "Scheduler", p.branch), "No reason in the chart", "A missed-visit note with the reason, and word to the doctor", "visits", state="overdue", jobs=["Scheduler", *old[0][1]["who"]], record=["orders", old[0][1]["based_on"][0][1]], kind="missed", started=dict(step="visits", who=None), **mark("ordered_visit_not_made", f"{old[0][0].replace(':visits:', ':')}-ordered_visit_not_made"))
     for k, c in ask:
         extra = c["limit"] == "as-needed-orders"; what = f"Decide what covers the as-needed visit of {short_day(c['opened_at'])}" if extra else f"Decide how to count {svc} visits in the week of {short_day(c['opens_on'])}"
         yield row(p, ag, ck, f"week:{k}", what, c["why"], None, person(ag, b.manager) or desk(ag, "Patient care manager", p.branch), ("It's past what the order allows" if "outside the order" in c["why"] else "No order on file allows it") if extra else "The order doesn't say if a part week counts in full", "A clinician's choice, or an order" if extra else "A clinician's choice", "orders", words="At the next look at the plan", state="can't tell", jobs=["Patient care manager", "RN"], record=c["based_on"][0] if c["based_on"] else None, kind="as-needed" if extra else "week", choices=c["choices"], clock=c["name"])
@@ -373,6 +392,12 @@ def still_more(p, ag, d, l):
     v = ahead(p, d); return dict(words=f"At the next {'nursing' if d == 'SN' else DISCIPLINE[d].lower()} visit" + (f", {'today' if v['date'] == p.today.isoformat() else short_day(v['date'])}" if v else ""), state="open", jobs=["RN"] if d == "SN" else [d], record=["visits", l[0]["last_visit"]] if l[0]["last_visit"] else None, kind="still", sort=v["date"] if v else text(shift(p.today, 7)), needs=[n["need_id"] for n in l])
 needs.instead = unread          # when the list itself can't be worked out
 needs.last = True
+
+@works("quiet-line")
+def kept_quiet(p, ag):
+    """The lines of a kind that's quiet now, whole, so whoever would have had one can still find it and say it matters (HH-363, HH-671)."""
+    for k, b in getattr(p, "hushed", ()): yield k.replace(":need:", ":quiet:"), b
+kept_quiet.last = True
 
 @works("needs-list")
 def summary(p, ag):

@@ -255,7 +255,7 @@ def routes(app, k):
     def doctor_wrote(thread):
         """What a doctor's office wrote stays a message and becomes a question for the nurse. Nothing here can make an order (HH-616)."""
         t, how, who = typed("words", 1000), typed("how", 10), typed("who", 40)
-        if not t: return k.back("Write down their words first.", again=True)
+        if not t: return k.back("Write down their words first.", box="words")
         with k.seen() as c:
             p = patient(c, thread)
             if not p: return k.refuse("A conversation", None, 404)
@@ -478,7 +478,7 @@ def routes(app, k):
         who, to, why = typed("who", 20), typed("to", 20), typed("why", 300); k.fresh(); moved, stay = [], []
         with k.seen() as c:
             p = c.execute("select person_id, name, role from person where person_id = %s and kind = 'person' and active", (to,)).fetchone()
-            if not p or not why or who == to: return k.back("Pick who gets it, and say why it's moving.", again=True)
+            if not p or not why or who == to: return k.back("Pick who gets it, and say why it's moving.", box=("to", "why"))
             for x in sorted((x for x in jobs(k, c, k.now(c)) if not x["over"] and x["b"]["has_it"].get("person") == who), key=lambda x: x["key"]):
                 line.lock(c, x["key"])
                 if store.get(c, "promise", x["key"])["has_it"].get("person") != who: continue          # somebody moved it a moment ago

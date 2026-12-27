@@ -14,7 +14,7 @@ from . import works_agency
 from .lines import OPEN, day, text
 from .partners import FAIR, luck, real
 from .windows import moment
-from ..words import DISCIPLINE, short_day
+from ..words import DISCIPLINE, LICENSE, short_day
 
 BACK = 90          # days. Claude's own number
 THERAPY = ("PT", "OT", "ST")
@@ -65,14 +65,16 @@ def rooms(x):
 class Roster:
     """Who's off and whose license has run out, on any day."""
     def __init__(self, x):
-        self.off = [(s["staff_id"], day(s["from"]), day(s["to"])) for s in x.ag.all("time-off")]; self.ends = {}
-        for c in x.ag.all("credentials"):          # the license or registry they work under, the same as the schedule reads it. A driver license is another matter
-            t = (c["credential"] or "").lower()
-            if c["expires"] and ("license" in t or "registry" in t) and "driver" not in t: self.ends[c["staff_id"]] = max(self.ends.get(c["staff_id"], day(c["expires"])), day(c["expires"]))
+        self.off = [(s["staff_id"], day(s["from"]), day(s["to"])) for s in x.ag.all("time-off")]; self.ends = {}; staff = x.ag.all("staff"); role = {s["staff_id"]: s.get("role") for s in staff}
+        self.gone = {s["staff_id"]: "The person on it has left" if s.get("left_on") else "The person on it has another job now" for s in staff if s.get("left_on") or s.get("role") and s["role"] not in LICENSE}          # A
+        for c in x.ag.all("credentials"):          # the license or registry their job works under, the same as the schedule reads it. A driver license is another matter
+            t = (c["credential"] or "").lower(); need = LICENSE.get(role.get(c["staff_id"]))
+            if c["expires"] and (c["credential"] == need if need else ("license" in t or "registry" in t) and "driver" not in t): self.ends[c["staff_id"]] = max(self.ends.get(c["staff_id"], day(c["expires"])), day(c["expires"]))
     def why(self, v, on):
         if v["status"] == "done": return "Made"
         if v["status"] == "missed": return "Missed"
         if not v["staff_id"]: return "Nobody is on it"
+        if v["staff_id"] in self.gone: return self.gone[v["staff_id"]]
         if any(i == v["staff_id"] and a <= on <= b for i, a, b in self.off): return "The person on it is off that day"
         return f"The license we have on file for the person on it ran out {short_day(self.ends[v['staff_id']])}" if v["staff_id"] in self.ends and self.ends[v["staff_id"]] < on else "Covered"
 def visit_line(p, v, why, note=None, on=""): return row(p, why in ("Made", "Covered"), f"{DISCIPLINE.get(v['discipline'], v['discipline']).capitalize()} visit{on}. {why}", "visits", v.key, v["date"], note)

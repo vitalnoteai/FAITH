@@ -40,11 +40,11 @@ def cue(words):
 def read(name):
     with open(os.path.join(HERE, name), encoding="utf-8", newline="") as h: return list(csv.DictReader(h))
 
-def patterns(join, hes, fix, hold, end):
+def patterns(join, hes, fix, hold, end, kin):
     """The longer patterns, put together once here so the device never has to build its own."""
     any_of = lambda l: "|".join(sorted((w.replace(" ", r"[\s,]+") for w in l), key=len, reverse=True)); j, h, f = any_of(join + hes), any_of(hes), any_of(fix); small = r"(?:the|a|an|it's|its|like|about)?[\s]*"
     return dict(gap=rf"(?:[\s]*,[\s]*|[\s]+)(?:(?:{j})(?![\w'])[\s,]*)*", lead=rf"^[\s,;]*(?:(?:{j})(?![\w'])[\s,]*)*", um=rf"(?<![\w'])(?:{h})(?![\w'])[\s,]*", only_um=rf"^(?:(?:{h}) ?)+$",
-                holds=rf"(?<![\w'])(?:{'|'.join(hold)})$", ends=rf"(?<![\w'])(?:{'|'.join(end)})$", spoken=rf"(?<![\w']){RUN}(?![\w'])", fixed=rf"(?<!\w)(?:no|{f})(?!\w)", value=rf"{VALUE}(?![\w])", day=rf"^(?:{DAYS})$", nth=rf"^(?:{NTH})$", mine=r"(?:i|we|i'm|we're|i've|we've|i'll|we'll|i'd|we'd)(?![\w'])",
+                holds=rf"(?:(?<![\w'])(?:{'|'.join(hold)})|^\s*(?:his|her|the|their|my) (?:{'|'.join(kin)}))$", ends=rf"(?<![\w'])(?:{'|'.join(end)})$", spoken=rf"(?<![\w']){RUN}(?![\w'])", fixed=rf"(?<!\w)(?:no|{f})(?!\w)", value=rf"{VALUE}(?![\w])", day=rf"^(?:{DAYS})$", nth=rf"^(?:{NTH})$", mine=r"(?:i|we|i'm|we're|i've|we've|i'll|we'll|i'd|we'd)(?![\w'])",
                 fix=rf"(?<![\w.]){VALUE}(?![\w])(?:(?:[^\w.]+{UNITS})?[^\w]*(?:{h}|[^\w])*(?:{f})[^\w]+|[^\w.]+(?:(?:{h})[^\w]+)*no[^\w]+){small}(?={VALUE}(?![\w]))")
 
 @functools.lru_cache(1)
@@ -58,7 +58,7 @@ def lists():
                shorts=r"(?<![\w/])(?:" + "|".join(re.sub(r"([.+?()\[\]{}|\\$^&])", r"\\\1", r["short"]).replace(" ", r"\s+") for r in sorted(read("adapt-short.csv"), key=lambda r: (-len(r["short"]), r["short"]))) + r")(?![\w/])",
                phrases={k: [cue(w) for w in of(k)] for k in ("stock", "did", "response", "told", "carried", "attach", "homebound")},
                opens="(?:" + "|".join(cue(w) for w in of("open")) + ")[^\\w]+[\\w]", asks=read("adapt-asks.csv"), things=THINGS, when=WHEN, next=NEXT, ones=ONES, tens=TENS, skilled=SKILLED,
-               **patterns(of("join"), of("hesitation"), of("fix"), *(sorted({x for w in of(k) for x in w.split("/")}, key=lambda x: (-len(x), x)) for k in ("hold", "end"))),
+               **patterns(of("join"), of("hesitation"), of("fix"), *(sorted({x for w in of(k) for x in w.split("/")}, key=lambda x: (-len(x), x)) for k in ("hold", "end", "who"))),
                needs=[[r["need"], cue(r["words"]), r["discipline"].split()] for r in read("need-words.csv") if r["look_in"] == "note" and r["means"] == "shows"])
     out["version"] = hashlib.sha256(json.dumps(out, sort_keys=True).encode()).hexdigest()[:12]; return out
 

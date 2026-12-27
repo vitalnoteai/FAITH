@@ -2,6 +2,7 @@
 the offers already out. It lays people side by side and never picks one, because a scheduler and the patient know things a count doesn't."""
 from datetime import date, datetime, time, timedelta
 from . import store
+from .words import short_day
 
 FULL_DAY = 480          # eight hours. How long a workday is at an agency is the agency's own number, and this is a start
 MILE = 2.4              # minutes for each mile, which is 25 miles an hour. An estimate, and every page that uses it says so
@@ -40,7 +41,7 @@ def crowd(a, s, b, t, took):
 
 # why a yes didn't count, in words for whoever gave it
 NO = {"not yours": "That offer was made to someone else.", "filled": "Somebody else already took that visit.", "expired": "That offer ran out before the answer came. The visit is still with scheduling.", "changed": "That visit changed after the offer went out, so nothing was saved. Look at it again.", "off": "They have that day off, so nothing was saved.",
-      "busy": "They already have a visit at that time, so nothing was saved. The visit is still open.", "accepted": "They already said yes.", "declined": "They already said no.", "withdrawn": "Scheduling took that offer back."}
+      "busy": "They already have a visit at that time, so nothing was saved. The visit is still open.", "license": "There's no license on file that covers that day for them, so nothing was saved. Human resources puts the new one on file.", "left": "They don't make visits here any more, so nothing was saved. The visit is still open.", "accepted": "They already said yes.", "declined": "They already said no.", "withdrawn": "Scheduling took that offer back."}
 def at_time(o): return f" at {int(o['start'][11:13]) % 12 or 12}:{o['start'][14:16]} {'AM' if o['start'][11:13] < '12' else 'PM'}" if o.get("start") else ""
 
 def offers(c, **same):
@@ -49,6 +50,8 @@ def offers(c, **same):
     for o in l:
         if o["state"] == "offered": o["state"] = "filled" if o["slot"] in taken else "expired" if o["expires"] <= now else "offered"
     return l
+
+def done_by(role, kind): return "ASSIST" if kind == "THERAPY" and role in ("PTA", "COTA") else "THERAPY" if kind == "ASSIST" and role in ("PT", "OT", "ST") else kind          # the same ordered visit has two names in the rule library, one for a therapist and one for an assistant
 
 def put_visit(c, pid, branch, discipline, visit_type, role, staff, on, extra, why):
     """Adds one visit to a patient's schedule. The episode and its day come from the visits already there."""
@@ -66,9 +69,13 @@ def settle(c, key, o, said, me, how):
     if why := c.execute("select take_offer(%s) w", (key,)).fetchone()["w"]: return why
     role = c.execute("select role from person where person_id = %s", (o["to"],)).fetchone()["role"]; up = dict(planned_start=o.get("start"), planned_end=o.get("end"), planned_by=me, planned_at=now)
     store.put(c, "visit-offer", key, dict(note, state="accepted"), o["patient"], o["branch"], why="Took a visit")
-    if o.get("visit"): c.execute("select own_visit(%s)", (o["visit"],)); store.put(c, "visits", o["visit"], dict(up, staff_id=o["to"], role=role, date=o["day"], moved_from=o.get("from")), o["patient"], o["branch"], why="The visit went to someone else")
-    else: put_visit(c, o["patient"], o["branch"], o["discipline"], o["visit_type"], role, o["to"], o["day"], dict(up, for_gap=o["gap"]), "Took an open visit")
+    if o.get("visit"): c.execute("select own_visit(%s)", (o["visit"],)); store.put(c, "visits", o["visit"], dict(up, staff_id=o["to"], role=role, visit_type=done_by(role, o["visit_type"]), date=o["day"], moved_from=o.get("from")), o["patient"], o["branch"], why="The visit went to someone else")
+    else: put_visit(c, o["patient"], o["branch"], o["discipline"], done_by(role, o["visit_type"]), role, o["to"], o["day"], dict(up, for_gap=o["gap"]), "Took an open visit")
     return None
+
+def no_license(x):
+    """Why somebody can't be sent, from what the database says about their license."""
+    return f"license ended {short_day(x['expires'])}" if x["expires"] else "no license on file"
 
 class Day:
     """One day's schedule, read once, for as many visits as somebody wants to place on it."""
@@ -76,6 +83,12 @@ class Day:
         d.c, d.day, d.took, d.on, d.gone = c, day, usual(c), schedule(c, day, day), off(c, day, day); d.old = {r["staff_id"]: r for r in c.execute("select * from lapsed(%s)", (day,)).fetchall()}; d.held = [o for o in offers(c, day=day) if o["state"] == "offered"]
         d.folk = c.execute("""select p.person_id id, p.name, p.role, p.branch, r.body->>'skills' skills, r.body->>'languages' languages, r.body->>'territory' territory from person p left join record r on r.source = 'staff' and r.record_key = p.person_id
             where p.kind = 'person' and p.active and p.role = any(%s) order by p.name""", (list(SAME),)).fetchall()
+        on = {b["staff_id"] for b in d.on if b["status"] == "scheduled" and b["staff_id"]} - {p["id"] for p in d.folk}          # A: somebody who left, or has another job now, and still has a visit that day
+        d.left = {r["id"]: r for r in c.execute("select person_id id, name, role, branch, active from person where person_id = any(%s)", (list(on),)).fetchall()} if on else {}
+    def board(d, br):
+        """A: everybody whose day belongs on this branch's board: its own people, and whoever left or moved and still has a visit here."""
+        mine = [p for p in d.folk if p["branch"] == br]; also = {b["staff_id"] for b in d.on if b["status"] == "scheduled"} - {p["id"] for p in mine}; also &= {r["s"] for r in d.c.execute("select body->>'staff_id' s from record where source = 'visits' and branch = %s and record_key = any(%s)", (br, [b["visit_id"] for b in d.on if b["staff_id"] in also])).fetchall()} if also else set()
+        every = {p["id"]: p for p in d.folk} | d.left; return mine + [dict(every[i], left="doesn't work here now" if not every[i].get("active", True) else "has another job now" if i in d.left else f"is in {every[i]['branch']} now") for i in sorted(also) if i in every]
     def of(d, who, but=None): return sorted((b for b in d.on if b["staff_id"] == who and b["visit_id"] != but), key=lambda b: (when(b) or (9999,), b["visit_id"]))
 
     def able(d, want, skills=(), language=None):
@@ -87,7 +100,7 @@ class Day:
             if p["branch"] != want["branch"] or p["role"] not in SAME.get(want["role"], (want["role"],)): continue
             mine = d.of(p["id"], want.get("visit")); wait = [o for o in d.held if o["to"] == p["id"] and o["slot"] != want.get("slot")]; busy = [(*w, b["patient_id"]) for b in mine if (w := when(b))]
             total = load(mine + [dict(visit_type=t)], d.took); hits = [b for b in mine if slot and (w := when(b)) and crowd(w, b["visit_type"], slot, t, d.took)]; near = [o for o in wait if not slot or not o.get("start") or clash((minutes(o["start"]), minutes(o["end"])), slot)]; has = [s for s in skills if s in (p["skills"] or "")]; lic = d.old.get(p["id"])
-            result = ("Off that day", "red") if (p["id"], d.day) in d.gone else ("Overlap", "red") if hits else ("On hold", "warn") if near else ("License ended", "red") if lic else ("Over 8 hours", "warn") if total > FULL_DAY else ("Available", "mint")
+            result = ("Off that day", "red") if (p["id"], d.day) in d.gone else ("Overlap", "red") if hits else ("On hold", "warn") if near else ("License ended" if lic["expires"] else "No license", "red") if lic else ("Over 8 hours", "warn") if total > FULL_DAY else ("Available", "mint")
             out.append(p | dict(made=been.get(p["id"], 0), visits=mine, waiting=near, busy=busy, minutes=total, road=road(t, d.took), result=result, now=p["id"] == want.get("staff_id"), has=has, lacks=[s for s in skills if s not in has and p["role"] in ("RN", "LPN")], speaks=not language or language == "English" or language in (p["languages"] or ""), license=lic))
-        rank = {"Available": 0, "Over 8 hours": 1, "On hold": 2, "License ended": 3, "Overlap": 4, "Off that day": 5}
+        rank = {"Available": 0, "Over 8 hours": 1, "On hold": 2, "License ended": 3, "No license": 3, "Overlap": 4, "Off that day": 5}
         return sorted(out, key=lambda p: (rank[p["result"][0]], not p["speaks"], len(p["lacks"]), -p["made"], p["minutes"], p["name"]))

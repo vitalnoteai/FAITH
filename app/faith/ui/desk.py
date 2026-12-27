@@ -1,7 +1,7 @@
 """The desktop edition 1.3. Each function keeps the name and the output of its twin in docs/design/faith/1.3/desktop/engine.js,
 so a board's source reads almost line for line here. Give it plain strings and it escapes them."""
 import os
-from flask import g
+from flask import g, has_app_context
 from .html import j, el, csrf, hidden, post, Markup, escape
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -10,6 +10,15 @@ ICONS = {n[:-4]: open(os.path.join(HERE, "icons", n), encoding="utf-8").read() f
 def icon(name, size=18, cls="ico"):
     s = ICONS.get(name) or ICONS["grid"]
     return Markup(s.replace('width="24" height="24"', f'aria-hidden="true" class="{cls}" width="{size}" height="{size}"', 1))
+
+NOT_ALL = "FAITH couldn't read all of this list, so it can't say nothing is here."
+def cant_say():
+    """True when something this page counts didn't come in or couldn't be worked out. Then no list is called empty and no share is worked out from the part that came (ST01). kernel.fresh() and lists.days() set it."""
+    return bool(has_app_context() and (g.get("short") or g.get("lost")))
+def no_rows(text):
+    """What an empty list says about itself. While the chart isn't answering, it's only what was so when it last did (HH-663, HH-691)."""
+    off = has_app_context() and (g.get("me") or {}).get("chart_off"); return NOT_ALL if cant_say() else f"As of {off:%b %-d, %-I:%M %p}, when the chart last answered: {text}" if off else text
+def none(text): return txt(no_rows(text))
 
 def wrap(cls, *kids, style=None, **a): return el("div", *kids, cls=cls or None, style=style, **a)
 def grid(n, *kids): return wrap("columns", *kids, style=f"grid-template-columns:repeat({n},minmax(0,1fr))")
@@ -48,7 +57,7 @@ def table(head, body, empty="Nothing here right now.", stacks=False, **a):
         cells = list(r.cells)
         if r.href and cells: cells[0] = el("a", cells[0], href=r.href)
         out.append(el("tr", (el("td", c, data_h=(h or None) if stacks else None) for c, h in zip(cells, head + [""] * len(cells))), **{"cls": "selected" if r.on else None, "data_href": r.href, **r.a}))
-    if not out: out = [el("tr", el("td", empty, colspan=len(head), cls="muted"))]
+    if not out: out = [el("tr", el("td", no_rows(empty), colspan=len(head), cls="muted"))]
     return wrap("grid-scroll", el("table", el("thead", el("tr", (el("th", h) for h in head))), el("tbody", *out), cls="tbl stacks" if stacks else "tbl", **a))
 
 def stats(*items):
@@ -99,8 +108,8 @@ def say(name, label, kind="text", value="", options=None, rows=0, need=False, hi
     else: box = el("input", type=kind, value=value if value is not None else "", **a)
     return el("label", el("span", label), box, el("small", hint, cls="muted") if hint else "", cls="ask")
 
-def form(url, *kids, save="Save", tone="primary", ask=None, **data):
-    return post(url, hidden(**data), stack(*kids, wrap("flex", el("button", save, cls="btn " + tone))), cls="asks", data_ask=ask)
+def form(url, *kids, save="Save", tone="primary", ask=None, enctype=None, **data):
+    return post(url, hidden(**data), stack(*kids, wrap("flex", el("button", save, cls="btn " + tone))), cls="asks", data_ask=ask, enctype=enctype)
 
 def dialog(id, title, *body):
     return el("dialog", wrap("overlayHead", el("h2", title, id=id + "-t"), el("button", icon("close", 22), cls="iconbox", type="button", aria_label="Close", data_close=True)), wrap("overlayBody", *body), id=id, aria_labelledby=id + "-t")

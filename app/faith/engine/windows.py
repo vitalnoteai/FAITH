@@ -49,6 +49,7 @@ AGAIN = ("A new start of care", "Resume the old care")
 
 PART = ("Count it in full and write up what's short", "Count from the first visit, so nothing is short")
 COVER = ("The order is somewhere else. Add it", "Ask the doctor's office for an order", "Keep the visit off the claim")
+LAST = ("It was written up without a last visit", "The patient didn't want a last visit", "It was missed, and nothing can make it now")
 
 def said(rec, choices, first=""): return next((c for x in reversed(rec["confirmed"] or ()) for c in choices if x == first + c), None)
 def shift(d, n): return add(d, n, "days").date()
@@ -68,6 +69,26 @@ def gap(due, then):
 def on(v): return day(v["date"])
 def kinds(v): return {v["visit_type"], *(v["also"] or ())}
 def src(*recs): return [[r.source, r.key] for r in recs if r is not None]
+
+NEVER_BILLED = ("AIDE_SUP", "NOT_ADMITTED")          # a visit to check on an aide, and one where nobody was admitted
+def unbilled(p, b):
+    """Every 30 days of care that's over with a visit in it and no claim on file: [(start of care, first day, last day, visits)]. The last stretch ends the day the care does."""
+    out = []; claims = p.all("claims"); on_one = {i for c in claims for i in c["visit_ids"] or ()}
+    for ep in b.eps:
+        end = min((x for x in (ep.end, ep.next and shift(ep.next, -1)) if x), default=None); first = ep.soc
+        while first < p.today and not (end and first > end):
+            last = min(shift(first, 29), end or shift(first, 29)); vs = [v for v in b.done if text(first) <= v["date"] <= text(last) and v["visit_type"] not in NEVER_BILLED and v.key not in on_one]
+            if last < p.today and vs and not any(c["from"] <= text(last) and c["to"] >= text(first) for c in claims): out.append((ep.soc, first, last, vs))
+            first = shift(first, 30)
+    return out
+
+def unsigned(p, ids):
+    """Visits whose note isn't signed: [(visit, note or None)]. A dated statement from the writer that the note is theirs counts, whenever they sign it."""
+    notes = {}
+    for d in sorted(p.all("documents"), key=lambda d: d["known_at"] or ""):
+        if d["visit_id"] and (d["kind"] or "").startswith("Visit note"): notes[d["visit_id"]] = d
+    return [(v, notes.get(i)) for i in ids if (v := p.get("visits", i)) and not (notes.get(i) and (notes[i]["signed_at"] or notes[i]["attested"]))]
+def visit_words(v): return f"{VISIT.get(v['visit_type'], 'visit').lower() if v['visit_type'] else 'visit'} of {short_day(v['date'])}"
 
 class Book:
     """One patient's records, sorted the way the clocks need them, and the rows made so far."""
@@ -122,7 +143,15 @@ class Book:
             m = CERTIFIED.search(o["text"] or ""); at = day(m[1] if m else o["taken"]); weeks = defaultdict(list)
             for f in o["frequencies"]: weeks[f["discipline"]] += [f["visits_a_week"]] * f["weeks"]
             for d, l in weeks.items(): out[d] = [w for w in out[d] if w[0] < at] + [(shift(at, 7 * i), n, o) for i, n in enumerate(l)]
+        for x, o in b.extras(ep, but):          # a visit on top of the plan never moves the plan. It adds to the week it's wanted in
+            l, by = out[x["discipline"]], day(x["by"]); i = next((i for i, w in enumerate(l) if w[0] <= by <= shift(w[0], 6)), None)
+            if i is None: out[x["discipline"]] = sorted([*l, (day(o["taken"]), x["visits"], o)], key=lambda w: w[0])
+            else: l[i] = (l[i][0], l[i][1] + x["visits"], l[i][2])
         return out
+    def extras(b, ep, but=None): return [(x, o) for o in b.orders if o is not but and day(o["taken"]) >= ep.soc and not (ep.next and day(o["taken"]) >= ep.next) for x in o["extra"] or ()]
+    def waits(b, ep, d, a, z):
+        """Extra visits a doctor asked for by a day in this week that nobody has made or been given yet: the days they're wanted by."""
+        return sorted(x["by"] for x, o in b.extras(ep) if x["discipline"] == d and a <= day(x["by"]) <= z and not any(v["discipline"] == d and v["status"] in ("done", "scheduled") and o["taken"] <= v["date"] <= x["by"] and (v["start"] or v["date"]) > text(o.first_known)[:len(v["start"] or v["date"])] for v in ep.visits))
     def last_ordered(b, ep, d):
         w = [x for x in ep.plan.get(d, ()) if x[1]]; return shift(w[-1][0], 6) if w else None
     def period(b, ep, d):
@@ -197,7 +226,7 @@ class Book:
         b.row(f"full-assessment:{t}", "full-assessment", began, ep.soc, opened_by="Start of care visit", name="Full assessment finished", code="SOC", point="1", done=a and a["completed"], closed=b.over(ep), owner=(a or v)["staff_id"], based=[v, a])
         if b.medicare:
             n = [x for x in b.p.all("admission-notices") if x["start_of_care"] == t]; ok = next((x for x in n if x["reply"] in ("Accepted", None)), None)
-            b.row(f"notice-of-admission:{t}", "notice-of-admission", began, ep.soc, opened_by="Start of care visit", name="Notice of admission", code="SOC", done=ok and ok["sent"], who=["Biller"], based=[v, *n], did="Medicare had it", more="" if ok or not n else f"The one sent {short_day(n[-1]['sent'])} came back: {n[-1]['reply']}.")
+            b.row(f"notice-of-admission:{t}", "notice-of-admission", began, ep.soc, opened_by="Start of care visit", name="Notice of admission", code="SOC", done=ok and (ok["answered"] or ok["sent"]), who=["Biller"], based=[v, *n], did="Medicare had it", more="" if ok or not n else f"It went {short_day(n[-1]['sent'])}, and Medicare hasn't answered." if n[-1]["reply"] == "Waiting" else f"The one sent {short_day(n[-1]['sent'])} came back: {n[-1]['reply']}.")
         f = b.rule("face-to-face", ep.soc)
         if not f: return b.row(f"face-to-face:{t}", "face-to-face", began, ep.soc, opened_by="Start of care visit", name="Face-to-face visit", code="SOC", based=[v])
         a, z = shift(ep.soc, -f.data["days_before"]), shift(ep.soc, f.data["days_after"]); d = [x for x in b.paper(*FACE) if x["dated"]]; good = [x for x in d if a <= day(x["dated"]) <= z]
@@ -289,7 +318,7 @@ class Book:
         for a in b.tests:
             ok = a["medicare_reply"] in ("Accepted", None); r = b.rule("send-assessment", a["completed"])
             b.row(f"send:{a.key}", "send-assessment", f"The assessment was finished {short_day(a['completed'])}", a["completed"], opened_by="Assessment finished", name="Send to Medicare: " + (a["reason_name"] or "assessment").lower(), code=code.get(a["reason"]), done=a["sent_to_medicare"] if ok else None, who=["Patient care manager"], owner=b.manager, based=[a], did="it was sent",
-                  late=r and r.says, more="" if ok else f"Medicare's reply was {a['medicare_reply']}.")
+                  late=r and r.says, more="" if ok else f"It went {short_day(a['sent_to_medicare'])}, and Medicare hasn't answered." if a["medicare_reply"] == "Waiting" else f"Medicare's reply was {a['medicare_reply']}.")
 
     # Every other visit's own rule
     def evaluations(b, ep):
@@ -353,7 +382,7 @@ class Book:
             if v["status"] == "missed" or v["status"] == "scheduled" and on(v) < b.today:
                 d = note.get(v["note_id"]) if v["status"] == "missed" else None; ep = next((e for e in reversed(b.eps) if e.soc <= on(v)), None); s = ep and next((s for s in ep.stays if s.counts and s.start <= on(v) and (not s.back or on(v) <= s.back)), None); kind = VISIT.get(v["visit_type"], "Visit")
                 over = None if d else f"the patient was in the hospital from {short_day(s.start)}" if s else b.ended(ep) if ep and ep.end and ep.end < on(v) else None
-                b.row(f"missed:{v.key}", "missed-visit-note", f"{kind} on {short_day(v['date'])} " + ("was missed" if v["status"] == "missed" else "was on the schedule and nothing says it was made"), v["date"], opened_by="Visit missed" if v["status"] == "missed" else "The day ended with no visit note", name="Missed visit written up", code="MISSED", done=d and d["dated"], closed=over, owner=v["staff_id"], based=[v, d],
+                b.row(f"missed:{v.key}", "missed-visit-note", f"{kind} on {short_day(v['date'])} " + ("was missed" if v["status"] == "missed" else "was on the schedule and nothing says it was made"), v["date"], opened_by="Visit missed" if v["status"] == "missed" else "The day ended with no visit note", name="Missed visit written up", code="MISSED", done=d["dated"] if d else v["told"] and v["reason_at"], closed=over, owner=v["staff_id"], based=[v, d],
                       did="the reason was written", more=f"Reason: {v['missed_reason']}." if v["missed_reason"] else "It may be a visit that hasn't synced." if v["status"] == "scheduled" else "")
 
     def weeks(b, ep):
@@ -411,8 +440,16 @@ class Book:
         for d in SKILLED:
             done = [v for v in ep.done if v["discipline"] == d]; end = b.last_ordered(ep, d); v = next((v for v in done if v["visit_type"] == "DISC_DC"), None)
             if not end or not done or not v and (b.today <= end or ep.end and ep.end <= end or on(done[-1]) > end or done[-1]["visit_type"] == "DC"): continue
-            name = DISCIPLINE[d]; b.row(f"discipline-discharge:{d}:{end}", "", "", ep.plan[d][-1][2]["taken"], opened_by=f"{name}'s ordered weeks", name=f"Discharge from {name.lower()}", code="DISC_DC", due=day_end(max(end, on(v)) if v else end), done=v and (v["start"] or v["date"]), who=["RN"] if d == "SN" else [d], owner=(v or done[-1])["staff_id"], based=[ep.plan[d][-1][2], v or done[-1]],
-                closed=b.ended(ep) if ep.end and ep.end <= end else None, why=f"{name}'s ordered weeks end {short_day(end)} and other care goes on, so its discharge visit is due by then, and " + (f"it was done {short_day(v['date'])}." if v else "nothing shows it was done."))
+            name = DISCIPLINE[d]; told = None if v else said(done[-1], LAST, f"{name}: "); late = not v and b.now > day_end(end); b.row(f"discipline-discharge:{d}:{end}", "", "", ep.plan[d][-1][2]["taken"], opened_by=f"{name}'s ordered weeks", name=f"Discharge from {name.lower()}", code="DISC_DC", due=day_end(max(end, on(v)) if v else end), done=v and (v["start"] or v["date"]), who=["RN"] if d == "SN" else [d], owner=(v or done[-1])["staff_id"], based=[ep.plan[d][-1][2], v or done[-1]],
+                closed=b.ended(ep) if ep.end and ep.end <= end else None, state="closed" if told else None, choices=LAST if told or late else [], pick=told, settles=(done[-1], f"{name}: ") if told or late else None, more=f"Decided: {told[0].lower() + told[1:]}." if told else "", why=f"{name}'s ordered weeks end {short_day(end)} and other care goes on, so its discharge visit is due by then, and " + (f"it was done {short_day(v['date'])}." if v else "nothing shows it was done."))
+
+    def unwritten(b):
+        """Care that started with no plan of care on file. Nothing after the first visit can be scheduled or billed without one, so somebody has to write it down. The agency's own policy is the next day, the same as for sending an order."""
+        for ep in b.eps[-1:]:
+            if ep.end or any(o["frequencies"] or o["diagnoses"] for o in b.orders if day(o["taken"]) >= ep.soc): continue
+            due = b.due("order-sent", ep.soc)
+            b.row(f"plan-written:{ep.soc}", "", f"Care started {short_day(ep.soc)}", ep.soc, opened_by="Start of care", name="Write the plan of care", due=due and day_end(due.date()), who=[ep.first["role"]] if ep.first["role"] else [], owner=ep.first["staff_id"], based=[ep.first], did="it was written",
+                late="Nobody can schedule the other visits, and nothing can be billed.", why=f"Care started {short_day(ep.soc)} and no order says who comes or how often, so nobody can schedule the visits after the first one. The clinician who started care writes down what the doctor ordered.")
 
     def signatures(b):
         for o in b.orders:
@@ -441,7 +478,7 @@ def clocks(p, ag):
     for ep in b.eps:
         for part in (b.start_of_care, b.recertify, b.major_change, b.evaluations, b.reassess, b.aide, b.oversight, b.weeks, b.as_needed, b.leaving, b.photos): part(ep)
     for s in b.stays: b.stay(s)
-    b.death_and_discharge(); b.not_made(); b.signatures(); b.send()
+    b.death_and_discharge(); b.not_made(); b.unwritten(); b.signatures(); b.send()
     if cut := ag.chart_stopped:          # something due since then may well be done. FAITH just can't see it (HH-663)
         for _, r in b.rows:
             if r["state"] == "overdue" and r["due"] and r["due"] >= text(cut)[:10]: r.update(state="can't tell", feed=True, late_by="", why=r["why"] + f" The chart stopped answering {says(cut)}, so FAITH can't see if it's done.")

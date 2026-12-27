@@ -4,6 +4,7 @@
     mismatch-claim  a visit whose note was never signed, and a diagnosis no provider wrote, in four voices
     claim-check     one claim: every check in a fixed order, the one thing it waits on, where it stands and what follows
     claim-coming    the period that's still running, and what its claim would wait on if it ended today
+    claim-due       30 days that are over, with visits made and no claim on file, and what a claim for them comes to
     gap-line        one claim whose money doesn't match its record, and by how much when the plan's own rates can say
     denial-line     one denial: the exact piece that was missing, who had it, whether the payer was right, and where it began
     denial-lesson   the same thing with no money in it, for the desk where it began
@@ -22,6 +23,7 @@ from .lines import book, desk, lower, many, person, shift, text
 from .payers import plan as plan_rule
 from .referral import DOCTOR, OFFICE, PROBLEMS, SUMMARY, ANSWER
 from .visits import item, papers, voice
+from .windows import unbilled, unsigned, visit_words
 from ..rules.dates import add, day, episode_day
 from ..rules.library import NoRule
 from ..words import DISCIPLINE, VISIT, short_day
@@ -30,7 +32,7 @@ OK, MISSING, UNSURE, NOT_NEEDED = "met", "missing", "can't tell", "not needed"
 PROVIDER = (SUMMARY, DOCTOR, OFFICE, PROBLEMS, ANSWER)          # pages a provider wrote. Ours, and the cover sheet, prove nothing about a diagnosis
 FACE = {"visit_note_missing": "a visit note from the ordering office", "visit_note_out_of_window": "a face-to-face visit inside the dates Medicare allows", "visit_note_wrong_person": "a face-to-face visit with someone who may do it",
         "visit_note_wrong_problem": "a face-to-face visit about the reason for home health"}
-OWNERS = dict(coverage="Authorization clerk", notice="Biller", plan="Orders clerk", orders="Orders clerk", face="Intake nurse", notes=None, diagnosis="Coder", group="Coder", approval="Authorization clerk", evv="Scheduler", assessment="Patient care manager", visits="Biller", filing="Biller")
+OWNERS = dict(coverage="Authorization clerk", notice="Biller", plan="Orders clerk", orders="Orders clerk", face="Intake nurse", own="Intake nurse", notes=None, diagnosis="Coder", group="Coder", approval="Authorization clerk", evv="Scheduler", assessment="Patient care manager", visits="Biller", filing="Biller")
 PARTS = [("patient", "the patient"), ("payer", "the payer"), ("provider", "the provider"), ("dates", "the dates"), ("visits", "the visits"), ("codes", "a diagnosis"), ("amount", "the amount")]          # what the person who authorized it agreed to (OD-11)
 def words_of(s): return re.sub(r"\W+", " ", (s or "").lower()).strip()
 def nice(d): return short_day(d) if d else "no date"
@@ -71,13 +73,6 @@ def codes(p, ag):
         yield f"{p.id}-{code}", dict(patient=p.id, code=code, words=said, main=i == 0, order=o.key, last_order=last.key, first_day=o["taken"], hits=hits, provider_words=hits[0]["words"] if hits else "none", state=state, looked=[dict(doc_id=x.key, kind=x["kind"], dated=x["dated"]) for x in pages],
             who=desk(ag, "Coder", p.branch), work=[dict(step=x["step"], by=x["by"], at=x["at"], note=x["note"], words=x["words"]) for x in mine])
 
-def unsigned(p, ids):
-    """Visits whose note isn't signed: [(visit, note or None)]. A dated statement from the writer that the note is theirs counts, whenever they sign it."""
-    notes = {}
-    for d in sorted(p.all("documents"), key=lambda d: d["known_at"] or ""):
-        if d["visit_id"] and (d["kind"] or "").startswith("Visit note"): notes[d["visit_id"]] = d
-    return [(v, notes.get(i)) for i in ids if (v := p.get("visits", i)) and not (notes.get(i) and (notes[i]["signed_at"] or notes[i]["attested"]))]
-def visit_words(v): return f"{VISIT.get(v['visit_type'], 'visit').lower() if v['visit_type'] else 'visit'} of {short_day(v['date'])}"
 
 @works("mismatch-claim")
 def mismatches(p, ag):
@@ -108,7 +103,7 @@ def looked(p, ag, first, last, payer, visits, soc, sent=None):
     # Medicare's notice of admission
     if medicare:
         l = [n for n in p.all("admission-notices") if n["start_of_care"] == text(soc)] or [n for n in p.all("admission-notices") if n["start_of_care"] <= a]; n = l[-1] if l else None; good = n and n["reply"] == "Accepted"
-        put("notice", "Notice of admission", OK if good else MISSING, f"Sent {nice(n['sent'])} and accepted." if good else f"Sent {nice(n['sent'])}, and Medicare's answer was {n['reply'] or 'nothing yet'}." if n else "Medicare hasn't been told the care started.", n and ["admission-notices", n.key], "Medicare's yes to the notice of admission", since=n and n["sent"] or text(soc))
+        put("notice", "Notice of admission", OK if good else MISSING, f"Sent {nice(n['sent'])} and accepted." if good else f"Sent {nice(n['sent'])}, and Medicare's answer was {'nothing yet' if n['reply'] in (None, 'Waiting') else n['reply']}." if n else "Medicare hasn't been told the care started.", n and ["admission-notices", n.key], "Medicare's yes to the notice of admission", since=n and n["sent"] or text(soc))
     else: put("notice", "Notice of admission", NOT_NEEDED, f"{name} doesn't take one.")
     # Orders
     l = orders_on(p, a, z); plan = plan_for(p, a, z); doctor = lambda o: f"{dr(ag, o['prescriber'])}'s signature on the {lower(o['kind'])} of {nice(o['taken'])}"
@@ -120,6 +115,9 @@ def looked(p, ag, first, last, payer, visits, soc, sent=None):
     ref = p.one("referrals"); where = office(ag, ref and ref["office_id"]); flags = {r.body["flag"]: r.body for r in p.made["mismatch-referral"] if r.body["flag"] in FACE and r.body["state"] == "open"}; ck = next((r.body for r in p.made["clock"] if r.body["limit"] == "face-to-face"), None)
     f = next((flags[k] for k in FACE if k in flags), None); late = ck and ck["state"] in ("overdue", "done late"); state = MISSING if f or late else OK if ck and ck["state"].startswith("done") or not ck else UNSURE
     put("face", "Face-to-face visit", state, (f["sentence"] if f else ck["why"] if ck else "The referral came with one.") + (" These dates come after the first 60 days, and Medicare pays for them only when the first certification stands." if state == MISSING and soc and episode_day(soc, first) > 60 else ""), ["referrals", ref.key] if ref else None, FACE[f["flag"]] if f else "a face-to-face visit inside the dates Medicare allows", who=dict(desk(ag, "Intake nurse", p.branch), holder=where), since=f and f["opened_at"], more=[f["flag"]] if f else ["visit_note_out_of_window"] if late else [])
+    # A step of the agency's own in intake that holds the claim
+    mine = [r.body for r in p.made["referral-step"] if r.body["holds"] == "claim" and r.body["state"] != "not needed" and (p.get("referrals", r.body["referral"])["received_at"] or "")[:10] <= z]; left = [b for b in mine if b["state"] != "done"]
+    if mine: put("own", "Our own steps in intake", MISSING if left else OK, f"{left[0]['name']} isn't done. {left[0]['why']}" if left else f"{many(len(mine), 'step')} of ours, and each one is done.", ["referrals", mine[0]["referral"]], left and lower(left[0]["name"]) or None, who=left[0]["who"] if left else None, since=left[0]["due"] if left else None)
     # The notes
     bad = unsigned(p, [v.key for v in visits]); v, d = bad[0] if bad else (None, None); writer = v and person(ag, v["staff_id"])
     put("notes", "Signed visit notes", MISSING if bad else OK if visits else NOT_NEEDED, f"The {visit_words(v)} {'has a note nobody signed' if d else 'has no note'}." + (f" {many(len(bad) - 1, 'more')} too." if len(bad) > 1 else "") if bad else f"{many(len(visits), 'visit')}, and every note is signed." if visits else "No visits yet.", v and (["documents", d.key] if d else ["visits", v.key]), v and f"{writer['name'] if writer else 'the clinician'}'s signature on the note for the {visit_words(v)}", who=writer, since=v and v["date"], more=[x.key for x, _ in bad])
@@ -216,12 +214,10 @@ def claims(p, ag):
                 ("Time to file", "yes" if left is not None and near and not accepted else "no" if left is not None else "not known", f"{many(left, 'day')} left, until {short_day(by)}." if left is not None and left >= 0 and not accepted else "Filed in time." if accepted else f"The limit was {short_day(by)}." if by else "The plan's limit is in its contract, and the contract isn't on file."),
                 ("Matched to the money", "yes" if money and got == c["expected_cents"] else "over" if money and got > c["expected_cents"] else "short" if money else "not yet", "Paid what the contract says." if money and got == c["expected_cents"] else "Paid more than the claim comes to now." if money and got > c["expected_cents"] else "Paid less than expected." if money else "Nothing has been paid."), ("Paid", "yes" if money else "no", f"Paid {nice(money[-1]['paid'])}." if money else "Not yet."),
                 ("What follows", "yes" if no and not money or asks[c.key] or money and (got < c["expected_cents"] or one) else "no", " ".join(x for x in (f"Denied {nice(no[-1]['denied'])}: {lower(no[-1]['reason'])}." if no else "", f"Records asked for {nice(asks[c.key][-1]['asked'])}." if asks[c.key] else "", "The payment was short, so somebody reads the contract." if money and got < c["expected_cents"] else "", f"It went out without {one['what']}." if sent and one else "") if x) or "Nothing.")]
-        w = grouper.weights(g.hipps, c["to"]) if g and g.hipps else None
-        try: rate = ag.rules.limit("payment-rates", c["to"]).data["period_rate_cents"] if w else None
-        except NoRule: rate = None
+        low, high = comes_to(ag, g, day(c["to"]))
         yield c.key, dict(claim_id=c.key, patient=p.id, payer_id=c["payer_id"], payer=ours(ag, c["payer_id"]), kind=kind, branch=c["branch"], first_day=c["from"], last_day=c["to"], period=(first - soc).days // 30 + 1, start_of_care=soc, visits=c["visits"], visit_ids=c["visit_ids"], charge_cents=c["charge_cents"], expected_cents=c["expected_cents"], paid_cents=got if money else None, open_cents=0 if any(w["amount_cents"] is None for w in closed) else c["expected_cents"] - got - sum(w["amount_cents"] for w in closed),          # a close takes off what was open that day, so money taken back later is open again
             status=c["status"], sent=sent, checks=checks, one=one and {k: one[k] for k in ("id", "name", "what", "says", "who", "record", "since", "more")}, also=[x["id"] for x in fails[1:]], stage=stage, held=not sent and bool(one), look_back=bool(sent and one), file_by=by, days_to_file=left if not accepted else None,
-            group=g and g._asdict(), price_low_cents=rate and round(rate * float(w[0])), price_high_cents=rate and round(rate * float(w[1])), covers=now, yes=yes and dict(by=yes["by"], name=yes["name"], at=yes["at"], amount=(yes["covers"] or {}).get("amount")), changed=changed, provider=now["provider"],
+            group=g and g._asdict(), price_low_cents=low, price_high_cents=high, covers=now, yes=yes and dict(by=yes["by"], name=yes["name"], at=yes["at"], amount=(yes["covers"] or {}).get("amount")), changed=changed, provider=now["provider"],
             law=law(state_of(ag), kind, p.today), nine=[dict(name=a, state=s, says=t) for a, s, t in nine], work=[dict(step=x["step"], by=x["by"], name=x["name"], at=x["at"], note=x["note"], answer=x["answer"], receipt=x["receipt"]) for x in work],
             replies=[dict(at=r["at"], reply=r["reply"]) for r in ans], paid=[dict(at=r["paid"], note=r["note"], key=r.key) for r in money], denied=[r.key for r in no], asked=[r.key for r in asks[c.key]])
 
@@ -236,6 +232,23 @@ def coming(p, ag):
     vs = [v for v in p.all("visits") if v["status"] == "done" and text(first) <= v["date"] <= text(p.today)]; vs.sort(key=lambda v: v["date"]); checks, _, _ = looked(p, ag, first, last, payer, vs, ep.soc); fails = [x for x in checks if x["state"] == MISSING]
     slim = lambda x: {k: x[k] for k in ("id", "name", "what", "says", "who", "record", "since", "more")}
     yield p.id, dict(patient=p.id, one=slim(fails[0]) if fails else None, payer_id=payer, payer=ours(ag, payer), branch=p.branch, first_day=first, last_day=last, days_left=(last - p.today).days, missing=[slim(x) for x in fails], checks=[dict(id=x["id"], name=x["name"], state=x["state"], says=x["says"]) for x in checks])
+
+def comes_to(ag, g, last):
+    """What Medicare pays for this group: (lowest, highest) in cents, or two Nones. It's a range because the group turns on how the function questions were answered."""
+    w = grouper.weights(g.hipps, text(last)) if g and g.hipps else None
+    try: rate = ag.rules.limit("payment-rates", text(last)).data["period_rate_cents"] if w else None
+    except NoRule: rate = None
+    return (rate and round(rate * float(w[0])), rate and round(rate * float(w[1])))
+
+@works("claim-due")
+def due(p, ag):
+    """HH-727. A claim is a record like any other, and somebody has to start it. FAITH lists the visits and does the sums. A biller makes it."""
+    if p.bad or not p.info: return
+    payer = next((r.body["payer_id"] for r in p.made["plan-answer"] if r.body["pays"] == "first"), p.info["payer_id"]); rates = {r["discipline"]: int(r["rate_cents"]) for r in ag.all("payer-visit-rates") if r["payer_id"] == payer}; kind = (ag.get("payers", payer) or {}).get("kind")
+    for soc, first, last, vs in unbilled(p, book(p, ag)):
+        checks, g, plan = looked(p, ag, first, last, payer, vs, soc); n = Counter(v["discipline"] for v in vs); low, high = comes_to(ag, g, last); fails = [x for x in checks if x["state"] in (MISSING, UNSURE)]
+        yield f"{p.id}:{text(first)}", dict(patient=p.id, branch=p.branch, payer_id=payer, payer=ours(ag, payer), kind=kind, start_of_care=soc, first_day=first, last_day=last, period=(first - soc).days // 30 + 1, visit_ids=[v.key for v in vs], visits=dict(n), days=[[v["date"], v["visit_type"], v["staff_id"]] for v in vs],
+            group=g and g._asdict(), low_cents=low, high_cents=high, by_visit=sum(rates[d] * m for d, m in n.items()) if kind != "Medicare" and all(d in rates for d in n) else None, waits=[dict(name=x["name"], says=x["says"]) for x in fails])
 
 # ---- Denials
 

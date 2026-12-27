@@ -7,6 +7,7 @@ from flask import g, request
 from .. import question as q, store, words
 from ..engine.referral import KINDS
 from ..rules.dates import day, moment
+from . import workflows
 from ..ui import flow as f
 from ..ui.html import Markup, el, hidden, j, post
 
@@ -54,6 +55,7 @@ class Look:
         done = store.worked(c, "referral", self.pid); self.r = next((r["body"] for r in done if r["key"] == rid), {})
         self.checks = {r["key"].removeprefix(rid + "-"): dict(plain(r["body"]), slug=r["key"].removeprefix(rid + "-")) for r in store.worked(c, "referral-check", self.pid) if r["key"].startswith(rid + "-")}
         self.items = sorted((dict(plain(r["body"]), check=r["body"].get("check") or LATE) for r in store.worked(c, "mismatch-referral", self.pid) if r["key"].startswith(rid + "-")), key=lambda b: (b["state"] != "open", not b.get("interrupts"), "Nurse" not in (b.get("also") or []), str(b.get("due") or "9")))
+        self.own = workflows.of(c, rid)          # The agency's own steps on this referral
         self.sees = k.may("outside-request"); self.every = store.find(c, "outside-request", self.pid) if self.sees else []; self.asked = [r for r in self.every if r["body"].get("referral") == rid]
         self.offices = q.offices(c, self.ref) if k.may("referral-offices") else []
         self.state = self.r.get("status") or {"Accepted": "accepted", "Declined": "declined", "Accepted, not admitted": "accepted, not admitted"}.get(self.ref.get("decision"), "waiting"); self.due = self.r.get("first_visit_due") or {}
@@ -168,7 +170,7 @@ def routes(app, k):
         label, tn = STATE[x.state]; booked = f"First visit made {words.short_day(x.made())}" if x.made() else "No first visit made yet"
         what = {"waiting": ("Nobody has decided yet", "An open check doesn't hold up care. It holds the claim."), "accepted": (f"Accepted {on(x.ref.get('decided_at'), x.now)}", booked), "declined": (f"Declined {on(x.ref.get('decided_at'), x.now)}", x.ref.get("decline_reason") or "No reason written yet")}.get(x.state, ("Seen and not admitted", x.ref.get("decline_reason") or booked))
         decide = f.card("Intake decision", f.detail(*what), f.pill(label, tn), link("arrow", "Review decision", here(x, "decision")))
-        return showing("RF01", j(top(x, "Referral review", "RF01", f.button("Compare voices", here(x, "voices", check=slug if x.item(slug) else ""), "primary", "arrow")), broken(x), ribbon(x), f.split(listed, f.stack(about, decide))), x, sheets(x, pages))
+        return showing("RF01", j(top(x, "Referral review", "RF01", f.button("Compare voices", here(x, "voices", check=slug if x.item(slug) else ""), "primary", "arrow")), broken(x), ribbon(x), f.split(listed, f.stack(about, workflows.card(k, x.id, x.own), decide))), x, sheets(x, pages))
 
     def ribbon(x):
         pct, said, tone = x.progress(); nxt = next((i for i in x.items if i["state"] == "open"), None); slug = nxt["check"] if nxt else next(iter(x.open), None)
@@ -237,6 +239,9 @@ def routes(app, k):
                 if i["state"] == "open" and i.get("due"): add(i["due"], x.title(i["check"]), f"{x.owner(i['check'])} has it." + (" It can't wait for the first visit." if x.at_once(i["check"]) else " It's past its time." if moment(i["due"]) < x.now else ""), "red" if moment(i["due"]) < x.now else "warn")
             add(x.due.get("at"), "First visit due", f"The last {'day' if '23:59' in str(x.due.get('at')) else 'moment'} that's on time.", "red" if left is not None and left < 0 else "muted")
         elif x.made(): late = x.item(LATE); add(x.made(), "First visit made", late["sentence"] if late else "The clock stops here.", "red" if late else "mint")
+        for b in x.own:
+            if b["state"] == "done": add(b["answer"]["at"], b["name"], f"A step of ours. {b['answer']['name']} did it.", "mint")
+            elif b["state"] != "not needed" and b["due"]: add(b["due"], b["name"], f"A step of ours. {workflows.who_has(b)} has it." + (" It's past its time." if b["late"] else ""), "red" if b["late"] else "warn")
         ev.sort(key=lambda z: (z[0], z[2] == "First visit made"))
         line = f.card("Referral timeline", f.wrap("rfLine", *[f.wrap("rfEvent", el("span", at(t, x.now), cls=tone), f.detail(title, under)) for _, t, title, under, tone in ev]), f.pill("Agency time"))
         pct, said, tone = x.progress(); ring_tone = {"cyan": "cyan", "warn": "warn", "red": "red", "mint": "mint"}.get(tone, "violet"); share = 48 if x.made() or left is not None and left < 0 else 48 * max(0, min(1, (left or 0) / total)) if total else 0

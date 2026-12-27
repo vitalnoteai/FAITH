@@ -14,11 +14,10 @@ from ..engine.partners import COUNTS, OUTCOMES, SERVICES, monday
 from ..rules.dates import moment
 from ..ui import desk as d
 from ..ui.html import el, j
-from ..words import nice_day, short_day
+from ..words import BRANCHES, nice_day, short_day
 from . import today as t
 from .partners import TONE, clock, pct, plain, said
 
-BRANCHES = ("North", "South", "East", "West")
 SALES, CARE = ("Business development",), ("Patient care manager", "Branch manager", "Director of nursing")          # the two leads who agree on the week's change (HH-710)
 
 def a_day(t):
@@ -54,7 +53,7 @@ def routes(app, k):
         rows = sorted(((ahead.get(o["key"], "9999"), say_(o)[2], seen_.get(o["key"], ""), o) for o in offs), key=lambda x: (x[0], x[1], x[2], x[3]["key"]))
         def line(day, _, last, o): ask, tone, _ = say_(o); return el("a", el("strong", plain(o["name"])), el("span", ask), el("span", f"Visit {short_day(day)}" if day != "9999" else f"Last seen {short_day(last)}" if last else "Never visited"), el("b", many(o["packet"]["arrived"], "referral"), cls=""), d.icon("chevron", 21), cls="fh-row fh-case", href=k.url("BD01", office=o["key"]))
         visits_ = t.fpanel("One thing to bring to each office", j(d.wrap("fh-case fh-labels", *[el("span", x) for x in ("Office", "Bring up", "Seen", "Sent us")]), *[line(*x) for x in rows[:8]], d.wrap("fh-foot", d.icon("check", 19), "Planned visits first, then the offices nobody has seen longest")), t.fbtn("Every office", k.url("EX02"), "arrow") if k.url("EX02") else "")
-        owed = t.fpanel("Calls you owe", d.wrap("pbody", *[el("a", d.row(j(el("b", r["body"]["what"]), d.wrap("muted small", plain(next((o["name"] for o in offs if o["key"] == r["body"]["office"]), "")))), el("b", clock(r["body"]["due"]), cls="warn" if moment(r["body"]["due"]) < now else "")), href=k.url("BD03", office=r["body"]["office"], promise=r["key"])) for r in calls[:5]] or [d.txt("Nobody is waiting for a call back.")]))
+        owed = t.fpanel("Calls you owe", d.wrap("pbody", *[el("a", d.row(j(el("b", r["body"]["what"]), d.wrap("muted small", plain(next((o["name"] for o in offs if o["key"] == r["body"]["office"]), "")))), el("b", clock(r["body"]["due"]), cls="warn" if moment(r["body"]["due"]) < now else "")), href=k.url("BD03", office=r["body"]["office"], promise=r["key"])) for r in calls[:5]] or [d.none("Nobody is waiting for a call back.")]))
         open_ = t.fpanel("Really open this week", d.wrap("pbody", *[d.row(SERVICES[r["discipline"]].capitalize() + (f", {r['branch']}" if len(mine()) > 1 else ""), el("b", left(r) or "None", cls="" if left(r) else "red")) for r in rooms_] or [d.txt("Nobody has posted this week's openings yet. Ask the scheduler before you promise a day.")], d.wrap("fh-foot", d.icon("clock", 19), f"As of {clock(rooms_[0]['said_at'])}") if rooms_ else ""))
         page = d.wrap("fh-page fh-manager", t.heading("Morning handoff" if now.hour < 12 else "Today", f"{now:%A, %b %-d, %Y} · {now:%-I:%M %p} · {many(len(offs), 'office')}", t.fbtn("Each day's referrals", k.url("RDY"), "clipboard"), t.fbtn("Before you promise", k.url("OPN"), "calendar", True)), d.wrap("fh-metrics", *gauges), d.wrap("fh-grid", visits_, d.wrap("fh-pile", owed, open_)))
         return k.desk("OP01", page, custom=True)

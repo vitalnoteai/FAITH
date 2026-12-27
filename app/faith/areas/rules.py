@@ -14,7 +14,7 @@ from ..ui.html import j, el
 from .patients import CLOCK
 
 ADDS = {"Founder", "Administrator", "Compliance lead"}          # the database checks this again
-KIND = {"limit": "Limit", "visit type": "Visit type", "skilled need": "Skilled need", "chart section": "Chart section", "payer rule": "Plan's rule"}
+KIND = {"limit": "Limit", "visit type": "Visit type", "skilled need": "Skilled need", "chart section": "Chart section", "payer rule": "Plan's rule", "intake step": "Step in intake"}
 LEANS = {"limit": ("clock", "limit"), "visit type": ("clock", "visit_type"), "skilled need": ("skilled-need-on-a-patient", "kind"), "payer rule": ("plan-answer", "payer_id")}     # what the engine works out from each kind, and the field that names the rule
 UNITS = ["hours", "days", "business days"]
 NUMBERS = dict(amount="The limit", first_day="First day", last_day="Last day", period_days="Days in each period", days_before="Days before", days_after="Days after", due_day="Day of the month", months_after="Months after", manual_days="Days in Medicare's manual",
@@ -110,7 +110,7 @@ def routes(app, k):
             k.note(c, "read", "The rule library", rule=r.name)
         at = f"/admin/obligations/{slug(r)}"; here = at + ("" if covers(r, today) or len(all_) == 1 else f"?version={r.version}")
         if view == "new":
-            if g.me["role"] not in ADDS: return k.refuse("Add a version of a rule")
+            if g.me["role"] not in ADDS or r.kind == "intake step": return k.refuse("Add a version of a rule")
             ask = None if wrong else k.sure(back=here)
             if ask: return ask
         return k.desk("AD07", d.cols(1.82, 1, j(register(rows, found, r, q, kind), impact(r, lean, today) if view == "impact" else "", timeline(r, all_), more(r, by)), new(r, all_, here, wrong) if view == "new" else chosen(r, all_, here)),
@@ -144,7 +144,7 @@ def routes(app, k):
         return d.panel(r.name, d.stack(d.field("What it says", r.says), d.field("Version", f"Version {r.version} of {len(all_)}" + (f" · took over from version {before}" if before else "")), d.field("Where it comes from", "; ".join(x["title"] for x in s_) + (f". {where}" if where else "")),
             d.rows([*numbers(r), ("Starts", starts(r)), ("Ends", ends(r)), ("Read", words.nice_day(r.read_on) if r.read_on else "Not from a source"), ("Approved by", r.approved_by or "Nobody yet")]),
             d.note("Approved", f"{r.approved_by} checked this reading against the source.", "mint") if r.approved_by else d.note("Nobody qualified has approved this yet", f"{plain(r.read_by).rstrip('.')}. A qualified person still has to check it against the source.", "warn"),
-            d.btn("Add a version", f"{here}{'&' if '?' in here else '?'}view=new") if g.me["role"] in ADDS else d.txt("An administrator or the compliance lead adds new versions.")), d.tag("Approved", "mint") if r.approved_by else d.tag("Not approved", "warn"))
+            (d.btn("Change it in Workflows", k.url("WF03", id="referral-intake")) if k.may_open("WF03") else d.txt("It changes in Workflows, where a second person says yes.")) if r.kind == "intake step" else d.btn("Add a version", f"{here}{'&' if '?' in here else '?'}view=new") if g.me["role"] in ADDS else d.txt("An administrator or the compliance lead adds new versions.")), d.tag("Approved", "mint") if r.approved_by else d.tag("Not approved", "warn"))
 
     def new(r, all_, here, wrong):
         """A new version, on the form. It starts from the newest one, because that's the one it follows."""
@@ -200,6 +200,7 @@ def routes(app, k):
     def add_a_version(id):
         with k.seen() as c: by, _, _ = shelf(k, c)
         if id not in by: return k.refuse("A rule that isn't here", code=404)
+        if by[id][-1].kind == "intake step": return k.refuse("Add a version of a step in intake")
         ask = k.sure(back=f"/admin/obligations/{id}")
         if ask: return ask
         last = by[id][-1]; got = typed_version(last, request.form)

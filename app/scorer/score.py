@@ -33,6 +33,8 @@ def found(s):
     try:
         done = engine.ensure(s, whole=True)          # some flags are counted across the whole agency, so those counts have to be done first
         with db.as_person(s, "FAITH-ENGINE") as c: rows = c.execute("select source, patient_id, body from worked_out where source like 'mismatch-%%' or source in ('clock', 'skilled-need-on-a-patient')").fetchall()
+        with db.connect(s, "owner") as c: added = {r["p"] for r in c.execute("select record_key p from part join batch using (batch_id) where source = 'patients' group by 1 having min(batch_id) <> all (select batch_id from batch where added_by = 'FAITH-LOADER')")}          # The key is about the agency's own 1,000, so a patient somebody added isn't scored here
+        rows = [r for r in rows if r["patient_id"] not in added]
     finally:
         with db.connect(s, "owner") as c: c.execute("update agency_clock set now_at = %s", (was,))
     return rows, done["seconds"]

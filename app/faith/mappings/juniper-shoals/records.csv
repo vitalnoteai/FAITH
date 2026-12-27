@@ -1,0 +1,56 @@
+part,record,table,only,key,patient,branch,known,repeat,blank,note
+branches,branches,branches,,{branch_name},,branch_name,,,,
+staff,staff,staff,,S-{id},,branch_id>branches.branch_name,,,,"Setup tables carry no time of their own, so they're known from the export's first day"
+credentials,credentials,staff,role=Field clinician,CRED-{id},,branch_id>branches.branch_name,,,,
+practitioners,practitioners,providers,,P-{id},,,,,,
+payers,payers,contracts,,C-{id},,,,,,
+rates,payer-visit-rates,fee_schedule,,FEE-{id},,,,,,
+patients,patients,patients,,{mrn},mrn,?admissions(patient_id=id).branch_id>branches.branch_name,registered_at,,,
+patient-plan,patients,coverage,priority=1,{patient_id>patients.mrn},patient_id>patients.mrn,?admissions(patient_id=patient_id).branch_id>branches.branch_name,available_at,when it changes,,The plan that pays first
+patient-home,patients,home_context,,{patient_id>patients.mrn},patient_id>patients.mrn,?admissions(patient_id=patient_id).branch_id>branches.branch_name,available_at,when it changes,,
+patient-history,patients,history,,{patient_id>patients.mrn},patient_id>patients.mrn,?admissions(patient_id=patient_id).branch_id>branches.branch_name,available_at,when it changes,,
+patient-back,patients,episode_events,event_type=SOC,{patient_id>patients.mrn},patient_id>patients.mrn,?admissions(patient_id=patient_id).branch_id>branches.branch_name,available_at,when it changes,says so,"Care started again, so an old discharge doesn't stand"
+patient-left,patients,episode_events,event_type=DC|DEATH,{patient_id>patients.mrn},patient_id>patients.mrn,?admissions(patient_id=patient_id).branch_id>branches.branch_name,available_at,when it changes,,
+eligibility,eligibility-checks,coverage,,ELG-{id},patient_id>patients.mrn,?admissions(patient_id=patient_id).branch_id>branches.branch_name,available_at,,,
+referrals,referrals,referrals,,{referral_key},patient_id>patients.mrn,?admissions(patient_id=patient_id).branch_id>branches.branch_name,available_at,,,The same referral sent twice is one referral with two entries
+referral-plan,referrals,coverage,priority=1,{admission_id>admissions.referral_key},patient_id>patients.mrn,?admissions(patient_id=patient_id).branch_id>branches.branch_name,available_at,,,
+referral-follows,referrals,admissions,,{referral_key},patient_id>patients.mrn,branch_id>branches.branch_name,registered_at,,,
+referral-started,referrals,episode_events,event_type=SOC,{admission_id>admissions.referral_key},patient_id>patients.mrn,?admissions(patient_id=patient_id).branch_id>branches.branch_name,available_at,,,"The day care started, on the referral that admission came from"
+offices,referral-offices,referrals,,{facility},,,available_at,when it changes,,The export has no table of offices. Each name on a referral is one
+stay,hospital-stays,episode_events,event_type=TRANSFER,STAY-{admission_id},patient_id>patients.mrn,?admissions(patient_id=patient_id).branch_id>branches.branch_name,available_at,,,No admission in this export has two stays
+stay-over,hospital-stays,episode_events,event_type=ROC,STAY-{admission_id},patient_id>patients.mrn,?admissions(patient_id=patient_id).branch_id>branches.branch_name,available_at,,,
+left,after-discharge,episode_events,event_type=DC,LEFT-{admission_id},patient_id>patients.mrn,?admissions(patient_id=patient_id).branch_id>branches.branch_name,available_at,,,
+death,documents,episode_events,event_type=DEATH,DEATH-{admission_id},patient_id>patients.mrn,?admissions(patient_id=patient_id).branch_id>branches.branch_name,available_at,,,"FAITH learns of a death from a page in the chart, so the event became one, in the export's own words"
+booked,visits,schedule,,V-{visit_id},patient_id>patients.mrn,?admissions(patient_id=patient_id).branch_id>branches.branch_name,available_at,,,
+visited,visits,visits,outcome=completed,V-{id},patient_id>patients.mrn,?admissions(patient_id=patient_id).branch_id>branches.branch_name,available_at,,,
+not-made,visits,visits,outcome=missed,V-{id},patient_id>patients.mrn,?admissions(patient_id=patient_id).branch_id>branches.branch_name,available_at,,,
+called-off,visits,visits,outcome!=completed;outcome!=missed,V-{id},patient_id>patients.mrn,?admissions(patient_id=patient_id).branch_id>branches.branch_name,available_at,,,FAITH has one word for a visit that didn't happen. Theirs stays in front of the reason
+first-visit,visits,episode_events,event_type=SOC,V-{?visits(admission_id=admission_id&staff_id=clinician_id&arrived_at=event_at).id},patient_id>patients.mrn,?admissions(patient_id=patient_id).branch_id>branches.branch_name,available_at,,,The visit in that admission by that clinician at that minute. Every start of care has exactly one
+notes,documents,notes,,NOTE-{id},patient_id>patients.mrn,?admissions(patient_id=patient_id).branch_id>branches.branch_name,available_at,,,
+note-of,visits,notes,,V-{visit_id},patient_id>patients.mrn,?admissions(patient_id=patient_id).branch_id>branches.branch_name,available_at,,,
+documents,documents,documents,kind!=Treatment order|Claim summary|Voicemail,D-{id},patient_id>patients.mrn,?admissions(patient_id=patient_id).branch_id>branches.branch_name,available_at,,,
+orders,orders,orders,kind!=plan of care,O-{id},patient_id>patients.mrn,?admissions(patient_id=patient_id).branch_id>branches.branch_name,available_at,,,
+plan-of-care,orders,orders,kind=plan of care;?episode_events(admission_id=admission_id&event_at=event_at).event_type=SOC,O-{id},patient_id>patients.mrn,?admissions(patient_id=patient_id).branch_id>branches.branch_name,available_at,,,The plan written the minute care started
+to-go-on,orders,orders,kind=plan of care;?episode_events(admission_id=admission_id&event_at=event_at).event_type!=SOC,O-{id},patient_id>patients.mrn,?admissions(patient_id=patient_id).branch_id>branches.branch_name,available_at,,,A later plan of care is an order to go on for another 60 days
+signed,orders,order_actions,status=signed,O-{order_id},patient_id>patients.mrn,?admissions(patient_id=patient_id).branch_id>branches.branch_name,available_at,,,
+sent,orders,order_actions,status=sent,O-{order_id},patient_id>patients.mrn,?admissions(patient_id=patient_id).branch_id>branches.branch_name,available_at,,,
+approvals,authorizations,authorizations,status!=exempt,{authorization_no},patient_id>patients.mrn,?admissions(patient_id=patient_id).branch_id>branches.branch_name,available_at,,,
+medicines,medicines,medications,,M-{id},patient_id>patients.mrn,?admissions(patient_id=patient_id).branch_id>branches.branch_name,available_at,,,
+assessments,assessments,assessments,,A-{replaces_id|id},patient_id>patients.mrn,?admissions(patient_id=patient_id).branch_id>branches.branch_name,available_at,,,A corrected assessment is a later entry in the same record
+scores,assessments,oasis_records,,A-{assessment_id>assessments.replaces_id|assessment_id},patient_id>patients.mrn,?admissions(patient_id=patient_id).branch_id>branches.branch_name,available_at,,,
+submitted,assessments,submissions,,A-{assessment_id>assessments.replaces_id|assessment_id},patient_id>patients.mrn,?admissions(patient_id=patient_id).branch_id>branches.branch_name,available_at,,,
+labs,lab-and-imaging,labs,,LAB-{id},patient_id>patients.mrn,?admissions(patient_id=patient_id).branch_id>branches.branch_name,available_at,,,
+from-patient,patient-messages,messages,sender=Patient,MSG-{id},patient_id>patients.mrn,?admissions(patient_id=patient_id).branch_id>branches.branch_name,available_at,,,
+to-patient,patient-messages,messages,recipient=Patient,MSG-{id},patient_id>patients.mrn,?admissions(patient_id=patient_id).branch_id>branches.branch_name,available_at,,,
+incidents,incidents,incidents,kind=FALL|ED|ADR,INC-{id},patient_id>patients.mrn,?admissions(patient_id=patient_id).branch_id>branches.branch_name,available_at,,,
+complaints,complaints,incidents,kind=COMPLAINT,COM-{id},patient_id>patients.mrn,?admissions(patient_id=patient_id).branch_id>branches.branch_name,available_at,,,
+infections,infections,incidents,kind=INFECTION,INF-{id},patient_id>patients.mrn,?admissions(patient_id=patient_id).branch_id>branches.branch_name,available_at,,,
+notice,admission-notices,billing_events,kind=NOA,NOA-{id},patient_id>patients.mrn,?admissions(patient_id=patient_id).branch_id>branches.branch_name,available_at,,,
+appeal,denials,billing_events,kind=APPEAL,DEN-{?claims(period_id=period_id).id},patient_id>patients.mrn,?admissions(patient_id=patient_id).branch_id>branches.branch_name,available_at,,,
+claims,claims,claims,,{control_no},patient_id>patients.mrn,?admissions(patient_id=patient_id).branch_id>branches.branch_name,available_at,,,
+paid,claims,transactions,kind=PAYMENT,{claim_id>claims.control_no},patient_id>patients.mrn,?admissions(patient_id=patient_id).branch_id>branches.branch_name,available_at,,,
+denied,claims,transactions,kind=DENIAL,{claim_id>claims.control_no},patient_id>patients.mrn,?admissions(patient_id=patient_id).branch_id>branches.branch_name,available_at,,,
+payment,remittances,transactions,kind=PAYMENT,REM-{id},patient_id>patients.mrn,?admissions(patient_id=patient_id).branch_id>branches.branch_name,available_at,,,
+denial,denials,transactions,kind=DENIAL,DEN-{claim_id},patient_id>patients.mrn,?admissions(patient_id=patient_id).branch_id>branches.branch_name,available_at,,,
+denial-over,denials,transactions,kind=PAYMENT;reason=appeal approved,DEN-{claim_id},patient_id>patients.mrn,?admissions(patient_id=patient_id).branch_id>branches.branch_name,available_at,,,
+denial-lost,denials,transactions,kind=WRITE_OFF,DEN-{claim_id},patient_id>patients.mrn,?admissions(patient_id=patient_id).branch_id>branches.branch_name,available_at,,,

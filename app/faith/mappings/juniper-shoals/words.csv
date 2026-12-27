@@ -1,0 +1,144 @@
+list,theirs,ours
+disciplines,SN,SN
+disciplines,PT,PT
+disciplines,OT,OT
+disciplines,SLP,ST
+disciplines,HHA,AIDE
+disciplines,MSW,MSW
+visit types,SN,NURSE
+visit types,PT,THERAPY
+visit types,OT,THERAPY
+visit types,SLP,THERAPY
+visit types,HHA,AIDE
+visit types,MSW,MSW
+jobs,RN,RN
+jobs,PT,PT
+jobs,OT,OT
+jobs,SLP,ST
+jobs,Aide,AIDE
+jobs,MSW,MSW
+jobs,Patient care manager,Patient care manager
+jobs,Branch director,Branch manager
+jobs,Scheduler,Scheduler
+jobs,Authorization,Authorization clerk
+jobs,Intake,Intake coordinator
+jobs,Coder,Coder
+jobs,Quality,Quality lead
+jobs,Billing,Biller
+jobs,IT,Information systems lead
+jobs,Privacy,Privacy officer
+field,Field clinician,Field
+field,Patient care manager,Office
+field,Branch director,Office
+field,Scheduler,Office
+field,Authorization,Office
+field,Intake,Office
+field,Coder,Office
+field,Quality,Office
+field,Billing,Office
+field,IT,Office
+field,Privacy,Office
+licenses,RN,Registered nurse license
+licenses,PT,Physical therapist license
+licenses,OT,Occupational therapist license
+licenses,SLP,Speech therapist license
+licenses,Aide,Home health aide registry
+licenses,MSW,Social worker license
+plans,Medicare FFS SIM,Medicare
+plans,Medicare Advantage SIM,Medicare Advantage
+plans,Medicaid SIM,Medicaid
+plans,Commercial SIM,Commercial
+plans,Private pay SIM,Private pay
+approval,0,None needed
+lives,alone,alone
+lives,spouse,with a spouse
+lives,family,with family
+directive,on file,On file
+directive,declined,Offered and declined
+interpreter,none,false
+interpreter,interpreter,true
+status,SOC,
+status,DC,Discharged
+status,DEATH,Died at home
+active,active,true
+active,inactive,false
+decision,accepted,Accepted
+outcomes,completed,done
+outcomes,missed,missed
+outcomes,refused,missed
+outcomes,cancelled,missed
+note kinds,SN,"Visit note, skilled nursing"
+note kinds,PT,"Visit note, physical therapy"
+note kinds,OT,"Visit note, occupational therapy"
+note kinds,SLP,"Visit note, speech therapy"
+note kinds,HHA,"Visit note, home health aide"
+note kinds,MSW,"Visit note, medical social work"
+orders,plan of care,Plan of care
+orders,wound care,Change of plan
+orders,dose changed,Change of plan
+orders,discontinue,Change of plan
+routes,fax,Fax
+routes,electronic,Portal
+routes,verbal,Phone
+answers,approved,Approved
+answers,partial,Approved for fewer
+answers,denied,Denied
+reason numbers,SOC,1
+reason numbers,ROC,3
+reason numbers,RECERT,4
+reason numbers,CHANGE,5
+reason numbers,TRANSFER,6
+reason numbers,DEATH,8
+reason numbers,DC,9
+reasons,SOC,Start of care
+reasons,ROC,Resumption of care
+reasons,RECERT,Recertification
+reasons,CHANGE,Other follow-up
+reasons,TRANSFER,"Transfer, not discharged"
+reasons,DEATH,Death at home
+reasons,DC,Discharge
+instruments,SIM-E1,OASIS-E1
+instruments,SIM-E2,OASIS-E2
+medicare,accepted,Accepted
+medicare,rejected,Rejected
+ways,phone,Phone
+ways,SMS,Text
+ways,portal,Portal
+ways,email,Email
+cases,FALL,Fall
+cases,ED,Emergency room visit
+cases,ADR,Bad reaction to a medicine
+cases,COMPLAINT,A complaint. The export doesn't say what about
+cases,INFECTION,Infection
+paid,final remittance,Paid
+paid,appeal approved,Paid on appeal
+function,GG0130A1,eating
+function,GG0130A3,eating
+function,GG0130A4,eating
+function,GG0130B1,oral_hygiene
+function,GG0130B3,oral_hygiene
+function,GG0130B4,oral_hygiene
+function,GG0130C1,toileting_hygiene
+function,GG0130C3,toileting_hygiene
+function,GG0130C4,toileting_hygiene
+function,GG0170A1,roll_left_right
+function,GG0170A3,roll_left_right
+function,GG0170A4,roll_left_right
+function,GG0170C3,lying_to_sitting
+function,GG0170C4,lying_to_sitting
+function,GG0170D1,sit_to_stand
+function,GG0170D3,sit_to_stand
+function,GG0170D4,sit_to_stand
+function,GG0170E1,chair_transfer
+function,GG0170E3,chair_transfer
+function,GG0170E4,chair_transfer
+function,GG0170F1,toilet_transfer
+function,GG0170F3,toilet_transfer
+function,GG0170F4,toilet_transfer
+function,GG0170I1,walk_10_feet
+function,GG0170I3,walk_10_feet
+function,GG0170I4,walk_10_feet
+function,GG0170J1,walk_50_feet
+function,GG0170J3,walk_50_feet
+function,GG0170J4,walk_50_feet
+function,GG0170C_MOBILITY_SOCROC_PERF,lying_to_sitting

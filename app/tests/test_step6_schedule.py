@@ -20,12 +20,12 @@ def told(p, r): return clean(p.c.get(r.headers["Location"]).get_data(as_text=Tru
 MON, U = "2026-05-25", "/operations/coverage"
 @pytest.fixture
 def desk(a, cody, staff): cody.post("/clock", day=MON, time="09:40"); yield staff("Scheduler", "North")
-def open_gaps(a, branch="North", disc="SN"): b = every(a, "patients"); return [k for k, g in sorted(worked(a, "visit-gap").items()) if g["kind"] == "no day yet" and g["discipline"] == disc and b[g["patient"]]["branch"] == branch and not any(o["slot"] == k and o["state"] == "accepted" for o in every(a, "visit-offer").values())]
+def open_gaps(a, branch="North", disc="SN"): b = every(a, "patients"); return [k for k, g in sorted(worked(a, "visit-gap").items()) if g["kind"] == "no day yet" and g["discipline"] == disc and b[g["patient"]]["branch"] == branch and not any(o["slot"].partition("#")[0] == k and o["state"] == "accepted" for o in every(a, "visit-offer").values())]
 def free(desk, slot, day):
     """Who the page says can take it that day, in its own order."""
     t = desk.text(f"{U}?for={slot}&day={day}"); return [m for m in dict.fromkeys(re.findall(r"who=(EMP-\d+)", html.unescape(t)))], t
 def offer(desk, slot, to, day="2026-05-28", start="14:00", expires="15:00", **d): return told(desk, desk.post("/operations/offers", slot=slot, to=to, day=day, start=start, expires=expires, asked="yes", **d))
-def last(a, slot, to): return max((o["expires"], k) for k, o in every(a, "visit-offer").items() if o["slot"] == slot and o["to"] == to and o["state"] == "offered")[1]          # an old one may have run out
+def last(a, slot, to): return max((o["expires"], k) for k, o in every(a, "visit-offer").items() if o["slot"].partition("#")[0] == slot and o["to"] == to and o["state"] == "offered")[1]          # an old one may have run out
 def on_day(a, who, day): return {k: v for k, v in every(a, "visits").items() if v["staff_id"] == who and v["date"] == day and v["status"] != "missed"}
 
 def test_the_board_has_everyone_with_a_visit_that_day_and_every_visit(a, desk):

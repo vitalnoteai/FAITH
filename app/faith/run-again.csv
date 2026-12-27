@@ -1,0 +1,15 @@
+after,check,covers,scored,kinds,file
+patients referrals packet intake-step,Referral dates and questions,"The first visit, the notice to Medicare and what a referral is missing",flags,first_visit_late notice_late order_vs_note visit_note_wrong_problem visit_note_out_of_window promise_without_staff,test_step3_checks.py
+patients referrals packet intake-step,The referral desk,"Taking a packet in, the queue, registration and the first visit",,,test_step3_desk.py
+patients referrals packet documents orders visits visit-type,What each patient needs,"The skilled needs FAITH finds, and the ones it should leave alone",skilled needs,wound_care teaching observation managing_plan oral_medicines,test_step2_needs.py
+visits visit-type rule,Visit dates,"Every window that starts or ends with a visit",flags,late_resumption therapy_check_late aide_supervision_late recertification_outside_window wrong_person_did_assessment,test_step2_windows.py
+visits visit-type staff,The schedule,"Who can go, the gaps, and offers",flags,ordered_visit_not_made,test_step6_schedule.py
+visit-type,The visit on the phone,"What the phone asks for on each kind of visit",,,test_step4_field.py
+payer-rule payers rule visits,Plans and approvals,"What each plan needs next and visits past an approval",flags,visits_past_approval,test_step2_payers.py
+payer-rule payers rule intake-step,Holding a claim,"The checks on every claim before it goes",flags,unsigned_note_on_claim order_never_signed notice_late,test_step7_rules.py
+orders practitioners,Orders and signatures,"Who has to sign, and what's late",flags,order_never_signed diagnosis_not_in_doctors_record,test_step6_orders.py
+documents,Documents against each other,"What two documents say about the same thing",flags,visit_note_wrong_problem medicine_lists_disagree homebound_contradicted note_copied_forward diagnosis_not_in_doctors_record,test_step2_screens.py
+referral-offices practitioners,Referral offices,"What an office's page counts, and the calls owed to it",,,test_step9_growth.py
+staff,Who sees what,"Every job, every kind of record",,,test_step1.py
+rule,The rule library,"Every rule, its source and the day it starts",,,test_step2_library.py
+intake-step,Our own steps in intake,"Every step of ours, who has it, when it's due and what it holds",,,test_step11_workflows.py

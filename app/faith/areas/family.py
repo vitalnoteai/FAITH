@@ -478,7 +478,7 @@ def routes(app, k):
 
     @page("/family/requests", "PF05", "Patient")
     def requests_(c, now):
-        jobs = requests(c); of = lambda kind: [p for p in jobs if flat(p, "problem", "kind") == kind]; have = sorted(mine(c, "supplies"), key=lambda x: x["ordered"] or ""); done = settled(c); talk_ = {x["key"]: x for x in mine(c, "conversation")}; meds = sorted((x for x in mine(c, "medicines") if not x.get("stopped")), key=lambda x: x["medicine"]); sup = of("supplies"); last = sup[-1] if sup else None; ask2 = [p for p in of("update") if p["state"] in OPEN and last and p["first_known"] >= last["first_known"]]
+        jobs = requests(c); of = lambda kind: [p for p in jobs if flat(p, "problem", "kind") == kind]; have = sorted((x for x in mine(c, "supplies") if x.get("ordered")), key=lambda x: x["ordered"]); done = settled(c); talk_ = {x["key"]: x for x in mine(c, "conversation")}; meds = sorted((x for x in mine(c, "medicines") if not x.get("stopped")), key=lambda x: x["medicine"]); sup = of("supplies"); last = sup[-1] if sup else None; ask2 = [p for p in of("update") if p["state"] in OPEN and last and p["first_known"] >= last["first_known"]]
         more = [q for q in sup[:-1] if q["state"] in OPEN and q["key"] not in done]
         got = next((x for x in have if last and (x["ordered"] or "") >= str(last["first_known"])[:10]), None) if last else have[-1] if have else None; took = last and (flat(last, "has_it", "at") or last["state"] in ("accepted", "doing", "done", "proved"))
         steps = [("Office received", u.stamp(last["first_known"].isoformat(), now), "mint"), ("Team review", f"{flat(last, 'has_it', 'name') or 'The supply desk'} has it" if took else f"{person_has(last, now)} {answer_by(last, now)}", "mint" if took else "cyan")] if last else []
@@ -495,7 +495,7 @@ def routes(app, k):
         return "Supplies and refills", j(u.heading("Supplies and refills", f"{g.me['name']} · Open requests"), u.tabs("PF05"), urgent(c, now), u.halves(kit, fill), u.card("Other questions", u.between(u.button("Costs and help", "/family/costs", ico="file"), u.office())), practice()), sheets
     @tap("/family/requests/supplies", "Patient")
     def supplies():
-        with eyes() as c: items = {x["item"] for x in mine(c, "supplies")}
+        with eyes() as c: items = {x["item"] for x in mine(c, "supplies") if x.get("ordered")}
         item = one("item", 120); w = ". ".join(x for x in (item if item in items else "", one("left", 20) if one("left", 20) in ("Running low", "Out", "Enough for a week") else "", one("words")) if x)
         if not (item in items or one("words")): return back("Say what you need first.", "/family/requests", True)
         return asks("supplies", w, "/family/requests", "The supply desk has your request. Nothing is ordered yet.", "The supply desk already has a request from you. Ask for an update on it instead.")

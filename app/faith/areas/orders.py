@@ -8,13 +8,13 @@ from datetime import date, datetime
 from urllib.parse import urlencode
 import psycopg
 from flask import g, redirect, request
-from .. import access, people, store, words
+from .. import access, medicines as meds, people, store, words
 from ..question import WAY
 from ..rules.library import NoRule, read
 from ..ui import care as v, desk as d
 from ..ui.html import el, j
 from .needs import many, stamp
-from .patients import CLOCK, chart_page
+from .patients import CLOCK, DECIDES, chart_page
 
 REMINDERS = ("order-reminder-1", "order-reminder-2")
 STAND_IN = "Nothing leaves FAITH. These offices are made up, so it writes the message down as sent and a person types in what comes back."
@@ -105,7 +105,7 @@ def routes(app, k):
         rows = [d.R(el("a", d.sub(x["name"], ", ".join(dict.fromkeys(o.who.name(r["doctor"]).split(",")[0] for r in x["rows"]))), href=here(office=x["id"], p="")), d.sub(many(len(x["owed"]), "order"), f"{n} not sent" if (n := len(x["rows"]) - len(x["owed"])) else ""), d.tag(many(x["rows"][0]["age"], "day"), "red" if any(r["clock"].get("state") == "overdue" for r in x["rows"]) else "cyan"), reminder(x, o.today), on=x is sel, data_href=here(office=x["id"], p="")) for x in o.offices[(p - 1) * size:p * size]]
         turn = d.wrap("between pad", d.txt(f"{(p - 1) * size + 1} to {min(p * size, len(o.offices))} of {len(o.offices)}"), d.flex(d.btn("Previous page", here(p=p - 1), off=None if p > 1 else "This is the first page"), d.btn("Next page", here(p=p + 1), off=None if p < pages else "This is the last page"))) if pages > 1 else ""
         left = d.flush("By office, oldest first", j(d.table(["Office", "Waiting", "Oldest", "Reminder"], rows, empty="Every order is signed.", id="owed"), turn), f"{now:%b %-d}")
-        side, sheets = one_office(o, sel, a.get("all") == "yes", here) if sel else (d.panel("Nothing to chase", d.txt("Nobody owes a signature right now.")), [])
+        side, sheets = one_office(o, sel, a.get("all") == "yes", here) if sel else (d.panel("Nothing to chase", d.none("Nobody owes a signature right now.")), [])
         may = k.may_write("doctor-question"); qa, qb = by_doctor(ready), by_doctor(asked); few = 6
         def shelf(title, groups, empty, tone): return d.flush(title, d.stack(*[d.wrap("pad", group(x, qs_, o.who, heads, may)) for x, qs_ in groups[:few]] or [d.wrap("pad", d.txt(empty))], style="gap:0"), d.tag(f"{len(groups)} waiting" if len(groups) <= few else f"First {few} of {len(groups)}", tone if groups else "mint"))
         ask = d.cols(1, 1, shelf("Questions to send", qa, "No question is waiting to go to a doctor.", "cyan"), shelf("Waiting on the doctor's answer", qb, "No doctor owes an answer.", "warn"))
@@ -174,8 +174,8 @@ def routes(app, k):
         with k.seen() as c:
             if not store.get(c, "patients", pid): return k.refuse("A question about this patient", pid, 404)
             c.execute("select pg_advisory_xact_lock(hashtext(%s))", ("questions:" + pid,)); now, doc, i = k.now(c), Doctors(c), t.get("prescriber")
-            if i not in doctors_of(c, pid): return k.back("Pick one of this patient's doctors.", again=True)
-            if not say: return k.back("Write the question first.", again=True)
+            if i not in doctors_of(c, pid): return k.back("Pick one of this patient's doctors.", box="prescriber")
+            if not say: return k.back("Write the question first.", box="words")
             if any(q["words"] == say and q["prescriber"] == i and not q.get("answered_at") for q in questions(c, pid)): return k.back("That question is already on the list.")
             q = dict(patient=pid, prescriber=i, words=say, urgent=urgent, asked_by=g.me["person_id"], name=me_(), at=now.isoformat()[:19], about=t.get("about") or None); key = "Q" + uuid.uuid4().hex[:12]
             try:
@@ -217,7 +217,7 @@ def routes(app, k):
             c.execute("select pg_advisory_xact_lock(hashtext(%s))", ("questions:" + q["patient"],)); q = dict(store.get(c, "doctor-question", key), key=key)
             if q.get("answered_at"): return k.back(f"{q.get('answered_name') or 'Someone'} already wrote down the answer. Yours wasn't saved.")
             if not q.get("sent_at"): return k.back("This question hasn't gone out yet.")
-            if not who or not said: return k.back("Write who answered and what they said.", again=True)
+            if not who or not said: return k.back("Write who answered and what they said.", wrong={**({} if who else {"who": "Write who answered."}), **({} if said else {"words": "Write what they said."})})
             try:
                 with c.transaction(): close_question(c, q, who, said, k.now(c))
             except psycopg.errors.InsufficientPrivilege: return k.refuse("An answer about a patient who isn't yours", q["patient"])
@@ -256,13 +256,13 @@ def routes(app, k):
             desk_ = c.execute("select name from person where kind = 'person' and active and role = 'Orders clerk' and branch = %s order by person_id limit 1", (x.head["branch"],)).fetchone(); clocks = {w["key"].split(":")[1]: w["body"] for w in store.worked(c, "clock", pid) if w["key"].endswith(":" + orderId)}
         may = k.may_write("orders") and k.may_write("outside-request"); sent, signed = b.get("sent"), b.get("signed"); mine = clocks.get("order-signed" if sent else "order-sent") or {}; age = (x.now.date() - on_day(b["taken"])).days; late = mine.get("state") == "overdue"; again = sent and newer
         tag = d.tag("Changed after it went out", "red") if again else d.tag("Signed", "mint") if signed else d.tag("Late", "red") if late else d.tag("Waiting on a signature", "warn") if sent else d.tag("Not sent yet", "violet")
-        steps = trail(("Written", stamp(b["taken"]), "mint"), ("Sent", stamp(sent) if sent and not again else "The new words haven't gone" if again else f"By {stamp(mine['due'])}" if mine.get("due") else "Not yet", "mint" if sent and not again else "cyan"), ("Signed", stamp(signed) if signed and not again else "Not yet", "mint" if signed and not again else "cyan" if sent and not again else "line"), ("Read back", "The record doesn't say", "line"))
+        steps = trail(("Written", stamp(b["taken"]), "mint"), ("Sent", stamp(sent) if sent and not again else "The new words haven't gone" if again else f"By {stamp(mine['due'])}" if mine.get("due") else "Not yet", "mint" if sent and not again else "cyan"), ("Signed", stamp(signed) if signed and not again else "Not yet", "mint" if signed and not again else "cyan" if sent and not again else "line"), ("Read back", stamp(b["read_back"]["at"]) if b.get("read_back") else "The record doesn't say", "mint" if b.get("read_back") else "line"))
         plan = next((q["body"] for q in x.by.get("orders", []) if q["body"].get("diagnoses") and q["body"]["taken"] <= b["taken"]), None); link = k.url("CL04", patientId=pid, planId=plan["order_id"]) if plan else None; is_plan = plan and plan["order_id"] == orderId
         waits = d.note("The signed copy is back", f"{b.get('signed_by') or doc.name(i)} signed it {stamp(signed)}." + (f" The order names {doc.name(i)}." if b.get("signed_by") and b["signed_by"] != doc.name(i) else ""), "mint") if signed and not again else d.note("The words changed after it went out", f"{newer['name'] or 'The chart'} changed them {stamp(newer['known_at'])}. The new words need a signature of their own, so send it again.", "red") if again else d.note("What waits on this", "Care billed under this order can't go on a claim until the signed copy is back.", "red" if late else "warn")
         go = d.btn("Send for signature" if not again else "Send the new words", tone="primary", open="send") if may and (not sent or again) else d.btn("Record the signed copy", tone="primary", open="signed") if may and not signed else ""; off = remind_off(o, at) if sent and not signed and not again else "x"
         main = d.panel(b.get("kind") or "Order", d.stack(steps, v.h(plain(b["text"]).split(". ")[0].rstrip(".")), d.txt(". ".join(plain(b["text"]).split(". ")[1:]), "") if ". " in b["text"] else "",
             v.cmp(d.field("Source", d.sub(doc.name(i), f"{doc.place(office)}. {x.names.get(b.get('taken_by'), 'Nobody named')} took it {stamp(b['taken'])}")), d.field("Related plan", d.sub("This is the plan of care" if is_plan else el("a", f"{plan['kind']} of {stamp(plan['taken'])}", href=link) if link else f"{plan['kind']} of {stamp(plan['taken'])}" if plan else "No plan of care on file yet", ("Signed " + stamp(plan["signed"]) if plan.get("signed") else "Waiting on a signature") if plan and not is_plan else ""))),
-            d.txt("If the doctor said this order out loud, it's read back when it's taken. This record doesn't say whether it was spoken or read back."), d.flex(d.btn("Remind the office", open="remind", off=None if not off else off) if off != "x" else "", d.btn("Everything unsigned", f"/orders/unsigned?office={office}") if k.may_open("OSO") else "")), f"Taken {stamp(b['taken'])}")
+            d.txt(f"{b['read_back'].get('name') or 'Whoever took it'} read it back {stamp(b['read_back']['at'])}, and it was right." if b.get("read_back") else "If the doctor said this order out loud, it's read back when it's taken. This record doesn't say whether it was spoken or read back."), d.flex(d.btn("Remind the office", open="remind", off=None if not off else off) if off != "x" else "", d.btn("Everything unsigned", f"/orders/unsigned?office={office}") if k.may_open("OSO") else "")), f"Taken {stamp(b['taken'])}")
         events = [(b["taken"], "Written", f"Taken by {x.names.get(b.get('taken_by'), 'nobody named')}", "mint")] + ([(str(newer["known_at"]), "Words changed", newer["name"] or "The chart", "red")] if newer else []) + ([(sent, "Sent for signature", f"{(b.get('sent_name') or 'To ' + doc.place(office))}, {WAY.get(b.get('route'), 'route not on file')}", "mint")] if sent else []) + [(y["at"], "Reminder sent", y["name"], "cyan") for y in b.get("reminded") or []] + ([(signed, "Signed copy back", (b.get("signed_saved") or {}).get("name") or doc.name(i), "mint")] if signed else [])
         nxt = r and min((t for t in (r["next"], on_day(mine["due"]) if mine.get("due") else None) if t), default=None)
         side = d.panel("Order history", d.stack(el("div", *[v.time(stamp(t[:10]), h, u, tone) for t, h, u, tone in sorted(events, key=lambda e: e[0][:10])]), el("div", d.row("Next check", "Nothing left to do" if signed and not again else "Send it now" if not sent or again else "Now" if nxt and nxt <= x.now.date() else stamp(nxt.isoformat()) if nxt else "No date on file"), d.row("Coordinator", desk_["name"] if desk_ else "Nobody at this desk"), d.row("Signed copy", d.tag("On file", "mint") if signed and not again else d.tag("Late" if late else "Not back", "red" if late else "warn")))), many(age, "day") + " old" if not signed else "")
@@ -271,7 +271,7 @@ def routes(app, k):
         old = d.dialog("history", f"Every order for {x.name}", d.stack(*[d.row(d.sub(el("a", q["body"]["kind"], href=k.url("CL06", orderId=q["record_key"])), f"Taken {stamp(q['body']['taken'])} · {doc.name(q['body'].get('prescriber'))}"), d.tag("Signed", "mint") if q["body"].get("signed") else d.tag("Not signed", "warn")) for q in sorted(x.by.get("orders", []), key=lambda q: q["body"]["taken"], reverse=True)]))
         send = d.dialog("send", "Send for signature", d.form(f"/orders/{orderId}/sent", d.well(el("div", plain(b["text"]), cls="doc")), d.rows([("To", f"{doc.name(i)}, {doc.place(office)}"), ("How", WAY.get(doc.way(i), "by hand").capitalize())]), d.note("A stand-in", STAND_IN, "violet"), save="Send it", was=looked_at(b))) if may and (not sent or again) else ""
         back = d.dialog("signed", "Record the signed copy", d.form(f"/orders/{orderId}/signed", d.say("who", "Who signed it", value=doc.name(i), need=True), d.say("day", "The day on the signature", "date", need=True, min=b["taken"], max=x.now.date().isoformat()), save="It's back", was=looked_at(b))) if may and sent and not signed and not again else ""
-        return k.desk("CL06", j(x.strip(tag, d.tag(many(age, "day") + " old", "red" if late else "mute") if not signed else ""), d.cols(1.65, 1, j(main, waits), j(side, asks))), actions=[d.btn("History", open="history"), d.btn("Open the order", open="paper"), go], dialogs=[x.records(), old, paper, send, back, remind_sheet(o, at) if not off else "", *sheets], ctx=dict(patientId=pid))
+        return k.desk("CL06", j(x.strip(tag, d.tag(many(age, "day") + " old", "red" if late else "mute") if not signed else ""), d.cols(1.65, 1, j(main, waits), j(side, asks))), actions=[d.btn("Write another order", f"/patients/{pid}/orders/write") if g.me["role"] in DECIDES and k.may_write("orders") else "", d.btn("History", open="history"), d.btn("Open the order", open="paper"), go], dialogs=[x.records(), old, paper, send, back, remind_sheet(o, at) if not off else "", *sheets], ctx=dict(patientId=pid))
 
     @k.change("/orders/<orderId>/sent", writes=["orders", "outside-request"])
     def send_for_signature(orderId):
@@ -306,10 +306,10 @@ def routes(app, k):
             if newer: return k.back("The words changed after it went out, so that signature doesn't cover them. Send the new words first.")
             if t.get("was") and t["was"] != looked_at(b): return k.back("This order changed since you opened it. Look it over, then record the copy.")
             try: day = date.fromisoformat(t.get("day", ""))
-            except ValueError: return k.back("Pick the day on the signature.", again=True)
-            if not who: return k.back("Say who signed it.", again=True)
-            if day < on_day(b["taken"]): return k.back(f"The order was taken {stamp(b['taken'])}, so nobody could sign it before that. Check the day.", again=True)
-            if day > now.date(): return k.back("That day hasn't come yet. Check the date on the copy.", again=True)
+            except ValueError: return k.back("Pick the day on the signature.", box="day")
+            if not who: return k.back("Say who signed it.", box="who")
+            if day < on_day(b["taken"]): return k.back(f"The order was taken {stamp(b['taken'])}, so nobody could sign it before that. Check the day.", box="day")
+            if day > now.date(): return k.back("That day hasn't come yet. Check the date on the copy.", box="day")
             try:
                 with c.transaction():
                     store.put(c, "orders", orderId, dict(signed=day.isoformat(), signed_by=who, signed_saved=dict(at=now.isoformat()[:19], by=g.me["person_id"], name=me_())), pid, why="The signed copy came back")
@@ -329,6 +329,7 @@ def routes(app, k):
 
     # ---- CL07. Three medicine lists side by side (HH-677)
 
+    NOW = {"keep": "They keep taking it, the way the list says", "change": "They take it, and it's different now", "stop": "They stop taking it"}
     SETTLES = {"RN", "Patient care manager", "Director of nursing"}          # a nurse settles a difference with the prescriber
     MED = {"open": ("Ask the doctor", "warn"), "asked": ("Asked", "cyan"), "settled": ("Settled", "mint"), "agree": ("They agree", "mint")}
     LISTS = (("hospital", "The hospital's list"), ("office", "The office's list"))
@@ -353,13 +354,15 @@ def routes(app, k):
         first = x.head["first"]; rows.sort(key=lambda m: (["open", "asked", "settled", "agree"].index(m["state"]), not m["high_risk"], m["medicine"])); sel = next((m for m in rows if m["key"] == request.args.get("m")), rows[0] if rows else None); apart = [m for m in rows if m["state"] in ("open", "asked")]
         about = {m["key"]: next((q for q in reversed(qs) if q.get("about") == m["key"]), None) for m in rows}; page = lambda i: f"/patients/{pid}?tab=records&show=documents#{i}"
         def stands(m):
-            q = about[m["key"]]; return ("Answered", "violet") if m["state"] in ("open", "asked") and q and q.get("answered_at") else ("Asked", "cyan") if m["state"] in ("open", "asked") and q and q.get("sent_at") else ("Question ready", "warn") if m["state"] == "open" and q else MED[m["state"]]
+            q = about[m["key"]]; return ("Answered", "violet") if m["state"] in ("open", "asked") and q and q.get("answered_at") else ("Asked", "cyan") if m["state"] in ("open", "asked") and q and q.get("sent_at") else ("Question ready", "warn") if m["state"] == "open" and q else ("Stopped", "mute") if m.get("stopped") else ("Changed", "cyan") if m.get("now") else MED[m["state"]]
         day = lambda l: next((f" · {stamp(m[l]['dated'])}" for m in rows if m[l] and m[l].get("dated")), ""); home = next((f" · {stamp(m['home']['at'][:10])}" for m in rows if m["home"]), "")
         def cell(b): return d.txt("No list on file", "muted") if not b else (b["words"] or "Listed") if b["on"] else el("span", "Not on it", cls="warn")
         def at_home(m): return d.txt("Not asked", "muted") if not m["home"] else el("span", "Not there", cls="warn") if not m["home"]["on"] else f"There, filled {stamp(m['home']['last_filled'])}" if m["home"].get("last_filled") else "There"
-        table = d.table(["Medicine", "Hospital" + day("hospital"), "Office" + day("office"), "In the home" + home, "Where it stands"], [d.R(el("a", d.sub(m["medicine"], j(m["group"].capitalize(), " · ", el("span", "high risk", cls="red")) if m["high_risk"] else m["group"].capitalize()), href=f"?m={m['key']}"), cell(m["hospital"]), cell(m["office"]), at_home(m), d.tag(*stands(m)), on=m is sel, data_href=f"?m={m['key']}") for m in rows], empty="No medicines are on file for this patient.", id="meds")
+        table = d.table(["Medicine", "Hospital" + day("hospital"), "Office" + day("office"), "In the home" + home, "Where it stands"], [d.R(el("a", d.sub(m.get("now") or m["medicine"], j(m["group"].capitalize(), " · ", el("span", "high risk", cls="red")) if m["high_risk"] else m["group"].capitalize()), href=f"?m={m['key']}"), cell(m["hospital"]), cell(m["office"]), at_home(m), d.tag(*stands(m)), on=m is sel, data_href=f"?m={m['key']}") for m in rows], empty="No medicines are on file for this patient.", id="meds")
         top = d.flush("Source comparison", table, "FAITH never says which list is right"); may = k.may_write("medicines") and g.me["role"] in SETTLES; asks, sheets = q_panel(pid, qs, doc, who); go = settle = ""
-        if not sel: return k.desk("CL07", j(x.strip(), top, asks), title="Medication reconciliation", dialogs=[x.records(), *sheets], ctx=dict(patientId=pid))
+        look = d.dialog("home", "What's in the home", d.form(f"/patients/{pid}/medications/home", d.txt("Look at the bottles, not the list. Leave one empty if nobody looked."), *[d.wrap("often two", d.say("m:" + m["key"], m["medicine"], options=[("", "Nobody looked"), ("yes", "It's there"), ("no", "It isn't there")], value="" if not m["home"] else "yes" if m["home"]["on"] else "no"), d.say("f:" + m["key"], "Last filled, from the label", "date", (m["home"] or {}).get("last_filled") or "", max=x.now.date().isoformat())) for m in rows],
+            *[d.say("other", "Something else that's there" if not i else "And another", hint=None if i else "The name, how much and how often, as the bottle says it") for i in range(3)], save="Save what's there")) if g.me["role"] in LOOKS and k.may_write("medicines") else ""; seen_ = d.btn("What's in the home", open="home") if look else ""
+        if not sel: return k.desk("CL07", j(x.strip(), top, asks), title="Medication reconciliation", actions=[seen_], dialogs=[x.records(), look, *sheets], ctx=dict(patientId=pid))
         q, s, open_ = about[sel["key"]], sel["settled"], sel["state"] in ("open", "asked")
         said = [d.row(d.sub(t, j("“", sel[l]["words"], "”") if sel[l]["words"] else "It's on the list" if sel[l]["on"] else f"It doesn't have {sel['name']}"), d.btn("Read the page", page(sel[l]["doc"])) if sel[l]["doc"] and k.may("documents") else "") for l, t in LISTS if sel[l]] + ([d.row(d.sub("In the home", f"{'There' if sel['home']['on'] else 'Not there'}, checked {stamp(sel['home']['at'][:10])}" + (f". Last filled {stamp(sel['home']['last_filled'])}" if sel["home"].get("last_filled") else "")), "")] if sel["home"] else [])
         form = d.form(f"/patients/{pid}/questions", d.say("prescriber", "Question for", options=[(i, f"{doc.name(i)}, {doc.place(doc.office(i))}") for i in who], need=True) if len(who) > 1 else el("input", type="hidden", name="prescriber", value=who[0]), d.say("words", "The question" if len(who) > 1 else f"Question for {doc.name(who[0])}", rows=4, value=draft(sel, first), need=True), d.say("urgent", "It can't wait. Send it by itself now", "checkbox"), save="Save the question", tone="", about=sel["key"]) if open_ and not q and who and k.may_write("doctor-question") else ""
@@ -367,8 +370,28 @@ def routes(app, k):
         asked = d.note(f"{doc.name(q['prescriber'])} answered", f"“{q['answer']}” Read it, then record what's settled.", "violet") if open_ and q and q.get("answered_at") else d.note(f"Asked {doc.name(q['prescriber'])} {stamp(q['sent_at'])}", "Nobody has written down an answer yet.", "cyan") if open_ and q and q.get("sent_at") else d.note("The question is on the list", "It goes to the doctor when someone sends the list of questions.", "warn") if open_ and q else ""
         left = d.panel(f"{sel['name'].capitalize()}: what each source says", d.stack(el("div", *said), got, asked, form, d.txt("Nobody's list changes here. A nurse writes down what the doctor said, and the doctor orders any change.") if open_ else ""), d.tag(*stands(sel)))
         own = d.panel("Who settles it", v.steps([("Responsible nurse", x.names.get(x.nurse["staff_id"], "Nobody named") if x.nurse and x.nurse["role"] == "RN" else "No nurse on this care yet"), ("Doctor", doc.name(q["prescriber"]) if q else doc.name(who[0]) if who else "No doctor on file"), ("They differ since", stamp(sel["opened_at"][:10]) if sel["apart"] else "They don't"), ("Asked", stamp(q["sent_at"]) if q and q.get("sent_at") else "Not yet" if open_ else "Not needed"), ("Answer", d.tag("Settled", "mint") if s and sel["apart"] else d.tag("Still open", "warn") if open_ else "Not needed")]))
-        if open_ and may: go = d.btn("Record the answer", tone="primary", open="settle"); settle = d.dialog("settle", f"What the doctor said about {sel['name']}", d.form(f"/medicines/{sel['key']}/settle", d.say("who", "Who said it", value=q.get("who_said") or doc.name(q["prescriber"]) if q else doc.name(who[0]) if who else "", need=True), d.say("day", "The day they said it", "date", need=True, min=sel["opened_at"][:10], max=x.now.date().isoformat()), d.say("words", "What they said, in their words", rows=3, value=(q or {}).get("answer") or "", need=True), d.note("This doesn't change an order", "If the doctor changed anything, it needs an order of its own.", "cyan"), save="It's settled"))
-        return k.desk("CL07", j(x.strip(d.tag(many(len(apart), "difference"), "warn") if apart else d.tag("The lists agree" if not any(m["settled"] for m in rows) else "All settled", "mint")), top, d.cols(1.55, 1, left, j(own, asks))), title="Medication reconciliation", actions=[d.btn("Originals", f"/patients/{pid}?tab=records&show=documents") if k.may("documents") else "", go], dialogs=[x.records(), settle, *sheets], ctx=dict(patientId=pid))
+        if open_ and may: go = d.btn("Record the answer", tone="primary", open="settle"); settle = d.dialog("settle", f"What the doctor said about {sel['name']}", d.form(f"/medicines/{sel['key']}/settle", d.say("who", "Who said it", value=q.get("who_said") or doc.name(q["prescriber"]) if q else doc.name(who[0]) if who else "", need=True), d.say("day", "The day they said it", "date", need=True, min=sel["opened_at"][:10], max=x.now.date().isoformat()), d.say("words", "What they said, in their words", rows=3, value=(q or {}).get("answer") or "", need=True), d.say("what", "What the patient does now", options=list(NOW.items()), need=True), d.say("now", "How they take it now", hint="Needed when it changed. The name, how much and how often"), d.note("This doesn't change an order", "If the doctor changed anything, it needs an order of its own.", "cyan"), save="It's settled"))
+        return k.desk("CL07", j(x.strip(d.tag(many(len(apart), "difference"), "warn") if apart else d.tag("The lists agree" if not any(m["settled"] for m in rows) else "All settled", "mint")), top, d.cols(1.55, 1, left, j(own, asks))), title="Medication reconciliation", actions=[d.btn("Originals", f"/patients/{pid}?tab=records&show=documents") if k.may("documents") else "", seen_, go], dialogs=[x.records(), settle, look, *sheets], ctx=dict(patientId=pid))
+
+    LOOKS = {"RN", "LPN", "PT", "OT", "ST", "Patient care manager", "Director of nursing"}          # anybody who assesses in the home can say what's there. Only a nurse settles it
+    @k.change("/patients/<pid>/medications/home", writes="medicines")
+    def in_the_home(pid):
+        """The third list: what somebody saw in the home. A medicine nobody looked for stays "Not asked"."""
+        t = request.form; k.fresh(); there, n = f"/patients/{pid}/medications/reconcile", 0
+        if g.me["role"] not in LOOKS: return k.refuse("Checking the medicines", pid)
+        with k.seen() as c:
+            if not store.get(c, "patients", pid): return k.refuse("That patient", pid, 404)
+            at = k.now(c).isoformat()[:16]
+            try:
+                with c.transaction():
+                    for r in store.find(c, "medicines", pid):
+                        said = t.get("m:" + r["key"]); filled = t.get("f:" + r["key"]) or None
+                        if said in ("yes", "no") and (r["body"].get("in_the_home") is not (said == "yes") or filled and filled != r["body"].get("last_filled")): meds.in_home(c, g.me, pid, r["key"], said == "yes", at, filled if said == "yes" and re.fullmatch(r"\d{4}-\d\d-\d\d", filled or "") and filled <= at[:10] else None); n += 1
+                    for w in t.getlist("other"):
+                        if len(w.strip()) > 2: meds.found(c, g.me, pid, w, at); n += 1
+            except psycopg.errors.InsufficientPrivilege: return k.refuse("A medicine for a patient who isn't yours", pid)
+            if n: k.note(c, "changed", "What's in the home", pid, medicines=n)
+        return k.back(f"Saved. {many(n, 'medicine')} checked in the home." if n else "Nothing was changed.", to=there)
 
     @k.change("/medicines/<key>/settle", writes="medicines")
     def settle_a_medicine(key):
@@ -381,13 +404,16 @@ def routes(app, k):
             if m.get("settled"): return k.back(f"{m['settled']['by']} already settled it {stamp(m['settled']['at'])}. Yours wasn't saved.")
             if b["state"] not in ("open", "asked"): return k.back("Nothing is open on this medicine.")
             try: day = date.fromisoformat(t.get("day", ""))
-            except ValueError: return k.back("Pick the day they said it.", again=True)
-            if not who or not said: return k.back("Write who said it and what they said.", again=True)
-            if day > now.date(): return k.back("That day hasn't come yet.", again=True)
-            if day < on_day(b["opened_at"]): return k.back(f"The lists came in {stamp(b['opened_at'][:10])}, so the answer can't be from before that.", again=True)
+            except ValueError: return k.back("Pick the day they said it.", box="day")
+            if not who or not said: return k.back("Write who said it and what they said.", wrong={**({} if who else {"who": "Write who said it."}), **({} if said else {"words": "Write what they said."})})
+            what, now_ = t.get("what", ""), " ".join(t.get("now", "").split())[:160]
+            if what not in NOW: return k.back("Say what the patient does now: keep taking it, take it differently or stop.", box="what")
+            if what == "change" and len(now_) < 3: return k.back("Write how they take it now.", box="now")
+            if day > now.date(): return k.back("That day hasn't come yet.", box="day")
+            if day < on_day(b["opened_at"]): return k.back(f"The lists came in {stamp(b['opened_at'][:10])}, so the answer can't be from before that.", box="day")
             try:
                 with c.transaction():
-                    store.put(c, "medicines", key, dict(settled=dict(at=now.isoformat()[:19], by=me_(), person=g.me["person_id"], who_said=who, said_on=day.isoformat(), words=said)), pid, why="Settled a medicine with the prescriber")
+                    store.put(c, "medicines", key, dict(settled=dict(at=now.isoformat()[:19], by=me_(), person=g.me["person_id"], who_said=who, said_on=day.isoformat(), words=said, what=what), **({"stopped": day.isoformat()} if what == "stop" else {"now": now_} if what == "change" else {})), pid, why="Settled a medicine with the prescriber")
                     for q in questions(c, pid):
                         if q.get("about") == key and not q.get("answered_at"): close_question(c, q, who, said, now)
             except psycopg.errors.InsufficientPrivilege: return k.refuse("A medicine for a patient who isn't yours", pid)
@@ -450,7 +476,7 @@ def routes(app, k):
             if y["to"].get("person") == g.me["person_id"]: return k.refuse("Check your own handoff", y["pid"])
             if not y["b"].get("acknowledged_at"): return k.back("They haven't taken it yet, so there's nothing to read back.")
             if y["checked"]: return k.back(f"{y['checked']['from_whom']} already recorded it. Yours wasn't saved.")
-            if not said: return k.back("Write what they said back to you.", again=True)
+            if not said: return k.back("Write what they said back to you.", box="words")
             key = "E" + uuid.uuid4().hex
             try:
                 with c.transaction(): store.put(c, "communication-event", key, dict(event_id=key, thread=dutyId, stage="Verified", from_whom=me_(), to_whom=y["to"].get("name"), channel="Phone call between people, through the agency's number", carried_by="Not known", happened_at=at, heard_at=at, proof=f"“{said}”", ties=dict(patient=y["pid"], responsibility=y["about"].get("line")), kind_of_record="Office information"), y["pid"], why="Heard a handoff read back")

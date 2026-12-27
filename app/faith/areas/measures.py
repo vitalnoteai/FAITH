@@ -16,6 +16,7 @@ from .stuck import BRANCHES, FEW, who
 def pct(n, of):
     """A share, and never one that rounds a few misses away: 12,073 of 12,096 isn't 100%, and 3 of 900 isn't none."""
     if of < FEW: return f"{n} of {of}"
+    if d.cant_say(): return "Can't tell"          # some of what it counts didn't come in
     p = 100 * n / of; return "Over 99%" if 99.5 <= p < 100 else "Under 1%" if 0 < p < .5 else f"{p:.0f}%"
 def things(m, n): return many(n, m["unit"] or "record")
 def add(rows):

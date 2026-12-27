@@ -76,7 +76,7 @@ def routes(app, k):
         if g.me["role"] not in ACTS: return k.refuse("Open an item", pid)
         try:
             with k.seen() as c:
-                if not store.get(c, "patients", pid): return k.back("There's no patient with that number, or they aren't yours.", again=True)
+                if not store.get(c, "patients", pid): return k.back("There's no patient with that number, or they aren't yours.", box="patient")
                 v = f.get("visit") or next((r["key"] for r in store.find(c, "visits", pid) if r["body"].get("staff_id") == g.me["person_id"] and r["body"].get("date") == f"{k.now(c):%Y-%m-%d}"), None); key, new = follow.start(c, me(c), pid, v, f.get("words", ""), f.get("kind") or None); k.note(c, "changed", "Opened an item", pid, item=key)
         except line.Not as e: return k.back(str(e), again=True)
         except psycopg.errors.InsufficientPrivilege: return k.refuse("An item for a patient who isn't yours", pid)
@@ -197,7 +197,7 @@ def routes(app, k):
     @k.change("/communications/teams/<case>/note", writes="message")
     def write_to_the_team(case):
         t = " ".join(request.form.get("words", "").split())[:1000]; k.fresh()
-        if not t: return k.back("The note is empty.", again=True)
+        if not t: return k.back("The note is empty.", box="words")
         with k.seen() as c:
             b = found(c, case); now = k.now(c).isoformat()[:19]
             if not b: return k.refuse("An item", None, 404)

@@ -7,6 +7,8 @@ WORKDIR /srv
 COPY app/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY app/faith ./app/faith
+# The scorer's counts, and never the scorer or the key it reads. They decide which kinds of flag may interrupt (HH-671)
+COPY app/scorer/results.csv ./app/scorer/results.csv
 COPY registers/DATA-CONTRACTS.csv registers/VISIT-TYPES.csv registers/SKILLED-NEEDS.csv registers/SOURCES.csv ./registers/
 # Three folders of made-up data. The answer key and the exam never go in the package.
 COPY data/made-up-agency/agency ./data/made-up-agency/agency

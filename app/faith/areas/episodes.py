@@ -8,7 +8,7 @@ from urllib.parse import quote
 import psycopg
 from flask import g, request
 from psycopg.types.json import Jsonb
-from .. import people, store, words
+from .. import medicines, people, store, words
 from ..engine.windows import many
 from ..ui import care as v, desk as d
 from ..ui.html import el, j
@@ -344,7 +344,7 @@ def routes(app, k):
             old = max((y["body"] for y in store.find(c, "orders", pid) if y["body"].get("diagnoses")), key=lambda y: y["taken"], default=None)
             if not old: return k.back("No plan of care is on file, so there's no doctor or diagnosis to carry forward.", to=to, again=True)
             freqs = [dict(weeks=int(w), discipline=n, visits_a_week=int(i)) for n, i, w in lines]; key = f"{pid}-O{uuid.uuid4().hex[:6]}"
-            store.put(c, "orders", key, dict(order_id=key, patient_id=pid, kind="Recertification", text=f"{text}{often(freqs)}. Purpose: {t['purpose'].strip().rstrip('.')[:600]}. The doctor expects about {many(int(t['more']), 'more week')}.", taken=day.isoformat(), taken_by=g.me["person_id"], prescriber=old["prescriber"], route=(store.get(c, "practitioners", old["prescriber"]) or {}).get("signs_through") or old.get("route"), episode=old.get("episode"), diagnoses=old["diagnoses"], frequencies=freqs, sent=None, signed=None, made_up=True), pid, why="Order for the next period"); k.note(c, "changed", "Order for the next period", pid, starts=a.isoformat())
+            store.put(c, "orders", key, dict(order_id=key, patient_id=pid, kind="Recertification", text=f"{text}{often(freqs)}. Purpose: {t['purpose'].strip().rstrip('.')[:600]}. The doctor expects about {many(int(t['more']), 'more week')}.", taken=day.isoformat(), taken_by=g.me["person_id"], prescriber=old["prescriber"], route=(store.get(c, "practitioners", old["prescriber"]) or {}).get("signs_through") or old.get("route"), episode=old.get("episode"), diagnoses=old["diagnoses"], frequencies=freqs, sent=None, signed=None, made_up=True, here=True), pid, why="Order for the next period"); k.note(c, "changed", "Order for the next period", pid, starts=a.isoformat())
         return k.back("Written, not signed yet. It has to go to the doctor's office next.", to=to)
 
     # ---- CL13, the way out and the 31 days after
@@ -361,7 +361,7 @@ def routes(app, k):
         with k.seen() as c: row = store.worked(c, "way-out", key=episodeId); clocks = {r["key"].split(":", 1)[1]: r["body"] for r in store.worked(c, "clock", pid)}; kept = store.find(c, "lesson", pid)
         if not row and episodeId != pid: return k.refuse("That stretch of care", pid, 404)
         b = row[0]["body"] if row else None; move = d.btn("Transfer", k.url("CL12", patientId=pid)) if k.may_open("CL12") and k.url("CL12", patientId=pid) else ""
-        if not b: return k.desk("CL13", j(x.strip(), d.panel("Transition", d.stack(d.txt(f"Nothing says {x.head['first']}'s care is ending: no notice, no last visit on the schedule and no last week of orders." if x.status in LIVE else "This care didn't end with a discharge from the agency, so there are no 31 days to watch.", ""), d.txt("When one of them is on file, the checklist opens here by itself.") if x.status in LIVE else ""))), actions=[move], ctx=dict(patientId=pid, episodeId=episodeId))
+        if not b: return k.desk("CL13", j(x.strip(), d.panel("Transition", d.stack(d.txt(f"Nothing says {x.head['first']}'s care is ending: no notice, no last visit on the schedule and no last week of orders." if x.status in LIVE else "This care didn't end with a discharge from the agency, so there are no 31 days to watch.", ""), d.txt("When one of them is on file, the checklist opens here by itself.") if x.status in LIVE else "", d.flex(d.btn("Give the notice that care is ending", open="notice")) if (tell := x.status in LIVE and g.me["role"] in DECIDES and k.may_write("documents")) else ""))), actions=[move], dialogs=[notice_sheet(x, f"/episodes/{pid}", None)] if tell else [], ctx=dict(patientId=pid, episodeId=episodeId))
         end, A, stage, first = b["end"], b["after"], b["stage"], x.head["first"]; sent = clocks.get(f"discharge-summary:{end}") or {}; ring_ = clocks.get(f"call-after-discharge:{end}") or {}; lessons = [r["body"] | {"key": r["key"]} for r in kept if r["body"]["episode"] == b["episode"]]; url = f"/episodes/{episodeId}"
         need = [i for i in b["before"] if i["state"] != "not needed"]; done = [i for i in need if i["state"] == "done" or i["state"] == "late" and (i["words"].startswith(("Sent", "Signed", "Done")))]; short = len(need) - len(done)
         over = A and A["days"] >= A["of"] and x.now.date().isoformat() > A["day31"]; unknown = over and A["home"] is None; closed = b.get("closed_by"); clear = stage == "closed"
@@ -395,6 +395,9 @@ def routes(app, k):
             d.btn("View the summary", records(x, "documents", paper["record_key"])) if paper else d.btn("View the summary", off="Nobody has written it yet" if A else "It's written when care ends"), v.muted(f"{due} Only what's on file counts. Being ready doesn't end care. A person does.")), short_day(end))
         # What a person can do
         clinic = g.me["role"] in DECIDES; review = d.btn("Review transition", open="review"); acts = [move, d.btn("Decision history", open="past")]; sheets = [review_sheet(b, need, done, first), past_sheet(x, b, A, lessons, ring_)]; steps = []
+        open_ = {i["name"] for i in need if i not in done}
+        if clinic and k.may_write("documents") and "Notice that care is ending" in open_: steps.append(d.btn("Give the notice", open="notice")); sheets.append(notice_sheet(x, url, end))
+        if clinic and k.may_write("documents") and not closed: steps.append(d.btn("Write the instructions for home" if "Instructions for home" in open_ else "Write the instructions again", open="home")); sheets.append(leaving_sheet(x, url, end))
         if A and not sent.get("done_at") and sent and clinic and k.may_write("documents") and k.may_write("outside-request"): steps.append(d.btn("Send the summary", open="summary")); sheets.append(summary_sheet(x, b, url, doctor))
         if A and not A["call"] and not over and k.may_write("after-discharge"): steps.append(d.btn("Record the call", open="call")); sheets.append(d.dialog("call", "The call after discharge", d.form(f"{url}/call", d.say("day", "Day of the call", "date", x.now.date().isoformat(), min=end, max=x.now.date().isoformat(), need=True), d.say("with", "Who you talked to", need=True), d.say("words", "What they said", rows=3, need=True, hint="How they're doing, their medicines and the next doctor visit"), save="Save the call")))
         if unknown and k.may_write("after-discharge"): steps.append(d.btn("Write down day 31", open="day31")); sheets.append(d.dialog("day31", "Was the patient still home on day 31?", d.form(f"{url}/day31", *[el("label", el("input", type="radio", name="home", value=t, required=True), el("span", s_), cls="choice") for t, s_ in (("yes", f"Yes, home on {short_day(A['day31'])}"), ("no", "No"))], d.say("stay", "If they went back to the hospital, the day", "date", min=end, max=x.now.date().isoformat()), d.say("how", "How you know", need=True, hint="Who you called, or which hospital you checked with"), save="Save it")))
@@ -417,12 +420,21 @@ def routes(app, k):
         if s: l.append(("Summary to the doctor", "Sent", s["dated"]))
         return d.dialog("past", "Decision history", d.stack(*[d.row(d.sub(a, w), when(t)) for a, w, t in sorted((q for q in l if q[2]), key=lambda q: q[2])]) if any(q[2] for q in l) else d.txt("Nothing has been decided yet."))
 
+    HOW = (("signed", "The patient signed it"), ("helper", "Somebody signed for them"), ("refused", "They wouldn't sign it"))
+    def notice_sheet(x, url, end):
+        today = x.now.date().isoformat()
+        return d.dialog("notice", "The notice that care is ending", d.form(f"{url}/notice", d.txt("Medicare's own paper goes in the patient's hands at least 2 days before everything ends. It says how to ask for a review. Write down here what happened."), d.say("ends", "The day care is planned to end", "date", end, need=True), d.say("day", "The day they got it", "date", today, max=today, need=True), d.say("how", "What happened", options=list(HOW), need=True), d.say("words", "Who signed, or what they said", rows=2, hint="Needed unless the patient signed it. When somebody won't sign, the day they were given it counts"), save="Put it on file"))
+    def leaving_sheet(x, url, end):
+        with k.seen() as c: takes, gone, open_, vague = medicines.taking(c, x.pid); N = k.names(c); folk = {i: N[i] for r in store.find(c, "orders", x.pid) + store.find(c, "referrals", x.pid) for f in ("prescriber", "following_practitioner", "ordering_practitioner") if (i := r["body"].get(f)) and i in N}
+        today = x.now.date().isoformat()
+        return d.dialog("home", "Instructions for home", d.form(f"{url}/instructions", d.say("watch", "What to watch for", rows=3, need=True, hint="In the words you used with them"), d.say("call", "Who to call, and when", need=True), d.say("doctor", "The next doctor visit is with", options=[("", "Nobody has set one yet"), *folk.items()]), d.say("visit", "The day of that visit", "date", min=today if end > today else end), d.say("meds", "The medicines they take now", rows=max(3, len(takes) + 1), value="\n".join(takes), need=True, hint="From the record, one to a line. Fix it and sign it" + (". Stopped and left off: " + listed([f"{lower(n)}, {short_day(t)}" for n, t in gone]) if gone else "")), d.note("Not settled yet", f"The lists still disagree about {listed(open_)}, so {'it is' if len(open_) == 1 else 'they are'} left off. Ask the doctor before the patient goes by this.", "warn") if open_ else "", d.note("Read the answer first", f"{listed(vague).capitalize()} {'was' if len(vague) == 1 else 'were'} settled, and the answer doesn't say whether the patient keeps taking {'it' if len(vague) == 1 else 'them'}. Make the list match it.", "warn") if vague else "", d.say("day", "The day they got it", "date", min(today, end), max=today, need=True), save="Sign it and put it on file"))
+
     def summary_sheet(x, b, url, doctor):
         """Drafted from the record, one fact at a time. The clinician who sends it makes it right first."""
         inside = [y for y in x.visits if b["soc"] <= y["date"] <= b["end"] and y["status"] == "done"]; by = {}; [by.setdefault(y["discipline"], []).append(y) for y in inside]
-        with k.seen() as c: fn = sorted((t for r in store.worked(c, "function", x.pid) for t in r["body"]["all"] if t["total"] and b["soc"] <= t["date"] <= b["end"]), key=lambda t: t["date"])
-        meds = [r["body"]["medicine"] for r in x.by.get("medicines", []) if r["body"].get("in_the_home")]; told = next((i for i in b["before"] if i["name"] == "Instructions for home"), {})
-        text = f"{x.name}, home health {words.nice_day(b['soc'])} to {words.nice_day(b['end'])}" + (f" for {lower((x.plan.get('diagnoses') or [{}])[0].get('words', ''))}" if x.plan and x.plan.get("diagnoses") else "") + ". " + (f"Visits made: {listed([f'{words.DISCIPLINE.get(n, n).lower()} {len(l)}' for n, l in by.items()])}. " if by else "") + (f"Function total {fn[-1]['total']} of 60 on {short_day(fn[-1]['date'])}, {fn[0]['total']} on {short_day(fn[0]['date'])}. " if len(fn) > 1 else "") + (f"Goals on the plan: {'; '.join(lower(t) for t in x.goals())}. " if x.goals() else "") + (f"Medicines in the home: {'; '.join(meds)}. " if meds else "") + (f"Instructions for home: {lower(told['words'])}." if told.get("state") == "done" else "")
+        with k.seen() as c: takes, gone, open_, vague = medicines.taking(c, x.pid); fn = sorted((t for r in store.worked(c, "function", x.pid) for t in r["body"]["all"] if t["total"] and b["soc"] <= t["date"] <= b["end"]), key=lambda t: t["date"])
+        told = next((i for i in b["before"] if i["name"] == "Instructions for home"), {})
+        text = f"{x.name}, home health {words.nice_day(b['soc'])} to {words.nice_day(b['end'])}" + (f" for {lower((x.plan.get('diagnoses') or [{}])[0].get('words', ''))}" if x.plan and x.plan.get("diagnoses") else "") + ". " + (f"Visits made: {listed([f'{words.DISCIPLINE.get(n, n).lower()} {len(l)}' for n, l in by.items()])}. " if by else "") + (f"Function total {fn[-1]['total']} of 60 on {short_day(fn[-1]['date'])}, {fn[0]['total']} on {short_day(fn[0]['date'])}. " if len(fn) > 1 else "") + (f"Goals on the plan: {'; '.join(lower(t) for t in x.goals())}. " if x.goals() else "") + (f"Medicines they take now: {'; '.join(takes)}. " if takes else "") + (f"Stopped during this care: {listed([f'{lower(n)} on {short_day(t)}' for n, t in gone])}. " if gone else "") + (f"Not settled, and still needs your answer: {listed(open_)}. " if open_ else "") + (f"Instructions for home: {lower(told['words'])}." if told.get("state") == "done" else "")
         return d.dialog("summary", "Send the summary to the doctor", d.form(f"{url}/summary", d.field("To", doctor or "No doctor is on file"), d.say("words", "What the doctor will read", rows=9, value=text, need=True, hint="FAITH put these facts together from the record. Fix it and add what only you know"), d.txt("It's a stand-in. FAITH keeps it and nothing leaves."), save="Sign and send it"))
 
     def lesson_sheet(x, b, url, clocks, lessons):
@@ -431,6 +443,50 @@ def routes(app, k):
         from_ = [f"{n} was late {'once' if len(l) == 1 else str(len(l)) + ' times'}, by {l[0]['late_by']}{'' if len(l) == 1 else ' the first time'}. " for n, l in sorted(late.items(), key=lambda q: -len(q[1]))[:3]]
         with k.seen() as c: x.c = c; folk = crew(x)
         return d.dialog("lesson", "Add a lesson", d.form(f"{url}/lesson", d.stack(v.label("What the record shows"), *[el("button", t, type="button", cls="btn", style="text-align:left;justify-content:flex-start;white-space:normal", data_pick=f"words={quote(t)}") for t in from_]) if from_ else "", d.say("words", "What to do differently next time", rows=3, need=True), d.say("to", "Who should hear it", options=[(m["id"] or "", f"{m['name']}, {m['role']}" if m["id"] else m["name"]) for m in folk]), d.note("It waits for a yes", "It goes nowhere until somebody approves it. No more than three from one stretch of care.", "cyan"), save="Save it"))
+
+    def leaving_care(key):
+        """Who this is about and their stretch of care, when they can be told it's ending: (patient's number, the row or None), or a refusal."""
+        pid = key.rsplit("-E", 1)[0]; k.fresh(); x, no = chart_page(k, pid)
+        if no: return None, None, no
+        if g.me["role"] not in DECIDES: return None, None, k.refuse("Papers for the end of care", pid)
+        with k.seen() as c: row = store.worked(c, "way-out", key=key)
+        return (x, row[0]["body"], None) if row else (x, None, None) if key == pid and x.status in LIVE else (None, None, k.refuse("That stretch of care", pid, 404))
+    @k.change("/episodes/<key>/notice", writes="documents")
+    def give_notice(key):
+        x, b, no = leaving_care(key); t = request.form; to = f"/episodes/{key}/transition"
+        if no: return no
+        how, say, day, ends_ = t.get("how"), " ".join(t.get("words", "").split())[:300].rstrip("."), a_day(t.get("day")), a_day(t.get("ends")); today = x.now.date()
+        if how not in dict(HOW): return k.back("Say what happened: they signed, somebody signed for them, or they wouldn't.", to=to, again=True)
+        if how != "signed" and not say: return k.back("Write who signed for them, or what they said.", to=to, again=True)
+        if not day or not ends_ or day > today: return k.back("Give the day they got it, today or before, and the day care is planned to end.", to=to, again=True)
+        if day > ends_ or b and day.isoformat() < b["soc"] or (ends_ - day).days > 60: return k.back("Those two days don't fit. The notice comes while care is going on, shortly before it ends.", to=to, again=True)
+        text = f"Covered home health for {x.name} is planned to end on {ends_.isoformat()}. How to ask for a review is on this page. " + {"signed": "Signed by the patient.", "helper": f"Signed for the patient by {say}.", "refused": f"The patient got it and wouldn't sign: {say}."}[how]
+        with k.seen() as c:
+            lock(c, f"{x.pid} notice")
+            if any(r["body"]["kind"] == "Notice that care is ending" and f"end on {ends_.isoformat()}" in (r["body"]["text"] or "") for r in store.find(c, "documents", x.pid)): return k.back(f"A notice for {short_day(ends_.isoformat())} is already on file. Nothing was added.", to=to)
+            doc = store.new_key("notice-ending", x.pid); store.put(c, "documents", doc, dict(doc_id=doc, patient_id=x.pid, kind="Notice that care is ending", text=text, dated=day.isoformat(), author=me(), signed_at=day.isoformat(), typed_by=g.me["person_id"], made_up=True), x.pid, why="Gave the notice that care is ending"); k.note(c, "changed", "Gave the notice that care is ending", x.pid, day=day.isoformat(), ends=ends_.isoformat())
+        k.fresh(); n = (ends_ - day).days
+        with k.seen() as c: row = store.worked(c, "way-out", x.pid)
+        return k.back(f"On file. They got it {many(n, 'day')} before care ends." + ("" if n >= 2 else " Medicare asks for 2, so it stays marked late."), to=f"/episodes/{max(row, key=lambda r: r['body']['soc'])['key'] if row else key}/transition")
+    @k.change("/episodes/<key>/instructions", writes="documents")
+    def instructions(key):
+        """What goes home on paper. A medicine the doctor stopped, or one the lists still disagree about, can't be on it."""
+        x, b, no = leaving_care(key); t = request.form; to = f"/episodes/{key}/transition"
+        if no: return no
+        if not b: return k.refuse("That stretch of care", x.pid, 404)
+        clean = lambda n: " ".join(t.get(n, "").split())[:1500].rstrip("."); watch_, call, day, next_, doctor = clean("watch"), clean("call"), a_day(t.get("day")), a_day(t.get("visit")), t.get("doctor", ""); today = x.now.date()
+        if not watch_ or not call: return k.back("Write what to watch for and who to call.", to=to, again=True)
+        if not day or day > today or day.isoformat() < b["soc"]: return k.back("Give the day they got it, today or before.", to=to, again=True)
+        if bool(doctor) != bool(next_) or next_ and next_ < day: return k.back("A next visit needs both the doctor and a day after they got this.", to=to, again=True)
+        with k.seen() as c:
+            lock(c, f"{x.pid} instructions"); name = k.names(c).get(doctor); meds = [m for l in t.get("meds", "").splitlines() if (m := " ".join(l.split())[:160].rstrip("."))]; _, gone, open_, _ = medicines.taking(c, x.pid)
+            if not meds: return k.back("Write the medicines they take now. If there aren't any, write none.", to=to, again=True)
+            if bad := [(n, on) for n, on in gone if any(re.search(rf"\b{re.escape(n.lower())}\b", m.lower()) for m in meds)]: return k.back(f"The doctor stopped {lower(bad[0][0])} on {short_day(bad[0][1])}, so it can't go home on this list. Take it off, or settle it again with the doctor first.", to=to, again=True)
+            if bad := [n for n in open_ if any(re.search(rf"\b{re.escape(n.lower())}\b", m.lower()) for m in meds)]: return k.back(f"The lists still disagree about {lower(bad[0])}. Settle it with the doctor before it goes home on this list.", to=to, again=True)
+            if doctor and not name: return k.back("That doctor isn't on this patient's record.", to=to, again=True)
+            text = f"What to watch for: {watch_}. Who to call: {call}. " + (f"The next visit with {name}, {words.nice_day(next_.isoformat())}. " if name else "") + (f"Medicines: {'; '.join(meds)}. " if meds else "") + "Approved by a clinician."
+            doc = f"{key}-HOME"; old = store.get(c, "documents", doc); store.put(c, "documents", doc, dict(doc_id=doc, patient_id=x.pid, kind="Patient instructions", text=text, dated=day.isoformat(), author=me(), signed_at=today.isoformat(), typed_by=g.me["person_id"], made_up=True), x.pid, why="Wrote the instructions for home"); k.note(c, "changed", "Wrote the instructions for home", x.pid, again=bool(old))
+        return k.back(("On file with your name on it." if not old else "On file with your name on it. The one before it is kept, and the patient needs this one on paper.") + ("" if name else " The next doctor visit is still open."), to=to)
 
     def the_way(c, key):
         """This stretch of care as it stands, read after the lock."""
@@ -520,6 +576,6 @@ def routes(app, k):
             b = the_way(c, key)
             if not b or not b["after"]: return k.refuse("That stretch of care", code=404)
             if was := store.get(c, "episode-close", key): return k.back(f"{k.names(c).get(was['by'], 'Someone')} already closed it {when(was['at'])}.", to=to)
-            if b["open"]: return k.back(f"It can't close yet. Still open: {listed([lower(o['what']) for o in b['open']])}.", to=to)
+            if b["open"]: return k.back(f"It can't close yet. Still open: {ends(listed([lower(o['what']) for o in b['open']]))}", to=to)
             store.put(c, "episode-close", key, dict(patient=b["patient"], episode=b["episode"], by=g.me["person_id"], at=k.now(c).isoformat()[:19], words="Nothing was open"), b["patient"], why="Closed the page"); k.note(c, "changed", "Closed the page", b["patient"])
         return k.back("Closed. Its whole history stays here.", to=to)

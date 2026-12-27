@@ -15,7 +15,8 @@ NIGHT = (17, 8)          # the office closes at 5 and opens at 8. on-call says w
 iso = lambda t: t.isoformat(timespec="seconds") if isinstance(t, datetime) else t
 clock = lambda t: f"{t:%-I:%M %p}" if isinstance(t, datetime) else ""
 class Not(Exception):
-    """Why something didn't go, in words for the person who asked."""
+    """Why something didn't go, in words for the person who asked. box: the box on the form it's about, when there is one."""
+    def __init__(self, words, box=None): super().__init__(words); self.box = box
 
 def agency(s): return re.sub(r"\s*\((?:made up|made-up)\)\s*$", "", s["name"], flags=re.I)
 def as_line(s, by=None): return db.as_person(s, ME, by)
@@ -46,7 +47,7 @@ def facts(c, pid, e, now, st=None):
     if e.get("visits"): f["visits"] = [dict(status=(store.get(c, "visits", x["visit"]) or {}).get("status"), version=l[-1]["n"] if (l := visit_versions(c, x["visit"], pid)) else None, answered=any(y["side"] != "clinician" and y["version"] == x["version"] and y["may"] == "yes" for y in yeses(c, x["visit"], pid))) for x in e["visits"]]
     if e["kind"] == "times": f["times_gone"] = times_gone(c, v, b, (store.get(c, "visit-time", e.get("times_key") or "-") or {}).get("offered") or [])
     if e["kind"] in ("supplies", "supplies-coming"):
-        s = [r["body"] for r in store.find(c, "supplies", pid)]; f["on_the_way"] = any(not x.get("arrived") for x in s); f["ships"] = max((x["ships"] for x in s if x.get("ships")), default=None)
+        s = [r["body"] for r in store.find(c, "supplies", pid)]; f["on_the_way"] = any(x.get("ordered") and not x.get("arrived") and not x.get("dropped") for x in s); f["ships"] = max((x["ships"] for x in s if x.get("ships")), default=None)
     if e["kind"] == "refill": f["medicines"] = [r["body"]["medicine"] for r in store.find(c, "medicines", pid) if not r["body"].get("stopped")]
     day = f"{now:%Y-%m-%d}"; l = talk(c, pid); last = asked_last(l, now); f["waiting_on"] = last["key"] if last and last["key"] != e.get("key") and not (v and v in dict(asks_about(last["about"]))) else None;          # a newer question about the same visit takes the old one's place
     f["started_today"] = any((x["about"].get("group") == "Routine" and x["about"].get("kind") != "sign-up" and str(x.get("sent_at") or "")[:10] == day and x["about"].get("key") != e.get("key") and not x["about"].get("today") and not (v and v in dict(asks_about(x["about"]))) and not (x["about"].get("kind") == e["kind"] == "visit")) for x in l if x["about"]["direction"] == "Out")
@@ -110,8 +111,8 @@ def set_window(c, vid, start, end):
     """Puts a time on a visit. It's a new version, so a yes to the old one is looked at again."""
     b = store.get(c, "visits", vid); lock(c, "visit", vid)
     if not b or b["status"] != "scheduled": raise Not("That visit isn't on the schedule any more.")
-    if not (re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d", start or "") and re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d", end or "") and start < end and start[:10] == end[:10]): raise Not("Pick a start and an end on the same day.")
-    if start <= iso(now_of(c))[:16]: raise Not("That time has already passed.")
+    if not (re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d", start or "") and re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d", end or "") and start < end and start[:10] == end[:10]): raise Not("Pick a start and an end on the same day.", "end")
+    if start <= iso(now_of(c))[:16]: raise Not("That time has already passed.", "start")
     store.put(c, "visits", vid, dict(planned_start=start, planned_end=end, **({"date": start[:10]} if start[:10] != b["date"] else {})), b["patient_id"], why="Put a time on a visit")
 def asks_about(a): return [(x["visit"], x["version"]) for x in a["visits"]] if a.get("visits") else [(a["visit"], a.get("version"))] if a.get("visit") else []          # every visit one message is about, and which version of it
 def same_day(c, pid, vid):
@@ -168,6 +169,9 @@ def go(s, c, key, by=None):
     if b.get("sent_at"): return "sent", None
     a = b["about"]; pid = b["patient"]
     with as_line(s) as f: now = now_of(f); st = standing(f, pid, now); did, why = m.last_check(a, now, facts(f, pid, a, now, st))
+    if did == "go" and a.get("group") == "Routine":
+        with as_line(s) as f: down = f.execute("select 1 from record where source = 'recovery' and body->>'drill' = 'false' and body->>'ended' is null").fetchone()          # nobody has said it's safe to go on yet (AS03)
+        if down: did, why = "hold", "FAITH is coming back from an outage. It goes once a second person says it's safe"
     if did != "go":
         store.put(c, "conversation", key, dict(about={**a, "held": dict(did=did, why=why, at=iso(now))}), pid, why="Checked a message right before it went"); 
         if did in ("drop", "change"): event(c, key, "out of date", dict(why=why), pid, n=f"{now:%H%M%S}")
@@ -372,17 +376,21 @@ def covered(c, branch, now):
     """Who can act right now, and how FAITH knows. A name on a schedule isn't coverage. It counts once somebody answered a test nobody warned them about."""
     names = lambda i: (c.execute("select name from person where person_id = %s", (i,)).fetchone() or {"name": None})["name"]
     if not after_hours(now):
-        l = c.execute("select person_id, name from person where role = 'Patient care manager' and branch = %s and active order by person_id", (branch,)).fetchall()
-        return dict(state="Covered", hours="The office is open", until="5 PM", route=dict(nurse=l and l[0]["person_id"], backup=len(l) > 1 and l[1]["person_id"] or None, manager=None, top=top(c)), who=l and l[0]["name"], tests=[], test=None, why="The office is open and somebody there has the line", key=None, missing=[])
+        l = c.execute("select person_id, name from person where role = 'Patient care manager' and branch = %s and active order by person_id", (branch,)).fetchall(); l = named(c, branch, "day") or l
+        return dict(state="Covered", hours="The office is open", until="5 PM", route=dict(nurse=l and l[0]["person_id"], backup=len(l) > 1 and l[1]["person_id"] or None, manager=None, top=top(c, branch)), who=l and l[0]["name"], tests=[], test=None, why="The office is open and somebody there has the line", key=None, missing=[])
     d = night_of(now); r = c.execute("select record_key, body from record where source = 'on-call' and branch = %s and body->>'date' = %s", (branch, d.isoformat())).fetchone(); key = f"{branch}:{d}"
-    if not r: return dict(state="Not covered", hours="After hours", until="8 AM", route=dict(nurse=None, backup=None, manager=None, top=top(c)), who=None, tests=[], test=None, why="Nobody is on the list for tonight", key=key, missing=["A nurse on call", "A backup"])
-    b = r["body"]; own = store.get(c, "coverage", key) or {}; tests = (own.get("last_test") or {}).get("tries", []); ok = lambda p: next((t for t in reversed(tests) if t["who"] == p), None); listed = own.get("who") or [b["nurse"], b["backup"], b["manager"]]; route = dict(nurse=listed[0], backup=listed[1] if len(listed) > 1 else None, manager=listed[2] if len(listed) > 2 else None, top=top(c))
+    if not r: return dict(state="Not covered", hours="After hours", until="8 AM", route=dict(nurse=None, backup=None, manager=None, top=top(c, branch)), who=None, tests=[], test=None, why="Nobody is on the list for tonight", key=key, missing=["A nurse on call", "A backup"])
+    b = r["body"]; own = store.get(c, "coverage", key) or {}; tests = (own.get("last_test") or {}).get("tries", []); ok = lambda p: next((t for t in reversed(tests) if t["who"] == p), None); listed = own.get("who") or [b["nurse"], b["backup"], b["manager"]]; route = dict(nurse=listed[0], backup=listed[1] if len(listed) > 1 else None, manager=listed[2] if len(listed) > 2 else None, top=top(c, branch))
     first = ok(route["nurse"]) or (dict(who=b["nurse"], at=b["tested_at"], answered=True, how="The agency's own test") if b.get("tested_at") and route["nurse"] == b["nurse"] else None); second = ok(route["backup"]); third = ok(route["manager"])
     state, why = (("Covered", "Answered a test and can take a patient") if first and first["answered"] else ("Covered by backup", "The nurse on call didn't answer, and the backup did") if second and second["answered"] else ("Limited", "Only the manager on call answered") if third and third["answered"] else
         ("Not covered", "Nobody on tonight's list answered a test") if first and second and third else ("Not covered", "The nurse on call didn't answer a test") if first else ("Limited", "There's a name on the list, and nobody has tested it"))
     acts = route["nurse"] if state == "Covered" else route["backup"] if state == "Covered by backup" else route["manager"] if third and third["answered"] else route["nurse"]
     return dict(state=state, hours="After hours", until="8 AM", route=route, who=names(acts), acts=acts, tests=tests, test=first, why=why, key=key, missing=[] if state.startswith("Covered") else ["Somebody who answered a test tonight"], listed=b)
-def top(c): r = c.execute("select person_id from person where role = 'Director of nursing' and active order by person_id limit 1").fetchone(); return r and r["person_id"]
+def named(c, branch, duty):
+    """A: who the administrator put on this duty for this branch, first and backup, leaving out anybody who's gone since (AD01)."""
+    x = ((c.execute("select chain(%s) b", (branch,)).fetchone()["b"] or {}).get(duty) or {}) if branch else {}; ids = [x.get("first"), x.get("backup")]
+    return sorted(c.execute("select person_id, name from person where person_id = any(%s) and active", ([i for i in ids if i],)).fetchall(), key=lambda r: ids.index(r["person_id"])) if x else []
+def top(c, branch=None): r = next(iter(named(c, branch, "top")), None) or c.execute("select person_id from person where role = 'Director of nursing' and active order by person_id limit 1").fetchone(); return r and r["person_id"]
 
 NEEDS_SOMEONE = {"Texts that ask how the patient feels": "asks", "Night warnings about medicines": "warns", "Anything that says a nurse will call": "promises", "Protections that promise a clinician tonight": "protects"}
 WORKS_ALONE = ["The words to call 911, by text and by a call", "True answers about who's there and when", "Writing down what somebody said and handing it over at 8"]

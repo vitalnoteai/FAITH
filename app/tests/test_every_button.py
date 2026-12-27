@@ -9,7 +9,7 @@ from urllib.parse import urljoin, urlsplit, parse_qsl
 from faith import db
 
 VOID = {"input", "img", "br", "hr", "meta", "link", "source", "path", "circle", "polyline"}
-DOES = {"data-open", "data-close", "data-href", "data-text-size", "data-toggle", "data-print", "data-copy", "data-pick", "data-do"}
+DOES = {"data-open", "data-close", "data-href", "data-text-size", "data-toggle", "data-print", "data-copy", "data-pick", "data-do", "data-again", "data-clear", "data-group", "data-with", "data-open-pick"}
 
 class Page(HTMLParser):
     def __init__(self, text):
@@ -37,15 +37,20 @@ def shape(u):
     if p.path.startswith("/go/"): return p.path, ()          # each of these names its own screen
     return re.sub(r"[A-Za-z]*[-_]?\d[\w.:-]*", "#", p.path), tuple(sorted((k, v if k in ("tab", "show", "view") else "") for k, v in parse_qsl(p.query)))
 
-def walk(p, most=700):
-    """Opens one page of every kind. Returns what's wrong and how many pages and presses were checked."""
-    seen, todo, wrong, presses, pages = set(), deque(["/"]), [], 0, 0; urls = p.c.application.url_map.bind("localhost")
-    while todo and pages < most:
-        u = todo.popleft(); r = p.get(u); pages += 1
+def walk(p, most=700, ever=1400):
+    """Opens one page of every kind. Returns what's wrong and how many pages and presses were checked.
+    A page nobody has opened yet goes before another way of sorting one that has been, so the limit on pages only ever leaves out more of the same. The founder can open more than 700 kinds, and every one of them gets opened."""
+    seen, todo, wrong, presses, pages = set(), deque(["/"]), [], 0, 0; new, kinds = deque(), set()
+    def add(u):
+        x = shape(u)
+        if x in seen: return
+        seen.add(x); (todo if x[0] in kinds else new).append(u.split("#")[0]); kinds.add(x[0])
+    urls = p.c.application.url_map.bind("localhost")
+    while new and pages < ever or todo and pages < most:
+        u = (new or todo).popleft(); r = p.get(u); pages += 1
         if r.status_code in (301, 302, 303):
             n = urlsplit(r.headers["Location"]); n = n.path + ("?" + n.query if n.query else "")
-            if shape(n) not in seen: seen.add(shape(n)); todo.append(n)
-            continue
+            add(n); continue
         if r.status_code != 200: wrong.append(f"{u} answered {r.status_code}"); continue
         if "text/html" not in r.content_type: continue
         x = Page(r.get_data(as_text=True)); presses += len(x.links) + len(x.forms) + len(x.opens); wrong += [f"{u} has a button that does nothing: {t}" for t in x.dead] + [f"{u} opens a sheet that isn't there: {o}" for o in x.opens - x.ids]
@@ -62,8 +67,8 @@ def walk(p, most=700):
             if l.startswith("?"): l = urljoin(u, l)          # the same page, showing another line
             if not l.startswith("/"): wrong.append(f"{u} leads outside: {l}"); continue
             if l.startswith("/static/"): continue
-            if shape(l) not in seen: seen.add(shape(l)); todo.append(l.split("#")[0])
-    return wrong, pages, presses
+            add(l)
+    return wrong + [f"{u} was never opened, because there were too many pages" for u in new], pages, presses
 
 ROLES = ["Founder", "RN", "PT", "AIDE", "MSW", "Patient care manager", "Branch manager", "Intake nurse", "Scheduler", "Orders clerk", "Authorization clerk", "Biller", "Finance lead", "Business development", "Director of nursing", "Administrator", "Compliance lead", "Human resources lead", "Information systems lead", "Supply clerk",
          "Quality lead", "Billing lead", "Coder", "Intake coordinator", "Privacy officer", "LPN", "PTA", "OT", "COTA", "ST"]

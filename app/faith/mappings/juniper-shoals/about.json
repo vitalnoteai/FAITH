@@ -1,0 +1,38 @@
+{
+ "name": "Juniper Shoals",
+ "agency": "Juniper Shoals Home Health (made up)",
+ "first_day": "2025-04-01T00:00",
+ "clock": "2026-11-30T23:59",
+ "branches": [
+  "Cedar Simulation District",
+  "West Fork Simulation District",
+  "Bay Simulation District",
+  "Orchard Simulation District",
+  "Pine Simulation District"
+ ],
+ "on_service": {
+  "table": "episode_events",
+  "group": "admission_id",
+  "patient": "patient_id>patients.mrn",
+  "when": "event_at",
+  "known": "available_at",
+  "what": "event_type",
+  "means": [
+   "SOC",
+   "ROC",
+   "TRANSFER"
+  ]
+ },
+ "owners": {
+  "01_Agency": "Administrator",
+  "02_Patients": "Intake coordinator",
+  "03_Care": "Director of nursing",
+  "04_Assessments": "Director of nursing",
+  "05_Visits": "Director of nursing",
+  "06_Treatment": "Director of nursing",
+  "07_Coordination": "Compliance lead",
+  "08_Quality": "Quality lead",
+  "09_Revenue": "Billing lead",
+  "10_Documents": "Privacy officer"
+ }
+}

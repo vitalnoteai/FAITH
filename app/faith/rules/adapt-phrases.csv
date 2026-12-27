@@ -37,7 +37,6 @@ join,also,
 join,then,
 join,so,
 join,and,
-join,plus,
 fix,no wait,The number after it counts
 fix,no make that,
 fix,make that,
@@ -85,6 +84,7 @@ open,left/gave/called/told/worked/walked/went/did/taught/showed/reviewed/changed
 open,mileage/blood/weight/oxygen/temp/temperature/pulse/verbal/two/three/one more/nurse/kit/box/boxes/bottle/bottles/left,
 end,after/before/during/since/in/out/off/on/up/down/more/one/all/some/not/it/that/this/did/does/is/was/do/though/too/around/over/through/her/him/what/then/help/only/still/like/patient/pt/you/those/these/both/each/any/no/us/them/so/else/had/got/get/can/will/know/told/said/says,These can end a fact when a joining word follows
 hold,next,
+who,daughter/son/wife/husband/sister/brother/mother/father/niece/nephew/grandson/granddaughter/neighbor/friend/caregiver/family/aide/nurse/doctor,"A sentence that starts with one of these isn't cut before its verb"
 hold,reviewed/checked/taught/cleaned/changed/called/told/gave/worked/practiced/emptied/removed/applied/ordered/notified/asked/completed/filled/watched/supervised/read/left/used/put/took/drew/flushed/instructed/educated/need/needs/needed/want/wants/see/saw/found/found,
 homebound,leaving/leaves/leave home/only/for,"True and worth keeping, and it isn't what was found on looking the patient over"
 homebound,homebound/housebound,

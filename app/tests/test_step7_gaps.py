@@ -196,3 +196,10 @@ def test_only_people_who_handle_the_money_see_it(a, monday, raw, monkeypatch):
     for u in looks: t = boss.text(u); assert boss.get(u).status_code == 200 and not re.search(r'<form[^>]*method="post"[^>]*action="/revenue', t) and not re.search(r'<form[^>]*action="/revenue[^>]*method="post"', t), u
     assert "A biller sends corrections" in boss.text(look) and all(boss.post(u, **d).status_code == 403 for u, d in posts) and count(a, source=kept) == before
     money = as_(a, "Finance lead"); who = rows(a, "select body->>'last' n from record where source = 'patients' and record_key = 'MU-0044'"); t = opened(money)[0]; assert "MU-0044" in t and (not who or who[0]["n"] not in t)          # no patient's name for someone who can't open a chart
+
+def test_no_claims_list_leads_the_finance_lead_to_a_chart_that_job_may_not_open(a):
+    """The list of patients whose care is still running linked every line to a chart. The finance lead sees the money and not the chart, so each one was refused."""
+    boss, bill = as_(a, "Finance lead"), as_(a, "Biller")
+    for show in ("held", "ready", "out", "back", "codes", "due", "coming"):
+        u = f"/revenue/claims?show={show}"; t = boss.text(u); assert 'href="/patients/' not in t and 'data-href="/patients/' not in t, show
+    assert "/patients/MU-" in bill.text("/revenue/claims?show=coming") and boss.get("/patients/MU-0001").status_code == 403

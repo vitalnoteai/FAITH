@@ -6,8 +6,8 @@ from collections import Counter
 from datetime import date, datetime, timedelta
 from urllib.parse import urlencode
 from flask import g, request
-from .. import engine, line, messages as m, phones, store
-from ..cover import FULL_DAY, Day, clash, crowd, load, minutes, when
+from .. import drafts, engine, line, messages as m, phones, store
+from ..cover import FULL_DAY, Day, clash, crowd, load, minutes, no_license, when
 from ..engine.lines import book, many
 from ..engine.messages import STATES
 from ..kernel import FIELD_ROLES
@@ -119,15 +119,16 @@ def trouble(c, b, start, end):
     """What stands in the way of a time: (why it can't be, what to know before it's saved)."""
     D = Day(c, start[:10]); slot = (minutes(start), minutes(end)); who = b["staff_name"].split()[0] if b["staff_name"] else "Nobody"; near = [v for v in D.on if v["patient_id"] == b["patient"] and v["visit_id"] != b["visit"] and v["status"] == "scheduled" and (w := when(v)) and clash(w, slot) and "AIDE_SUP" not in (v["visit_type"], b["visit_type"])]
     if near: return f"{DISCIPLINE.get(near[0]['discipline'], 'Another visit')} is planned for {span(near[0].get('planned_start'), near[0].get('planned_end'))} in the same home. Pick a time that doesn't overlap.", None
+    if b["staff"] and all(p["id"] != b["staff"] for p in D.folk): return f"{who} doesn't make visits here now. Find someone else first.", None          # A
     if (b["staff"], D.day) in D.gone: return f"{who} is off that day. Find someone else first, or pick another day.", None
     mine = D.of(b["staff"], b["visit"]); over = [v for v in mine if v["status"] == "scheduled" and (w := when(v)) and crowd(w, v["visit_type"], slot, b["visit_type"], D.took)]; total = load(mine + [dict(visit_type=b["visit_type"])], D.took)
-    return None, f"{who} has {many(len(over), 'other visit')} planned for then" if over else f"That makes {who}'s day longer than {FULL_DAY // 60} hours, with the driving" if total > FULL_DAY else None
+    return None, f"{who} has {'a ' if D.old[b['staff']]['expires'] else ''}{no_license(D.old[b['staff']]).replace('license ended', 'license that ended')}, so somebody else may have to go" if b["staff"] in D.old else f"{who} has {many(len(over), 'other visit')} planned for then" if over else f"That makes {who}'s day longer than {FULL_DAY // 60} hours, with the driving" if total > FULL_DAY else None
 def fits(c, s, b, week, now, most=3):
     """Times that pass all three tests (HH-219): the same clinician is free, the ordered week still adds up and no deadline is touched. Each one says why it works."""
     opens, due, _ = deadline(c, b); first = max(now.date().isoformat(), opens or "", week["first"] if week else ""); last = min(x for x in (week["last"] if week else (on_(b["date"]) + timedelta(6)).isoformat(), due) if x); held = [o for r in store.find(c, "visit-time") if r["body"].get("state") in ("offered", "agreed") and str(r["body"].get("held_until") or "") > line.iso(now) and r["body"]["visit"] != b["visit"] for o in r["body"].get("offered") or [] if o.get("staff") == b["staff"]]; days = []; x = date.fromisoformat(first)
     while x.isoformat() <= last and len(days) < 7:
         D = Day(c, x.isoformat()); mine = D.of(b["staff"], b["visit"]); home = [v for v in D.on if v["patient_id"] == b["patient"] and v["visit_id"] != b["visit"]]; busy = [w for v in mine + home if (w := when(v))] + [(minutes(o["start"]), minutes(o["end"])) for o in held if o["start"][:10] == D.day]
-        ok = (b["staff"], D.day) not in D.gone and (x.weekday() < 5 or mine) and load(mine + [dict(visit_type=b["visit_type"])], D.took) <= FULL_DAY; slots = []
+        ok = any(p["id"] == b["staff"] for p in D.folk) and b["staff"] not in D.old and (b["staff"], D.day) not in D.gone and (x.weekday() < 5 or mine) and load(mine + [dict(visit_type=b["visit_type"])], D.took) <= FULL_DAY; slots = []
         for h in STARTS if ok else ():
             a, z = f"{D.day}T{h:02d}:00", f"{D.day}T{h + 2:02d}:00"
             if at(a) - now > SOON and a != (b["window"] or [None])[0] and not any(clash(w, (h * 60, h * 60 + 120)) for w in busy): slots.append(dict(start=a, end=z, staff=b["staff"], words=f"{at(a):%a} {line.hour(a)} to {line.hour(z)}", why=f"{b['staff_name'].split()[0]} is free and has {many(len(mine), 'other visit')} that day" if mine else f"{b['staff_name'].split()[0]} has nothing else that day"))
@@ -265,7 +266,7 @@ def routes(app, k):
         off = d.wrap("vy-hidden", d.icon("alert", 20), el("span", f"{many(len(hidden), 'urgent visit')} {'isn’t' if len(hidden) == 1 else 'aren’t'} in this list"), d.link("Show every urgent one", bare)) if hidden else ""
         pager = [el("a", "Before", href=Q(at=str(start - PAGE), pick="")) if start >= PAGE else "", el("a", "Next", href=Q(at=str(start + PAGE), pick="")) if start + PAGE < len(lines) else ""]; made = sum(b["state"] == "made" for b in kept)
         foot = d.wrap("sc-footer", el("span", f"{start + 1 if shown else 0} to {start + len(shown)} of {many(len(lines), 'patient' if a.get('by') == 'patient' else 'visit')}" + (f", {made} already made" if made else ""), *pager), el("span", d.icon("refresh", 18), f"Schedule last read {said_at(stopped, now)}" if stopped else f"Schedule read {hour(stood)}", cls="red" if stopped else None))
-        table = el("section", d.wrap("sc-layout sc-labels", *[el("span", t, cls=x or None) for t, x in (("Patient", ""), ("Window", ""), ("Reply", "sc-response"), ("Chart", "sc-match"), ("Next step", ""))], aria_hidden="true"), *[row(*x) for x in shown] or [d.wrap("pad", d.txt("No visits match. Pick another day, or clear the filters."))], foot, cls="sc-card sc-queue", aria_label="Visits")
+        table = el("section", d.wrap("sc-layout sc-labels", *[el("span", t, cls=x or None) for t, x in (("Patient", ""), ("Window", ""), ("Reply", "sc-response"), ("Chart", "sc-match"), ("Next step", ""))], aria_hidden="true"), *[row(*x) for x in shown] or [d.wrap("pad", d.none("No visits match. Pick another day, or clear the filters."))], foot, cls="sc-card sc-queue", aria_label="Visits")
         side, dialogs = (receipt(sel, sh, now, names, Q(pick=sel["visit"]), jobs, [b for b in every if b["patient"] == sel["patient"] and b["date"] == sel["date"] and b is not sel], Q, cover.get(sel["visit"]), bool(pick)) if sel else ("", []))
         caution = el("p", d.icon("shield", 20), "Confirmation applies to the visit window only. Arrival, care delivered and chart completion are tracked separately. This is the practice line, so nothing reaches a real phone.", cls="sc-caution")
         return k.desk("CM01", d.wrap("sc-root", top, d.wrap("sc-toolbar", chips, chooser), off, d.wrap("sc-confirm", table, side), caution), dialogs=[narrow, whole, *dialogs], custom=True, ctx={"patientId": sel["patient"]} if sel else None)
@@ -300,7 +301,7 @@ def routes(app, k):
         if not r or not next((x for x in store.worked(c, "visit-yes", key=vid)), None): raise line.Not("That visit isn't here, or it isn't one you can see.")
         v = line.visit_facts(c, vid, r["patient_id"])
         if v["status"] != "scheduled" and not (over and v["status"] == "missed"): raise line.Not("That visit was already made or taken off the schedule. Nothing was saved.")
-        if seen is not None and str(v["version"]) != str(seen): raise line.Not("This visit changed after you opened it, so nothing was saved. Look at it again.")
+        if seen is not None and str(v["version"]) != str(seen): raise drafts.Old(vid, seen, v["version"])          # the newer version stands, and what they typed is kept (ST06)
         return v
     def latest(c, vid, pid, side): return next((y for y in reversed(line.yeses(c, vid, pid)) if y["side"] == side), None)
     def b_of(v): return dict(v, visit=v["id"], patient=v["patient_id"], staff=v["staff_id"], staff_name=v.get("staff_name") or "", window=[v["planned_start"], v["planned_end"]] if v.get("planned_start") else None)
@@ -310,7 +311,7 @@ def routes(app, k):
         if [a, z] == b["window"]: return None
         if len(start or "") == len(end or "") == 5 and start < end:
             stop, tell = trouble(c, b, a, z)
-            if stop: raise line.Not(stop)
+            if stop: raise line.Not(stop, "start")
         else: tell = None
         if day != v["date"]: c.execute("select own_visit(%s)", (v["id"],))
         line.set_window(c, v["id"], a, z); store.put(c, "visits", v["id"], dict(planned_by=g.me["person_id"], planned_at=line.iso(k.now(c))[:16]), v["patient_id"], why="Put a time on a visit"); return tell or ""
@@ -330,8 +331,9 @@ def routes(app, k):
             with k.seen() as c:
                 v = stands(c, vid, f.get("seen"))
                 if not may_time(b_of(v)): return k.refuse("Another clinician's visit time", v["patient_id"])
-                tell = write_time(c, v, f.get("start"), f.get("end")); k.note(c, "changed", "A visit's time", v["patient_id"], visit=vid)
-        except line.Not as x: return k.back(str(x), again=True)
+                tell = write_time(c, v, f.get("start"), f.get("end")); k.note(c, "changed", "A visit's time", v["patient_id"], visit=vid); drafts.close(c, vid, "saved")
+        except drafts.Old as x: return drafts.kept(k, x, f)
+        except line.Not as x: return k.back(str(x), again=True, box=x.box)
         return k.back("That was already the time." if tell is None else f"Saved. {tell + '. ' if tell else ''}Nobody has been told yet.")
 
     @k.change("/communications/visits/<vid>/ask", writes=["conversation", "communication-event"])
@@ -380,7 +382,7 @@ def routes(app, k):
                 mine, y = line.heard(k.s, c, me, v, said, who, how)
                 if mine is None: return k.back(f"That yes is already written down{', heard by ' + named(y['heard']) if y.get('heard') else ''}. It counts once.")
                 k.note(c, "changed", "An answer about a visit", pid, visit=vid, said=said)
-        except line.Not as x: return k.back(str(x), again=True)
+        except line.Not as x: return k.back(str(x), again=True, box=x.box)
         if said != "yes": return k.back({"another time": "Written down. Offer a time that fits.", "can't": "Written down. This visit is off, and the care may still be owed.", "no": "Written down. A no to care goes to their clinician, not the schedule."}[said])
         return k.back("Written down once. " + (f"{tell}. " if tell else "") + ("You're both set." if mine else "Nobody will ask them again."))
 
@@ -489,7 +491,7 @@ def routes(app, k):
         warn = d.note("A new time needs new answers", f"The old yeses stay on record and don't count for it. This isn't settled until {first}, {clin.split()[0]} and the schedule all show the same version.", "warn")
         propose = d.panel("Proposed change", d.stack(d.note(f"{first} picked {picked['patient_says']['picked']['words']}", f"“{picked['patient_says']['words']}”, {said_at(picked['patient_says']['at'], now)}. It isn't on the schedule yet.", "mint") if picked else "", d.do("Write it in the schedule", f"/communications/visits/{id}/agreed", "primary", time=picked["key"], **hid) if picked and may else "", d.txt(f"{first} was offered {', '.join(o['words'] for o in offered['offered'])}. No answer yet.") if offered and not picked else "",
             d.wrap("vy-fits", d.txt(f"These fit {clin.split()[0]}'s day{', the ordered week' if week else ''} and every deadline:"), d.flex(*fill, style="flex-wrap:wrap")) if fill else d.txt(f"No open time is left with {clin.split()[0]} in the ordered week." if live else "This visit is over, so there's nothing to change."),
-            d.form(f"/communications/visits/{id}/move", *fields, d.say("tell", f"Ask {first} and {clin.split()[0]} as soon as it's saved", "checkbox", True), warn, save="Save the new time", tone="primary" if not picked else "", **hid) if may else d.note("You can read this one", "Scheduling, the care manager or the clinician on the visit changes the time.") if live else ""), f"Draft v{b['version'] + 1}" if may else "")
+            d.form(f"/communications/visits/{id}/move", *fields, d.say("tell", f"Ask {first} and {clin.split()[0]} as soon as it's saved", "checkbox", True), warn, save="Save the new time", tone="primary" if not picked else "", **hid) if may else d.note("You can read this one", "Scheduling, the care manager or the clinician on the visit changes the time.") if live else "", d.btn("Write it as a draft first", f"{k.url('ST04')}?visit={id}") if may and live and k.url("ST04") else ""), f"Draft v{b['version'] + 1}" if may else "")
         # What's left
         okp, okc = agreed(b, "patient"), agreed(b, "clinician"); fixed = timed(b) and b["chart"]["good"] and b["state"] != "no cover"; n = b["version"]
         steps = [("01", "The schedule shows the time", f"Version {n}, {span(*b['window'])}." if fixed else "Pick a time, or find who can go.", fixed), ("02", f"{clin.split()[0]} says yes", f"To version {n}." if okc else (z or {}).get("why") or f"Not to version {n} yet.", okc), ("03", f"{first} says yes", f"To version {n}." if okp else f"{(y or {}).get('why') or 'Not to version ' + str(n) + ' yet'}." + (f" {voice}, so a person calls." if voice else ""), okp), ("04", "Read it back", f"All three show version {n}." if b["state"] == "confirmed" else "Every answer has to match the same version.", b["state"] == "confirmed")]
@@ -527,15 +529,16 @@ def routes(app, k):
                 v = stands(c, vid, f.get("seen")); pid = v["patient_id"]; me = k_me(); b = b_of(v); mine = v["staff_id"] == me["person_id"]
                 if not may_time(b): return k.refuse("Another clinician's visit", pid)
                 try: date.fromisoformat(day)
-                except ValueError: raise line.Not("Pick a day.")
+                except ValueError: raise line.Not("Pick a day.", "day")
                 off, week = out_of_week(v, day); opens, due, name = deadline(c, b)
-                if due and (day > due or opens and day < opens): raise line.Not(f"{name} has to happen {'between ' + short_day(opens) + ' and' if opens else 'by'} {short_day(due)}. That day is outside it.")
-                if off and me["role"] not in DECIDES: raise line.Not(f"The order covers this visit through {short_day(week['last'])}. The care manager decides about a day outside that, so give it to them.")
+                if due and (day > due or opens and day < opens): raise line.Not(f"{name} has to happen {'between ' + short_day(opens) + ' and' if opens else 'by'} {short_day(due)}. That day is outside it.", "day")
+                if off and me["role"] not in DECIDES: raise line.Not(f"The order covers this visit through {short_day(week['last'])}. The care manager decides about a day outside that, so give it to them.", "day")
                 tell = write_time(c, v, start, end, day)
-                if tell is None: raise line.Not("That's the time it already has.")
+                if tell is None: raise line.Not("That's the time it already has.", "start")
                 new = line.visit_facts(c, vid, pid); why = f.get("why") if f.get("why") in WHY else WHY[0]; last = next((x for x in reversed(line.talk(c, pid)) if vid in dict(line.asks_about(x["about"])) and x.get("sent_at") and x["about"]["direction"] == "Out" and x.get("words")), None)
-                store.put(c, "visit-time", f"MOVE-{vid}-v{new['version']}", dict(visit=vid, state="written", moved_by=dict(why=why, person=me["person_id"], name=me["name"]), order_still_met=dict(yes=not off, week=week), last_told=last and dict(words=last["words"], at=last["sent_at"])), pid, why="Moved a visit"); mine and line.say_yes(c, pid, vid, new["version"], "clinician", me["name"], "I set this time", "In FAITH"); k.note(c, "changed", "Moved a visit", pid, visit=vid, why=why); said = f"Saved as version {new['version']}. {tell + '. ' if tell else ''}"
-        except line.Not as x: return k.back(str(x), again=True)
+                store.put(c, "visit-time", f"MOVE-{vid}-v{new['version']}", dict(visit=vid, state="written", moved_by=dict(why=why, person=me["person_id"], name=me["name"]), order_still_met=dict(yes=not off, week=week), last_told=last and dict(words=last["words"], at=last["sent_at"])), pid, why="Moved a visit"); mine and line.say_yes(c, pid, vid, new["version"], "clinician", me["name"], "I set this time", "In FAITH"); k.note(c, "changed", "Moved a visit", pid, visit=vid, why=why); drafts.close(c, vid, "saved"); said = f"Saved as version {new['version']}. {tell + '. ' if tell else ''}"
+        except drafts.Old as x: return drafts.kept(k, x, f)
+        except line.Not as x: return k.back(str(x), again=True, box=x.box)
         k.fresh(); to = f"/communications/visits/{vid}/change"
         if f.get("tell") != "yes": return k.back(said + "Nobody has been told yet.", to=to)
         with k.seen() as c:

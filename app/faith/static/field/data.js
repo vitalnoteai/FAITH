@@ -31,7 +31,8 @@ export const twoOf = (v) => (v?.heads.length || 0) > 1
 const cache = new Map()
 export function note(id) {
   const w = it.works[id] || { entries: [], say: {} }, k = JSON.stringify([w.entries.map((e) => [e.n, e.text]), w.say]); let c = cache.get(id)
-  if (!c || c.k !== k) cache.set(id, c = { k, note: draft(w.entries, w.say, visit(id).ask) }); return c.note
+  if (!c || c.k !== k) cache.set(id, c = { k, note: draft(w.entries, w.say, visit(id).ask) }); const had = w.base && visit(id)?.versions?.find((x) => x.id === w.base)?.lines?.short
+  return had && same(w) === w.made ? { ...c.note, lines: c.note.lines.map((l, i) => { const s = had.find((x) => x.line === i); return s ? { ...l, text: s.text } : l }) } : c.note          // what a drafter shortened stays with its version (HH-650)
 }
 const same = (w) => JSON.stringify([w.entries.map((e) => [e.n, e.uid]), ['placed', 'picked', 'not_done', 'struck'].map((k) => w.say[k] && Object.keys(w.say[k]).length ? w.say[k] : 0), ...(it.desk ? [Object.keys(w.say.opened || {}).sort()] : [])])          // a desk keeps nothing, so which parts were opened has to reach the office too
 /** The version in front of the clinician: signed, or changed since. */
