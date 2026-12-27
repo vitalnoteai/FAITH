@@ -3,7 +3,7 @@
 import * as store from '../field/store.js'
 import * as d from '../field/data.js'
 import { $, h, t, esc, tap, val, set, from, onChange, fresh, state, toast, closeSheet, cut } from '../field/kit.js'
-import { copy, SAYS } from '../field/visit.js'
+import { copy, keepTime, SAYS, signedStop } from '../field/visit.js'
 import { look } from '../field/mic.js'
 export { d, h, t, esc, tap, val, set, state, toast, closeSheet, cut }
 
@@ -11,7 +11,7 @@ const el = $('work'), VID = el.dataset.visit, URLS = JSON.parse(el.dataset.urls)
 let page = el.dataset.screen, screens = {}, kit = {}, ready = false, busy = ''
 export const icon = (n, size = 20) => h((ICONS[n] || ICONS.file).replace(/width="\d+" height="\d+"/, `width="${size}" height="${size}"`))
 export const v = () => d.visit(VID), pid = () => v().patient, chart = () => d.chart(pid()) || {}, all = (s) => chart()[s] || [], work = () => d.work(VID), note = () => d.note(VID), url = (s) => URLS[s], x = () => ({ v: v(), pid: pid(), c: chart(), p: d.patient(pid()) })
-export const at = (clock) => `${v().date}T${clock}:00`, clock = () => d.now().slice(11, 16)
+export const at = (clock, after) => d.at(v(), clock, after), clock = () => d.now().slice(11, 16)
 
 /** The dialog, in this edition's own frame. */
 export function modal(title, ...body) { $('sheet').innerHTML = t(kit.modal(title, body)); if (!$('sheet').open) $('sheet').showModal(); ($('sheet').querySelector('[autofocus],textarea,input:not([type=radio]),select') || $('sheet').querySelector('button'))?.focus() }
@@ -28,7 +28,7 @@ export const soon = () => { clearTimeout(later); later = setTimeout(() => { if (
 export async function act(f, says, then, again) {
   if (busy) { if (busy === says || next) return toast('Still saving the last one. Press that again in a moment.'); next = true; while (busy) await wait(60); next = false }          // something else that was pressed waits its turn. It isn't dropped
   const had = new Set(refused().map((r) => r.uid)); had.delete(again); busy = says || 'Saving…'; el.setAttribute('aria-busy', 'true')
-  try { const no = await f(); if (no) return fail(no.key, no.says); const ok = await send(), bad = refused().find((r) => !had.has(r.uid) && (r.kind !== 'version' || !refused().some((y) => y.kind === 'entry'))); busy = ''; if (then && ok && !bad) then(); else refresh(); toast(bad ? `The office said no. ${bad.why}` : ok ? says : d.it.why || 'Not sent yet. Keep this page open. It goes when the connection is back.') } finally { busy = ''; el.removeAttribute('aria-busy') }
+  try { const no = await f(); if (no) return fail(no.key, no.says); const ok = await send(), bad = refused().find((r) => !had.has(r.uid) && (r.kind !== 'version' || !refused().some((y) => y.kind === 'entry'))); busy = ''; if (then && ok && !bad) then(); else refresh(); toast(bad ? `The office said no. ${bad.why}` : ok ? says : d.it.why || 'Not sent yet. Keep this page open. It goes when the connection is back.') } catch (e) { if (!e.signed) throw e; signedStop(v(), () => { location.href = url('CL10') }, () => act(f, says, then, again)) } finally { busy = ''; el.removeAttribute('aria-busy') }
 }
 export function fail(key, says) { const i = key && el.querySelector(`[data-key="${key}"]`), e = el.querySelector('[data-error]'); if (i) { i.setAttribute('aria-invalid', 'true'); i.focus() } if (e) e.textContent = says; toast(says) }
 
@@ -37,7 +37,7 @@ export const typed = () => Object.entries(work().box).some(([k, y]) => !KEPT.has
 export const clear = (...keys) => { for (const k of keys) delete work().box[k] }
 export function go(s, more) {
   if (more) Object.assign(work().box, more)
-  if (screens[s]) { page = s; history.pushState({ s }, '', URLS[s]); refresh(); scrollTo(0, 0); return }
+  delete state.read; if (screens[s]) { page = s; history.pushState({ s }, '', URLS[s]); refresh(); scrollTo(0, 0); return }
   if (!URLS[s]) return toast('That page isn\'t open to you.')
   if (typed()) return modal('Something isn\'t saved', h('<p>What you typed here hasn\'t been saved. Leaving this page drops it.</p>'), kit.pair(kit.btn('Stay here', closeSheet, 'primary'), kit.btn('Leave without saving', () => { work().box = {}; go(s) })))
   if (refused().length) return modal('The office said no to something', ...refused().map((r) => h(`<p>${esc(says(r))}</p>`)), kit.pair(kit.btn('Stay here', closeSheet, 'primary'), kit.btn('Leave without it', async () => { for (const r of refused()) await d.letGo(r); go(s) })))
@@ -64,8 +64,8 @@ export async function start(made, how) {
   try { const me = await d.whoami(); await d.wake(me); await d.pull() } catch (e) { return stop('This visit can\'t open', e.says || 'The office didn\'t answer. Try the page again.') }
   if (!v()) return stop('This visit isn\'t yours', 'Only the clinician who makes a visit charts it. The patient\'s chart is still open to you.')
   await look(); ready = true; onChange((k) => { const s = screens[page]; s.typed?.(k) }); d.onData(() => { if (!busy && !$('sheet').open && !document.activeElement?.matches?.('#work input,#work textarea')) refresh() }); refresh()
-  addEventListener('popstate', (e) => { const s = e.state?.s || Object.keys(screens).find((k) => location.pathname === new URL(URLS[k], location).pathname); if (screens[s]) { page = s; refresh() } })
+  addEventListener('popstate', (e) => { const s = e.state?.s || Object.keys(screens).find((k) => location.pathname === new URL(URLS[k], location).pathname); if (screens[s]) { page = s; delete state.read; refresh() } })
   addEventListener('beforeunload', (e) => { if (d.it.out.length || d.unsaid(true).length || typed()) e.preventDefault() })
-  setInterval(() => { if (page !== 'EV01') d.spend(VID, 5) }, 5e3)
+  setInterval(() => { if (page !== 'EV01') d.spend(VID, 5); keepTime() }, 5e3)
   addEventListener('online', () => send().then(refresh)); setInterval(() => { if (waiting().length && !d.it.busy) send().then((ok) => { if (ok && !refused().length) toast('The office has everything now.') }) }, 10e3)
 }

@@ -101,11 +101,11 @@ export const ready = () => !safe || !!key
 const OLD = (who) => 'faith-' + who.id
 /** Is there one, and how many things in it never went? */
 export async function older(who) { if (!safe || !who) return null; const d = await base(OLD(who)); if (!d) return null; const m = await lockOf(d), had = m ? await done(d.transaction('out').objectStore('out').count()) : 0; d.close(); return m ? { had } : null }
-/** Moves it over. False for a wrong code, null when there's nothing there, and the name of the agency it was written for when that isn't this one: then it stays where it is. ours: is this day this person's, here? */
+/** Moves it over. False for a wrong code, null when there's nothing there, and the name of the agency it was written for when that isn't this one, or ? when it doesn't say: then it stays where it is. ours: is this day this person's, here? */
 export async function bring(who, code, ours) {
   const d = await base(OLD(who)), m = d && await lockOf(d); if (!m) { d?.close(); return null } const k = await openWith(m, code); if (!k) { d.close(); return false }
   const read_ = async (x) => x && JSON.parse(dec.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: x.iv }, k, x.data))), kv = d.transaction('kv').objectStore('kv'), [names, vals, rows] = await Promise.all([done(kv.getAllKeys()), done(kv.getAll()), done(d.transaction('out').objectStore('out').getAll())])
-  const pack = await read_(vals[names.indexOf('pack')]).catch(() => null); if (!ours(pack)) { d.close(); return pack?.agency || 'another agency' }
+  const pack = await read_(vals[names.indexOf('pack')]).catch(() => null); if (!ours(pack, rows.length)) { d.close(); return pack?.agency || '?' }
   const kinds = await Promise.all(rows.map(async (x) => (await read_(x)).kind)), n = await base(drawer(who), true), tx = n.transaction(['meta', 'kv', 'out'], 'readwrite', { durability: 'strict' })
   tx.objectStore('meta').add(m, 'lock'); tx.objectStore('meta').put(tab, 'holder'); names.forEach((x, i) => tx.objectStore('kv').put(vals[i], x)); rows.forEach((x, i) => tx.objectStore('out').add({ ...x, hers: !['got', 'version'].includes(kinds[i]) }))
   try { await finished(tx) } finally { d.close(); n.close() }

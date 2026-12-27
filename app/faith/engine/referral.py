@@ -279,7 +279,9 @@ def lists(w, t):
 def same_dose(a, b):
     """Whether two lists give a medicine the same way. What one of them doesn't say can't be told apart, and the check says that's missing."""
     (x, i), (y, j) = dose(a), dose(b); return (x == y or not x or not y) and (i == j or i is None and not a["often"] or j is None and not b["often"])
-def dose(m): return tuple(re.findall(r"\d[\d.]*", m["dose"].replace(",", ""))), m["a_day"]
+def dose(m):
+    unit = re.search(r"mcg|mg|g(?:m|rams?)?(?![a-z])", m["dose"], re.I); by = {"mcg": .001, "mg": 1}.get(unit[0].lower(), 1000) if unit else 1          # 0.125 mg and 125 mcg are one dose
+    return tuple(round(float(n.rstrip(".")) * by, 9) for n in re.findall(r"\d[\d.]*", m["dose"].replace(",", "")) if n.count(".") < 2), m["a_day"]
 def called(m): return low(m["name"]) if m["group"] and m["name"].lower() == m["medicine"] else m["name"]          # a brand keeps its capital
 def named(m): return " ".join(x for x in (called(m), m["dose"], low(m["often"])) if x)
 def differ(w, t):

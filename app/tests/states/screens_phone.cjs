@@ -1,5 +1,5 @@
 // HH-645. Every button does what it says, and every page says what's true, on a nurse's phone and at her desk. The office's side is done by tests/test_step12_screens.py.
-const { chromium, cue, S, at, out, zz, text, signIn, sync, open, tap, run, begin, again, go_, foot, fill, write, page, said, sheet, inSheet, lines, outbox, ready } = require('./phone_kit.cjs')
+const { cue, S, at, out, zz, text, sync, open, tap, run, begin, again, go_, foot, fill, write, page, said, sheet, inSheet, lines, outbox, ready, desk, to, press, idle } = require('./phone_kit.cjs')
 /** What the page said, once it's done saying it's sending. */
 const settled = async p => { for (let i = 0; i < 100; i++) { const t = await said(p); if (t && !/^Sending|^Saving/.test(t)) return t; await zz(60) } return said(p) }
 const asks = (p, id) => p.evaluate(async id => (await import('/static/field/data.js')).note(id).questions.map(q => [q.section, q.kind, q.rule?.id || '']), id)
@@ -7,10 +7,6 @@ const asks = (p, id) => p.evaluate(async id => (await import('/static/field/data
 const refuse = (c, fits) => c.route('**/field/api/sync', async r => { const b = JSON.parse(r.request().postData()); for (const x of b.batch) if (fits(x)) { if (x.kind === 'entry') x.body.how = 'sung'; else x.body = { nothing: 1 } } await r.continue({ postData: JSON.stringify(b) }) }), calm = c => c.unroute('**/field/api/sync')
 /** Changes what comes down from the office before the phone sees it. */
 const inject = (c, f) => c.route('**/field/api/pack*', async r => { const x = await r.fetch(); let j; try { j = await x.json() } catch { return r.fulfill({ response: x }) } if (j.visits) f(j); await r.fulfill({ response: x, json: j }) })
-// ---- Her desk
-const desk = async () => { const c = await chromium.launchPersistentContext(S.phone + '-desk', { viewport: { width: 1280, height: 900 } }); c.setDefaultTimeout(20000); const q = await c.newPage(); q.on('pageerror', e => out.errors.push('desk ' + String(e).slice(0, 200))); await signIn(q, S.trial); return [c, q] }
-const to = async (q, id, at_) => { await q.goto(`${at}/encounters/${id}/${at_}`); await q.waitForFunction(() => document.querySelector('#work button')); await zz(400) }, press = async (q, w, scope = '#work') => { await q.locator(`${scope} button`, { hasText: w }).first().click(); await zz(150) }
-const idle = async q => { for (let i = 0; i < 100 && await q.evaluate(() => document.getElementById('work').hasAttribute('aria-busy')); i++) await zz(100); await zz(200); return said(q) }
 
 run({
   /** The signal goes while a question is open, and comes back while the next one is. Its buttons still work. */

@@ -48,7 +48,7 @@ export const ask = (title, says, label, f) => sheet(title, lead(says), btn(label
 let show_ = () => {}, refresh_ = () => {}, failed = (e) => { throw e }
 export const wire = (s, r, f = failed) => { show_ = s; refresh_ = r; failed = f }, show = (...x) => show_(...x), refresh = () => refresh_()
 /** What a button does. If it can't be done, it's said, and nothing after it happens. */
-export async function act(go) { try { return await (typeof go === 'function' ? go() : show(go)) } catch (e) { failed(e) } }
+export async function act(go) { try { return await (typeof go === 'function' ? go() : show(go)) } catch (e) { failed(e, go) } }
 const going = new Set()          // a second tap on the same button before the first is done isn't a second time
 D.addEventListener('click', (e) => { const el = e.target.closest('[data-tap]'), n = +el?.dataset.tap; if (el && !el.disabled && handlers.has(n) && !going.has(n)) { const go = handlers.get(n); if (el.closest('dialog')) closeSheet(); going.add(n); act(go).finally(() => going.delete(n)) } })
 D.addEventListener('input', (e) => { const k = e.target.dataset?.key; if (k) set(k, e.target.value) })

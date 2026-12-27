@@ -6,8 +6,9 @@
 
 A note is draft, waiting, sent, arrived or stuck. It's sent under its version's own number and the chart takes a number once, so a
 second try can't make a second copy. There's nowhere here to put a clinician's password, and there never will be (HH-638)."""
+import hashlib
 from psycopg.types.json import Jsonb
-from .. import outage, phones
+from .. import outage, phones, store
 from ..words import DISCIPLINE
 
 ROUTES = {"side by side": "Place each section in the chart, then tick it here.", "approved connection": "FAITH sends it when you sign.", "files after the sync": "It goes in tonight's file, and the chart's list comes back."}
@@ -22,10 +23,24 @@ def send(x, ver):
     v = next((v for v in x.vs["all"] if v["id"] == ver), None)
     if not v or not v.get("signed_by"): from ..field import No; raise No("Only a signed note goes to the chart.")
     if v["chart_state"] == "arrived": return dict(chart_state="arrived", proof_of_arrival=v["proof_of_arrival"])
-    how = v.get("route") or route(x.k.s)
+    how = v.get("route") or route(x.k.s); fixed = x.corrected() if v is x.vs["signed"] else None          # a correction goes under its own number, with its own words
     if how == "side by side": return put(x, ver, chart_state="waiting", proof_of_arrival=v.get("proof_of_arrival") or dict(placed={}))
     if off := outage.down(x.c): return put(x, ver, chart_state="waiting", proof_of_arrival=dict(down=str(off)[:16].replace(" ", "T"), why="The chart isn't answering. It goes by itself when the chart is back.", tried=now(x)))          # HH-691
-    return put(x, ver, **land(x.c, how, ver, x.id, v["lines"]["checksum"], x.v["date"], now(x)))
+    return put(x, ver, **(land(x.c, how, fixed["doc"], x.id, hashlib.sha256(fixed["text"].encode()).hexdigest(), x.v["date"], now(x)) if fixed else land(x.c, how, ver, x.id, v["lines"]["checksum"], x.v["date"], now(x))))
+
+def needs(x, v):
+    """The parts that have to get into the chart, the way the note reads now."""
+    from ..field import parts_of
+    mine = filled(x, v); f = x.corrected() if v is x.vs["signed"] else None; return list(parts_of(f["text"], mine[0])) if f else mine
+
+def filled(x, v): return [s["section"] for s in x.note(v)["sections"] if s["n"] or s["answer"]] or ["narrative"]          # a line above every part's name goes with the first of these, on every page and here
+
+def correct(x, v, was, now_):
+    """A signed note was corrected. Any part that reads another way now isn't in the chart yet, whatever was ticked before."""
+    from ..field import parts_of
+    if (v.get("route") or route(x.k.s)) != "side by side": put(x, v["id"], chart_state="waiting", proof_of_arrival=None); return send(x, v["id"])
+    top = filled(x, v)[0]; a, b = parts_of(was, top), parts_of(now_, top); done = {s: t for s, t in ((v.get("proof_of_arrival") or {}).get("placed") or {}).items() if s in b and a.get(s) == b[s]}
+    if any(s not in done for s in needs(x, v)): put(x, v["id"], chart_state="waiting", proof_of_arrival=dict(placed=done))
 
 def land(c, how, ver, visit, checksum, day, at):
     """Hands one signed version to the stand-in and says what came of it. outside_once keeps the first one, so a second try is the same one."""
@@ -40,10 +55,17 @@ def placed(x, b, at):
     from ..field import No
     v = next((v for v in x.vs["all"] if v["id"] == b.get("version")), None)
     if not v or not v.get("signed_by"): raise No("Only a signed note goes to the chart.")
-    need = [s["section"] for s in x.note(v)["sections"] if s["n"] or s["answer"]]; done = dict((v.get("proof_of_arrival") or {}).get("placed") or {})
+    need = needs(x, v); done = dict((v.get("proof_of_arrival") or {}).get("placed") or {})
     if b.get("section") not in need: raise No("That section isn't in this note.")
     if outage.down(x.c): raise No("The chart isn't answering, so nothing can be placed in it yet. Your signed note is safe in FAITH.")
+    if v is x.vs["signed"] and older(x, v, b["section"], at): return dict(old=b["section"], to_place=[s for s in need if s not in done])          # what was placed is the wording from before. The new words still have to get there
     done[b["section"]] = at; left = [s for s in need if s not in done]
     return dict(put(x, v["id"], chart_state="waiting" if left else "arrived", proof_of_arrival=dict(placed=done, **({} if left else dict(at=at, how="side by side", by=x.me["name"])))), to_place=left)
+
+def older(x, v, section, at):
+    """Whether this part has been corrected since it was placed. A phone with no signal can tick a part before it hears about a correction from somewhere else."""
+    from ..field import parts_of
+    L = sorted((r["body"] for r in store.find(x.c, "documents", x.pid) if r["body"].get("visit_id") == x.id and r["body"].get("signed_time")), key=lambda b: b["signed_time"]); top = filled(x, v)[0]
+    return bool(L) and (then := [b for b in L if b["signed_time"][:19] <= at[:19]][-1:]) != [] and at[:19] < L[-1]["signed_time"][:19] and parts_of(then[0]["text"], top).get(section) != parts_of(L[-1]["text"], top).get(section)
 
 def now(x): return str(x.k.now(x.c))[:16].replace(" ", "T")

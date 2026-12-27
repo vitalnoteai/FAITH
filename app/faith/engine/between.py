@@ -121,12 +121,15 @@ def medicines(p, ag):
     for m in p.all("medicines"):
         words = m["medicine"] or ""; name = m["name"] or re.split(r"\s+\d|,", words)[0].strip().lower(); known = packet.MEDICINES.get(name, {}); h, o, home = m["on_hospital_list"], m["on_office_list"], m["in_the_home"]
         if h is None and page["hospital"]: h = bool(quote(page["hospital"], name))
-        lists = [x for x in (h, o) if x is not None]; asked = m["asked"] or sent.get(m.key); apart = len(set(lists)) > 1 or bool(m["dose_apart"]) or home is False and any(lists) or home is True and lists and not any(lists)
+        lists = [x for x in (h, o) if x is not None]; asked = m["asked"] or sent.get(m.key)
+        settled = m["settled"] or (dict(at=ref["closed_at"], by=ref["closed_by"].get("what") if ref.get("closed_by") else None, words="Settled with the prescriber's office", doc=(ref.get("closed_by") or {}).get("doc_id")) if ref and ref["state"] == "closed" and len(set(lists)) > 1 else None)
+        after = m["home_after"] == ((m["settled"] or {}).get("at") or m["stopped"]) if m["settled"] or m["stopped"] else bool(settled) and str(m["home_at"] or "")[:16] > str(settled["at"])[:16]          # what's in the home was looked at after somebody had settled it or stopped it
+        odd = home is True and bool(m["home_apart"] or after and m["stopped"]); again = odd and after; apart = len(set(lists)) > 1 or bool(m["dose_apart"]) or home is False and any(lists) or home is True and lists and not any(lists) or odd; asked = None if again and asked and str(asked["at"])[:16] <= str(m["home_at"])[:16] else asked
         said = {k: dict(on=bool(on), words=m[k + "_words"], doc=m[k + "_doc"], dated=(d := m[k + "_doc"] and p.get("documents", m[k + "_doc"])) and d["dated"]) for k, on in (("hospital", h), ("office", o)) if m["from_packet"] and on is not None}
-        settled = m["settled"] or (dict(at=ref["closed_at"], by=ref["closed_by"].get("what") if ref.get("closed_by") else None, words="Settled with the prescriber's office", doc=(ref.get("closed_by") or {}).get("doc_id")) if ref and ref["state"] == "closed" and len(set(lists)) > 1 else None); known_at = m.known("on_hospital_list") or m.first_known
+        known_at = again and m.known("home_after") or m.known("on_hospital_list") or m.first_known
         yield m.key, dict(patient=p.id, medicine=words, name=name, group=known.get("group") or "", high_risk=str(known.get("high_risk")).lower() == "true", hospital=said.get("hospital") if m["from_packet"] else None if not page["hospital"] and h is None else dict(on=bool(h), words=quote(page["hospital"], name), doc=page["hospital"] and page["hospital"].key, dated=page["hospital"] and page["hospital"]["dated"]),
-            office=said.get("office") if m["from_packet"] else None if m["found_there"] and o is None else dict(on=bool(o), words=quote(page["office"], name), doc=page["office"] and page["office"].key, dated=page["office"] and page["office"]["dated"]), home=dict(on=home, last_filled=m["last_filled"], at=text(m.known("in_the_home"))) if home is not None else None, dose=bool(m["dose_apart"]),
-            apart=bool(apart), settled=settled, stopped=m["stopped"], now=m["now"], asked=asked, opened_at=text(known_at), state="agree" if not apart else "settled" if settled else "asked" if asked else "open")
+            office=said.get("office") if m["from_packet"] else None if m["found_there"] and o is None else dict(on=bool(o), words=quote(page["office"], name), doc=page["office"] and page["office"].key, dated=page["office"] and page["office"]["dated"]), home=dict(on=home, last_filled=m["last_filled"], at=text(m.known("in_the_home")), words=m["home_words"], apart=bool(odd)) if home is not None else None, dose=bool(m["dose_apart"]),
+            apart=bool(apart), settled=settled, stopped=m["stopped"], now=m["now"], asked=asked, opened_at=text(known_at), again=str(m["home_at"])[:16] if again else None, state="agree" if not apart else "settled" if settled and not again else "asked" if asked else "open")
 
 # ---- Supplies (HH-678)
 
@@ -339,9 +342,9 @@ def concerns(p, ag):
         yield c["key"], dict(patient=p.id, concern=c["key"], where=where[:1].upper() + where[1:] if where else None, what=x["what"], urgent=x["urgent"], words=first["words"], reports=c["reports"], owner=own, accepted=bool(w and w["owner"]), why_them=f"The {seat.lower()} for this branch" if seat else "They have this patient", opened_at=str(first["at"])[:16], last_at=str(max(str(r["at"]) for r in c["reports"]))[:16], due=due and text(due)[:16], state=state,
             closed=c["closed"] or (dict(at=text(over), by=None, words="Care ended") if ended else None), again=c["again"], maybe=c["maybe"], notes=w and w["notes"] or [])
 
-def new_since(p, since):
+def new_since(p, since, ag=None):
     """What the family or the team raised since this discipline was last there, for the brief."""
-    return [dict(concern=r.key, words=r.body["words"], said_by=r.body["reports"][0]["said_by"] or r.body["reports"][0]["role"], at=r.body["opened_at"], count=len(r.body["reports"]), state=r.body["state"], owner=(r.body["owner"] or {}).get("name"), answer=(r.body["closed"] or {}).get("words")) for r in p.made["concern"] if r.body["state"] != "closed" or r.body["last_at"][:10] >= since]
+    return [dict(concern=r.key, words=r.body["words"], said_by=r.body["reports"][0]["said_by"] or r.body["reports"][0]["role"], at=r.body["opened_at"], count=len(r.body["reports"]), state=r.body["state"], owner=(r.body["owner"] or {}).get("name"), answer=(r.body["closed"] or {}).get("words"), notes=[dict(words=n["words"], at=str(n["at"])[:16], by=(person(ag, n["by"]) or {}).get("name") if ag and n.get("by") else None) for n in r.body["notes"]]) for r in p.made["concern"] if r.body["state"] != "closed" or r.body["last_at"][:10] >= since]
 
 # ---- Patterns, for the people who run the agency (HH-687)
 

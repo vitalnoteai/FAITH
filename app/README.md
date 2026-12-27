@@ -1,6 +1,6 @@
 # FAITH app
 
-Steps 1 to 11 of 12: the base, the rule library, intake, ADAPT, tracking with the needs list, what happens between the visits, claims and denials, messages, business development, the leaders' pages with Medicare's measures, and the whole agency run from the screens. Made-up patients only.
+All 12 steps: the base, the rule library, intake, ADAPT, tracking with the needs list, what happens between the visits, claims and denials, messages, business development, the leaders' pages with Medicare's measures, the whole agency run from the screens, and the outside exam with a new agency's own copy. The exam hasn't been taken, because nobody outside has written its cases yet. Made-up patients only.
 
 ## What works
 
@@ -286,7 +286,7 @@ A full run takes over an hour with three groups at a time when the computer has 
 | 12 | And is then cleared out | Passed. Every table was searched for every made-up name, and the trial's passwords and sign-ins open nothing. The machine was stopped at 30 different moments of opening, trying and clearing, and the same command finished the job each time |
 | 12 | A phone from the trial forgets it, and nothing else on the phone is touched | Passed in Chromium with up to five tabs open, an answer that came late, one that never came, and two agencies at one address. Not tried on a real phone |
 | 12 | Nothing written on a phone is lost or shown as saved when it isn't (HH-642) | Passed in Chromium for six ways it went wrong before: a cut-off answer, a full phone, two tabs, two people on one phone, a browser that throws everything out, and a trial cleared while a note was waiting. Not tried in Safari or on a real phone |
-| 12 | A nurse's words reach the office the way she wrote them, and every button and page on her phone and at her desk says what's true (HH-642, HH-643, HH-645) | Passed in 56 tests, most of them in Chromium, after three reviewers found about 45 faults. Nearly all had been there since step 4. FAITH was then pressed at random on one phone and on two at once, 80 or 90 presses a run, with signal coming and going. The last 105 runs lost nothing |
+| 12 | A nurse's words reach the office the way she wrote them, and every button and page on her phone and at her desk says what's true (HH-642, HH-643, HH-645) | Passed in 105 tests, most of them in Chromium, after five reviewers found about 90 faults. Most had been there since step 4, and some came from fixing the ones before. FAITH was then pressed at random on one phone and on two at once, 80 or 90 presses a run, with signal coming and going, until it stopped losing anything |
 
 `tests/test_every_button.py` signs in as each kind of job, opens every page they can reach and presses everything on it.
 

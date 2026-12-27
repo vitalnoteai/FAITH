@@ -43,9 +43,10 @@ def test_picking_one_of_two_versions_keeps_every_word_of_it(office, tmp_path):
 def test_a_signature_the_office_never_took_isnt_one(office, tmp_path):
     x = go(office, tmp_path, "signed"); assert x["dark"] == [[HEEL], 2] and x["lines"] == [HEEL] and "Unsigned draft" in x["page"] and x["then"]["out"] == [] and x["then"]["heads"] == 1 and x["then"]["signed"] is None and x["signed"]["signed"] and x["signed"]["out"] == [] and [bool(v.get("signed_by")) for v in note_versions()].count(True) == 1
 
+def untimed(L): assert all(re.search(r", at \d+:\d\d [AP]M$", l) for l in L if l.startswith("Patient declined")); return [re.sub(r", at \d+:\d\d [AP]M$", "", l) for l in L]          # the time that was in its box is in the line
 def test_saying_something_twice_or_again_never_takes_the_first_away(office, tmp_path):
     x = go(office, tmp_path, "twice"); four = ["Patient declined the insulin shot", 'Patient says "I am sick of needles"', "Patient declined the dressing change", 'Patient says "Leave my foot alone"', "Raised: daughter is worried about his breathing at night", "Raised: daughter is worried about a missing pill bottle"]
-    half = "Daughter Ann says she stopped the water pill on Friday"; assert sorted(x["four"]) == sorted(four) and "You have words that aren't saved" in x["asks"] and x["box"] == half and x["now"] == HEEL + "." and any(half in l for l in x["saved"]) and "This takes the place of" in x["hint"]
+    half = "Daughter Ann says she stopped the water pill on Friday"; assert sorted(untimed(x["four"])) == sorted(four) and "You have words that aren't saved" in x["asks"] and x["box"] == half and x["now"] == HEEL + "." and any(half in l for l in x["saved"]) and "This takes the place of" in x["hint"]
     taught = "Taught her daughter how to change the dressing"; assert HEEL in x["emptied"] and taught in x["emptied"] and HEEL not in x["changed"] and "Left heel wound is 4 cm" in x["changed"] and taught in x["changed"] and sorted(x["tablet"]) == sorted(x["changed"])
 
 def test_half_a_sentence_is_said_out_loud_the_next_day(office, tmp_path):
@@ -92,8 +93,11 @@ def test_nothing_a_device_sends_can_stop_what_comes_after_it(dana):
 
 def test_what_arrives_out_of_order_waits_and_isnt_refused(dana):
     v = lambda n, *e, **b: dana.row(n, "version", entries=[dict(n=i + 1, uid=f"made-up-row-{x}") for i, x in enumerate(e)], decided={}, **b); one, two = dana.words(1, "Lungs clear."), dana.words(2, "No swelling.")
-    first, second = v(3, 1), v(4, 1, 2, changes_from="made-up-row-3"); assert dana.send(second, two) == ["later", "later"] and sent(FIRST) == [] and dana.send(one, two, second) == ["kept", "kept", "later"] and dana.send(first, second) == ["kept"] * 2 and dana.send(one, second) == ["already here"] * 2
+    first, second = v(3, 1), v(4, 1, 2, changes_from="made-up-row-3"); assert dana.send(second, two) == ["later", "kept"] and sent(FIRST) == ["No swelling."] and dana.send(one, two, second) == ["kept", "already here", "later"] and dana.send(first, second) == ["kept"] * 2 and dana.send(one, second) == ["already here"] * 2
     assert [x["heads"] for x in dana.day()["visits"]] == [["made-up-row-4"]]
+
+def test_a_signature_thats_waiting_never_holds_up_the_words_it_waits_for(dana):
+    v = dana.row(3, "version", entries=[dict(n=1, uid="made-up-row-1")], decided={}); s = dana.row(4, "sign", version="made-up-row-3", checksum="x"); out = dana.row(5, "leave"); assert dana.send(s, out, v, dana.words(1, "Lungs clear."), dana.row(2, "arrive", identified=True)) == ["later", "later", "later", "kept", "kept"] and dana.send(s, out, v)[2] == "kept" and dana.day()["visits"][0]["heads"] == ["made-up-row-3"]
 
 def test_an_entry_says_which_box_it_came_from_and_what_it_replaces(dana):
     dana.send(dana.words(1, "Pain 7 of 10", key="pain"), dana.words(2, "Pain 4 of 10", key="pain", instead=["made-up-row-1"])); e = dana.day()["visits"][0]["entries"]; assert [(x["key"], x.get("instead")) for x in e] == [("pain", None), ("pain", ["made-up-row-1"])]

@@ -135,7 +135,7 @@ def apart(x):
 def medicines(x):
     on = here(x.made)
     for r in x.made["medicine-line"]:
-        if r.body["apart"] and not r.body["settled"] and r.body["state"] != "agree" and r.patient in on: yield row(r.patient, True, f"{r.body['name'].capitalize()}: {r.body['state']}", "medicines", r.key)
+        if r.body["state"] in ("open", "asked") and r.patient in on: yield row(r.patient, True, f"{r.body['name'].capitalize()}: {r.body['state']}", "medicines", r.key)
 
 # ---- The hospital
 

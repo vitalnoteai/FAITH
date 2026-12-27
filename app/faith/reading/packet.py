@@ -234,7 +234,7 @@ def services(s):
     refused = {d for d, *_ in hits("not wanted", s)} | {d for d, _, _, no in hits("service", s) if no is True} - {x["discipline"] for x in got}
     return [dict(discipline=x["discipline"], often=x["often"], words=s) for x in got if x["discipline"] not in refused], [dict(discipline=d, words=s) for d in refused]
 
-MED = re.compile(r"^(?P<name>[A-Za-z][A-Za-z0-9'/-]*(?:\s+(?!\d)[A-Za-z0-9/-]+){0,3}?)\s*(?:\((?P<other>[^)]*)\))?[\s,:]*(?P<dose>\d[\d,.]*(?:\s*[-/]\s*\d[\d,.]*)*\s*(?:mg|mcg|g|gm|gram|grams|units?|iu|ml|meq|%|puffs?|tabs?|tablets?|caps?|capsules?|drops?|patch(?:es)?|sprays?)(?:/(?:ml|hr|hour|\d+ ?ml|actuation))?)(?![\w])\s*(?P<often>.*)$", re.I)
+MED = re.compile(r"^(?P<name>[A-Za-z][A-Za-z0-9'/-]*(?:\s+(?!\d)[A-Za-z0-9/-]+){0,3}?)\s*(?:\((?P<other>[^)]*)\))?[\s,:]*(?P<dose>(?:\d[\d,.]*|\.\d+)(?:\s*[-/]\s*\d[\d,.]*)*\s*(?:mg|mcg|g|gm|gram|grams|units?|iu|ml|meq|%|puffs?|tabs?|tablets?|caps?|capsules?|drops?|patch(?:es)?|sprays?)(?:/(?:ml|hr|hour|\d+ ?ml|actuation))?)(?![\w])\s*(?P<often>.*)$", re.I)
 LEAD = re.compile(r"^(?:(?:new|start(?:ed|ing)?|begin|stop(?:ped)?|hold|held|continued?|changed?|increased?|decreased?|take|added|resume|discontinued?|d/c|both|prescribed|given|on)\b[\s:.*-]*|\*+\s*)+", re.I)
 def medicine(s, listed, mark):
     """One medicine from one line, or None. listed: the line sits in a list of medicines, so a known name is enough."""
@@ -246,7 +246,7 @@ def medicine(s, listed, mark):
     if not k and (len(name.split()) > 3 or re.search(r"\b(weight|pressure|pulse|rest|walk|feet|sugar|loss|age|total)\b", name, re.I)): return None
     tail = flat(m["often"]); tone = [h[0] for h in yes("mark", s)]
     if last := next((h for h in yes("mark", tail) if not tail[h[2]:].strip(" .)*")), None): tail = tail[:last[1]].rstrip(" (*-")
-    return dict(name=name, medicine=r.get("medicine") or name.lower(), group=r.get("group") or "", high_risk=r.get("high_risk") == "true", dose=flat(m["dose"]), often=tidy(tail), a_day=next((h[0] for h in sorted(hits("often", tail), key=lambda h: h[1])), None), mark="STOP" if "STOP" in tone else tone[0] if tone else mark, words=s)
+    return dict(name=name, medicine=r.get("medicine") or name.lower(), group=r.get("group") or "", high_risk=r.get("high_risk") == "true", dose=re.sub(r"^\.(?=\d)", "0.", flat(m["dose"])), often=tidy(tail), a_day=next((h[0] for h in sorted(hits("often", tail), key=lambda h: h[1])), None), mark="STOP" if "STOP" in tone else tone[0] if tone else mark, words=s)
 
 NEXT = re.compile(r"(?:,|\band\b|\bbut\b|\+)\s+(?:and\s+)?((?:(?:she|he|we|patient)\s+)?(?:(?:was|is|now|new|on|to|start\w*|stop\w*|beg[ia]n\w*|continu\w*|hold|resum\w*|tak\w+)\s+){0,3})$", re.I)
 DOSED = re.compile(r"[A-Za-z][A-Za-z-]{3,}(?:\s+[A-Za-z-]+)?\s+\d[\d,.]*\s*(?:mg|mcg|g|units?|ml|meq)\b", re.I)

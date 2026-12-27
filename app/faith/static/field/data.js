@@ -17,8 +17,18 @@ export const days = (a, z) => Math.round((utc(z) - utc(a)) / 864e5), plus = (s, 
 export const hm = (s) => { const m = /T(\d\d):(\d\d)/.exec(s || ''); return m ? `${+m[1] % 12 || 12}:${m[2]} ${+m[1] < 12 ? 'AM' : 'PM'}` : '' }
 export const Age = (s) => { const a = age(s); return a && a[0].toUpperCase() + a.slice(1) }
 export const age = (s) => { if (!s) return ''; const n = days(s, today()); return n === 0 ? (hm(s) ? `today, ${hm(s)}` : 'today') : n === 1 ? 'yesterday' : n < 0 ? day(s) : n < 14 ? `${n} days ago` : day(s) }
-/** A time on the visit's own day, whatever day it's written down on. after: a visit that runs past midnight ends the next day. */
-export const at = (visit, clock, after = '') => { const x = `${visit.date}T${clock}:00`; return after && x <= after && after.slice(11, 13) >= '18' && clock < '12' ? `${plus(visit.date, 1)}T${clock}:00` : x }
+/** A time on the visit's own day, whatever day it's written down on. after: when she got there, so leaving goes by that day, and a visit that runs past midnight ends the next one.
+ * Somebody who gets there after midnight is there the day after the visit's date. That's only so while it's still about that time: one written down the next morning is about the visit's own day. */
+export const at = (visit, clock, after = '') => {
+  if (after) { const day_ = after.slice(0, 10), x = `${day_}T${clock}:00`, y = `${plus(day_, 1)}T${clock}:00`; return x <= after && Date.parse(y + 'Z') - Date.parse(after + 'Z') < 12 * 3600e3 ? y : x }          // AM picked for PM always comes out twelve hours too long, so nothing that long is taken for a night visit
+  const next = `${plus(visit.date, 1)}T${clock}:00`; return clock < '06' && Math.abs(Date.parse(now() + 'Z') - Date.parse(next + 'Z')) <= 3 * 3600e3 ? next : `${visit.date}T${clock}:00`
+}
+/** {part: words}, from a signed note or a correction to one. A line with no part's name in front goes with the part above it. The office cuts it the same way (faith/field.py). */
+export function partsOf(text, first = 'narrative') {
+  const by = new Map(Object.entries(it.pack.sections).map(([s, n]) => [n, s])), out = {}; let on = first
+  for (let l of String(text || '').split('\n')) { const i = l.indexOf(':'), s = i > 0 && by.get(l.slice(0, i)); if (s) { on = s; l = l.slice(i + 1) } if (l.trim()) out[on] = on in out ? `${out[on]}\n${l.trim()}` : l.trim() }
+  return out
+}
 
 // ---- Looking things up
 export const visits = () => it.pack?.visits || [], visit = (id) => visits().find((v) => v.id === id)
@@ -32,8 +42,15 @@ export const twoOf = (v) => (v?.heads.length || 0) > 1
 const cache = new Map()
 export function note(id) {
   const w = it.works[id] || { entries: [], say: {} }, k = JSON.stringify([w.entries.map((e) => [e.n, e.text]), w.say]), { ask } = visit(id); let c = cache.get(id)
-  if (!c || c.k !== k || c.ask !== ask) cache.set(id, c = { k, ask, note: draft(w.entries, w.say, ask) }); const had = w.base && visit(id)?.versions?.find((x) => x.id === w.base)?.lines?.short
-  return had && same(w) === w.made ? { ...c.note, lines: c.note.lines.map((l, i) => { const s = had.find((x) => x.line === i); return s ? { ...l, text: s.text } : l }) } : c.note          // what a drafter shortened stays with its version (HH-650)
+  if (!c || c.k !== k || c.ask !== ask) cache.set(id, c = { k, ask, note: draft(w.entries, w.say, ask) }); const had = short(id, w)
+  return had ? { ...c.note, lines: c.note.lines.map((l, i) => { const s = had.find((x) => x.line === i); return s ? { ...l, text: s.text } : l }) } : c.note          // what a drafter shortened stays with its version (HH-650)
+}
+/** What a drafter shortened in the version that's here, when nothing has changed since. */
+const short = (id, w) => w.base && same(w) === w.made && (visit(id)?.versions?.find((x) => x.id === w.base)?.lines?.short || w.short?.version === w.base && w.short.lines) || null
+/** The correction that stands on a visit's signed note: one that's on its way from here, or the one the office has. A signature that took its place ends it. */
+export function corrected(v) {
+  const r = it.out.filter((y) => y.kind === 'amend' && !y.why && y.body.document?.startsWith(v.id + '-')).at(-1), c = r ? { doc: `${r.body.document.split('-C')[0]}-C${r.uid.slice(-7)}`, at: r.at, why: r.body.why, text: r.body.text, waiting: true } : v.corrected || null
+  return c && it.works[v.id]?.signed?.over === c.doc ? null : c
 }
 /** Is there anything in this note at all? A reason why something wasn't done is something, even with no other word entered. */
 export const any = (w) => !!w && (w.entries.length > 0 || ['placed', 'picked', 'not_done', 'struck'].some((k) => w.say[k] && Object.keys(w.say[k]).length > 0))
@@ -51,17 +68,21 @@ const changed = (w) => !!w && w.touched !== 0 && (any(w) || !!w.base) && same(w)
 /** The version in front of the clinician: signed, or changed since. */
 export function standing(v) {
   const w = it.works[v.id]; if (w && w.made && (any(w) || w.base) && same(w) !== w.made) return { signed: null, again: !!w.signed || !!v.versions.some((x) => x.signed_by) }
-  const h = v.versions.find((x) => x.id === (w?.base || v.heads[0])), s = w?.signed && w.signed.version === w.base && !it.out.some((r) => r.why && r.kind === 'sign' && r.body.version === w.base) ? w.signed : null          // a signature the office refused isn't one
-  return { signed: s?.at || h?.signed_at || null, state: h?.signed_by ? h.chart_state : s ? 'waiting' : null, why: h?.proof_of_arrival?.why, placed: { ...(h?.proof_of_arrival?.placed || {}), ...(w?.placed || {}) }, version: w?.base || v.heads[0] || null, again: false }
+  const h = v.versions.find((x) => x.id === (w?.base || v.heads[0])), inChart = !!h?.signed_by && h.chart_state === 'arrived', fixing = inChart && !!corrected(v)?.waiting, s = w?.signed && w.signed.version === w.base && !it.out.some((r) => r.why && r.kind === 'sign' && r.body.version === w.base) ? w.signed : null          // a signature the office refused isn't one
+  return { signed: s?.at || h?.signed_at || null, state: h?.signed_by ? fixing ? 'waiting' : h.chart_state : s ? 'waiting' : null, inChart, fixing, why: h?.proof_of_arrival?.why, placed: { ...(h?.proof_of_arrival?.placed || {}), ...(w?.placed || {}) }, version: w?.base || v.heads[0] || null, again: false }
 }
+/** A signed note nobody has opened to change. Once the chart has it, it isn't changed any more. It's corrected. */
+export const shut = (v) => { const st = standing(v); return !!st.signed && (st.inChart || !it.works[v.id]?.box.open) }
+/** She opened a signed note and went somewhere else without changing it. It's still signed, and the next change asks her again. here: the visit she's still working on. */
+export const closeUp = (here) => { for (const [id, w] of Object.entries(it.works)) if (w.box.open && id !== here) { const v = visit(id); if (v && standing(v).signed) delete w.box.open } }
 
 // ---- Writing it down
 /** Words the office's database can hold, and that both sides cut in the same places. Half of a picture character, or a mark only a computer uses, comes in with a paste. */
 export const clean = (s) => String(s).replace(/[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/g, '\ufffd').replace(/\r\n?|[\u0085\u2028\u2029\v\f]/g, '\n').replace(/[\u0000-\u0008\u000e-\u001f\ufeff]/g, '')
 const tidy = (x) => typeof x === 'string' ? clean(x) : Array.isArray(x) ? x.map(tidy) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [clean(k), tidy(v)])) : x
 /** What somebody typed on a visit's pages and hasn't saved: [[box, words]]. A tap that only picks something, or a time, isn't words. */
-const TAPS = new Set(['keep', 'open', 'spoke', 'fix', 'idok', 'ready', 'missWhy', 'saidBy', 'sig', 'decision', 'change', 'decisionTime', 'measured', 'departure', 'arrivalTime', 'due', 'by', 'cutoff', 'site'])
-export const left = (w) => Object.entries(w?.box || {}).filter(([k, v]) => !TAPS.has(k) && !/^(chg|by):|^ask:.*:to$/.test(k) && (typeof v === 'string' ? v.trim() : typeof v === 'number'))
+const TAPS = new Set(['keep', 'open', 'spoke', 'fix', 'idok', 'ready', 'missWhy', 'saidBy', 'sig', 'decision', 'change', 'decisionTime', 'measured', 'departure', 'arrivalTime', 'due', 'hand:due', 'hand:to', 'at', 'by', 'cutoff', 'site'])
+export const left = (w) => Object.entries(w?.box || {}).filter(([k, v]) => !TAPS.has(k) && !/^(chg|by):|^ask:.*:(to|again)$/.test(k) && (typeof v === 'string' ? v.trim() : typeof v === 'number'))
 const mine = (w) => left(w).length > 0 || changed(w)          // something of hers here that no version holds
 /** Her words that aren't in any row on the way out: what's still in a box, and the reasons in a version the office doesn't have. rows: what's waiting for that visit. */
 export const unwent = (w, rows) => [...left(w).map(([, v]) => String(v)), ...(changed(w) || rows.some((r) => r.kind === 'version') ? Object.values(w.say?.not_done || {}) : [])]
@@ -92,21 +113,27 @@ if (typeof document !== 'undefined') document.addEventListener('faith:lost', () 
 export const about = (id) => { const v = visit(id), p = v?.patient || id.replace(/^chart:/, ''), n = it.pack?.patients.find((x) => x.id === p)?.name; return n ? { who: n, patient: p, ...(v ? { date: v.date, name: v.name } : {}) } : it.works[id]?.about }
 export const row = (kind, id, body = {}, when = now()) => ({ uid: uid(), kind, visit: id, at: when, body })
 export async function post(kind, id, body = {}, when = now()) { const r = row(kind, id, body, when); await keep([r]); later(); return r.uid }
+/** A signed note doesn't go back to a draft because of a tap on some other page. Nothing changes until she's been asked, and a yes opens it. */
+const locked = (id) => { const v = visit(id); if (v && it.works[id] && shut(v)) throw Object.assign(new Error('This note is signed.'), { signed: true, visit: id }) }
 export const enter = async (id, text, how = 'type', key = null, box = null, instead = null) => (await enterAll(id, [{ text, how, key, instead }], box ? [box] : []))[0] ?? null
+/** Rows, and the boxes their words came from. The boxes are empty once it's kept, and back the way they were when it couldn't be. */
+export async function keepFrom(id, rows, boxes) {
+  const { box } = work(id), was = boxes.filter((k) => k in box).map((k) => [k, box[k]]); for (const [k] of was) delete box[k]
+  try { await keep(rows) } catch (x) { for (const [k, v] of was) box[k] = v; throw x } if (rows.length) later()
+}
 /** One line or several, in one go. boxes are the ones the words came from: empty once it's kept, and back the way they were when it couldn't be.
  * more: rows that go with it. An entry carries what it takes the place of, so a reading that was corrected can't come back on another device as if it still stood. */
 export async function enterAll(id, list, boxes = [], more = []) {
-  const w = work(id), rows = [...more], out = [], was = boxes.filter((k) => k in w.box).map((k) => [k, w.box[k]])
+  locked(id)
+  const w = work(id), rows = [...more], out = []
   for (const { text, how = 'type', key = null, instead = null } of list) {
     const said = clean(text).trim(), old = key ? w.form[key] : null; if (!said) { out.push(null); continue } if (old?.text === said) { out.push(old.n); continue }
     const e = { n: number(w), uid: uid(), at: now(), how, text: said }, off = [old && w.entries.find((x) => x.n === old.n), instead && w.entries.find((x) => x.uid === instead || x.n === instead)].filter(Boolean)
     if (old) strike(w, old.n); if (key) w.form[key] = { n: e.n, text: said }; if (old) carry(w, old, e); if (instead && off.length > (old ? 1 : 0)) gone(w, off.at(-1).n)          // said again, corrected, in one step
     w.entries.push(e); w.touched = Date.now(); out.push(e.n); rows.push({ uid: e.uid, kind: 'entry', visit: id, at: e.at, body: { text: said, how, ...(key ? { key } : {}), ...(off.length ? { instead: off.map((x) => x.uid) } : {}) } })
   }
-  if (!rows.length && !was.length) return out; if (w.entries) over(id, w, out)
-  for (const [k] of was) delete w.box[k]
-  try { await keep(rows) } catch (x) { for (const [k, v] of was) w.box[k] = v; throw x }
-  if (rows.length) later(); return out
+  if (!rows.length && !boxes.some((k) => k in w.box)) return out; if (w.entries) over(id, w, out)
+  await keepFrom(id, rows, boxes); return out
 }
 /** The next line's number. One that was used is never used again, so what was decided about a line that's gone can't land on a new one. */
 const number = (w) => w.top = Math.max(w.top || 0, 0, ...w.entries.map((x) => x.n), ...(w.say.struck || [])) + 1
@@ -123,9 +150,9 @@ function carry(w, old, e) {
 const strike = (w, n) => { w.touched = Date.now(); w.say.struck = [...new Set([...(w.say.struck || []), n])] }
 /** Takes an entry out of the note. The entry itself stays, the way a line through a word leaves the word. */
 const gone = (w, n) => { strike(w, n); for (const [k, f] of Object.entries(w.form)) if (f.n === n) delete w.form[k] }
-export async function takeOut(id, n, key) { const w = work(id); gone(w, n); if (key) delete w.form[key]; await keep(); later() }
-export async function putBack(id, n) { const w = work(id); w.say.struck = (w.say.struck || []).filter((x) => x !== n); w.touched = Date.now(); await keep(); later() }
-export async function decide(id, what, key, v) { const w = work(id), d = { ...(w.say[what] || {}) }; if (v === undefined) delete d[key]; else d[key] = typeof v === 'string' ? clean(v) : v; w.say[what] = d; if (what === 'placed' && v) over(id, w, [+key.split(':')[0]]); if (what === 'not_done' && w.over) { const { [key]: was, ...rest } = w.over; w.over = rest } w.touched = Date.now(); await keep(); if (what !== 'opened') later() }
+export async function takeOut(id, n, key) { locked(id); const w = work(id); gone(w, n); if (key) delete w.form[key]; await keep(); later() }
+export async function putBack(id, n) { locked(id); const w = work(id); w.say.struck = (w.say.struck || []).filter((x) => x !== n); w.touched = Date.now(); await keep(); later() }
+export async function decide(id, what, key, v) { if (what !== 'opened') locked(id); const w = work(id), d = { ...(w.say[what] || {}) }; if (v === undefined) delete d[key]; else d[key] = typeof v === 'string' ? clean(v) : v; w.say[what] = d; if (what === 'placed' && v) over(id, w, [+key.split(':')[0]]); if (what === 'not_done' && w.over) { const { [key]: was, ...rest } = w.over; w.over = rest } w.touched = Date.now(); await keep(); if (what !== 'opened') later() }
 /** She's looking at this part now, so she's seen every line in it. A line from a device whose clock runs ahead is seen too. */
 export async function opened(id, s) { const w = work(id); w.say.opened = { ...(w.say.opened || {}), [s]: [now(), ...w.entries.map((e) => String(e.at || '').slice(0, 19))].sort().at(-1) }; if (it.desk) w.touched = Date.now(); await keep() }
 
@@ -142,8 +169,9 @@ function snap(id, signing = false) {
   w.base = r.uid; w.made = k; return r
 }
 export async function sign(id) {
-  const old = refused(id, 'version', 'sign'), w = work(id), v = snap(id, true), when = now(), lines = note(id).lines, s = { uid: uid(), kind: 'sign', visit: id, at: when, body: { version: w.base, checksum: sha(JSON.stringify(lines.map((l) => [l.section, l.text]))), seconds: taken(w) } }
-  w.signed = { version: w.base, at: when }; w.placed = {}; delete w.box.open; await keep(v ? [v, s] : [s]); await drop(old); later(0); return s.uid
+  const old = refused(id, 'version', 'sign'), w = work(id), lines = note(id).lines, had = short(id, w), over_ = corrected(visit(id))?.doc, v = snap(id, true), when = now()          // the lines first: what she signs is what was on the page, and a new version starts out as her own words
+  const s = { uid: uid(), kind: 'sign', visit: id, at: when, body: { version: w.base, checksum: sha(JSON.stringify(lines.map((l) => [l.section, l.text]))), seconds: taken(w), ...(over_ ? { over: over_ } : {}) } }; if (had) w.short = { version: w.base, lines: had }
+  w.signed = { version: w.base, at: when, ...(over_ ? { over: over_ } : {}) }; w.placed = {}; delete w.box.open; await keep(v ? [v, s] : [s]); await drop(old); later(0); return s.uid
 }
 /** Something the office said no to, and the person whose it is has read why. Back in the box to be said another way, or thrown away because they said so. */
 const MADE = { arrive: 'arrived', leave: 'left', missed: 'missed', scores: 'scores', settle: 'settled', sign: 'signed' }          // what the visit says because of a row
@@ -262,7 +290,10 @@ async function orphans() {
 const link = (s, why = '') => { it.link = s; it.why = why; bump() }
 function learned(r, g) {
   const w = it.works[r.visit]; if (!w) return
+  if (r.kind === 'placed' && g.old && w.placed) delete w.placed[g.old]          // it was corrected before this tick got there, so the new words still have to be placed
   if (r.kind === 'scores' && g.comparison) w.compared = g.comparison
+  if (r.kind === 'version' && g.short && w.base === r.uid) w.short = { version: r.uid, lines: g.short }
+  if (r.kind === 'report' && g.to && Array.isArray(w.told)) w.told = w.told.map((y) => y.uid === r.uid ? { ...y, to: g.to } : y)          // who really has it, the way the office says
 }
 let pack = '/field/api/pack'
 export const from = (url) => { pack = url; it.desk = true }          // the desk asks for one visit
@@ -280,6 +311,8 @@ export async function pull() {
 function theirs(v, w) {
   const going = (...k) => it.out.some((r) => r.visit === v.id && !r.why && k.includes(r.kind)); if (v.arrived && !going('arrive')) delete w.arrived; if (v.left_at && !going('leave')) delete w.left
   if (v.scores?.ten_items && !going('scores', 'settle')) { delete w.scores; if (v.comparison) delete w.compared; if (Object.keys(v.scores.settled || {}).length) delete w.settled }
+  if (v.scores?.ten_items) for (const k of Object.keys(w.box)) if (/^s:/.test(k)) delete w.box[k]          // she scored it on the other device, so what's half done here isn't work any more
+  if (!going('missed')) delete w.missed; if (!going('medicine')) delete w.bottles; if (w.short && v.versions.some((x) => x.id === w.short.version)) delete w.short
 }
 /** What another device sent comes in only when nothing here is waiting. If both changed, both stay and the clinician picks. */
 function merge() {
@@ -323,16 +356,45 @@ export async function pause(on) { it.paused = on; await store.write({ paused: on
 /** Off the disk, after the code is in. */
 export async function wake(who) {
   it.me = who; it.works = (await store.get('works')) || {}; good = structuredClone(it.works); it.pack = (await store.get('pack')) || null; if (!it.pack?.visits || !it.pack.charts || !it.pack.patients) it.pack = null; it.words = (await store.get('words')) || null; it.paused = !!(await store.get('paused')); it.large = !!(await store.get('large')); it.got = (await store.get('got')) || 0; it.out = await store.waiting(); if (it.words) load(it.words)
-  for (const w of Object.values(it.works)) for (const e of w.entries) e.text = clean(e.text)          // from before it was cleaned on the way in
-  for (const [id, w] of Object.entries(it.works)) { w.visit ||= id; w.say ||= {}; if (w.made && w.made === once(w)) w.made = same(w) }
-  if (it.pack && Date.now() - it.got > HOLD) { it.pack.charts = {}; it.pack.patients = it.pack.patients.filter((p) => it.out.some((r) => visit(r.visit)?.patient === p.id)); it.pack.old = true; for (const v of it.pack.visits) { v.brief = null; v.comparison = null } await store.write({ pack: it.pack }).catch(ignore) }
+  for (const [id, w] of Object.entries(it.works)) fit(id, w)
+  if (it.pack && Date.now() - it.got > HOLD) { const hers = new Set([...it.out.map((r) => r.visit), ...Object.entries(it.works).filter(([, w]) => mine(w)).map(([id]) => id)].map((id) => visit(id)?.patient || id.replace(/^chart:/, ''))); it.pack.charts = {}; it.pack.patients = it.pack.patients.filter((p) => hers.has(p.id)); it.pack.old = true; for (const v of it.pack.visits) { v.brief = null; v.comparison = null } await store.write({ pack: it.pack }).catch(ignore) }
   if (inHand?.who === who.id + who.copy) { for (const [id, k, v] of inHand.boxes) work(id).box[k] = v; inHand = null }
 }
 export const large = async (on) => { it.large = on; await store.write({ large: on }) }
+/** Work written down by an earlier FAITH, the way this one keeps it. */
+function fit(id, w) { w.visit ||= id; w.say ||= {}; w.box ||= {}; w.form ||= {}; w.entries ||= []; for (const e of w.entries) e.text = clean(e.text); if (w.made && w.made === once(w)) w.made = same(w); return w }
 /** What was in the drawer from before the update, once somebody remembers its code. Its rows go to the office the way they would have, and words in its boxes go back in their boxes. */
 export async function bringIn({ rows, works }) {
-  const here = new Set(it.out.map((r) => r.uid)); for (const [id, w] of Object.entries(works || {})) { const k = it.works[id]; if (!k || !any(k) && !left(k).length) { it.works[id] = { ...blank(id), ...w }; continue } for (const [b, y] of left(w)) k.box[b] = k.box[b] && typeof y === 'string' && k.box[b] !== y ? `${k.box[b]}\n${y}` : y }
-  await keep(rows.filter((r) => !here.has(r.uid)).map(({ seq, why, ...r }) => r)); later(0)
+  const here = new Set(it.out.map((r) => r.uid)), out = rows.filter((r) => !here.has(r.uid)).map(({ seq, why, ...r }) => r), add = [], over = new Set()
+  for (const [id, was] of Object.entries(works || {})) {
+    const w = fit(id, was), k = it.works[id], went = out.filter((r) => r.visit === id); if (!k) { it.works[id] = { ...blank(id), ...w }; continue }
+    const behind = !any(k) || k.base === w.base || went.some((r) => r.kind === 'version' && r.body.changes_from === k.base)          // the new one holds nothing the old one doesn't
+    if (behind && !mine(k) && !waitingFor(id).length) { if (mine(w) || went.length) it.works[id] = { ...blank(id), ...w, box: { ...k.box, ...w.box } }; continue }          // so the old one goes on where it was
+    for (const [b, y] of left(w)) k.box[b] = k.box[b] && typeof y === 'string' && k.box[b] !== y ? `${k.box[b]}\n${y}` : k.box[b] ?? y
+    if (Array.isArray(w.told)) k.told = [...w.told, ...(Array.isArray(k.told) ? k.told : [])]; k.placed = { ...w.placed, ...k.placed }; k.secs = (k.secs || 0) + (w.secs || 0); for (const f of ['arrived', 'left', 'missed', 'scores', 'settled', 'compared', 'bottles']) if (k[f] === undefined && w[f] !== undefined) k[f] = w[f]
+    if (!any(w)) continue; const v = visit(id); if (went.some((r) => r.kind === 'sign') || v && standing(v).signed) { if (changed(w)) add.push(asIs(w)); continue }          // one of them is signed, and nothing goes in under a signature. The old one goes as it is, and she picks between the two
+    join(id, k, w); for (const r of went) if (r.kind === 'version') over.add(r.uid)          // what they held is in this note now, and its next version has it
+  }
+  await keep([...out.filter((r) => !over.has(r.uid)), ...add]); later(0)
+}
+/** The last thing that was in it, as a version of its own. */
+const asIs = (w) => ({ uid: uid(), kind: 'version', visit: w.visit, at: now(), body: { entries: w.entries.map(({ n, uid: u }) => ({ n, uid: u })), changes_from: w.base, decided: { ...structuredClone(w.say), form: Object.fromEntries(Object.entries(w.form).map(([k, f]) => [k, f.n])) }, seconds: 0 } })
+/** Two notes she wrote on one device, before and after a new code, made into one. Nothing either one says is lost, and what the newer one decided stands. */
+function join(id, k, w) {
+  const bits = (x) => split(x.text).map(([a, b]) => [a, x.text.slice(a, b).trim().replace(/[.!?]+$/, '').toLowerCase()]), had = new Map(k.entries.flatMap((x) => bits(x).map(([a, t]) => [t, `${x.n}:${a}`]))), keyed = new Set(Object.values(w.form).map((f) => f.n))
+  const n = new Map(), off = new Set(w.say.struck || []), fresh = new Set(); for (const e of w.entries) { const x = k.entries.find((y) => y.uid === e.uid); if (x) n.set(e.n, x.n); else { const m = number(k); n.set(e.n, m); fresh.add(m); k.entries.push({ ...e, n: m }) } }
+  for (const x of off) if (n.has(x)) strike(k, n.get(x))
+  for (const [key, s] of Object.entries(w.say.placed || {})) { const [x, a] = key.split(':'), to = `${n.get(+x)}:${a}`; if (n.has(+x) && !(k.say.placed || {})[to]) k.say.placed = { ...k.say.placed, [to]: s } }
+  const asks = visit(id)?.ask; for (const e of w.entries) {          // what she wrote again under the new code is in the note once
+    const m = n.get(e.n); if (!fresh.has(m) || off.has(e.n) || keyed.has(e.n)) continue; const B = bits(e), twice = ([, t]) => had.has(t); if (!B.some(twice)) continue; if (B.every(twice)) strike(k, m)
+    else if (asks) { const one = draft([{ ...e, n: m }], {}, asks); for (const l of [...one.lines, ...one.unsorted]) { const L = B.filter(([a]) => l.parts ? l.parts.some(([y]) => y === a) : a >= l.from && a < l.to); if (L.length && L.every(twice)) k.say.placed = { ...k.say.placed, [`${m}:${l.from}`]: 'out' } } }          // a line at a time. A sentence that goes with the one before it is part of that line, and it isn't lost with it
+    for (const [a, t] of B.filter(twice)) { const s = (w.say.placed || {})[`${e.n}:${a}`]; if (s && !(k.say.placed || {})[had.get(t)]) k.say.placed = { ...k.say.placed, [had.get(t)]: s } }
+  }
+  for (const [key, y] of Object.entries(w.say.picked || {})) if (!(k.say.picked || {})[key]) k.say.picked = { ...k.say.picked, [key]: y }
+  for (const [key, f] of Object.entries(w.form)) { const m = n.get(f.n), now_ = k.form[key]; if (!m || now_?.n === m) continue; const e = k.entries.find((y) => y.n === m), was = now_ && k.entries.find((y) => y.n === now_.n); if (was && was.at >= e.at) { if (fresh.has(m)) strike(k, m); continue } if (was) strike(k, was.n); k.form[key] = { n: m, text: f.text } }          // one box, and the later words are the ones in it
+  const ask = visit(id)?.ask; for (const [s, why] of Object.entries(w.say.not_done || {})) { if ((k.say.not_done || {})[s]) continue; if (ask && draft(k.entries, k.say, ask).lines.some((l) => l.section === s)) k.over = { [s]: why, ...k.over }; else k.say.not_done = { ...k.say.not_done, [s]: why } }
+  over(id, k, [...fresh])          // and a part she'd said wasn't done, that the old one has words about, asks her which it is
+  k.touched = Date.now()
 }
 /** Locked. What's typed and wouldn't go on the disk waits on this page, for the same person's code. */
 export const asleep = () => { if (it.me && loose()) inHand = { who: it.me.id + it.me.copy, boxes: unwritten() }; good = {}; it.full = false; it.pack = null; it.works = {}; it.out = []; it.me = null; it.more = {}; it.got = 0; cache.clear(); clearTimeout(soon); clearTimeout(typing) }

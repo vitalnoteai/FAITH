@@ -98,7 +98,7 @@ class Agency:
     def name(self, staff_id):
         s = self.get("staff", staff_id); return f"{s['first']} {s['last']}" if s else (staff_id or "")
 
-_kept = {}      # parts never change, so none is read from the database twice unless the clock went back: {(database, epoch, when the chart stopped): (as of, highest part, {patient: [part]}, what workers read about the agency itself, how many were set aside)}
+_kept = {}      # parts never change, so none is read from the database twice unless the clock went back: {(database, which making of it, epoch, when the chart stopped): (as of, highest part, {patient: [part]}, what workers read about the agency itself, how many were set aside)}
 
 def _parts(c, at, now, aside):
     """Every part known by now, by patient, oldest first. None holds what isn't about a patient. The clock hides later ones, so it asks again for what a later clock uncovers."""
@@ -148,14 +148,15 @@ def ensure(s, whole=False):
     from ..rules import library
     load(); ours, counts = [k for k, _ in PATIENT] + [TROUBLE], [k for k, _ in AGENCY]
     with db.as_person(s, ME) as c:
-        ask = "select (select now_at from agency_clock) now_at, (select chart_stopped from agency_clock) stopped, (select count(*) from set_aside) aside, (select coalesce(max(part_id), 0) from part) top, (select max(library_id) from library) rule, w.* from worked_state w"
+        ask = "select (select oid from pg_database where datname = current_database()) made, (select now_at from agency_clock) now_at, (select chart_stopped from agency_clock) stopped, (select count(*) from set_aside) aside, (select coalesce(max(part_id), 0) from part) top, (select max(library_id) from library) rule, w.* from worked_state w"
         st = c.execute(ask).fetchone(); v = f"{version()} {st['rule']}"      # a new version of a rule means working it all out again
         same = lambda st: st["at_clock"] == st["now_at"] and st["upto_part"] == st["top"] and st["version"] == v and (st["counted"] or whole is not True or not AGENCY)
         if same(st): return st
         c.execute("select pg_advisory_xact_lock(727)"); st = c.execute(ask).fetchone()
         if same(st): return st
         from . import flags; flags.settle(c, st["now_at"]); st = c.execute(ask).fetchone()          # before the records are read, because it may add one
-        t = time.time(); at = (s["db"], st["epoch"], st["stopped"]); keep = _parts(c, at, st["now_at"], st["aside"]); top = st["top"]; lib = library.read(c); only = None; read = _kept[at][3]
+        t = time.time(); at = (s["db"], st["made"], st["epoch"], st["stopped"])          # made: an agency that was taken down and made again under the same name is another one, and nothing read from the first one counts
+        keep = _parts(c, at, st["now_at"], st["aside"]); top = st["top"]; lib = library.read(c); only = None; read = _kept[at][3]
         if st["at_clock"] == st["now_at"] and st["version"] == v:
             if (st["counted"] or not whole) and not c.execute("select 1 from part where part_id > %s and source <> all(%s) limit 1", (st["upto_part"], QUIET)).fetchone(): c.execute("update worked_state set upto_part = %s", (top,)); return dict(st, upto_part=top)
             fresh = c.execute("select part_id, patient_id, source from part where part_id > %s and source <> 'chart-activity'", (st["upto_part"],)).fetchall()

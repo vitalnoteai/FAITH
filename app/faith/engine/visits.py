@@ -111,7 +111,7 @@ def brief(p, ag):
         if src:
             nxt = [l for l in re.split(r"(?<=[.!?;])\s+|\n", said[src.key][0]) if re.match(r"(?:Narrative: )?(?:Next|Plan for|Will )", l)]
             plan = fact(" ".join(l.removeprefix("Narrative: ") for l in nxt), ag.name(src["staff_id"]), src["date"], src) if nxt else unknown(f"{ag.name(src['staff_id'])}'s note from {short_day(src['date'])} doesn't say what comes next.")
-        yield v.key, dict(visit=v.key, patient=p.id, plan=plan_says(p, ag), why=why, changed=new[:4] or [unknown(f"Nothing new in the chart since {short_day(since)}." if other else "This is the first visit.")], more=max(0, len(new) - 4), order=now, last_plan=plan, questions=waiting(p, ag)[:3] or [unknown("No question is open from intake.")], missing=missing, supplies=in_the_home(p, v["date"]), raised=new_since(p, since), hold=next((r.body["stay"] for r in p.made["hospital-path"] if v.key in (*r.body["visits"], *r.body["held"])), None))
+        yield v.key, dict(visit=v.key, patient=p.id, plan=plan_says(p, ag), why=why, changed=new[:4] or [unknown(f"Nothing new in the chart since {short_day(since)}." if other else "This is the first visit.")], more=max(0, len(new) - 4), order=now, last_plan=plan, questions=waiting(p, ag)[:3] or [unknown("No question is open from intake.")], missing=missing, supplies=in_the_home(p, v["date"]), raised=new_since(p, since, ag), hold=next((r.body["stay"] for r in p.made["hospital-path"] if v.key in (*r.body["visits"], *r.body["held"])), None))
 brief.last = True          # it reads what the others found
 
 def plan_says(p, ag):

@@ -6,7 +6,7 @@ import json
 import pytest
 from faith import settings
 from test_step12_phone import FIRST, after, office, phone, sent, trial
-from test_step12_words import dana, later, note_versions, owner
+from test_step12_words import dana, later, note_versions, owner, untimed
 
 def go(office, tmp_path, step, days=0):
     login = trial(FIRST); later(24 * days) if days else None; office.up(FIRST); return phone(tmp_path, office, step, {"a day": lambda: later(24)}, "screens_phone", trial=login)
@@ -73,7 +73,7 @@ def test_words_for_one_offer_stay_with_it_and_a_draft_is_added_to(office, tmp_pa
 
 def test_sync_and_sign_out_say_what_she_typed_and_never_saved(office, tmp_path):
     x = go(office, tmp_path, "named"); assert "Ruth Ellingsworth Care handoff: “Please look at the heel wound”" in x["sync"] and x["at"] == ["#CL12/MU-0001", "Please look at the heel wound"] and "2 things you typed were never saved" in x["out"]
-    assert sorted(x["lines"]) == sorted(['Patient says "It hurts"', "Patient declined BP cuff on the left arm", "Raised: INR was 4.1 at the clinic", "Raised: Dr. Tarrow never called back", "Raised: I couldn't wake her at first", "Raised: she is confused"])
+    assert sorted(untimed(x["lines"])) == sorted(['Patient says "It hurts"', "Patient declined BP cuff on the left arm", "Raised: INR was 4.1 at the clinic", "Raised: Dr. Tarrow never called back", "Raised: I couldn't wake her at first", "Raised: she is confused"])
 
 # ---- At her desk
 def test_a_part_shes_opened_can_take_another_line_at_the_desk(office, tmp_path):
