@@ -21,10 +21,10 @@ def schedule(c, a, b, asof=None):
     return [r["body"] for r in c.execute("""select merged(body order by known_at, part_id) body from part where source = 'visits' and known_at <= coalesce(%s, 'infinity'::timestamp) and record_key in (select record_key from part where source = 'visits' and body->>'date' between %s and %s) group by record_key
         having merged(body order by known_at, part_id)->>'date' between %s and %s and merged(body order by known_at, part_id)->>'status' in ('scheduled', 'done')""", (asof, a, b, a, b)).fetchall()]
 
-def usual(c):
-    """How long each kind of visit has really taken here, and how far the drive was. The middle one of everything made in the last 60 days."""
+def usual(c, branch=None):
+    """How long each kind of visit has really taken here, and how far the drive was. The middle one of everything made in the last 60 days. With a branch, only its visits, so everybody who may see that branch gets the same answer."""
     rows = c.execute("""select body->>'visit_type' t, percentile_disc(.5) within group (order by extract(epoch from ((body->>'end')::timestamp - (body->>'start')::timestamp)) / 60) m, percentile_disc(.5) within group (order by (body->>'miles')::numeric) mi
-        from part where source = 'visits' and body->>'status' = 'done' and body ? 'start' and body ? 'end' and body->>'start' > %s group by 1""", ((c.execute("select now_at from agency_clock").fetchone()["now_at"] - timedelta(60)).date().isoformat(),)).fetchall()
+        from part where source = 'visits' and body->>'status' = 'done' and body ? 'start' and body ? 'end' and body->>'start' > %s and (%s::text is null or branch = %s) group by 1""", ((c.execute("select now_at from agency_clock").fetchone()["now_at"] - timedelta(60)).date().isoformat(), branch, branch)).fetchall()
     return {r["t"]: (int(r["m"]), float(r["mi"] or 0)) for r in rows}
 
 def off(c, a, b): return {(r["staff_id"], x) for r in (r["body"] for r in store.find(c, "time-off")) for x in span(max(r["from"], a), min(r["to"], b))}

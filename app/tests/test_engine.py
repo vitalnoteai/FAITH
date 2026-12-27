@@ -46,6 +46,20 @@ def test_counts_wait_until_asked(a, monkeypatch):
     engine.ensure(a, whole=True); engine.ensure(a, whole=True); assert len(ran) == 1
     with db.connect(a, "owner") as c: b = c.execute("select body from worked_out where source = 'patient-day-count'").fetchone()["body"]; n = c.execute("select count(*) n from worked_out where source = 'clock'").fetchone()["n"]; c.execute("delete from worked_out where source = 'patient-day-count'")
     assert b == {"clocks": n, "patients": 1000} or b["clocks"] == n and b["patients"] > 900
+    with db.connect(a, "owner") as c: c.execute("update worked_state set version = 'old'")          # none of the real counts were made here, and the pages after this need them
+
+def test_the_clock_going_back_and_forward_loses_nothing(a, cody):
+    """Something is written, and the clock goes back before FAITH reads it. It used to be left out from then on."""
+    key = (a["db"], "a test", None); had = 0
+    def held():
+        with db.as_person(a, "FAITH-ENGINE") as c: now = c.execute("select now_at from agency_clock").fetchone()["now_at"]; return {r[3] for r in engine._parts(c, key, now, had).get("MU-0001", ()) if r[3].startswith("BACK-")}
+    def write(k):
+        with db.as_person(a, "FAITH-ENGINE") as c: store.put(c, "hospital-stays", k, {"from": "2020-01-10", "to": "2020-01-12"}, "MU-0001", why="A test")
+    try:
+        cody.post("/clock", day="2026-07-01", time="09:00"); held(); write("BACK-1"); cody.post("/clock", day="2026-06-19", time="14:00"); write("BACK-2"); assert held() == {"BACK-2"}
+        cody.post("/clock", day="2026-07-02", time="09:00"); assert held() == {"BACK-1", "BACK-2"}
+        cody.post("/clock", day="2026-06-19", time="15:00"); held(); cody.post("/clock", day="2026-07-02", time="09:00"); assert held() == {"BACK-1", "BACK-2"}
+    finally: engine._kept.pop(key, None)
 
 def test_a_list_that_fails_is_never_an_empty_list(a, monkeypatch):
     """HH-663: when the needs list itself can't be worked out for someone, their list holds one line that says so, and the chart is told."""

@@ -24,9 +24,10 @@ def main():
             while True:
                 u = q.get_nowait(); t = time.time(); r = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "--tb=short", "--durations=4", *u, *extra], cwd=APP, env=env, capture_output=True, text=True)
                 out.append((r.returncode, u[0] + (f" and {len(u) - 1} more" if len(u) > 1 else ""), r.stdout[-6000:] + r.stderr[-1500:])); print(f"{'ok  ' if not r.returncode else 'FAIL'} {time.time() - t:5.0f}s  {out[-1][1]}  {r.stdout.strip().splitlines()[-1] if r.stdout.strip() else ''}  {' '.join(f'{a}s {b}' for a, b in re.findall(r'^([0-9.]+)s call +\S+::(\w+)', r.stdout, re.M) if float(a) > 8)}", flush=True)
+                if r.returncode: print(out[-1][2], flush=True)          # say why right away, and not hours later
         except Empty: pass
         finally: subprocess.run([sys.executable, "-m", "faith.cli", "drop", slug], cwd=APP, env=env, capture_output=True)
     ts = [threading.Thread(target=work, args=(i,)) for i in range(min(n, len(units)))]; [t.start() for t in ts]; [t.join() for t in ts]
-    bad = [x for x in out if x[0]]; [print(f"\n==== {name}\n{text}") for _, name, text in bad]
+    bad = [x for x in out if x[0]]; [print(f"\n==== {name}\n{text}" if name == "create" else f"\n==== {name}  see above") for _, name, text in bad]
     passed = sum(int(m[1]) for _, _, t in out if (m := re.search(r"(\d+) passed", t))); print(f"\n{passed} passed, {len(bad)} groups with failures, {time.time() - t0:.0f} seconds"); sys.exit(bool(bad))
 main()

@@ -37,6 +37,10 @@ def sources(text):
     if re.fullmatch(r"(?:[DQ]\d+\s*)+", text): return [dict(title="A decision by Cody Burgamy, the founder")]
     ids = [x for x in re.findall(r"\bS\d+\b", text) if x in SOURCE]; rest = re.sub("|".join(rf"\b{x}\b" for x in ids) or "(?!)", "", text).strip(" ;,")
     return [SOURCE[x] for x in ids] + ([dict(title=rest)] if rest else [])
+def rule_line(c, item, on):
+    """One rule in one sentence and where it comes from, as it stood that day, for somebody who has just met it (HH-690). None when the library has no rule by that name."""
+    r = c.execute("select name, says, source, where_in_source from library where kind = 'limit' and item_id = %s and (starts_on is null or starts_on <= %s) and (ends_on is null or ends_on >= %s) order by starts_on desc nulls last, version desc limit 1", (item, on, on)).fetchone()
+    return r and dict(name=r["name"], says=r["says"].strip().rstrip(".") + ".", source="; ".join(x["title"] for x in sources(r["source"])) + (f", {r['where_in_source']}" if r["where_in_source"] else ""))
 def number(key, data):
     v = data[key]
     if key == "amount": return "The same day" if v == 0 else f"{v} {data['unit'] if v != 1 else data['unit'].removesuffix('s')}"

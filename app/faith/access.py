@@ -64,8 +64,11 @@ for _d in RULES.values(): _d.update({"opening": _d["open-capacity"], "opening-de
 for _r in ("Founder", "Administrator", "Compliance lead"): RULES[_r]["acceptance"] = "all"          # the two people told when a group is being turned away (HH-709)
 PAPER = "paper paper-line paper-group loop-line loop-lesson".split()          # how good the record is, and what each finished episode taught (HH-711, HH-712)
 for _r, _s in {"Founder": "all", "Administrator": "all", "Director of nursing": "all", "Quality lead": "all", "Compliance lead": "all", "Branch manager": "branch", "Patient care manager": "branch"}.items(): RULES[_r].update(g(_s, PAPER))
+TRYING = "scenario improvement report measure-idea".split()          # what a leader saves to compare, try or send. None of it changes a schedule, a chart or a claim
+LEADING = "measure measure-rows stuck pattern action-check leader-action pattern-count team-week".split() + TRYING          # a leader's numbers, the rows behind each one, and what was tried (step 10). None of them holds a staff member's name except the person who took an action on
+for _r, _s in {"Founder": "all", "Administrator": "all", "Director of nursing": "all", "Quality lead": "all", "Compliance lead": "all", "Branch manager": "branch", "Patient care manager": "branch"}.items(): RULES[_r].update(g(_s, LEADING))
 for _d in RULES.values(): _d.update({"taught": _d["visits"]} if "visits" in _d else {})          # one question, with nobody's name in it
-KINDS = sorted(set(EVERYTHING + list(LIKE) + LEADS_ONLY + PARTNERS + PAPER + ["referral-line", "opening", "opening-desk", "acceptance", "taught"]))
+KINDS = sorted(set(EVERYTHING + list(LIKE) + LEADS_ONLY + PARTNERS + PAPER + ["referral-line", "opening", "opening-desk", "acceptance", "taught"] + LEADING + ["own-pattern", "pattern-answer"]))
 RULES["Part of FAITH"] = g("all", KINDS)
 
 # Who may add to which records. The scope works as it does above. Signing has its own checks on top, because a screen that lets
@@ -95,6 +98,10 @@ WRITES = {
 }
 for _r in ("Compliance lead", "Privacy officer"): WRITES[_r] = {**WRITES[_r], **g("all", ["contact", "conversation", "promise", "communication-event"])}          # they answer for who hears what about a patient (AD08)
 for _r, _s in {"Administrator": "all", "Director of nursing": "all", "Branch manager": "branch", "Patient care manager": "branch", "Business development": "branch"}.items(): WRITES[_r] = {**WRITES[_r], **g(_s, ["partner-fix", "partner-week", "partner-call", "partner-seat"])}
+for _r, _s in {"Administrator": "all", "Director of nursing": "all", "Quality lead": "all", "Branch manager": "branch", "Patient care manager": "branch"}.items(): WRITES[_r] = {**WRITES[_r], "leader-action": _s}
+for _r, _s in {"Administrator": "all", "Director of nursing": "all", "Quality lead": "all", "Compliance lead": "all", "Branch manager": "branch", "Patient care manager": "branch"}.items(): WRITES[_r] = {**WRITES[_r], **g(_s, TRYING)}
+RULES["Finance lead"]["scenario"] = WRITES["Finance lead"]["scenario"] = "all"          # a cash forecast is one too
+WRITES["Founder"].pop("pattern-answer")          # only the person it's about answers for their own work (HH-666)
 for _r, _s in {"Director of nursing": "all", "Branch manager": "branch", "Patient care manager": "branch"}.items(): WRITES[_r] = {**WRITES[_r], "loop-lesson": _s}          # a clinical lead approves what an episode taught
 for _r, _d in RULES.items():          # anybody who works with a patient can say what they noticed, or report a complaint or an incident. Few can open one
     if "patients" in _d and _r in WRITES: WRITES[_r] = {**{s: _d["patients"] for s in ("concern-report", "complaints", "incidents")}, **WRITES[_r]}

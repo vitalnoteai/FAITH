@@ -23,7 +23,9 @@ def run(a, scenario, limit=1500, **more):
     assert "failed" not in (x["result"] if isinstance(x["result"], dict) else {}), x["result"]["failed"]; assert not x["errors"], x["errors"]; assert not x["external"], x["external"]; return x["result"]
 def who(a, sql, *v): return [r["login"] for r in rows(a, f"select distinct p.login from person p join record r on r.body->>'staff_id' = p.person_id where r.source = 'visits' and r.body->>'date' = '{DAY}' and coalesce(r.body->>'arrived', '') = '' and {sql} order by 1", *v)]
 @pytest.fixture
-def morning(cody): cody.post("/clock", day=DAY, time="07:45"); yield cody
+def morning(cody):
+    """A quarter to eight, with everybody already worked out for it. A jump of the clock works all 1,000 patients out again on the next page, and beside other tests that page has taken longer than the minute a phone waits here."""
+    cody.post("/clock", day=DAY, time="07:45"); assert cody.get("/more").status_code == 200; from faith import engine; engine.ensure(cody.s, True); yield cody
 
 def test_a_whole_day_in_the_west_with_no_signal_and_two_dead_batteries(a, morning):
     people = who(a, "p.branch = 'West' and p.role in ('RN','LPN','PT','PTA','OT','COTA','ST','MSW','AIDE')"); assert len(people) >= 12

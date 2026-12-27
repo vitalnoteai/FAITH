@@ -63,7 +63,7 @@ def progress(pct, tone="cyan"): return wrap("rail", el("i", cls=tone, style=f"wi
 def ring(pct, text, tone="cyan", size=100):
     p = max(0, min(100, pct))
     return Markup('<svg role="img" aria-label="{t}" width="{s}" height="{s}" viewBox="0 0 100 100" class="{c}" style="flex:none"><circle cx="50" cy="50" r="44" fill="none" stroke="#254054" stroke-width="7"/>{arc}<text x="50" y="56" fill="currentColor" text-anchor="middle" font-size="{f}" font-weight="bold">{t}</text></svg>').format(
-        s=size, c=tone, t=text, f=15 if len(str(text)) > 5 else 19,
+        s=size, c=tone, t=text, f=13 if len(str(text)) > 7 else 15 if len(str(text)) > 5 else 19,
         arc=Markup('<circle cx="50" cy="50" r="44" fill="none" stroke="currentColor" stroke-width="7" stroke-dasharray="{:.1f} 300" stroke-linecap="round" transform="rotate(-90 50 50)"/>').format(2.7646 * p) if p else "")
 
 def spark(values, tone="cyan", w=180, h=48):

@@ -1,5 +1,12 @@
 # Version history
 
+## Step 10 of 12, leaders and Medicare · 2026-12-27
+
+- A leader's numbers open to the patients behind them, and FAITH counts where work gets stuck, what's behind it and whether an action worked. A pattern in one person's work goes to that person first and never to anyone above their manager by name. Everyone can see all FAITH holds about their own work (HH-664 to HH-666, HH-690, HH-724).
+- Planning: one library of measures, a day laid beside two other choices, six weeks of cash, and what seemed to help. Quality: Medicare's measures from the record, what hasn't gone or came back, the survey, and the 80 things the old quality company did (HH-669, HH-686).
+- Screens EX01, EX03, EX04, EX06, BD04 to BD06, IN05, IN06, ME01 to ME04 and QA01 to QA07 come from edition 1.3. Seven pages had no design and were drawn to match.
+- Fixed: the renewal page broke for a patient whose next plan waited for the doctor, since step 6. The markets page broke in an agency with no referrals yet. Something written just before the practice clock went back could be left out from then on.
+
 ## Step 9 of 12, business development · 2026-12-27
 
 - Each referring office has a page in two halves, the packet and the patients, never blended (HH-703, HH-704). One request for one office is counted again a month later, and an office signs in and sees only its own patients (HH-705). Openings before a promise, the shared line, each day's referrals, the week's five, who the agency says yes to, the record beside the care and what each episode taught are built (HH-702, HH-706 to HH-712). Screens BD01 to BD03, EX02, EX07 and OP10 come from edition 1.3. Seven pages had no design and were drawn to match.

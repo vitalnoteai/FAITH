@@ -53,7 +53,10 @@ def active(sid):
     if sid == "CL02": return "CL02"
     if sid in ("CLM", "DNL", "RRL", "RRQ"): return "RV01"          # step 7's own pages nobody drew
     if sid in ("RDY", "OPN", "PRF"): return sid
-    if sid in ("DOQ", "ACC", "LOP"): return "QA01"
+    if sid in ("DOQ", "ACC", "LOP", "QBH", "SHP"): return "QA01"
+    if sid == "LNS": return "BD04"
+    if sid == "MEP": return "ME01"
+    if sid == "MYW": return "AC04"
     if g == "CL": return "CL01"
     if g in ("EV", "CM"): return {"EV": "EV01", "CM": "CM02"}[g]
     if g == "OP": return "OP05" if h in ("05", "06", "10") else "OP07" if h in ("07", "08") else "OP09" if h == "09" else "OP01"

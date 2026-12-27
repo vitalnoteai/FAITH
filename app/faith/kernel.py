@@ -21,7 +21,7 @@ from .screens import Live, ALL, CARE, CARE2, DESK, DESK2, FLOW, GROW, GROW2, ARE
 from .ui import desk, flow
 from .ui.html import j, el, Markup, post, hidden
 
-DOOR = {"AD01": "AD07", "AC01": "AC04", "EX01": "EX02"}      # where a menu item leads when its own screen isn't built, or is only for people who aren't in yet
+DOOR = {"AD01": "AD07", "AC01": "AC04", "EX01": "EX02", "EX02": "EX06"}      # where a menu item leads when its own screen isn't built, or is only for people who aren't in yet
 FIELD_ROLES = ("RN", "LPN", "PT", "PTA", "OT", "COTA", "ST", "MSW", "AIDE")
 SAFE = {"Cache-Control": "no-store", "X-Frame-Options": "DENY", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "same-origin",
         "Content-Security-Policy": "default-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; frame-ancestors 'none'; form-action 'self'"}
@@ -51,7 +51,7 @@ class Kernel:
     def may_open(self, sid): return self.live.may(sid, g.me["role"])
     def may_write(self, source): return source in access.WRITES.get(g.me["role"], {})
     def money(self): return g.me["role"] in access.SEES_MONEY
-    def fresh(self, whole=False): engine.ensure(self.s, whole)                  # call before reading store.worked(). whole: this page shows counts over the whole agency
+    def fresh(self, whole="along"): engine.ensure(self.s, whole)                # call before reading store.worked(). whole: this page shows counts over the whole agency
     def url(self, sid, **ctx):
         """The address of a screen, or None when this person can't open it or it isn't built."""
         return self.live.url(sid, **{"patientId": g.me.get("last_patient") if "patientId" not in ctx else None, **ctx}) if self.may_open(sid) else None
@@ -114,7 +114,7 @@ class Kernel:
         return j(Markup("<!doctype html>"), el("html", el("head", el("meta", charset="utf-8"), el("meta", name="viewport", content="width=device-width,initial-scale=1,viewport-fit=cover"), el("meta", name="theme-color", content="#0a1b2b"),
             el("title", f"{title} · FAITH"), el("link", rel="icon", href="/static/symbol.svg"), el("link", rel="stylesheet", href=f"/static/{css}.css"), el("link", rel="stylesheet", href=f"/static/{css}-more.css"), el("script", "", src="/static/ui.js", defer=True)),
             el("body", body, el("div", said, id="snack", role="status"), data_csrf=g.me["csrf"] if g.get("me") else None), lang="en", data_type="large" if request.cookies.get("faith_text") == "large" else None, data_size="large" if request.cookies.get("faith_text") == "large" else None))
-    def door(self, k, **ctx): return self.url(k, **ctx) or (self.url(DOOR[k], **{n: v for n, v in ctx.items() if n != "id"}) if k in DOOR else None)          # this page's own id means nothing to the other one
+    def door(self, k, **ctx): return self.url(k, **ctx) or (self.door(DOOR[k], **{n: v for n, v in ctx.items() if n != "id"}) if k in DOOR else None)          # this page's own id means nothing to the other one
     def _nav(self, items, sid, link, ctx):
         out = []
         for k, label, ico in items:
@@ -134,7 +134,7 @@ class Kernel:
         boss = g.me["real_role"] == "Founder"
         you = kit.dialog("account", "Account and display", W("stack", el("p", el("b", g.me["name"]), " · ", g.me["role"], f" · {g.me['branch']} branch" if g.me["branch"] and g.me["branch"] != "All" else ""), el("p", f"The day is {now:%A, %B %-d, %Y, %-I:%M %p}", cls="muted"),
                 el("button", "Aa", Markup(" &nbsp; "), "Change text size", cls="sheetButton", type="button", data_text_size=True),
-                desk.sheet_link("Set the day and work as anyone", "/more", "calendar") if boss else "", desk.sheet_link("Profile and preferences", self.url("AC04"), "user") if self.may_open("AC04") else "",
+                desk.sheet_link("Set the day and work as anyone", "/more", "calendar") if boss else "", desk.sheet_link("Profile and preferences", self.url("AC04"), "user") if self.may_open("AC04") else "", desk.sheet_link("Your work, and what FAITH holds about it", self.url("MYW"), "file") if self.may_open("MYW") else "",
                 desk.sheet_link(f"Go back to being {g.me['real_name']}", "/more", "users") if g.me["person_id"] != g.me["signed_in"] else "",
                 post("/lock", hidden(back=request.full_path.rstrip("?") if request.method == "GET" else "/"), el("button", desk.icon("lock", 22), "Lock this screen", cls="sheetButton")), post("/sign-out", el("button", desk.icon("user", 22), "Sign out", cls="sheetButton")), el("p", "Made-up patients only. Nothing here is sent to a real person.", cls="muted")))
         return j(find, guide, you)

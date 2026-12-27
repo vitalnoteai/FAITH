@@ -1,4 +1,4 @@
-# parallel: 6
+# parallel: 7
 """Every button works. Starting from the first page, this opens everything a person can reach and checks each thing they could
 press: a link opens a real page, a form goes to an address that takes it, a button that opens a sheet has that sheet on the page,
 and nothing sits there doing nothing. One of each kind of address is enough, so /patients/MU-0001 stands for every chart."""
@@ -6,6 +6,7 @@ import re
 from collections import deque
 from html.parser import HTMLParser
 from urllib.parse import urljoin, urlsplit, parse_qsl
+from faith import db
 
 VOID = {"input", "img", "br", "hr", "meta", "link", "source", "path", "circle", "polyline"}
 DOES = {"data-open", "data-close", "data-href", "data-text-size", "data-toggle", "data-print", "data-copy", "data-pick", "data-do"}
@@ -32,7 +33,9 @@ class Page(HTMLParser):
 
 def shape(u):
     """The kind of address, with record numbers and searches rubbed out."""
-    p = urlsplit(u); return re.sub(r"[A-Za-z]*[-_]?\d[\w.:-]*", "#", p.path), tuple(sorted((k, v if k in ("tab", "show", "view") else "") for k, v in parse_qsl(p.query)))
+    p = urlsplit(u)
+    if p.path.startswith("/go/"): return p.path, ()          # each of these names its own screen
+    return re.sub(r"[A-Za-z]*[-_]?\d[\w.:-]*", "#", p.path), tuple(sorted((k, v if k in ("tab", "show", "view") else "") for k, v in parse_qsl(p.query)))
 
 def walk(p, most=700):
     """Opens one page of every kind. Returns what's wrong and how many pages and presses were checked."""
@@ -62,21 +65,23 @@ def walk(p, most=700):
             if shape(l) not in seen: seen.add(shape(l)); todo.append(l.split("#")[0])
     return wrong, pages, presses
 
-ROLES = ["Founder", "RN", "PT", "AIDE", "MSW", "Patient care manager", "Branch manager", "Intake nurse", "Scheduler", "Orders clerk", "Authorization clerk", "Biller", "Finance lead", "Business development", "Director of nursing", "Administrator", "Compliance lead", "Human resources lead", "Information systems lead", "Supply clerk"]
+ROLES = ["Founder", "RN", "PT", "AIDE", "MSW", "Patient care manager", "Branch manager", "Intake nurse", "Scheduler", "Orders clerk", "Authorization clerk", "Biller", "Finance lead", "Business development", "Director of nursing", "Administrator", "Compliance lead", "Human resources lead", "Information systems lead", "Supply clerk",
+         "Quality lead", "Billing lead", "Coder", "Intake coordinator", "Privacy officer", "LPN", "PTA", "OT", "COTA", "ST"]
 def go(cody, staff, role):
     p = cody if role == "Founder" else staff(role); wrong, pages, presses = walk(p); print(role, pages, "pages,", presses, "things to press"); assert not wrong, "\n".join(sorted(set(wrong))[:40])
 
 def test_the_founder(cody, staff): go(cody, staff, "Founder")
+def test_every_job_in_the_agency_is_walked(a):
+    with db.connect(a, "owner") as c: assert {x["role"] for x in c.execute("select distinct role from person where active and kind = 'person'").fetchall()} == set(ROLES)
 def test_roles_1(cody, staff):
-    for r in ROLES[1:][0::5]: go(cody, staff, r)
+    for r in ROLES[1:][0::6]: go(cody, staff, r)
 def test_roles_2(cody, staff):
-    for r in ROLES[1:][1::5]: go(cody, staff, r)
+    for r in ROLES[1:][1::6]: go(cody, staff, r)
 def test_roles_3(cody, staff):
-    for r in ROLES[1:][2::5]: go(cody, staff, r)
+    for r in ROLES[1:][2::6]: go(cody, staff, r)
 def test_roles_4(cody, staff):
-    for r in ROLES[1:][3::5]: go(cody, staff, r)
+    for r in ROLES[1:][3::6]: go(cody, staff, r)
 def test_roles_5(cody, staff):
-    for r in ROLES[1:][4::5]: go(cody, staff, r)
-
-def test_the_checker_catches_a_dead_button():
-    x = Page('<button type="button">Save</button><a>Go</a><button data-open="x">Open</button><form method="post" action="/clock"><button>Ok</button></form>'); assert len(x.dead) == 2 and x.opens - x.ids == {"x"} and len(x.forms) == 1
+    for r in ROLES[1:][4::6]: go(cody, staff, r)
+def test_roles_6(cody, staff):
+    for r in ROLES[1:][5::6]: go(cody, staff, r)

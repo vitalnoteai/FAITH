@@ -79,7 +79,7 @@ def routes(app, k):
         name = lambda x: "This computer" if x["here"] and x["device"] == "Computer" else "This phone or tablet" if x["here"] else x["device"] or "A device"
         said = lambda x: d.tag("Current", "mint") if x["here"] else f"{'Locked, last' if x['locked'] else 'Last'} used {ago(x['mins']).lower()}"
         big = p.get("text", request.cookies.get("faith_text", "normal")); pick = lambda n, options, v: el("select", (el("option", t, value=o, selected=o == v) for o, t in options), name=n, cls="say", id=n)
-        account = d.panel("Account", d.stack(d.between(d.sub(g.me["name"], f"{g.me['role']} · {branch()}"), d.wrap("avatar", "".join(x[0] for x in g.me["name"].split()[:2]).upper())), d.row("Sign-in name", login), d.row("Local time", f"{now:%-I:%M %p, %b %-d}"), d.row("Delegated roles", "None"), d.btn("Switch workspace", k.url("AC03"))))
+        account = d.panel("Account", d.stack(d.between(d.sub(g.me["name"], f"{g.me['role']} · {branch()}"), d.wrap("avatar", "".join(x[0] for x in g.me["name"].split()[:2]).upper())), d.row("Sign-in name", login), d.row("Local time", f"{now:%-I:%M %p, %b %-d}"), d.row("Delegated roles", "None"), d.btn("Switch workspace", k.url("AC03")), d.btn("Your work, and what FAITH holds about it", k.url("MYW"))))
         sessions = d.panel("Active sessions", d.stack(*[d.row(name(x), said(x)) for x in open_[:4]], d.btn("Review devices", open="devices")))
         look = d.panel("Display & language", d.stack(d.grid(2, d.field("Language", "English (US)"), d.say("text", "Text size", options=[("normal", "Standard"), ("large", "Large · 113%")], value=big)), d.row("High contrast", d.tag("Always on", "mint")), d.row("Reduce motion", "Follows your device"), d.row("Table rows", "Comfortable")))
         tell = d.panel("Notifications", d.stack(*[d.row(el("label", label, for_=n), pick(n, options, p.get("alerts", {}).get(n, options[0][0]))) for n, label, options in ALERTS],
@@ -93,7 +93,7 @@ def routes(app, k):
     def preferences():
         f = request.form; body = {"text": "large" if f.get("text") == "large" else "normal", "alerts": {n: f[n] if f.get(n) in dict(options) else options[0][0] for n, _, options in ALERTS}}
         with k.seen() as c:
-            c.execute("insert into preference(person_id, body) values (%s, %s) on conflict (person_id) do update set body = excluded.body, changed_at = now()", (g.me["person_id"], Jsonb(body))); k.note(c, "changed", "Own preferences", now=body)
+            c.execute("insert into preference(person_id, body) values (%s, %s) on conflict (person_id) do update set body = preference.body || excluded.body, changed_at = now()", (g.me["person_id"], Jsonb(body))); k.note(c, "changed", "Own preferences", now=body)
         return size(k.back("Your preferences are saved", to="/account/preferences"), body)
     def size(r, body): r.set_cookie("faith_text", body.get("text", "normal"), max_age=31536000, samesite="Strict"); return r
     def dress(r, person):

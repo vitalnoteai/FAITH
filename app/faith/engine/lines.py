@@ -42,7 +42,7 @@ RESULT_DAY, SHOWN_DONE = 31, 14          # days after discharge before there's a
 WANTS = re.compile(r"\b(?:he|she|patient|pt|" + r"mr\.? \w+|mrs\.? \w+) (?:still )?(?:wants|would like|hopes) to (?!stop|die)([^.;]{6,90})", re.I)
 
 def many(n, w): return f"{n} {w}" + ("" if n == 1 else "s")
-def lower(s): return s[:1].lower() + s[1:]
+def lower(s): return s if s[1:2].isupper() else s[:1].lower() + s[1:]          # IV and MRI stay as they are
 def text(v): return v.isoformat(timespec="minutes") if isinstance(v, datetime) else v.isoformat() if isinstance(v, date) else v
 def shift(d, n): return d + timedelta(days=n)
 
@@ -345,6 +345,7 @@ def way(p, c, disc):
     if lim == "recertification": return "Nothing. It isn't due yet" if c["state"] == "open" and c["opens_on"] and c["opens_on"] > p.today.isoformat() else "The assessment isn't done"
     if lim == "send-assessment": return "Medicare sent it back" if c.get("reply") == "Rejected" else "Nothing. It goes with the next batch" if c["state"] == "open" else "It hasn't gone"
     if lim == "face-to-face": return "No visit note in the record falls inside the window"
+    if lim == "missed-visit-note": return "Nobody has written down why" if c["state"] != "open" else "Nothing"          # the visit is over. What's left is saying why and telling the doctor
     if c["visit_type"] or lim == "aide-supervision-skilled":
         v = ahead(p, disc or ("SN" if lim.startswith("aide-supervision") else None), roles=("PT", "OT", "ST", "RN"))
         if v and (not c["due"] or v["date"] <= c["due"][:10]): return f"Nothing. {'It can be done' if lim.startswith('aide') else 'A visit is set'} {'today' if v['date'] == p.today.isoformat() else short_day(v['date'])}"

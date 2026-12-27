@@ -18,7 +18,7 @@ from collections import defaultdict, namedtuple
 from datetime import datetime, date, timedelta
 from .. import db
 
-MODULES = ["status", "needs", "windows", "payers", "referral", "visits", "lines", "between", "claims", "messages", "partners", "paper", "loop"]        # each step adds its own module here, in the order they run
+MODULES = ["status", "needs", "windows", "payers", "referral", "visits", "lines", "between", "claims", "messages", "partners", "paper", "measures", "stuck", "loop", "teams"]        # each step adds its own module here, in the order they run
 ME = "FAITH-ENGINE"
 Row = namedtuple("Row", "key patient branch body")
 PATIENT, AGENCY, LOADED = [], [], []; TROUBLE = "not-worked-out"
@@ -96,7 +96,7 @@ class Agency:
     def name(self, staff_id):
         s = self.get("staff", staff_id); return f"{s['first']} {s['last']}" if s else (staff_id or "")
 
-_kept = {}      # parts never change, so each one is read from the database once: {(database, epoch, when the chart stopped): (as of, highest part, {patient: [part]}, what workers read about the agency itself, how many were set aside)}
+_kept = {}      # parts never change, so none is read from the database twice unless the clock went back: {(database, epoch, when the chart stopped): (as of, highest part, {patient: [part]}, what workers read about the agency itself, how many were set aside)}
 
 def _parts(c, at, now, aside):
     """Every part known by now, by patient, oldest first. None holds what isn't about a patient. The clock hides later ones, so it asks again for what a later clock uncovers."""
@@ -110,8 +110,9 @@ def _parts(c, at, now, aside):
         keep = dict(keep)
         for pid, l in more.items():
             old = keep.get(pid, []); have = {r[1] for r in old}; keep[pid] = sorted(old + [r for r in l if r[1] not in have], key=lambda r: r[:2])
+        keep = dict(sorted(keep.items(), key=lambda x: x[0] or ""))          # the patients are always in the same order, however the day got here, so two rows that tie never swap
         for k in [k for k in _kept if k[0] == at[0]]: _kept.pop(k)
-        _kept[at] = (max(now, seen), max([upto] + [r["part_id"] for r in new]), keep, read, aside)
+        _kept[at] = (now, max([upto] + [r["part_id"] for r in new]), keep, read, aside)          # as of now, even when the clock went back. Something written later in the day and never read here is hidden again, and the next move forward has to ask for it
     return keep
 
 def build(parts, now, library, only=None, stopped=None):
@@ -138,22 +139,26 @@ def work(ag):
             made[kind] += got; p.made[kind] += got
     return made
 
+QUIET = ["scenario", "measure-idea"]          # what people save for themselves and no worker reads, so saving one doesn't work anything out again
 def ensure(s, whole=False):
-    """Brings worked_out up to date with the clock and the records. Quick when nothing changed. whole=True does the whole-agency counts too."""
+    """Brings worked_out up to date with the clock and the records. Quick when nothing changed. whole=True does the whole-agency counts too. whole="along" does them only when everybody is being worked out anyway,
+    which takes a tenth longer, so somebody hears about a pattern in their work without a leader opening a page first."""
     from ..rules import library
     load(); ours, counts = [k for k, _ in PATIENT] + [TROUBLE], [k for k, _ in AGENCY]
     with db.as_person(s, ME) as c:
         ask = "select (select now_at from agency_clock) now_at, (select chart_stopped from agency_clock) stopped, (select count(*) from set_aside) aside, (select max(part_id) from part) top, (select max(library_id) from library) rule, w.* from worked_state w"
         st = c.execute(ask).fetchone(); v = f"{version()} {st['rule']}"      # a new version of a rule means working it all out again
-        same = lambda st: st["at_clock"] == st["now_at"] and st["upto_part"] == st["top"] and st["version"] == v and (st["counted"] or not whole or not AGENCY)
+        same = lambda st: st["at_clock"] == st["now_at"] and st["upto_part"] == st["top"] and st["version"] == v and (st["counted"] or whole is not True or not AGENCY)
         if same(st): return st
         c.execute("select pg_advisory_xact_lock(727)"); st = c.execute(ask).fetchone()
         if same(st): return st
         t = time.time(); at = (s["db"], st["epoch"], st["stopped"]); keep = _parts(c, at, st["now_at"], st["aside"]); top = st["top"]; lib = library.read(c); only = None; read = _kept[at][3]
         if st["at_clock"] == st["now_at"] and st["version"] == v:
+            if (st["counted"] or not whole) and not c.execute("select 1 from part where part_id > %s and source <> all(%s) limit 1", (st["upto_part"], QUIET)).fetchone(): c.execute("update worked_state set upto_part = %s", (top,)); return dict(st, upto_part=top)
             fresh = c.execute("select part_id, patient_id, source from part where part_id > %s and source <> 'chart-activity'", (st["upto_part"],)).fetchall()
             loose = {r["source"] for r in fresh if not r["patient_id"]}          # a change to the agency itself only matters when some worker reads it
             if len(fresh) < 400 and (not loose or read is not None and not loose & read): only = {r["patient_id"] for r in fresh if r["patient_id"]}
+        whole = whole is True or whole == "along" and only is None
         if only is None: c.execute("delete from worked_out")
         elif only: c.execute("delete from worked_out where patient_id = any(%s) and source = any(%s)", (list(only), ours))
         gc.disable()          # all of it is kept until it's saved, so looking for what to clear away only takes time, about a quarter of it
@@ -171,7 +176,12 @@ def ensure(s, whole=False):
                 made = defaultdict(list); ag = build(itertools.chain(*keep.values()), st["now_at"], lib, stopped=st["stopped"])
                 for r in c.execute("select source, record_key, patient_id, branch, body from worked_out where source = any(%s)", (ours,)): made[r["source"]].append(Row(r["record_key"], r["patient_id"], r["branch"], r["body"]))
             made = defaultdict(list, {k: sorted(l, key=lambda r: (r.patient or "", r.key)) for k, l in made.items()})          # always the same order, so a count after one change is the same as a count of everything
-            c.execute("delete from worked_out where source = any(%s)", (counts,)); save([(kind, *r) for kind, f in AGENCY for r in f(ag, made) or ()])
+            c.execute("delete from worked_out where source = any(%s) or source = %s and patient_id is null", (counts, TROUBLE)); counted = []
+            for kind, f in AGENCY:          # one count that can't be made says so, and the others still are
+                try: got = [(kind, *r) for r in f(ag, made) or ()]
+                except Exception as e: got = [(TROUBLE, f"agency:{kind}", None, None, dict(kind=kind, what=f"{type(e).__name__}: {e}"[:300]))]
+                counted += got
+            save(counted)
         c.execute("update worked_state set at_clock=%s, upto_part=%s, version=%s, seconds=%s, counted=%s", (st["now_at"], top, v, round(time.time() - t, 2), whole))
         return dict(st, seconds=round(time.time() - t, 2), only=only)
 

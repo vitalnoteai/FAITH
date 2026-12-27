@@ -1,0 +1,429 @@
+{
+ "about": "Medicare's published home health numbers, copied without a change from data.cms.gov. The three CSV files beside this one are byte for byte what was downloaded. FAITH shows each number as text, exactly as it stands in the file. When Medicare publishes again, put the new files beside these and add them here.",
+ "files": [
+  {
+   "file": "HH_National_Oct2026.csv",
+   "covers": "The nation",
+   "title": "Home Health Care - National Data",
+   "publisher": "Centers for Medicare & Medicaid Services (CMS)",
+   "address": "https://data.cms.gov/provider-data/sites/default/files/resources/82257ab2c58ea7db43b40508535add60_1791237945/HH_National_Oct2026.csv",
+   "page": "https://data.cms.gov/provider-data/dataset/97z8-de96",
+   "released": "2026-10-21",
+   "modified": "2026-09-21",
+   "period": null,
+   "period_says": "The file doesn't say which months it covers"
+  },
+  {
+   "file": "HH_State_Oct2026.csv",
+   "covers": "Each state",
+   "title": "Home Health Care - State by State Data",
+   "publisher": "Centers for Medicare & Medicaid Services (CMS)",
+   "address": "https://data.cms.gov/provider-data/sites/default/files/resources/6d432aea934573a5ceebdcf9d92d4d11_1791237945/HH_State_Oct2026.csv",
+   "page": "https://data.cms.gov/provider-data/dataset/tee5-ixt5",
+   "released": "2026-10-21",
+   "modified": "2026-09-21",
+   "period": null,
+   "period_says": "The file doesn't say which months it covers"
+  },
+  {
+   "file": "HHCAHPS_National_Oct2026.csv",
+   "covers": "The nation, patient survey",
+   "title": "Home Health Care - Patient Survey (HHCAHPS) National Data 2025Q2 to 2026Q1",
+   "publisher": "Centers for Medicare & Medicaid Services (CMS)",
+   "address": "https://data.cms.gov/provider-data/sites/default/files/resources/33cdc93b296f79f0c3e57e6e8edd5d3e_1791237947/HHCAHPS_National_Oct2026.csv",
+   "page": "https://data.cms.gov/provider-data/dataset/vxub-6swi",
+   "released": "2026-10-21",
+   "modified": "2026-09-16",
+   "period": "April 2025 to March 2026",
+   "period_says": "The file's own title says 2025Q2 to 2026Q1"
+  }
+ ],
+ "places": {
+  "AK": "Alaska",
+  "AL": "Alabama",
+  "AR": "Arkansas",
+  "AZ": "Arizona",
+  "CA": "California",
+  "CO": "Colorado",
+  "CT": "Connecticut",
+  "DC": "District of Columbia",
+  "DE": "Delaware",
+  "FL": "Florida",
+  "GA": "Georgia",
+  "GU": "Guam",
+  "HI": "Hawaii",
+  "IA": "Iowa",
+  "ID": "Idaho",
+  "IL": "Illinois",
+  "IN": "Indiana",
+  "KS": "Kansas",
+  "KY": "Kentucky",
+  "LA": "Louisiana",
+  "MA": "Massachusetts",
+  "MD": "Maryland",
+  "ME": "Maine",
+  "MI": "Michigan",
+  "MN": "Minnesota",
+  "MO": "Missouri",
+  "MP": "Northern Mariana Islands",
+  "MS": "Mississippi",
+  "MT": "Montana",
+  "NC": "North Carolina",
+  "ND": "North Dakota",
+  "NE": "Nebraska",
+  "NH": "New Hampshire",
+  "NJ": "New Jersey",
+  "NM": "New Mexico",
+  "NV": "Nevada",
+  "NY": "New York",
+  "OH": "Ohio",
+  "OK": "Oklahoma",
+  "OR": "Oregon",
+  "PA": "Pennsylvania",
+  "PR": "Puerto Rico",
+  "RI": "Rhode Island",
+  "SC": "South Carolina",
+  "SD": "South Dakota",
+  "TN": "Tennessee",
+  "TX": "Texas",
+  "UT": "Utah",
+  "VA": "Virginia",
+  "VI": "U.S. Virgin Islands",
+  "VT": "Vermont",
+  "WA": "Washington",
+  "WI": "Wisconsin",
+  "WV": "West Virginia",
+  "WY": "Wyoming"
+ },
+ "columns": [
+  {
+   "column": "Quality of Patient Care Star Rating",
+   "group": "Stars",
+   "plain": "Quality stars, on average",
+   "unit": "stars out of 5",
+   "better": "higher"
+  },
+  {
+   "column": "Star Rating 1 Percentage",
+   "group": "Stars",
+   "plain": "Agencies with 1 star",
+   "unit": "percent of agencies",
+   "better": ""
+  },
+  {
+   "column": "Star Rating 1.5 Percentage",
+   "group": "Stars",
+   "plain": "Agencies with 1.5 stars",
+   "unit": "percent of agencies",
+   "better": ""
+  },
+  {
+   "column": "Star Rating 2 Percentage",
+   "group": "Stars",
+   "plain": "Agencies with 2 stars",
+   "unit": "percent of agencies",
+   "better": ""
+  },
+  {
+   "column": "Star Rating 2.5 Percentage",
+   "group": "Stars",
+   "plain": "Agencies with 2.5 stars",
+   "unit": "percent of agencies",
+   "better": ""
+  },
+  {
+   "column": "Star Rating 3 Percentage",
+   "group": "Stars",
+   "plain": "Agencies with 3 stars",
+   "unit": "percent of agencies",
+   "better": ""
+  },
+  {
+   "column": "Star Rating 3.5 Percentage",
+   "group": "Stars",
+   "plain": "Agencies with 3.5 stars",
+   "unit": "percent of agencies",
+   "better": ""
+  },
+  {
+   "column": "Star Rating 4 Percentage",
+   "group": "Stars",
+   "plain": "Agencies with 4 stars",
+   "unit": "percent of agencies",
+   "better": ""
+  },
+  {
+   "column": "Star Rating 4.5 Percentage",
+   "group": "Stars",
+   "plain": "Agencies with 4.5 stars",
+   "unit": "percent of agencies",
+   "better": ""
+  },
+  {
+   "column": "Star Rating 5 Percentage",
+   "group": "Stars",
+   "plain": "Agencies with 5 stars",
+   "unit": "percent of agencies",
+   "better": ""
+  },
+  {
+   "column": "How often the home health team began their patients' care in a timely manner",
+   "group": "How the work was done",
+   "plain": "Care began on time",
+   "unit": "percent of patients",
+   "better": "higher"
+  },
+  {
+   "column": "How often the home health team determined whether patients received a flu shot for the current flu season",
+   "group": "How the work was done",
+   "plain": "Asked about a flu shot",
+   "unit": "percent of patients",
+   "better": "higher"
+  },
+  {
+   "column": "How often patients got better at walking or moving around",
+   "group": "How patients did",
+   "plain": "Got better at walking or moving around",
+   "unit": "percent of patients",
+   "better": "higher"
+  },
+  {
+   "column": "How often patients got better at getting in and out of bed",
+   "group": "How patients did",
+   "plain": "Got better at getting in and out of bed",
+   "unit": "percent of patients",
+   "better": "higher"
+  },
+  {
+   "column": "How often patients got better at bathing",
+   "group": "How patients did",
+   "plain": "Got better at bathing",
+   "unit": "percent of patients",
+   "better": "higher"
+  },
+  {
+   "column": "How often patients' breathing improved",
+   "group": "How patients did",
+   "plain": "Breathing got better",
+   "unit": "percent of patients",
+   "better": "higher"
+  },
+  {
+   "column": "How often patients got better at taking their drugs correctly by mouth",
+   "group": "How patients did",
+   "plain": "Got better at taking their pills correctly",
+   "unit": "percent of patients",
+   "better": "higher"
+  },
+  {
+   "column": "Changes in Skin Integrity post-acute care: pressure ulcer/injury",
+   "group": "How patients did",
+   "plain": "New or worse pressure sores",
+   "unit": "percent of patients",
+   "better": "lower"
+  },
+  {
+   "column": "How often physician-recommended actions to address medication issues were completely timely",
+   "group": "How the work was done",
+   "plain": "Medicine problems acted on in time",
+   "unit": "percent of patients",
+   "better": "higher"
+  },
+  {
+   "column": "Percent of Residents Experiencing One or More Falls with Major Injury",
+   "group": "How patients did",
+   "plain": "Falls with a major injury",
+   "unit": "percent of patients",
+   "better": "lower"
+  },
+  {
+   "column": "Discharge Function Score",
+   "group": "How patients did",
+   "plain": "Left moving as well as expected, or better",
+   "unit": "percent of patients",
+   "better": "higher"
+  },
+  {
+   "column": "Transfer of Health Information to the Provider",
+   "group": "How the work was done",
+   "plain": "Medicine list given to whoever took over the care",
+   "unit": "percent of patients",
+   "better": "higher"
+  },
+  {
+   "column": "Transfer of Health Information to the Patient",
+   "group": "How the work was done",
+   "plain": "Medicine list given to the patient",
+   "unit": "percent of patients",
+   "better": "higher"
+  },
+  {
+   "column": "PPR Number of HHAs that Performed Better than the National Observed Rate",
+   "group": "Back in the hospital after care ended",
+   "plain": "Agencies better than the nation",
+   "unit": "agencies",
+   "better": ""
+  },
+  {
+   "column": "PPR Number of HHAs that Performed No Different than the National Observed Rate",
+   "group": "Back in the hospital after care ended",
+   "plain": "Agencies no different from the nation",
+   "unit": "agencies",
+   "better": ""
+  },
+  {
+   "column": "PPR Number of HHAs that Performed Worse than the National Observed Rate",
+   "group": "Back in the hospital after care ended",
+   "plain": "Agencies worse than the nation",
+   "unit": "agencies",
+   "better": ""
+  },
+  {
+   "column": "PPR Number of HHAs that Have Too Few Cases for Public Reporting",
+   "group": "Back in the hospital after care ended",
+   "plain": "Agencies with too few patients to say",
+   "unit": "agencies",
+   "better": ""
+  },
+  {
+   "column": "PPR National Observed Rate",
+   "group": "Back in the hospital after care ended",
+   "plain": "Preventable stays after home health ended",
+   "unit": "percent of stays",
+   "better": "lower"
+  },
+  {
+   "column": "DTC Number of HHAs that Performed Better than the National Observed Rate",
+   "group": "Went home and stayed home",
+   "plain": "Agencies better than the nation",
+   "unit": "agencies",
+   "better": ""
+  },
+  {
+   "column": "DTC Number of HHAs that Performed No Different than the National Observed Rate",
+   "group": "Went home and stayed home",
+   "plain": "Agencies no different from the nation",
+   "unit": "agencies",
+   "better": ""
+  },
+  {
+   "column": "DTC Number of HHAs that Performed Worse than the National Observed Rate",
+   "group": "Went home and stayed home",
+   "plain": "Agencies worse than the nation",
+   "unit": "agencies",
+   "better": ""
+  },
+  {
+   "column": "DTC Number of HHAs that Have Too Few Cases for Public Reporting",
+   "group": "Went home and stayed home",
+   "plain": "Agencies with too few patients to say",
+   "unit": "agencies",
+   "better": ""
+  },
+  {
+   "column": "DTC National Observed Rate",
+   "group": "Went home and stayed home",
+   "plain": "Discharged home, alive and out of the hospital a month later",
+   "unit": "percent of stays",
+   "better": "higher"
+  },
+  {
+   "column": "PPH Number of HHAs that Performed Better than the National Observed Rate",
+   "group": "In the hospital during care",
+   "plain": "Agencies better than the nation",
+   "unit": "agencies",
+   "better": ""
+  },
+  {
+   "column": "PPH Number of HHAs that Performed No Different than the National Observed Rate",
+   "group": "In the hospital during care",
+   "plain": "Agencies no different from the nation",
+   "unit": "agencies",
+   "better": ""
+  },
+  {
+   "column": "PPH Number of HHAs that Performed Worse than the National Observed Rate",
+   "group": "In the hospital during care",
+   "plain": "Agencies worse than the nation",
+   "unit": "agencies",
+   "better": ""
+  },
+  {
+   "column": "PPH Number of HHAs that Have Too Few Cases for Public Reporting",
+   "group": "In the hospital during care",
+   "plain": "Agencies with too few patients to say",
+   "unit": "agencies",
+   "better": ""
+  },
+  {
+   "column": "PPH National Observed Rate",
+   "group": "In the hospital during care",
+   "plain": "Preventable stays during home health",
+   "unit": "percent of stays",
+   "better": "lower"
+  },
+  {
+   "column": "How much Medicare spends on an episode of care at this agency, compared to Medicare spending across all agencies nationally",
+   "group": "What Medicare spends",
+   "plain": "Medicare's spending for each episode, where 1 is the usual",
+   "unit": "times the usual",
+   "better": ""
+  },
+  {
+   "column": "How much Medicare spends on an episode of care by agencies in this state, compared to Medicare spending across all agencies nationally",
+   "group": "What Medicare spends",
+   "plain": "Medicare's spending for each episode, where 1 is the usual",
+   "unit": "times the usual",
+   "better": ""
+  },
+  {
+   "column": "Percent of patients who reported that their home health team gave care in a professional way",
+   "group": "Patient survey",
+   "plain": "Care was given in a professional way",
+   "unit": "percent of answers",
+   "better": "higher"
+  },
+  {
+   "column": "Percent of patients who reported that their home health team communicated well with them",
+   "group": "Patient survey",
+   "plain": "The team communicated well",
+   "unit": "percent of answers",
+   "better": "higher"
+  },
+  {
+   "column": "Percent of patients who reported that their home health team discussed medicines, pain, and home safety with them",
+   "group": "Patient survey",
+   "plain": "The team talked about medicines, pain and safety at home",
+   "unit": "percent of answers",
+   "better": "higher"
+  },
+  {
+   "column": "Percent of patients who gave their home health agency a rating of 9 or 10 on a scale from 0 (lowest) to 10 (highest)",
+   "group": "Patient survey",
+   "plain": "Gave their agency a 9 or a 10",
+   "unit": "percent of answers",
+   "better": "higher"
+  },
+  {
+   "column": "Percent of patients who reported YES, they would definitely recommend the home health agency to friends and family",
+   "group": "Patient survey",
+   "plain": "Would definitely recommend their agency",
+   "unit": "percent of answers",
+   "better": "higher"
+  },
+  {
+   "column": "Number of completed Surveys",
+   "group": "Patient survey",
+   "plain": "Surveys sent back",
+   "unit": "surveys",
+   "better": ""
+  },
+  {
+   "column": "Survey response rate",
+   "group": "Patient survey",
+   "plain": "Share of surveys sent back",
+   "unit": "percent of surveys",
+   "better": ""
+  }
+ ]
+}

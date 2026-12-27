@@ -27,6 +27,12 @@ def ask_next(p, x, held):
     done = sorted((v["date"] for v in p.all("visits") if v["status"] == "done")); first = sum(d <= text(day(done[0]) + timedelta(6)) for d in done) if done else 0
     return f"This went well for a patient here for {why}, with {many(first, 'visit')} in the first week. Can this one start the same way?", "It went well"
 
+def facts(p, x, good):
+    """What was true of one finished episode, for asking whether a thing made a difference (IN05). Each was known before how it ended: at the start, by the end of the first week, or by the third visit. Whoever went to the hospital or finished sooner than that has no answer, because the end would have set it."""
+    r = x["referral"]; done = sorted((v["date"], v["discipline"], v["staff_id"]) for v in p.all("visits") if v["status"] == "done"); first = done and day(done[0][0]); week = [v for v in done if day(v[0]) <= first + timedelta(6)] if done else []; same = [v for v in done if v[1] == done[0][1]][:3] if done else []
+    before = lambda t: day(x["ended"]) <= t or any(s["kind"] != "Observation" and first <= day(s["from"]) <= t for s in p.all("hospital-stays")); short = bool(done) and before(first + timedelta(6)); due = (r["body"]["first_visit_due"] or {}).get("state")
+    return dict(start=x["start"], home=not x["bad"], usual=good, on_time=due == "done on time" if due in ("done on time", "done late") else None, whole=not r["short"], three=len(week) >= 3 if done and not short else None, therapy=any(v[1] in ("PT", "OT", "ST") for v in week) if done and not short else None, same=len({v[2] for v in same}) == 1 if len(same) == 3 and not before(day(same[2][0])) else None)
+
 SOON = 14          # days a patient counts as new. My number, for a clinical lead to change
 def lessons(ag): return [r for p in ag.patients.values() for r in p.all("loop-lesson")]          # each is kept with the patient it came from, so only that patient's people can open it
 
@@ -40,7 +46,7 @@ def closing(ag, made):
         late = pr and seen and (day(seen) - day(pr["start"])).days; held = None if not pr else bool(seen) and late <= 0
         promise = "No start was promised" if not pr else f"Promised {short_day(pr['start'])} and started {short_day(seen)}" + (f", {many(late, 'day')} late" if late > 0 else "") if seen else f"Promised {short_day(pr['start'])} and never started"
         q, because = ask_next(p, x, held); first = r["short"][0] if r["short"] else None; change = ASK[r["what"][first]] if first else WHOLE
-        yield x["id"], x["patient"], r["branch"], dict(episode=x["id"], patient=x["patient"], office=r["office"], office_name=(r["body"]["came_from"]["office"] or {}).get("name"), reason=r["reason"], ended=x["ended"], change=d["change"] if d else change, nothing_to_change=(d["change"] if d else change) == WHOLE, held=held, promise=promise, question=d["question"] if d else q, because=because, result=why, state=d["state"] if d else "waiting", by=d and d["by_name"], at=d and d["at"])
+        yield x["id"], x["patient"], r["branch"], dict(episode=x["id"], patient=x["patient"], office=r["office"], office_name=(r["body"]["came_from"]["office"] or {}).get("name"), reason=r["reason"], ended=x["ended"], change=d["change"] if d else change, nothing_to_change=(d["change"] if d else change) == WHOLE, held=held, promise=promise, question=d["question"] if d else q, because=because, result=why, state=d["state"] if d else "waiting", by=d and d["by_name"], at=d and d["at"], facts=facts(p, x, good))
 
 @works_agency("taught")
 def taught(ag, made):

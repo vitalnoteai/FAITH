@@ -127,6 +127,11 @@ def test_31_renewals_outside_the_window_are_caught_and_days_56_to_60_are_quiet(r
     for k, pid, day in out: assert any(b["state"] in ("done late", "overdue") for b in by(pid, k)), (k, day)
     for k, pid, day in inside: assert [b["state"] for b in by(pid, k)] == ["done on time"], (k, day)
 
+def test_the_renewal_page_opens_while_the_doctor_hasnt_signed(a, monday, cody):
+    """The next plan is written and waits for the doctor. The page broke then, for everyone in that spot, until step 10's last run opened one by chance."""
+    waits = [(b["patient"], b["last"]) for _, b in sorted(worked(a, "renewal").items()) if b["order"] and not record(a, "orders", b["order"]).get("signed")]; assert waits
+    for pid, last in waits: assert "Not signed yet" in words(cody, f"/patients/{pid}/plan/{last}/renewal"), pid
+
 def test_the_renewal_page_counts_and_never_proposes(a, monday):
     l = worked(a, "renewal"); k, b = next((k, b) for k, b in sorted(l.items()) if b["state"] == "overdue"); p = two(a, "Patient care manager", branch(a, b["patient"]))[0]; t = words(p, f"/patients/{b['patient']}/plan/{b['last']}/renewal"); assert "This window was missed" in t and f"{b['late_by']} late" in t
     k, b = next((k, b) for k, b in sorted(l.items()) if b["open"] and not b["order"] and b["state"] != "overdue"); p = two(a, "Patient care manager", branch(a, b["patient"]))[0]; u = f"/patients/{b['patient']}/plan/{b['last']}/renewal"; raw_ = p.text(u); t = words(p, u)

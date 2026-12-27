@@ -181,7 +181,7 @@ def routes(app, k):
 
     def span(c, l):
         """The month asked for, or the last one that closed."""
-        now = k.now(c); months = sorted({x["day"][:7] for x in l}); past = [m for m in months if m < f"{now:%Y-%m}"]; m = request.args.get("month"); return now, months, m if m in months or m == "all" else past[-1] if past else "all"
+        now = k.now(c); months = sorted({x["day"][:7] for x in l}) or [f"{now:%Y-%m}"]; past = [m for m in months if m < f"{now:%Y-%m}"]; m = request.args.get("month"); return now, months, m if m in months or m == "all" else past[-1] if past else "all"
     def called(m, now): return "Since the first one" if m == "all" else date.fromisoformat(m + "-01").strftime("%B %Y") + (" so far" if m == f"{now:%Y-%m}" else "")
     def month_pick(m, months, now, Q): return el("select", *[el("option", called(x, now), value=Q(month=x), selected=x == m) for x in [*reversed(months), "all"]], cls="btn", aria_label="Month", data_go=True)
     def branch_select(b, Q): return el("select", *[el("option", x or "All branches", value=Q(branch=x), selected=(b or "") == x) for x in ("", *mine())], cls="btn", aria_label="Branch", data_go=True) if len(mine()) > 1 else ""

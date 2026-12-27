@@ -1,6 +1,6 @@
 # FAITH app
 
-Steps 1 to 9 of 12: the base, the rule library, intake, ADAPT, tracking with the needs list, what happens between the visits, claims and denials, messages, and business development. Made-up patients only.
+Steps 1 to 10 of 12: the base, the rule library, intake, ADAPT, tracking with the needs list, what happens between the visits, claims and denials, messages, business development, and the leaders' pages with Medicare's measures. Made-up patients only.
 
 ## What works
 
@@ -123,6 +123,19 @@ Steps 1 to 9 of 12: the base, the rule library, intake, ADAPT, tracking with the
 - No page here has a place for a gift, a meal, a payment or a favor, and nobody's pay is tied to referrals.
 - BD01 to BD03, EX02, EX07 and OP10 are built from the designs. Seven pages had no design and were drawn to match: each day's referrals, openings before a promise, the week's five, the record beside the care, who the agency says yes to, what each episode taught, and the office's own page.
 
+### Leaders and Medicare (step 10)
+
+- A leader's first page has five numbers and what needs a decision. Every number opens to the visits or patients that make it, the list adds up to the number, and each time somebody opens one it's written down.
+- FAITH counts every line that's waiting or was late, by branch, by what it is and by who it waits on. It says a branch stands out only when the same thing happened at least five times, happened half again as often as in the other branches, and luck wouldn't explain it after allowing for how many things were looked at.
+- For what stands out, it lists what the records show and what they can't show, and it never names a staff member. A leader picks something to try and says who has it. Two weeks later the same count is taken again and the page says whether it came down.
+- If the same thing keeps happening in one person's work, that person sees it first, with the records, the rule and where the rule comes from, and can say what got in the way. Their manager sees it two business days later with that answer beside it. When a patient could be harmed, the manager sees it the same day. Nobody above the manager gets a name.
+- Everyone can open "Your work" and see everything FAITH holds with their name on it. It matches the database. A complaint or an incident about them is the one thing the page says it leaves out.
+- A branch whose schedule never arrived is left out of the totals and named. If the counts themselves don't run, the page says so, because no count and a count of nought aren't the same.
+- Every measure is in one library, 29 that FAITH counts today and 563 that are only written down as ideas. An idea says "Not counted here yet" and never shows a number.
+- Leaders can lay one day's schedule beside two other choices, look six weeks ahead at cash, see what seemed to help and check a change for as long as they said they would. A what-if moves no visit and nobody else sees it.
+- Quality has Medicare's own measures counted from the record, what each one rests on, which assessments haven't gone or came back, the survey answers, and the 80 things the old quality company did with where each one stands here.
+- EX01, EX03, EX04, EX06, BD04 to BD06, IN05, IN06, ME01 to ME04 and QA01 to QA07 are built from the designs. Seven pages had no design and were drawn to match: the lines behind a count, the patients behind a measure, the patients behind a quality count, the visits behind a workload count, the patients in a comparison, your own work, and the 80 things the old quality company did.
+
 ## Start it
 
 It needs Python 3.13, PostgreSQL 16 and pdftotext (the poppler-utils package on Linux, poppler on a Mac).
@@ -146,9 +159,16 @@ python3 tests/run.py test_step2_windows.py one file
 
 It makes its own copies of the made-up agency and removes them when it ends. The test that keeps two agencies apart also needs one called test_b, built from a copy of data/made-up-agency/build with a different seed in agency.py.
 
-There are 754 tests. The last run of all of them was on December 27, 2026, in two halves, because the computer restarted in the middle. The first half ran before the last small changes to step 9, so the pages, the buttons and the counts were run again with the second half. Two groups failed. In the first, two tests that drive a real browser failed in test_step4_app.py. The reason was lost with the restart, and they passed when they ran again, so the likely cause is a slow computer, but that isn't proved. The other was a real mistake: after one change, the list of patients behind an office's results could come out in a different order than a count of everything would give. The numbers were the same. FAITH now sorts them before it counts, and the test that found it now compares the whole-agency counts too. After that fix, the tests for the counts, the money, the gaps, the partner offices and the growth pages were run again and passed. One partner office test had to be changed first. It took for granted that nobody had approved a change for that office before it ran, and another test had.
+There are 883 tests. The last run was on December 27, 2026, in two parts. The first part turned up real mistakes, so it was stopped and the rest ran on the fixed code, along with every test the fixes touch.
 
-A second real mistake turned up after the full run, while walking one patient through step 11. The denial page broke for anybody who also had an order out for signature, and it had been that way since step 7. It's fixed, the letter to the payer no longer carries one of FAITH's own side notes, and a new test covers both. The denial tests were run again and passed. Putting the old code back makes the new test fail.
+It found these, and each one now has a test that fails without its fix:
+
+- The page that shows which markets referrals come from broke when an agency had no referrals yet, which is every new agency's first day.
+- If the clock went back before FAITH had read something just written, FAITH never read it later. Only a practice agency's clock goes back, so this could only happen in testing, but it made a visit look like nobody made it.
+- The renewal page broke for a patient whose next plan of care was written and still waiting for the doctor. It had been that way since step 6. The button test opens one page of each kind and hadn't landed on such a patient until now.
+- After one change, the list of patients behind an office's results could come out in a different order than a full count gives. The numbers were the same.
+
+The tests that drive a real browser failed in both this step's first run and step 9's. The cause is now measured. After the clock moves, FAITH works out all 1,000 patients again. That takes about 17 seconds alone and up to 50 beside other tests, and the browser waited 60. The tests now let it finish first, and they pass.
 
 A full run takes over an hour with three groups at a time when the computer has other work. Each group needs about 1.2 GB of memory, and the database restarts if the computer runs out, so use a smaller -j on a small one.
 
@@ -197,6 +217,10 @@ A full run takes over an hour with three groups at a time when the computer has 
 | 9 | Nobody is promised a start in a week with no openings without a warning (HH-707) | Passed. All 33 promises nobody could staff are found |
 | 9 | Fewer patients of one kind accepted is noticed, and a normal month isn't (HH-709) | Passed on a planted drop, and quiet on three days of the year |
 | 9 | Nothing about a patient leaves in a lesson (HH-712) | Passed. A name, a number or a date stops it before it's approved |
+| 10 | North's cause is found from the counts | Passed. Late news from hospitals and too few therapists both stand out in North and in no other branch |
+| 10 | No staff name reaches a leader | Passed on every page a leader can open, and straight at the database. The person's own manager sees a pattern in their work two business days after they do, or at once when a patient could be harmed |
+| 10 | Every number opens to the patients behind it, and the list adds up | Passed for every number on the leaders' pages |
+| 10 | A person can see everything FAITH holds about them (HH-690) | Passed for a nurse, checked record by record against the database. Complaints and incidents are the one thing left out, and the page says so |
 
 `tests/test_every_button.py` signs in as each kind of job, opens every page they can reach and presses everything on it.
 
@@ -220,6 +244,17 @@ A full run takes over an hour with three groups at a time when the computer has 
 - Copied vital signs: all 33 are caught now. Step 2's code caught 21, because an oxygen reading taken after suction was read as the first one.
 
 ## Known limits
+
+- North's two causes are printed in the public test for this step, and I had seen the counts by branch before I picked the cutoffs. So this shows FAITH can count its way to them. It doesn't show it would find a cause nobody knows about.
+- These numbers from step 10 are mine and nobody has approved them. A branch stands out at five or more, half again as often as the others, when luck would explain it less than 5 times in 100 after allowing for how many things were looked at. A branch with fewer than 20 patients shows no share. A person hears about a pattern at 4 late in 30 days, or 2 when a patient could be harmed. An action is counted again after 14 days. News of a discharge is late after one day.
+- These too, for planning: four finished weeks set what's usual, a day off is a fifth of one person's week, a group of under three people hides its paid hours, two choices count as different at 5 minutes a visit, and a comparison needs 20 patients on each side.
+- The cash forecast has no bank balance, taxes or loans in it, because none are on file. It leaves out claims that are on hold or denied, and says how many.
+- What seemed to help was tried on 18 pairs of things over 506 finished patients, and none held up. The page says that in place of showing the best-looking one.
+- A leader's saved what-if hides its dollars on the page from people who can't see money. Somebody reading the database directly as that person could still see them.
+- Medicare's measures can't be shown before and after a change for hospital stays, because the data has no month for them. Every reply in the made-up data is "Accepted", so a rejection was tested by adding one, and Medicare's real wording may differ.
+- A survey comment that names a staff member is hidden, and the page says it's hidden.
+- Of the 80 things the old quality company did, 1 works here, 31 partly work and 48 don't yet. The page lists each one.
+- The step 10 pages weren't tried on a real phone or with a screen reader.
 
 - No real text, call or email goes out. The line, the phone companies and the people who answer are stand-ins, and every page that sends says so.
 - Nobody has approved the words patients get, the danger words, the quiet way a patient can say they aren't safe at home, or what an oxygen, sugar or blood pressure number has to be before it counts as danger. The page for texting rules shows all eleven texting actions as not approved, and nothing in FAITH can approve them.
@@ -258,7 +293,7 @@ A full run takes over an hour with three groups at a time when the computer has 
 - When a hospital wrote the order, a question goes to the doctor following the patient at home unless a person picks another office.
 - A decline can't be undone on a screen yet, and weekend openings aren't known.
 - Eight or more made-up discharge summaries give an age one year off from the birth date. That's a flaw in the made-up data.
-- An agency made before step 9 has to be made again, because who may see what changed.
+- An agency made before step 10 has to be made again, because who may see what changed.
 - No qualified person has approved any rule's reading yet. The screen says so on each one.
 - Business days skip weekends and not federal holidays, so a date can come out a day early and never late. State rules aren't in.
 - On June 16, 278 patients on service wait on one answer, how often someone must check on an assistant's work, because state law and the agency's policy set it and neither is on file.

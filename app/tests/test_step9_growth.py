@@ -228,3 +228,11 @@ def test_HH_712_twenty_lessons_none_unapproved_and_none_names_a_patient_to_the_w
     for pid, b in out.items():
         assert (why[pid], b["question"]) in ok, pid; about = who[pid]; s = json.dumps(b); assert not any(who[L[k]["patient"]]["last"] in s or L[k]["patient"] in s for k in mine)
     assert "already decided" in told(boss, f"/quality/taught/{mine[1]}"); print(len(out), "new patients whose nurse sees a question")
+
+def test_every_growth_page_opens_before_the_first_referral(a, cody):
+    """A new agency has nothing to count yet. The market page used to crash there."""
+    at(a, datetime(2025, 1, 6, 9, 0))
+    try:
+        assert not made(a, "referral-line")
+        for u in ("/leadership/markets", "/leadership/markets?month=all&span=month", "/leadership/relationships", "/go/BD01", "/partners/openings", "/go/RDY", "/go/PRF", "/go/BD02", "/go/BD03", "/go/OP10"): r = cody.get(u); assert r.status_code in (200, 302), (u, r.status_code)
+    finally: at(a, SUMMER)

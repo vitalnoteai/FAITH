@@ -164,3 +164,33 @@ fieldset.asks{border:1px solid var(--line);border-radius:10px;padding:12px 14px;
 .cm-link{background:none;border:0;padding:0;font-family:inherit;cursor:pointer;text-align:left}.cm-link:hover{text-decoration:underline;text-underline-offset:3px}.cm-check:focus{outline:none}
 #CM02 select{text-overflow:ellipsis}
 :is(#CM02,#CM03,#CM04) .row>div:has(>.chip){flex:none}#CM03 .flex:has(>.mono){flex-wrap:nowrap}#CM03 .flex>.mono{flex:none}
+/* step 10: a number a leader can click */
+.gauge{display:flex;align-items:center;gap:14px;padding:14px;border:1px solid var(--line);border-radius:11px;background:var(--well);color:inherit;text-decoration:none;min-height:72px}
+.gauge:hover,.gauge:focus-visible{border-color:var(--cyan)}
+.gauge>span{display:grid;gap:3px;min-width:0}
+.gauge .big{min-width:2.4em}
+/* EX01 */
+.short{display:grid;grid-template-columns:64px minmax(0,1fr) 6.2em;gap:14px;align-items:center;min-height:44px}.short a{font-weight:700;text-align:right}
+.gauges{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.askline{display:block;color:inherit;text-decoration:none;padding:9px 0;border-bottom:1px solid var(--line)}.askline:last-child{border-bottom:0}.askline:hover b,.askline:focus-visible b{color:var(--cyan)}.askline>*{display:flex;justify-content:space-between;align-items:center;gap:14px}
+/* Step 10, the library and planning (ME01, ME03, ME04, EX03, EX04, EX06, IN05, IN06) */
+.libfind{gap:10px;align-items:center}.libfind .personSearch{flex:1 1 260px;min-width:0}.libtwo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px}.libtwo .well{display:grid;gap:10px;justify-items:start}.libtwo .gauge{width:100%}
+.libpins{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:14px}.pincard{display:grid;gap:12px;padding:12px;align-content:space-between}.pincard .gauge{border:0;background:none;padding:6px}.pincard>.flex{gap:8px;flex-wrap:wrap}.pincard .btn{padding-inline:12px}.pincard:target{border-color:var(--cyan)}
+.barrow.loadrow{grid-template-columns:minmax(80px,150px) 1fr auto}.trackline i.mute{color:#6f879b}.columns6{width:100%;height:auto;display:block}.columns6 text{font-family:inherit}.plan-form{display:grid;gap:14px}
+a.well.finding{display:grid;gap:8px;color:inherit;text-decoration:none;background:var(--well);border:1px solid var(--line);border-radius:11px;padding:16px;justify-items:stretch}a.well.finding:hover,a.well.finding:focus-visible{border-color:var(--cyan)}
+:is(#EX03,#EX04,#EX06,#IN05,#IN06,#ME01,#ME03,#ME04) .row>div:has(>.chip){flex:none}
+@media(max-width:650px){.columns6 text{font-size:23px}}
+@media(max-width:650px){:is(#EX03,#EX04,#EX06,#IN05,#IN06,#INP,#ME04) .stacks td:not(:first-child){justify-content:flex-end;gap:8px}:is(#EX03,#EX04,#EX06,#IN05,#IN06,#INP,#ME04) .stacks td::before{margin-right:auto}:is(#EX03,#EX04,#EX06,#IN05,#IN06,#INP,#ME04) .stacks td>.chip{flex:none;margin-left:0}.barrow.loadrow{grid-template-columns:1fr auto;row-gap:8px}.barrow.loadrow>:nth-child(2){grid-column:1/-1;grid-row:2}}
+/* step 10: quality (QA01 to QA07) and what SHP does */
+.q-bars{flex-wrap:wrap;gap:12px 24px}.q-bar{grid-template-columns:154px 1fr auto;color:inherit;text-decoration:none}.q-bar>b{white-space:pre}a.q-bar:hover>span{text-decoration:underline;text-underline-offset:3px}
+.q-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px;align-items:start}.q-three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.q-side{display:grid;gap:8px;align-content:start;min-width:0;padding:18px;border:1px solid var(--line);border-top:3px solid var(--cyan);border-radius:11px;background:var(--well)}.q-side.medicare{border-top-color:var(--violet)}.q-side.reports{border-top-color:var(--muted)}.q-side .row{align-items:center}.q-side a:hover .bigline{text-decoration:underline;text-underline-offset:6px}
+.q-twobars{display:grid;grid-template-columns:96px repeat(2,minmax(0,1fr));gap:18px;align-items:center;min-height:32px}.q-one{display:flex;align-items:center;gap:10px;min-width:0}.q-one i{height:10px;border-radius:5px;background:currentColor;flex:none;max-width:calc(100% - 60px)}
+.q-cols{display:flex;align-items:flex-end;gap:18px;min-height:190px;padding:12px 4px 0}.q-cols>div{flex:1;display:grid;gap:8px;text-align:center;min-width:0}.q-cols i{display:block;border-radius:4px 4px 0 0;background:linear-gradient(currentColor,color-mix(in srgb,currentColor 35%,transparent));min-height:2px}.q-cols span{color:var(--muted)}.q-cols em{font-style:normal}
+.q-said{margin:0;padding:12px 16px;border-left:3px solid var(--mint);background:var(--well);border-radius:0 9px 9px 0;overflow-wrap:anywhere}.q-address{overflow-wrap:anywhere}
+.q-report{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.8fr);gap:var(--panelgap);align-items:start}.q-family{display:grid;gap:0;margin-bottom:8px}fieldset.q-checks{max-height:430px;overflow:auto}
+:is(#QA01,#QA02,#QA03,#QA04,#QA05,#QA06,#QA07,#SHP) .row>div:has(>.chip,>a>.chip){flex:none}:is(#QA01,#QA02,#QA03,#QA04,#QA05,#QA06,#QA07) .row>div:first-child{min-width:0}:is(#QA05,#QA07) td{font-variant-numeric:tabular-nums}#QA06 td:first-child{min-width:104px}
+@container(max-width:930px){.q-report{grid-template-columns:1fr}.q-three{grid-template-columns:1fr}}
+@media(max-width:650px){.q-bar{grid-template-columns:1fr auto;gap:4px 12px;padding:6px 0}.q-bar>div{grid-column:1/-1;order:3}.q-two{grid-template-columns:1fr}.q-twobars{grid-template-columns:62px repeat(2,minmax(0,1fr));gap:10px}.q-cols{gap:8px}.q-pick .btn{padding-inline:12px}}
+.q-here{display:grid;gap:6px;justify-items:start}[data-published]{table-layout:fixed}[data-published] :is(th,td):not(:first-child){width:22%}
+@media(max-width:650px){[data-published] :is(th,td):not(:first-child){width:27%;padding-inline:4px 10px}[data-published] th{hyphens:auto}:is(#QA01,#QA02,#QA03,#QA05) .tbl td .chip{white-space:normal;text-align:right}.q-here{justify-items:end;text-align:right}}
+@media(min-width:651px){#SHP table{table-layout:fixed}#SHP th:nth-child(1){width:30%}#SHP th:nth-child(2){width:104px}#SHP th:nth-child(4){width:154px}#SHP td .btn{white-space:nowrap}#QA06 td .btn{white-space:nowrap}}
