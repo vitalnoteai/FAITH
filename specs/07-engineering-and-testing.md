@@ -26,7 +26,7 @@ Question 13 adds a section on what the capability needs to see: the least it can
 
 Then each page has the eleven facts that have to be settled before anyone turns the capability on (HH-368), and a table of what simulation can show beside what needs a real agency, granted access, an independent check or a licensed professional.
 
-**Thirty-five shared records.** Every capability reads and writes the same thirty-five, so parts built by different people still fit together. registers/DATA-CONTRACTS.csv defines all 448 fields. Question 14 added four, and new fields on Finding, Message and Result. The patient line added a Contact, a Conversation and a Visit time. Question 15 added six. Cody's document of 2026-12-24 added the last ten.
+**Thirty-five shared records.** Every capability reads and writes the same thirty-five, so parts built by different people still fit together. registers/DATA-CONTRACTS.csv defines all 464 fields, 16 of them added while it was being built. Question 14 added four, and new fields on Finding, Message and Result. The patient line added a Contact, a Conversation and a Visit time. Question 15 added six. Cody's document of 2026-12-24 added the last ten.
 
 | Record | What it holds | The field that matters most |
 |---|---|---|
@@ -244,7 +244,7 @@ You named them (D81), and each one keeps growing. Change one vendor's terms and 
 | Vendor registry | registers/VENDORS.csv, registers/SYSTEM-KINDS.csv, registers/WAYS-IN.csv | 170 vendors and products, 33 kinds, 42 ways in answered |
 | Interface specifications | registers/INTERFACES.csv | 74 connections |
 | Connector development framework | registers/CONNECTOR-DEFINITION.csv, registers/CONNECTION-STATES.csv, registers/CONNECTION-METHODS.csv, specs/06 | 30 facts, 12 states, 27 methods |
-| Canonical data model | registers/DATA-MODEL.csv, registers/DATA-CONTRACTS.csv, specs/14 | 53 kinds of thing, 448 fields |
+| Canonical data model | registers/DATA-MODEL.csv, registers/DATA-CONTRACTS.csv, specs/14 | 53 kinds of thing, 464 fields |
 | Terminology mappings | registers/TERMINOLOGY.csv, registers/SOURCE-AUTHORITY.csv | 30 code sets. The matches themselves come later |
 | Data dependency matrix | registers/DATA-DEPENDENCY.csv | One row for each of 107 capabilities |
 | Integration capability matrix | registers/INTEGRATION-MATRIX.csv, registers/REIMBURSEMENT-PATHS.csv | 59 kinds of information by nine ways in |

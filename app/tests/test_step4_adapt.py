@@ -54,6 +54,22 @@ def test_south_is_the_same_on_the_server_and_the_device_and_loses_nothing(tmp_pa
 def test_east_is_the_same_on_the_server_and_the_device_and_loses_nothing(tmp_path): every_visit("east", tmp_path)
 def test_west_is_the_same_on_the_server_and_the_device_and_loses_nothing(tmp_path): every_visit("west", tmp_path)
 
+def test_every_alphabet_is_the_same_on_the_server_and_the_device(tmp_path):
+    """Names with accents, small numbers, and words in Cyrillic, Greek, Arabic, Hindi and Chinese, mixed in with what nurses really write. Nothing goes missing, whichever alphabet it's in."""
+    pick = random.Random(12); words = tmp_path / "words.json"; words.write_text(json.dumps(adapt.lists())); real = [e["text"] for r in visits("north")[:400] for e in r["entries"]]
+    odd = ["Ra\u00fal", "\u00c9sta", "Nu\u00f1ez", "\u041d\u043e\u0433\u0430 \u0431\u043e\u043b\u0438\u0442", "\u042f \u0443\u043f\u0430\u043b\u0430", "\u5979\u7684\u817f\u5f88\u75db", "\u3002", "O\u2082 sat 91%", "SpO\u2082 88%", "\u201c\u00c9sta pierna me duele\u201d", "\"\u041d\u0435\u0442\"", "\u03c0\u03cc\u03bd\u03bf\u03c2", "\u0130stanbul", "stra\u00dfe", "\u0627\u0644\u0645", "\u0926\u0930\u094d\u0926", "\u0669\u0665", "98\u00b0F", "\u00bd cup", "3\u00d74 cm", "\u2264 2 L", "Nguy\u1ec5n Th\u1ecb", "na\u00efve", "caf\u00e9", "\U0001f44d", "O\u2019Brien", "\u212b", "\ufb01rst", "1\u20442", "\u1e9e", "5\u20137", "\u00b5g", "x\u00b2"]
+    texts = []
+    for _ in range(2500):
+        t = pick.choice(real).split(" "); [t.insert(pick.randrange(len(t) + 1), pick.choice(odd)) for _ in range(pick.randint(1, 5))]; texts.append("".join(w + pick.choice([" "] * 12 + [". ", ", ", "; ", "\n", "\u00a0", " and then "]) for w in t).strip())
+    texts += odd + [f"{o} {o}" for o in odd]; asked = dict(type="SOC", discipline="SN", sections=need["SOC"]); p = subprocess.run(["node", os.path.join(HERE, "adapt", "run.mjs"), os.path.abspath(JS), str(words)], input="\n".join(json.dumps(dict(entries=[dict(n=1, text=t)], visit=asked, say=None)) for t in texts), capture_output=True, text=True); assert p.returncode == 0, p.stderr[-800:]
+    letters = lambda s: Counter(c for c in s if c.isalpha() and ord(c) > 127)
+    for t, d in zip(texts, p.stdout.splitlines(), strict=True):
+        got = adapt.sort([dict(n=1, text=t)], asked); far = lambda x: len(t[:x].encode("utf-16-le")) // 2          # a browser counts a picture character as two
+        same = lambda x: {k: far(v) if k in ("from", "to") else [[far(a), far(b)] for a, b in v] if k == "parts" else same(v) for k, v in x.items()} if isinstance(x, dict) else [same(y) for y in x] if isinstance(x, (list, tuple)) else x
+        assert same([got, adapt.ask(got, asked)]) == json.loads(d), t
+        out = got["lines"] + [l for q in got["two"] for l in q["lines"]] + got["unsorted"] + [dict(text=x["words"]) for x in got["dropped"]]; assert not letters(t.upper()) - letters(" ".join(l["text"] for l in out).upper()), t
+    for t in ("\u00b5g 50 of thyroid medicine taken today", "\u03bcg 50 of thyroid medicine taken today", "mg 5 of morphine taken", "mL 30 drained from the wound"): assert [l["text"] for g in [adapt.sort([dict(n=1, text=t)], asked)] for l in g["lines"] + g["unsorted"]] == [t]
+
 def test_every_section_left_out_the_first_time_is_asked_about_and_nothing_is_written_in_it():
     asked = missed = 0
     for b in ("north", "south", "east", "west"):

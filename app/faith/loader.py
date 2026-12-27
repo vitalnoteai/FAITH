@@ -27,7 +27,8 @@ KEYS = {"patients": "patient_id", "documents": "doc_id", "visits": "visit_id", "
         "faxes": "fax_id", "promises": "promise_id", "authorizations": "auth_id", "hospital-stays": "stay_id", "complaints": "case_id", "incidents": "case_id", "infections": "case_id", "patient-messages": "message_id",
         "admission-notices": "notice_id", "staff": "staff_id", "practitioners": "practitioner_id", "referral-offices": "office_id", "payers": "payer_id", "branches": "branch"}
 
-def load(c, base, added_by, name):
+def load(c, base, added_by, name, only=None):
+    """only: one patient and everything that isn't about a patient, for trying a new copy (HH-718)."""
     files = [f"{d}/{os.path.basename(p)}" for d in MAY_READ for p in sorted(glob.glob(os.path.join(base, d, "*")))]
     get = lambda n: rows(base, n)
     ctx = timing.Context(get)
@@ -36,7 +37,7 @@ def load(c, base, added_by, name):
     home = {r["patient_id"]: r["branch"] for r in get("operations/referrals.jsonl")}
     claim_patient = {r["claim_id"]: r["patient_id"] for r in get("operations/claims.jsonl")}
     batch = c.execute("insert into batch(name, added_by) values (%s, %s) returning batch_id", (name, added_by)).fetchone()["batch_id"]
-    n = k = 0; leaks = []; team = {}; seen = set()
+    n = k = 0; leaks = []; team = {}; seen = set(); about = False
     with c.cursor().copy("copy part (source, record_key, patient_id, branch, known_at, body, batch_id) from stdin") as cp:
         for f in files:
             src = f.split("/")[1].rsplit(".", 1)[0]
@@ -48,6 +49,8 @@ def load(c, base, added_by, name):
                     raise ValueError(f"Two records with one name: {src} {key}")
                 seen.add((src, key)); n += 1
                 p = r.get("patient_id") or claim_patient.get(r.get("claim_id"))
+                about = about if i > 1 else bool({"patient_id", "claim_id"} & set(r))          # this whole file is about patients
+                if only and p != only and about: n -= 1; continue
                 b = home.get(p) or r.get("branch") or office.get(r.get("office_id")) or staff.get(r.get("staff_id") or r.get("rep") or r.get("from"), {}).get("branch") or None
                 if src == "visits":
                     q = (r["staff_id"], p)
@@ -69,6 +72,8 @@ def access_rules(c):
         c.cursor().executemany(f"insert into {t} values (%s,%s,%s)", [(role, s, scope) for role, x in d.items() for s, scope in x.items()])
     c.cursor().executemany("insert into family_rule values (%s,%s,%s)", [(role, s, f) for role, x in access.FAMILY.items() for s, l in x.items() for f in l])
 
-def rule_library(c, but=()):
+def rule_library(c, but=(), new=False):
+    """new: the made-up agency's policies aren't this agency's. The numbers in them have to be something, so they stay as FAITH's own starting numbers, and say that nobody here has set them."""
     from .rules import library
-    cols = library.COLUMNS; c.cursor().executemany(f"insert into library({', '.join(cols)}) values ({', '.join(['%s'] * len(cols))})", [[Jsonb(r[k]) if k == "data" else r[k] for k in cols] for r in library.seed() if r["kind"] not in but])
+    cols = library.COLUMNS; c.cursor().executemany(f"insert into library({', '.join(cols)}) values ({', '.join(['%s'] * len(cols))})", [[Jsonb(r[k]) if k == "data" else r[k] for k in cols] for r in map(lambda r: dict(r, source=UNSET, where_in_source="This agency writes its own", exact_words=None, read_on=None, read_by=None, approved_by=None) if new and r["source"].startswith("Agency policy") else r, library.seed()) if r["kind"] not in but])
+UNSET = "FAITH's starting number"

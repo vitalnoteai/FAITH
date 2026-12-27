@@ -1,5 +1,21 @@
 # Version history
 
+## Step 12 of 12, the exam and the first agency · 2026-12-27
+
+- The outside exam is built and hasn't been taken. Cases come in as a spreadsheet, FAITH's answers are sealed before the writers' open, and a person decides whether each one was caught (HH-714). It needs 100 cases from people who didn't build FAITH, and there are none yet (OD-36).
+- One command opens an empty copy for a new agency from the same code. Ruth was walked through one with no hands on the database, and then it was cleared and every table was searched for every made-up name (HH-717, HH-718).
+- A function score written as a number in one discipline's note is now held against the same score in another's.
+- Every job was walked through a copy with nobody in it, the way a new agency starts, and every button was pressed. The page about each outside connection broke when there were no patients. It's fixed, and a test now does that walk.
+- A second look at both turned up 16 problems, and each one now has a test. The worst: a run could be overwritten by a slower one, the same cases could be taken again under another name, a visit typed a little differently was filed as a page and never counted, and clearing a copy would have wiped an agency's own work without a word.
+- A second reviewer then found ways to lose real work that the first one hadn't: a tab left open from a trial could wipe a new nurse's unsent note, and running the open or clear command a second time could destroy an agency's database. The phone's storage and the setup command were rewritten so what belongs to one copy can't be reached from another, and every way in is now a test.
+- A third reviewer found 13 more. On a phone, a weak signal at the wrong moment could empty a nurse's day and keep them out, a full phone said saved when it wasn't, and two open tabs could drop a line from a note before it was signed. Most of that had been there since step 4. In the setup command, a clear that was stopped partway could leave an agency's work locked, with destroying it the only way on. All 13 are fixed, each with a test.
+- The outside exam's reader was tried with about 240 lines the way nurses, therapists, coders and billers type them. Lines it can't be sure of go back to the writer with wordings that work. It also showed what FAITH's own reader was missing, and that's fixed: "1 time per week", "1wk9", "every other day" and "once a month" now count as saying how often, "2 to 3 times a week" is no longer read as 2, and a function score typed with a zero in front is read.
+- Three more reviewers used the phone app the way nurses do: they locked it halfway through a sentence, gave a visit to somebody else and back, charted one visit on two devices, and pressed buttons in the wrong order. They found about 45 faults between them, and nearly all had been in the app since step 4. The worst: words typed and not saved were gone the next day, "Send it again" could leave a visit where nothing else ever reached the office while the phone said it was on its way, a signature could be sent for a note that had changed, and picking one of two versions could drop a line from both. All of them are fixed, each with a test.
+- Then FAITH was pressed at random, thousands of times, on one phone and on two at once, with signal that came and went and visits taken away and given back. That found two more, and they're fixed too.
+- "µg" at the start of a line was given a capital, and a capital µ looks just like an M, so micrograms read as milligrams. That was in FAITH from step 4 until now. Names with accents and words in other alphabets are also read the same way on the phone and at the office.
+- A phone set up before this step opens with the code it had, and brings everything on it along. If somebody picks a new code, the old one still opens the older work, from the Sync page.
+- Real patients stay off.
+
 ## Step 11 of 12, the whole agency · 2026-12-27
 
 - Ruth runs from referral to day 79 from the screens alone, and so does a packet that comes in by fax (HH-717, HH-727).

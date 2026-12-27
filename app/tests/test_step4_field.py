@@ -290,12 +290,12 @@ def test_a_day_replayed_in_any_order_ends_the_same(a, morning):
                     pid = store.get(c, "visits", vid)["patient_id"]; store.put(c, "orders", f"{vid}-O", dict(order_id=f"{vid}-O", patient_id=pid, kind="Change in the plan", written=DAY, says="Weigh every day. Call for a gain of 3 pounds in a day.", signed=None), pid, None, why="Changed while the clinician was out")
             todo = [(d, e) for d in devs.values() for e in d.out]; tries, why = 0, []
             if turn: random.Random(435).shuffle(todo)
-            while todo:          # what came before its turn is refused with a reason, stays on the device and goes again
+            while todo:          # what came before its turn is told to wait, or refused with a reason. Either way it stays on the device and goes again
                 tries += 1; assert tries < 12, why[:9]; again = []
                 for i in range(0, len(todo), 40):          # a few at a time, everybody's mixed together
                     for d in devs.values():
                         d.out = [e for x, e in todo[i:i + 40] if x is d]; sent = list(d.out)
-                        if sent: d.sync(); no = [e for e in sent if d.last[e["uid"]]["state"] == "refused"]; again += [(d, e) for e in no]; why += [(tries, e["kind"], e["visit"], d.last[e["uid"]]["why"]) for e in no] if tries > 9 else []
+                        if sent: d.sync(); no = [e for e in sent if d.last[e["uid"]]["state"] in ("refused", "later")]; again += [(d, e) for e in no]; why += [(tries, e["kind"], e["visit"], d.last[e["uid"]].get("why")) for e in no] if tries > 9 else []
                 todo = again
             assert turn or tries == 1; keep = {}; pids = [x["pid"] for x in rows(s, "select distinct patient_id pid from part where source = 'visit-entry'")]
             for r in rows(s, "select source, record_key k, patient_id pid, merged(body order by known_at, part_id) b from part where part_id not in (select part_id from set_aside) and source in ('visits', 'visit-entries', 'visit-entry', 'note-version', 'note-line', 'note-section', 'documents', 'orders') and patient_id = any(%s) group by 1, 2, 3", pids):

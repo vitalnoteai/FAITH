@@ -1,6 +1,6 @@
 """Needs two agencies built only for testing: FAITH_A and FAITH_B name them, FAITH_HOME holds their settings.
 Never point these at the agency people are using. The tests move its clock."""
-import os, re, sys
+import contextlib, fcntl, os, re, sys
 import pytest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 os.environ.setdefault("FAITH_HTTP", "1")
@@ -33,6 +33,11 @@ def staff(a):
             x = c.execute("select * from person where role = %s and (%s::text is null or branch = %s) order by person_id limit 1", (role, branch, branch)).fetchone()
         p = Person(a, x["login"], a["staff_password"]); p.row = x; return p
     return go
+
+@contextlib.contextmanager
+def turn():
+    """FAITH runs one setup command at a time on a machine, and says so to the second one. Test files that open agencies side by side wait for each other here instead."""
+    with open(os.path.join(settings.HOME, ".test-turn"), "w") as h: fcntl.flock(h, fcntl.LOCK_EX); yield
 
 @pytest.fixture(scope="module", autouse=True)
 def tidy():

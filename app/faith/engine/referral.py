@@ -243,7 +243,7 @@ def order(w, t):
     x = l[0] if l else None; signed = not x or any((y.rec["signed_at"] and y.rec.known("signed_at") <= t if y.rec["signed_at"] else y.f["signed"]) and not y.f["unsigned"] for y in l); empty = next((y for y in l if y.f["unsigned"]), None)
     if not got: return Out(NOT, "The order doesn't say which services.", mine, goes="Office", side="partner", missing=["which services"], voices=v())
     if not signed and empty: return Out(NOT, "The order isn't signed.", [page(empty, empty.f["unsigned"])], goes="Office", side="partner", missing=["a signature on the order"], voices=v())
-    how = any(f["visits_a_week"] for x in w.orders(t) for s in x.f["services"] for f in s["often"]) or any(o["frequencies"] and o.first_known <= t for o in w.p.all("orders"))
+    how = any(s["often"] for x in w.orders(t) for s in x.f["services"]) or any(o["frequencies"] and o.first_known <= t for o in w.p.all("orders"))
     if l and (loose := left_off(w, t)):
         x, need, _ = loose[0]; line = f"The {x.kind.lower()} describes {NEED[need]}, and the order doesn't say what to do about it."
         return Out(NOT, line + ("" if how else " It doesn't say how often or for how long either."), [page(y, s) for y, _, s in loose[:3]] + mine, goes="Office", side="partner", missing=["what to do about " + NEED[n] for n in dict.fromkeys(n for _, n, _ in loose)] + ([] if how else ["how often and for how long"]), by=x, item=("order_vs_note", line, True, None),

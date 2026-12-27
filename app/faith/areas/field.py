@@ -12,7 +12,17 @@ def routes(app, k):
     files = sorted(f"/static/field/{os.path.basename(f)}" for f in glob.glob(os.path.join(here, "*")) if not f.endswith("sw.js")) + [f"/static/{f}" for f in fonts if os.path.exists(os.path.join(app.static_folder, f))]
     def text(body, kind): r = make_response(body); r.headers.update({**SAFE, "Content-Type": kind + "; charset=utf-8", "Cache-Control": "no-cache"}); return r
 
-    app.open_to_all |= {"field_app", "field_worker", "field_manifest"}          # the empty app. It holds no patient, and it has to open where there's no signal to sign in with
+    @app.before_request
+    def field_whose():
+        """A page left open from another agency's copy, or from a trial that was cleared, asks for its own copy. It gets nothing from this one and leaves nothing here."""
+        was = request.headers.get("X-Faith-Copy")
+        if was and request.path.startswith("/field/api/") and was != k.s.get("copy"): return say(dict(why=f"{k.s['name']} answers at this address now, and this was written for another agency. Nothing was sent."), 409)
+
+    app.open_to_all |= {"field_app", "field_worker", "field_manifest", "field_copy"}          # the empty app. It holds no patient, and it has to open where there's no signal to sign in with
+    @app.get("/field/api/copy")
+    def field_copy():
+        """A phone asks if the copy of FAITH it was set up with was cleared for good. It asks with that copy's own number, so nobody else learns anything, and no sign-in is needed because everybody's stopped working."""
+        return say(dict(cleared=request.args.get("was", "")[:40] in k.s.get("cleared_copies", [])))
     @app.get("/field")
     def field_app(): return text(open(os.path.join(here, "index.html"), encoding="utf-8").read(), "text/html")
 
@@ -27,7 +37,7 @@ def routes(app, k):
     def field_manifest(): return text(json.dumps(dict(name="FAITH", short_name="FAITH", start_url="/field", scope="/field", display="standalone", background_color="#06121f", theme_color="#0a1b2b", icons=[dict(src="/static/symbol.svg", sizes="any", type="image/svg+xml")])), "application/manifest+json")
 
     @app.get("/field/api/me")
-    def field_me(): return say(dict(id=g.me["person_id"], name=g.me["name"], role=g.me["role"], csrf=g.me["csrf"], clinician=clinician(), agency=k.s["name"], made_up=True))
+    def field_me(): return say(dict(id=g.me["person_id"], name=g.me["name"], role=g.me["role"], csrf=g.me["csrf"], clinician=clinician(), agency=k.s["name"], copy=k.s.get("copy"), made_up=True))
 
     @app.get("/field/words.json")
     def field_words():

@@ -10,7 +10,7 @@ export function stop() { if (on) { const r = on; on = null; state.listening = ''
 export function listen(key, add) {
   if (on) { stop(); return refresh() }
   const r = on = new R(); r.lang = 'en-US'; r.processLocally = true; r.continuous = true; r.interimResults = false; state.listening = key
-  r.onresult = (e) => { for (let i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal) { add(e.results[i][0].transcript.trim()); if (it.here) work(it.here).box.spoke = true } refresh() }
+  r.onresult = (e) => { for (let i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal) { add(e.results[i][0].transcript.trim()); if (it.here) work(it.here).box.spoke = key } refresh() }
   r.onerror = (e) => { toast(e.error === 'not-allowed' ? 'The microphone is off for FAITH. Typing works.' : 'Dictation stopped. Typing works.') }; r.onend = () => { if (on === r) { on = null; state.listening = ''; refresh() } }; r.start(); refresh()
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) stop() })

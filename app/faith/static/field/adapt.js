@@ -39,7 +39,9 @@ function number(said) {
   return out.join(" ");
 }
 
-export const plain = (text) => keep(PLAIN, text, () => text.replace(rx(L.shorts, "g"), (m) => L.short[m.replace(/\s+/g, " ")]).replace(/\u2019/g, "'").toLowerCase()
+/** The same letters without their accents, so a name like Raúl is one word and not two. Only for finding things. What she wrote stays the way she wrote it. */
+const fold = (t) => /^[\x00-\x7f]*$/.test(t) ? t : t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[\u2080-\u2089]/g, (c) => c.charCodeAt(0) - 0x2080);
+export const plain = (text) => keep(PLAIN, text, () => fold(text).replace(rx(L.shorts, "g"), (m) => L.short[m.replace(/\s+/g, " ")]).replace(/\u2019/g, "'").toLowerCase()
   .replace(rx(L.spoken, "gi"), number).replace(/(\d) over (\d)/g, "$1/$2"));
 const matches = (kind, text) => L.phrases[kind].some((p) => rx(p).test(text));
 
@@ -83,7 +85,7 @@ export const clean = (text) => keep(CLEAN, text, () => {
 });
 
 /** Where someone's own words are quoted. A quote stays whole, so half of what a patient said never lands somewhere else. */
-const quoted = (text) => [...text.matchAll(/(?<![^\s(])["\u201c](?=\w)[^"\u201d\n]*["\u201d]/g)].map((m) => [m.index, m.index + m[0].length]);
+const quoted = (text) => [...text.matchAll(/(?<![^\s(])["\u201c](?=[\p{L}\p{N}_])[^"\u201d\n]*["\u201d]/gu)].map((m) => [m.index, m.index + m[0].length]);
 function pieces(text, stops) {
   let at_ = [[0, 0]], extra = [0], joins = [false]; const taken = [...fixes(text), ...quoted(text)], first = Math.min(...[text.indexOf(","), text.indexOf(":")].filter((x) => x > 0), text.length), listing = place(clean(text.slice(0, first)))[1] >= 10;
   for (const m of text.matchAll(new RegExp(L.gap, "gi"))) {
@@ -113,7 +115,7 @@ export function split(text) {
   for (const m of text.matchAll(/[.!?](?=\s|$)|[;\n]|(?<=[.!?])["\u201d](?=\s|$)/g)) { if (said.some(([a, b]) => a < m.index && m.index < b - 1) || m[0] === "." && rx(L.title).test(text.slice(from, m.index))) continue; hard.push([from, /["\u201d]/.test(m[0]) ? m.index + 1 : m.index]); from = m.index + 1; }
   hard.push([from, text.length]);
   const trim = ([a, b]) => { const t = text.slice(a, b); return [a + at(L.lead, t, 0)[0].length, b - /[\s,;]*$/.exec(t)[0].length]; };
-  return hard.map(trim).filter(([a, b]) => a < b).flatMap(([a, b]) => pieces(text.slice(a, b), hard.length > 2).map(([i, j]) => trim([a + i, a + j]))).filter(([a, b]) => a < b && /\w/.test(text.slice(a, b)));
+  return hard.map(trim).filter(([a, b]) => a < b).flatMap(([a, b]) => pieces(text.slice(a, b), hard.length > 2).map(([i, j]) => trim([a + i, a + j]))).filter(([a, b]) => a < b && /[\p{L}\p{N}]/u.test(text.slice(a, b)));          // a letter in any alphabet
 }
 
 function known(section, origin, text) {
@@ -122,7 +124,7 @@ function known(section, origin, text) {
   if (matches("carried", t) && ["assessment", "skin", "diagnoses", "medicines"].includes(section)) return "carried";
   return origin === "seen" && (section === "assessment" || section === "skin") && /\d/.test(t) ? "measured" : origin;
 }
-const bare = (t) => plain(t).replace(/^[ .]+|[ .]+$/g, ""), up = (t) => t[0].toUpperCase() + t.slice(1);
+const bare = (t) => plain(t).replace(/^[ .]+|[ .]+$/g, ""), up = (t) => /^(?!\u03bc|[a-z][A-Z]|mg\b)[a-z\u00e0-\u00f6\u00f8-\u00fe\u0100-\u017f\u03b1-\u03c9\u0430-\u045f]/.test(t) ? t[0].toUpperCase() + t.slice(1) : t;          // a capital \u00b5 looks just like an M, and \u00b5g must never read as Mg
 
 export function sort(entries, visit = {}) {
   const lines = [], unsorted = [], dropped = [], listed = new Set((visit.diagnoses || []).map(bare));
@@ -172,7 +174,7 @@ export function ask(got, visit) {
   const signs = lines.filter((l) => l.section === "vital_signs").map((l) => plain(l.text)).join(" "), thin = full.has("vital_signs") && !got.two.length && !/\d\/\d/.test(signs) && (signs.match(/\d+(?:\.\d+)?/g) || []).length < 3;
   if (thin && needed(visit).includes("vital_signs") && !has(no, "vital_signs")) add("empty", "vital_signs", "Only part of the vital signs was entered.");
   for (const s of needed(visit)) if (!full.has(s) && !has(no, s)) add("empty", s, bare[s] || "This kind of visit needs it, and nothing was entered.");
-  if (L.skilled.includes(visit.type) && !has(no, "interventions")) {
+  if (L.skilled.includes(visit.type) && !has(no, "interventions") && !has(no, "need")) {
     const text = lines.filter((l) => !["vital_signs", "diagnoses", "signatures"].includes(l.section)).map((l) => plain(l.text)).join(". ");
     if (full.has("interventions") && !L.needs.some(([, p, who]) => who.includes(visit.discipline) && rx(p).test(text))) add("need", "interventions", "Nothing entered so far shows a skilled need.");
     const phrase = "A common phrase stands alone here, and it doesn't say what happened.";
@@ -213,7 +215,7 @@ export function draft(entries, say = {}, visit = {}) {
   lines = lines.map((l, i) => [l, i]).sort(([a, i], [b, j]) => pos(a.section) - pos(b.section) || a.n[0] - b.n[0] || a.from - b.from || i - j).map((x) => x[0]);
   const note = { lines, unsorted: rest, dropped, two }; note.questions = ask(note, visit);
   const show = L.sections.filter((s) => needed(visit).includes(s) || lines.some((l) => at_(l, s)) || two.some((q) => q.lines.some((l) => at_(l, s)))), seen = (s) => !!opened[s] && lines.every((l) => !at_(l, s) || opened[s] >= when[l.n[0]]);
-  note.sections = show.map((s) => ({ section: s, n: lines.filter((l) => at_(l, s)).length, opened: seen(s), answer: visit.not_done[s] || "", asks: note.questions.filter((q) => q.section === s).length }));
+  note.sections = show.map((s) => [s, lines.filter((l) => at_(l, s)).length]).map(([s, n]) => [s, n, s === "interventions" && n > 0 && visit.not_done.need || ""]).map(([s, n, need]) => ({ section: s, n, opened: seen(s), answer: need || visit.not_done[s] || "", no_need: !!need, asks: note.questions.filter((q) => q.section === s).length }));
   note.left = [...(rest.length ? [{ kind: "unsorted", section: "", n: rest.length }] : []), ...note.questions.filter((q) => ["two", "empty", "need"].includes(q.kind)).map((q) => ({ kind: q.kind, section: q.section, n: 1 })), ...note.sections.filter((s) => !s.opened).map((s) => ({ kind: "open", section: s.section, n: 1 }))];
   return note;
 }

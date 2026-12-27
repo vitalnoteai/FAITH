@@ -40,6 +40,7 @@ def routes(app, k):
         """Somebody may have destroyed it from the command line while this was running."""
         now = settings.load(s["slug"])
         if now.get("destroyed"): s.clear(); s.update(now); return gone(s)
+        if now.get("copy") != s.get("copy"): return "This copy of FAITH was cleared while it was running here. Stop FAITH and start it again.", 503, {"Content-Type": "text/plain; charset=utf-8"}
         raise e
     @app.errorhandler(psycopg.errors.InsufficientPrivilege)
     def locked(e):

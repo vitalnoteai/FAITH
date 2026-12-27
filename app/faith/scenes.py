@@ -61,7 +61,7 @@ class Phone:
         """A version of the note. whole: every part is opened, and a part with nothing in it says why, the way a clinician finishes one."""
         ask = self.v[vid]["ask"]; say = {}
         if whole:
-            f = adapt.draft(entries, {}, ask); no = {x["section"]: "Not needed today" for x in f["sections"] if not x["n"]} | ({"interventions": "None today"} if any(x["kind"] == "need" for x in f["left"]) else {}); say = dict(opened={x["section"]: self.at(vid, m) for x in f["sections"]}, **({"not_done": no} if no else {}))
+            f = adapt.draft(entries, {}, ask); no = {x["section"]: "Not needed today" for x in f["sections"] if not x["n"]} | ({"need": "None today"} if any(x["kind"] == "need" for x in f["left"]) else {}); say = dict(opened={x["section"]: self.at(vid, m) for x in f["sections"]}, **({"not_done": no} if no else {}))
         return self.add("version", vid, m, entries=[dict(n=e["n"], uid=e["uid"]) for e in entries], changes_from=base, decided=say), adapt.draft(entries, say, ask)
     def sign(self, vid, uid, m, checksum): return self.add("sign", vid, m, version=uid, checksum=checksum)
     def make(self, vid, lines=None, long=40):

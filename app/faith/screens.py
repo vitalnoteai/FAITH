@@ -57,6 +57,7 @@ def active(sid):
     if sid == "LNS": return "BD04"
     if sid == "MEP": return "ME01"
     if sid == "MYW": return "AC04"
+    if sid == "EXM": return "AS02"          # The outside exam sits with the scored runs
     if sid in ("ADD", "BAT", "EXP", "LEV", "RVW"): return "AD01"          # Adding, batches, expected answers, leaving, and are the flags real
     if sid == "DWN": return "OP05"
     if sid in ("PPL", "PSN", "PRT", "AC06"): return "AD01"          # People, protections and setup sit under Settings

@@ -132,7 +132,7 @@ def parts(source, r, c):
         if r["unplanned_hospital_stay"]: take(end(r["unplanned_hospital_stay"]), "unplanned_hospital_stay")
         take(end(r["watch_ends"]), "home_at_31_days")
     elif s == "authorizations":
-        when = end(r["asked"]); take(max(when, end(r["answered"])), "answered", "answer", "approved_visits", "first_day", "last_day")
+        when = end(r["asked"]); r["answered"] and take(max(when, end(r["answered"])), "answered", "answer", "approved_visits", "first_day", "last_day")
     elif s == "hospital-stays":
         when = end(r["agency_learned"])
         if r["to"]: take(max(when, end(r["to"])), "to")

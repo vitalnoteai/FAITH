@@ -6,7 +6,7 @@ from werkzeug.datastructures import ImmutableMultiDict
 from . import settings, db, access, words
 from .kernel import Kernel
 
-AREAS = ["base", "today", "patients", "rules", "field", "visit", "account", "intake", "referral_review", "needs", "twin", "plans", "orders", "episodes", "schedule", "concerns", "coverage", "claims", "denials", "money", "gaps", "following", "alerts", "rights", "practice", "visit_yes", "inbox", "family", "office", "partners", "growth", "availability", "paper", "stuck", "measures", "mywork", "leaders", "written", "supplies", "medicare_mail", "library", "planning", "quality"] + ["adding", "leave", "bring", "assurance", "cases"] + ["downtime", "states", "scenes", "admin", "connections", "workflows"]        # each step adds the areas it builds
+AREAS = ["base", "today", "patients", "rules", "field", "visit", "account", "intake", "referral_review", "needs", "twin", "plans", "orders", "episodes", "schedule", "concerns", "coverage", "claims", "denials", "money", "gaps", "following", "alerts", "rights", "practice", "visit_yes", "inbox", "family", "office", "partners", "growth", "availability", "paper", "stuck", "measures", "mywork", "leaders", "written", "supplies", "medicare_mail", "library", "planning", "quality"] + ["adding", "leave", "bring", "assurance", "cases"] + ["downtime", "states", "scenes", "admin", "connections", "workflows", "outside"]        # each step adds the areas it builds
 from .areas.base import fails    # tests clear this between sign-ins
 
 class Asked(Request):
@@ -21,6 +21,7 @@ class Asked(Request):
 def make(slug=None):
     s = settings.load(slug)
     if s.get("destroyed"): from .areas.leave import ended; return ended(s)          # An agency that left has a proof and nothing else
+    if w := (s.get("setup") or {}).get("working"): raise SystemExit(f"This copy was never finished being {dict(open='opened', clear='cleared').get(w, 'set up for a trial')}, so nobody can sign in to it yet. Run python3 -m faith.setup {w} {s['slug']} again.")
     words.BRANCHES[:] = s.get("branches") or ["North", "South", "East", "West"]
     app = Flask(__name__); app.request_class = Asked
     app.config["MAX_CONTENT_LENGTH"] = 40 * 1024 * 1024       # a faxed packet is the biggest thing anyone sends

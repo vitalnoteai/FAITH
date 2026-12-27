@@ -9,7 +9,7 @@ class Device:
     def add(self, what, on, m=0, uid=None, **body): uid = uid or f"{self.name}-{what}-{on}-{next(self.n):04}"; self.out.append(dict(uid=uid, kind=what, visit=on, at=self.at(m), body=body)); return uid
     def sync(self, again=False):
         r = self.p.c.post("/field/api/sync", json=dict(device=self.name, batch=self.out), headers={"X-Csrf": self.p.csrf}).get_json()["got"]; self.last = {x["uid"]: x for x in r}
-        if not again: self.out = [e for e in self.out if self.last[e["uid"]]["state"] == "refused"]
+        if not again: self.out = [e for e in self.out if self.last[e["uid"]]["state"] in ("refused", "later")]
         return r
     def text(self, visit, *lines, m=1, how="type"): return [dict(n=i + 1, uid=self.add("entry", visit, m + i, text=t, how=how), at=self.at(m + i), text=t) for i, t in enumerate(lines)]
     def note(self, visit, entries, base=None, m=30, **say):

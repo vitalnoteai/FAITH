@@ -212,12 +212,14 @@ VAGUE = {c for c, _, _, v in CONDITIONS if v}
 
 NUM = {w: n for n, w in enumerate("zero one two three four five six seven eight nine ten eleven twelve".split())} | {"once": 1, "twice": 2, "a": 1}
 N = r"(\d{1,2}|once|twice|one|two|three|four|five|six|seven|eight|nine|ten)"
-OFTEN = re.compile(rf"\b(\d)\s?w\s?(\d{{1,2}})\b|\b{N}(?:\s+to\s+\w+|\s*-\s*\d)?\s*(?:x|times|visits?)?\s*(?:/|per|a|each|every)?\s*(?:week|wk)(?:ly)?\b(?:\s*(?:for|x|×|\*)\s*(?:the\s+first\s+)?{N}\s*(?:more\s+)?(?:weeks?|wks?))?|\b(daily|every day|every other day|weekly|monthly|every\s+{N}\s+(?:weeks?|days?|months?))\b(?:\s*(?:for|x|×)\s*{N}\s*(?:weeks?|wks?|days?))?", re.I)
+OFTEN = re.compile(rf"\b(\d)(?:\s?w\s?|wk)(\d{{1,2}})\b|\b{N}(?:\s+to\s+\w+|\s*-\s*\d)?\s*(?:x|times?|visits?)?\s*(?:/|per|a|each|every)?\s*(?:week|wk)(?:ly)?\b(?:\s*(?:for|x|×|\*)\s*(?:the\s+first\s+)?{N}\s*(?:more\s+)?(?:weeks?|wks?))?|\b(daily|every day|every other day|qod|weekly|monthly|{N}\s*(?:x|times?|visits?)?\s*(?:/|per|a|each|every)\s*month|every\s+{N}\s+(?:weeks?|days?|months?))\b(?:\s*(?:for|x|×)\s*{N}\s*(?:weeks?|wks?|days?|months?)|\s*[x×]\s*\d{{1,2}}\b)?", re.I)
 def number(w): return int(w) if w and w.isdigit() else NUM.get((w or "").lower())
 def often(s):
     out = []
     for m in OFTEN.finditer(s):
-        a, b, c, d, e, _, f = m.groups(); out.append(dict(words=flat(m[0]), visits_a_week=int(a) if a else number(c) if c else {"daily": 7, "every day": 7, "weekly": 1}.get((e or "").lower()), weeks=int(b) if b else number(d) if c else number(f) if f and re.search("w", m[0][m.start(7) - m.start():]) else None))
+        if re.fullmatch(r"\w+\s*(?:week|wk)", m[0], re.I) and re.search(r"\b(?:for|in|over|past|last|next|after|within)\s*$", s[:m.start()], re.I): continue          # for 1 week is how long
+        a, b, c, d, e, _, _, f = m.groups(); span = c and re.match(r"\w+\s*(?:-|to\s)\s*\w", m[0], re.I)          # 2 to 3 a week isn't 2, so there's no one number and the words stand
+        out.append(dict(words=flat(m[0]), visits_a_week=int(a) if a else None if span else number(c) if c else {"daily": 7, "every day": 7, "weekly": 1}.get((e or "").lower()), weeks=int(b) if b else number(d) if c else number(f) if f and re.search("w", m[0][m.start(8) - m.start():]) else None))
     return out
 
 def services(s):

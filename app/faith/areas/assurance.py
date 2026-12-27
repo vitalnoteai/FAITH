@@ -57,6 +57,12 @@ def asks(b, back, ui=d, id="real"):
         ui.note("It doesn't close anything", "The line stays until the record shows it's done. Your answer only counts toward how often this kind of flag is right.", "cyan"), save="Save", flag=b["flag"], row=b["flag_row"], back=back))
 def heard(w): return "" if not w else f"{'Real' if w['real'] else 'Not real'}, said the {words.low(w['role'])} {stamp(w['at'])}" + (f": “{w['why']}”" if w.get("why") else "")
 
+def outside_line(k):
+    """The last exam that counts for a release, and None yet until there is one. A file that can't be read isn't the same as no exam."""
+    from .outside import results
+    l = results(); r = next((x for x in reversed(l or []) if x["counts_for_a_release"] == "yes"), None); t = "Its results can't be read" if l is None else f"{r['caught']} of {r['something_wrong']} caught, {r['cases']} cases" if r else "None yet"
+    return d.link(t, k.url("EXM"), cls="cyan") if k.may_open("EXM") else t
+
 def routes(app, k):
     LOOKS = ("miss-review",)          # the seven jobs that read about FAITH itself
 
@@ -99,7 +105,7 @@ def routes(app, k):
         if other:
             both = [x for x in sorted(set(fl) | set(other["flags"])) if fl.get(x) != other["flags"].get(x)]; t = lambda v: f"{v['caught']} caught, {v['missed']} missed, {v['false']} false" if v else "Not scored"
             beside = d.flush(f"{run} beside {other['run']}", d.table(["Kind", other["run"], run], [d.R(name(x), t(other["flags"].get(x)), t(fl.get(x)), href=f"/assurance/flags/{x}") for x in both], empty="Every kind scored the same in both.", stacks=True), f"{len(both)} of {len(set(fl) | set(other['flags']))} kinds differ")
-        controls = d.panel("What the run was", d.rows([("Planted problems", d.tag(f"{planted:,}", "mint")), ("Kinds scored", d.tag(f"{len(fl)} of {len(F.kinds())}", "mint" if len(fl) == len(F.kinds()) else "warn")), ("Things that only look wrong", d.tag(f"{cp:,}" if cl else "Not checked", "mint" if cl else "warn")), ("Who wrote the answers", "The people who wrote the rules"), ("Cases from outside", "None yet"), ("Misses nobody has looked at", d.tag(len(todo), "red" if todo else "mint"))]))
+        controls = d.panel("What the run was", d.rows([("Planted problems", d.tag(f"{planted:,}", "mint")), ("Kinds scored", d.tag(f"{len(fl)} of {len(F.kinds())}", "mint" if len(fl) == len(F.kinds()) else "warn")), ("Things that only look wrong", d.tag(f"{cp:,}" if cl else "Not checked", "mint" if cl else "warn")), ("Who wrote the answers", "The people who wrote the rules"), ("Cases from outside", outside_line(k)), ("Misses nobody has looked at", d.tag(len(todo), "red" if todo else "mint"))]))
         edge = d.panel("What it tells you", d.stack(d.note("Made-up patients only", SAYS, "warn"), d.field("Who looks at each miss", "The quality lead, or another clinical lead"), d.btn("Open the misses", Q(show="missed"))))
         rule = d.panel("When a kind goes quiet", d.stack(d.txt(f"At least {F.GOOD} of every {F.OF} flags have to be real. FAITH waits until {F.ENOUGH} have been judged before it goes by a count. The {F.ENOUGH} is FAITH's own number, not a rule's."), d.txt("A notice a rule requires and the 42 protections never go quiet, whatever their count."), d.btn("Which ones may", open="which")))
         which = d.dialog("which", "Which kinds may go quiet", d.stack(*[d.row(d.sub(r["name"], r["why"]), d.tag("May go quiet", "violet") if r["may"] else d.tag("Never", "mint")) for r in sorted(F.kinds().values(), key=lambda r: (not r["may"], r["name"]))], d.txt("This is FAITH's own reading of the 42 protections, and no clinician or lawyer has signed it. In doubt, a kind stays loud.")))

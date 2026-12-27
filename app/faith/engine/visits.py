@@ -164,6 +164,11 @@ def differs(name, score, words):
             if i == name and (score - hi >= 2 or lo - score >= 2): return dict(line=line, help=help_, low=lo, high=hi)
     return None
 
+NUMBERED = {n: re.compile(rf"\b{n.replace('_', ' ')}\s*[:=]?\s*0?([1-6])\b", re.I) for n in ITEM}
+def numbered(words):
+    """Function scores somebody wrote as numbers in a visit note: {item: (score, the words)}. "Function scores" has to be on the line, so walking 50 feet is never a score of 5."""
+    return {n: (int(m[1]), m[0]) for l in words.split("\n") if re.search(r"\bfunction(?:al)? scores?\b", l, re.I) for n, r in NUMBERED.items() if (m := r.search(l))}
+
 def against(p, ag, scores, when, by, before_only=False):
     """What other disciplines wrote about the same ten things in the seven days around the scoring: {item: [who, when, their words]}."""
     out = {}; said = papers(p); d0 = date.fromisoformat(str(when)[:10])
@@ -172,6 +177,9 @@ def against(p, ag, scores, when, by, before_only=False):
         if v["discipline"] == by or not -7 <= gap <= (0 if before_only else 7) or v.key not in said: continue
         for name, score in scores.items():
             if name in ITEM and isinstance(score, int) and (x := differs(name, score, said[v.key][0])): out.setdefault(name, []).append(dict(x, visit=v.key, who=ag.name(v["staff_id"]), role=DISCIPLINE.get(v["discipline"], ""), date=v["date"]))
+        theirs = {} if v["assessment_id"] else numbered(said[v.key][0])          # a score in somebody else's visit note. Another assessment is its own point in time
+        for name, score in scores.items():
+            if name in theirs and isinstance(score, int) and abs(theirs[name][0] - score) >= 2: out.setdefault(name, []).insert(0, dict(line=theirs[name][1], help=SCORE[theirs[name][0]], low=theirs[name][0], high=theirs[name][0], scored=True, visit=v.key, who=ag.name(v["staff_id"]), role=DISCIPLINE.get(v["discipline"], ""), date=v["date"]))
     return out
 
 @works("mismatch-visit")
@@ -184,7 +192,7 @@ def mismatches(p, ag):
                        "Patient care manager", "The assessment done by someone who may do it", x["completed"], v and v.key, key=x.key, fixed=next((y for y in p.all("assessments") if y["role"] in ASSESSORS and y["reason"] == x["reason"] and y["episode"] == x["episode"] and y["completed"] > x["completed"]), None))
         scores = x["function_scores"] or {}
         for name, l in against(p, ag, {k: s for k, s in scores.items() if k in ITEM}, x["completed"], disc).items():
-            if all(y["role"] == DISCIPLINE["AIDE"] for y in l) or len(l) > 1:
+            if all(y["role"] == DISCIPLINE["AIDE"] for y in l) or len(l) > 1 or l[0].get("scored"):          # a score against a score is enough on its own
                 n = len({y["visit"] for y in l}); yield item(p, "scores_contradict", f"{ITEM[name]} is scored {scores[name]}, {SCORE[scores[name]]}. {l[0]['who']} wrote “{l[0]['line'].rstrip('.')}” on {n} visit{'s' * (n > 1)} the same week.",
                     dict(clinician=voice(f"{ITEM[name]}: {scores[name]}, {SCORE[scores[name]]}", who, x["completed"]), documentation=voice(l[0]["line"], f"{l[0]['who']}, {l[0]['role'].lower()}", l[0]["date"])), who or "The clinician who scored it", "A corrected score, or a note on why both are right", max(x["completed"], min(y["date"] for y in l)), v and v.key, key=f"{x.key}-{name}", item=name, score=scores[name], against=l[:6], **(dict(fixed=next(c for c in p.all("function-comparison") if c["assessment"] == x.key)) if x.key in settled else {}))
     nursing = [v for v in made(p, "SN") if v["visit_type"] not in ("AIDE_SUP",)]; signs = []

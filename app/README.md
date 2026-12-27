@@ -150,6 +150,23 @@ Steps 1 to 11 of 12: the base, the rule library, intake, ADAPT, tracking with th
 - Each of the ten outside connections has a page that says what it is today, a stand-in, and what it would take to make it real.
 - AD01 to AD06, AD09 to AD11, AC06, IN07, WF01 to WF04, AS02 to AS05, QA08, ST01 to ST06 and ST08 are built from the designs. These had no design and were drawn to match: adding, batches, what FAITH should catch, leaving, whether the flags were real, people, one person, the 42 protections, the day the chart is down, supplies, writing down an order, and what goes to Medicare.
 
+### The outside exam and a new agency (step 12)
+
+- People who didn't build FAITH can write cases in a spreadsheet, in plain sentences. The guide is in [exam/README.md](exam/README.md), with six examples. A file with a line FAITH can't read is turned away whole, and it says which line and how to fix it. Before the exam runs, the page says back in plain words how FAITH took each line, so a line that was read wrong can be seen.
+- The founder's page called "The outside exam" takes the file in, has FAITH work each case on the day its writer named, and seals what FAITH said. Only then do the writers' answers open. After that the same cases can't be run again, under that name or another one. Sealing, opening and finishing each put a line on file, so an exam that was opened and dropped still shows, and a file that was changed after it was sealed is caught.
+- A person reads both sides of each case and says whether FAITH's line is the problem the writer meant. Until somebody does, a planted problem counts as missed. Every unsafe miss needs somebody's own words before the exam can finish.
+- An exam counts for a release with 100 outside cases or more, about 6 in 10 of them with nothing wrong. **None have been written yet, so this hasn't been met.** The six on file are the builders' own and never count.
+- One command opens an empty copy for a new agency, with its own database, logins, keys and settings. Another puts Ruth in to try it. A third clears it, checks every table for every made-up name, and changes every key, so nothing from the trial opens anything afterward.
+- FAITH can't tell practice from real work, so clearing stops if anybody wrote anything down since the trial went in. It says how many patients, visits, notes and settings there are and names the people, and it clears nothing until it's told those go too.
+- If the machine stops partway through opening, trying or clearing, the same command finishes the job, and nobody can sign in until it has. It reads what's really in the database first. A copy somebody has worked in, or one that belongs to another set of settings, is left alone.
+- A phone that was in the trial forgets it the next time it opens with a signal. If something written on it never reached the office, it says how many things and whose first, and somebody reads them with their code or erases them. Each copy of FAITH has its own locked drawer on a phone, so clearing one never touches a note somebody wrote for another.
+- On a phone, saved means it's really on the phone. If the phone is out of room, FAITH says it isn't saved and the words stay in their box. An answer that's cut off by a weak signal changes nothing. One tab at a time has a nurse's work open, so two can't write over each other. If the browser throws out what FAITH kept, what's on the screen stays and FAITH says to keep the page open until it's sent.
+- Words typed and not saved stay in their box through a lock, a restart and the next day, and the Sync page lists them with whose visit they're from. If the office can't take one thing, the rest still goes, and the note says which line the office doesn't have. When a visit was charted on two devices, she picks one and every word of the other stays readable. Nothing says sent until the office has it, and a second set of scores that's different is shown beside the first.
+- A phone set up before step 12 opens with the code it had and brings everything along. If somebody picked a new code, the old one still opens the older work from the Sync page.
+- A new agency starts with FAITH's numbers for 8 rules that are up to each agency, like how fast an order goes out for signature. They're marked as nobody's policy yet.
+- Real patients stay off. No command or page here turns them on.
+
+
 ## Start it
 
 It needs Python 3.13, PostgreSQL 16 and pdftotext (the poppler-utils package on Linux, poppler on a Mac).
@@ -164,6 +181,20 @@ FAITH_AGENCY=marlow FAITH_HTTP=1 python3 -m faith.serve
 
 Open http://127.0.0.1:8080. The sign-ins are in ~/.faith/marlow.json on your computer and never in this repository. FAITH_HTTP=1 is only for your own computer. Leave it off anywhere else, so sign-in needs a secure connection. The phone app also needs one on anything but this computer, because a browser won't lock or store charts without it.
 
+### A copy for a new agency
+
+```
+python3 -m faith.setup open quillfeather "Quillfeather Home Health" "Coast: Brayford; Anstey" "Hills: Tarn Edge"
+python3 -m faith.setup try quillfeather       Ruth and the made-up people around her go in
+FAITH_AGENCY=quillfeather FAITH_HTTP=1 python3 -m faith.serve
+python3 -m faith.setup clear quillfeather     asks for the agency's name, and then every made-up thing goes
+python3 -m faith.setup clear quillfeather everything     the same, along with what people wrote down during the trial
+python3 -m faith.setup name quillfeather "The right name"     puts a mistyped name right
+python3 -m faith.setup look quillfeather      what's in it, and what stands between it and a real patient
+```
+
+Only a copy opened this way can be cleared, and only while a trial is in it, so it won't touch the practice agency or one that never had a trial. Stop the app before clearing and start it again after, because the one that was running still has the old keys.
+
 ## Tests
 
 ```
@@ -173,7 +204,7 @@ python3 tests/run.py test_step2_windows.py one file
 
 It makes its own copies of the made-up agency and removes them when it ends. The test that keeps two agencies apart also needs one called test_b, built from a copy of data/made-up-agency/build with a different seed in agency.py.
 
-There are 1,229 tests. The last run was on December 27, 2026, and took a little over two hours. Eight tests failed in it. Four were on the recovery page, which said somebody whose access had ended was still signed in, and following that turned up a real fault: taking a batch back out left the people in it signed in. The other four were the tests' own fault. They leaned on what an earlier file had left behind, or on words step 11 had changed. Everything was fixed, and the files the fixes reach were run again on a new agency and passed. Every other test ran on the code as it was just before those fixes.
+There are 1,648 tests. The full run on step 12's code is still going. The last one that finished was step 11's, on December 27, 2026.
 
 Before that, somebody who hadn't written step 11 tried to break it, and the tests ran on all of it joined together. These are the mistakes that mattered, and each one now has a test that fails without its fix:
 
@@ -247,6 +278,15 @@ A full run takes over an hour with three groups at a time when the computer has 
 | 11 | Every page about a patient opens, for the patients FAITH hadn't been tried on | Passed for 25 patients spread over the list on each of two days, more than 20 pages each. All 1,000 takes hours and hasn't been run |
 | 11 | No sentence claims more than was measured (HH-722) | Passed for every file here and every page a buyer sees |
 | 11 | A nurse who didn't build FAITH reads 100 flags on another agency's patients | **Not done.** It needs a nurse |
+| 12 | The exam has at least 100 outside cases and its result is on file (HH-714) | **Not done.** Nobody outside has written a case yet. Everything around it works: six practice cases went in, FAITH's answers were sealed before the writers' opened, and a person's decisions were counted |
+| 12 | FAITH can't see the answers, change its own or take the same cases twice | Passed, with two runs at once, a run that was stopped, files changed after sealing and the same case under a new number |
+| 12 | Two agencies from one set of code share nothing (HH-718) | Passed. Different databases, logins and keys, and neither login opens the other |
+| 12 | Every button works on a new agency's first day, with nobody in it | Passed for all 25 jobs once by hand, and for the founder in every run |
+| 12 | Ruth runs on the new setup | Passed, the same ten checks as step 11 |
+| 12 | And is then cleared out | Passed. Every table was searched for every made-up name, and the trial's passwords and sign-ins open nothing. The machine was stopped at 30 different moments of opening, trying and clearing, and the same command finished the job each time |
+| 12 | A phone from the trial forgets it, and nothing else on the phone is touched | Passed in Chromium with up to five tabs open, an answer that came late, one that never came, and two agencies at one address. Not tried on a real phone |
+| 12 | Nothing written on a phone is lost or shown as saved when it isn't (HH-642) | Passed in Chromium for six ways it went wrong before: a cut-off answer, a full phone, two tabs, two people on one phone, a browser that throws everything out, and a trial cleared while a note was waiting. Not tried in Safari or on a real phone |
+| 12 | A nurse's words reach the office the way she wrote them, and every button and page on her phone and at her desk says what's true (HH-642, HH-643, HH-645) | Passed in 56 tests, most of them in Chromium, after three reviewers found about 45 faults. Nearly all had been there since step 4. FAITH was then pressed at random on one phone and on two at once, 80 or 90 presses a run, with signal coming and going. The last 105 runs lost nothing |
 
 `tests/test_every_button.py` signs in as each kind of job, opens every page they can reach and presses everything on it.
 
@@ -272,20 +312,13 @@ A full run takes over an hour with three groups at a time when the computer has 
 
 ## Known limits
 
-**Faults on the phone, found on December 27, 2026 by somebody who hadn't seen the code. Most have been there since step 4. They're being fixed now, before step 12. Until then, don't trust the phone as the only place something is written.**
-
-- One emoji in the wrong spot under "Something changed" stops the phone sending anything, for every patient, and it says Offline.
-- Adding a weight on a second device takes the blood pressure, pulse, pain and wound finding out of the note.
-- A line that was sent, and then the phone died within about a minute, isn't in the note on the next device. The office has it and nothing says so.
-- Picking between two versions of a note can leave it blank.
-- A note half typed and never saved, or a visit with only reasons why something wasn't done, is gone from sight the next day.
-- "Change what I said" and a second refusal on the same page can take out something said before.
-- A correction started on one note can be signed onto another one for the same patient.
-- A signature the office refused still reads as signed on two pages.
-- An answer cut off by a weak signal can empty the day. A full phone can say saved when it isn't. Two open tabs can write over each other.
-
-**The rest**
-
+- The outside exam has never been taken. It needs at least 100 cases from nurses, therapists, coders and billers who didn't build FAITH (OD-36).
+- The clock doesn't run by itself. The founder moves it, and each move works every patient out again, about 17 seconds for 1,000 patients on a computer with nothing else to do. A live agency needs a clock that runs, and that isn't built.
+- The exam turns away the same patient and records a second time. It can't tell when somebody rewrites a case in other words, and nothing stops a person with the files from deleting them and the lines in results.csv together, except that the lines are in this repository's history.
+- A phone from a trial opens the trial's charts with its own code until FAITH is opened on it with a signal, or for 72 hours. The clear command can't count what's still waiting on a phone, because the office never saw it. It says so, and the phone keeps it until somebody reads or erases it.
+- A phone that's out of room can't write anything new down, even with a signal. FAITH says so, and it still sends what was saved before.
+- A new agency's patients still get numbers that begin with MU-, for made up. That has to change before a real one.
+- The guide for case writers was tried on six cases written by the people who built FAITH. Nobody else has tried to write one yet.
 - Juniper Shoals, the agency somebody else made up, came in as its own agency. 733,009 of its 2,705,507 rows were read. Several large tables were left out for size, 19,870 attachments weren't opened, and orders written like "up to 3 a week, taper" weren't turned into visits. The page lists what was left out.
 - A test script said yes to the Juniper Shoals import and settled its 122 unread items. A person hasn't. A nurse who didn't build FAITH still has to read 100 of its flags. Thousands of two kinds look wrong there: 4,821 say a visit has no note, and 1,088 say the chart disagrees about being homebound.
 - Juniper Shoals takes about three minutes to work out after a change and 5 GB of memory, and many of its pages take 8 to 16 seconds.

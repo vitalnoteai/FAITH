@@ -1,9 +1,9 @@
 // The shell of the phone and tablet app: the header, the tabs, what's beside the page, the lock, and getting from one screen to the next (design 1.1, shell.js).
-import { $, D, act, add, area, av, b, between, btn, card, caption, closeSheet, col, color, cut, div, field, flex, from, h, handlers, hint, icon, item, lead, lg, muted, onChange, row, section, sheet, show, square, stack, state, t, tag, tap, toast, val, views, wire, refresh } from './kit.js'
+import { $, D, act, add, area, ask, av, b, between, btn, card, caption, closeSheet, col, color, cut, div, field, flex, fresh, from, h, hint, icon, item, lead, lg, muted, onChange, row, section, sheet, show, square, stack, state, t, tag, tap, toast, val, views, wire, refresh } from './kit.js'
 import * as d from './data.js'
 import * as store from './store.js'
 import { look, stop } from './mic.js'
-import { bar, current, day, differs, kindOf, link, me, rows, sentFor, status, steps, place, shut, signedNote, to, today } from './visit.js'
+import { SAYS, bar, current, day, differs, kindOf, link, me, rows, sentFor, status, steps, place, shut, signedNote, to, today } from './visit.js'
 import { LINKS, goals, plan } from './chart.js'
 import { mismatch } from './inbox.js'
 
@@ -27,7 +27,10 @@ function go(where, replace = false) {
   render(); $('toast').textContent = ''; D.querySelector('.content')?.focus({ preventScroll: true }); const at = D.querySelector('.side .rail-link.active'), s = at?.closest('.side'); if (at && s.scrollHeight > s.clientHeight) s.scrollTop = Math.max(0, at.offsetTop - s.offsetTop - s.clientHeight / 2)          // the menu opens where you are
 }
 const back = () => go(prev.pop() || (chartPage() && page !== 'CL01' ? to('CL01', x.pid) : 'FD01'), true)
-wire(go, () => { const at = (s) => D.querySelector(s)?.scrollTop || 0, a = at('.content'), s = at('.side'), el = D.activeElement, k = el?.dataset?.key, i = el?.selectionStart, j = el?.selectionEnd; render(); if (D.querySelector('.content')) D.querySelector('.content').scrollTop = a; if (D.querySelector('.side')) D.querySelector('.side').scrollTop = s; if (k) { const n = D.querySelector(`[data-key="${CSS.escape(k)}"]`); if (n) { n.focus({ preventScroll: true }); try { n.setSelectionRange(i, j) } catch {} } } })
+wire(go, () => { const at = (s) => D.querySelector(s)?.scrollTop || 0, a = at('.content'), s = at('.side'), el = D.activeElement, k = el?.dataset?.key, i = el?.selectionStart, j = el?.selectionEnd; render(); if (D.querySelector('.content')) D.querySelector('.content').scrollTop = a; if (D.querySelector('.side')) D.querySelector('.side').scrollTop = s; if (k) { const n = D.querySelector(`[data-key="${CSS.escape(k)}"]`); if (n) { n.focus({ preventScroll: true }); try { n.setSelectionRange(i, j) } catch {} } } }, (e) => {
+  if (e.taken) return; if (!e.unkept) throw e
+  refresh(); sheet('That isn\'t saved', lead('This device is out of room, so it couldn\'t be written down. If you typed it, it\'s still in its box.'), muted('Take some pictures or videos off the device, then save it again.'), btn('OK', closeSheet, 'primary'))
+})
 
 function navigation() {
   const on = page === 'PATIENTS' || chartPage() ? 'PATIENTS' : ['INBOX', 'THREAD', 'MARA', 'CONFLICT', 'OFFER'].includes(page) ? 'INBOX' : ['MORE', 'INDEX', 'SYNC', 'RECONNECT'].includes(page) ? 'MORE' : 'FD01'
@@ -69,35 +72,55 @@ function screen() {
   return [s.renderer(x), say(s.label), s.go]
 }
 function render() {
-  handlers.length = 0; D.documentElement.style.fontSize = d.it.large ? '115%' : '100%'
+  fresh(); D.documentElement.style.fontSize = d.it.large ? '115%' : '100%'
   if (asleep || !d.it.pack) return gate_()
-  x = about(page, arg); from(x.v && VISITS.includes(page) ? d.work(x.v.id).box : x.pid ? (state['box:' + x.pid] ||= {}) : state); d.it.here = x.v?.id
-  const s = views[page], name = say(s.title), [body, label, to_] = screen(), bare = GLOBAL.includes(page) || (page === 'THREAD' || page === 'CONFLICT') && !x.pid
+  x = about(page, arg); d.it.here = x.v && VISITS.includes(page) ? x.v.id : x.pid ? 'chart:' + x.pid : page === 'OFFER' && arg ? 'offer:' + arg : null; from(d.it.here ? d.work(d.it.here).box : state)          // what's typed on a visit or a chart is kept on the device as it's typed
+  const s = views[page], name = typeof s.title === 'function' && NEEDS_VISIT.has(page) && !x.v ? 'The visit' : say(s.title), [body, label, to_] = screen(), bare = GLOBAL.includes(page) || (page === 'THREAD' || page === 'CONFLICT') && !x.pid
   D.title = `${name} · FAITH`
   $('app').innerHTML = t([header(), h('<div class="workspace"><aside class="side">'), side(), h('</aside><main class="pane">'), bare ? '' : subject(), h('<div class="content" tabindex="-1">'), stack(page === 'FD01' ? '' : div('between', [h(`<h1>${t(name)}</h1>`), ['INBOX', 'PATIENTS'].includes(page) && d.person().branch !== 'All' ? tag(d.person().branch) : '']), body), h('</div>'), label ? div('barfoot', btn(label, typeof to_ === 'function' ? () => to_(x) : to_, 'primary')) : '', h('</main><aside class="aside">'), aside(), h('</aside></div>'), navigation()])
 }
-onChange((k) => { if (x.v && VISITS.includes(page)) d.typed() })
+onChange((k) => { if (!d.it.here) return; const w = d.work(d.it.here); if (k === 'note' && w.box.fix && !val('note').trim()) { delete w.box.fix; refresh() } w.about ||= d.about(d.it.here); d.typed() })          // an empty box isn't a correction any more
 
 // ---- The lock. Nothing about a patient is on the screen until the code is in
-let who = null, wrong = 0, busy = false
+let who = null, wrong = 0, busy = false, whole = true, cleared = null, elsewhere = false, unsent = [], reads = null, before = null, foreign = '', agency = ''
+const things = (n) => `${n} ${n === 1 ? 'thing' : 'things'}`
 function gate_() {
   const cover = (...z) => { $('app').innerHTML = t([h(`<header class="top"><img alt="FAITH" src="${LOGO}"></header>`), h('<div class="workspace"><main class="pane"><div class="content gate" tabindex="-1">'), stack(...z), h('</div></main></div>')]); const i = D.querySelector('.gate input'); if (i && D.activeElement !== i) i.focus() }
+  const code = (l, k) => h(`<label>${l}<input data-key="${k}" type="password" inputmode="numeric" autocomplete="off" maxlength="12" class="code" value=""></label>`)
   from(state)
   if (gate === 'office') return cover(h('<h1>This is for visits</h1>'), lead('Clinicians and aides do their visits here. Your own work is on the office side.'), btn('Open the office side', () => { location.href = '/' }, 'primary'))
-  if (!who) return cover(h('<h1>Sign in first</h1>'), lead(gate === 'offline' ? 'There\'s no signal, and nobody has set this device up yet.' : 'FAITH needs to know who you are once, with signal. After that it opens without it.'), btn('Sign in', () => { location.href = '/sign-in' }, 'primary'))
-  const code = (l, k) => h(`<label>${l}<input data-key="${k}" type="password" inputmode="numeric" autocomplete="off" maxlength="12" class="code" value=""></label>`)
-  if (gate === 'new') return cover(h('<h1>Lock this device</h1>'), lead(`${who.name}, pick a code of six numbers or more. Your patients' charts stay locked behind it, even with no signal.`), code('New code', 'code'), code('Type it again', 'code2'), btn(busy ? 'Setting up…' : 'Set my code', setCode, 'primary'), muted('FAITH can\'t look this code up. If you forget it, what hasn\'t been sent from this device can\'t be opened.'), store.safe ? '' : hint('This connection can\'t be locked', 'Nothing will be stored on this device, so keep the page open until everything is sent.'))
-  cover(h('<h1>Welcome back</h1>'), lead(who.name), code('Your code', 'code'), btn(busy ? 'Opening…' : 'Open', openCode, 'primary'), wrong ? hint(wrong > 4 ? 'Wait a moment, then try again' : 'That code didn\'t match', `${wrong} ${wrong === 1 ? 'try' : 'tries'} so far.`) : '', btn('Someone else is using this device', () => sheet('Someone else?', lead(`${who.name}'s work stays here, locked. Sign in as yourself to set up your own.`), btn('Sign in', () => { location.href = '/sign-in' }, 'primary')), 'plain'))
+  if (gate === 'ended') return cover(h('<h1>This device was cleared</h1>'), lead('It was set up for a trial of FAITH, and the office has cleared that trial for good.' + (whole ? ' Everything the trial kept here is gone.' : '')), whole ? '' : hint('Close your other FAITH tabs', 'One of them still has some of the trial open. The rest goes once it\'s closed and you open FAITH again.'), store.last() && store.last().copy !== cleared ? hint('Other work is still here', `What ${store.last().name} hasn't sent yet wasn't part of the trial. It's still on this device, locked.`) : '', btn('Sign in', () => { location.href = '/sign-in' }, 'primary'))
+  if (gate === 'unsent') return cover(h('<h1>Something here never reached the office</h1>'), lead('This device was used for a trial of FAITH, and the office has cleared that trial for good. What\'s listed here was written on this device and never got there.'), section('', unsent.map((u) => row(u.who.name, things(u.had)))), unsent.map((u) => btn(unsent.length > 1 ? `Read ${u.who.name}'s first` : 'Read it first', () => { reads = { who: u.who }; gate = 'reading'; render() }, 'primary')), btn('Erase it', erase), btn('Decide later', () => start(true), 'plain'))
+  if (gate === 'reading' && !reads.rows) return cover(h('<h1>Read it first</h1>'), lead(`It opens with the code ${reads.who.name} picked.`), code('The code', 'code'), btn('Open', readIt, 'primary'), wrong ? hint('That code didn\'t match', `${wrong} ${wrong === 1 ? 'try' : 'tries'} so far.`) : '', btn('Go back', () => start(), 'plain'))
+  if (gate === 'reading') return cover(h('<h1>What never got there</h1>'), lead('Write down anything about a real person somewhere safe. It\'s gone from this device once it\'s erased.'), reads.rows.map((r) => card(muted([r.name, r.half ? 'Typed, and never sent' : `${d.day(r.at)}, ${d.hm(r.at)}`].filter(Boolean).join(' · ')), lead(r.body?.text || r.body?.words || SAYS[r.kind] || 'Something entered'))), btn('Erase it', erase, 'primary'), btn('Go back', () => start(), 'plain'))
+  if (gate === 'cut') return cover(h('<h1>Your day didn\'t come down</h1>'), lead('The signal dropped part way. Anything you wrote on this device is still here.'), btn('Try again', wake, 'primary'))
+  if (!who) return cover(h('<h1>Sign in first</h1>'), lead(gate === 'updated' ? 'FAITH was updated, and it needs signal once before it opens again. Everything you wrote is still on this device, locked with your code.' : gate === 'offline' ? 'There\'s no signal, and nobody has set this device up yet.' : 'FAITH needs to know who you are once, with signal. After that it opens without it.'), btn('Sign in', () => { location.href = '/sign-in' }, 'primary'))
+  if (gate === 'older') return cover(h('<h1>Welcome back</h1>'), lead(`${who.name}, FAITH was updated. Put in the code you've been using, and everything on this device comes along.`), before.had ? hint(`${things(before.had)} here ${before.had === 1 ? 'hasn\'t' : 'haven\'t'} reached the office`, 'They go as soon as you\'re in.', 'cyan') : '', code('Your code', 'code'), btn(busy ? 'Opening…' : 'Open', openOlder, 'primary'), wrong ? hint(wrong > 4 ? 'Wait a moment, then try again' : 'That code didn\'t match', `${wrong} ${wrong === 1 ? 'try' : 'tries'} so far.`) : '', btn('I don\'t know that code', () => ask('Start with a new code?', `${before.had ? `${things(before.had)} that never reached the office` : 'What\'s here'} can't be opened without the old one. It stays on this device, locked.`, 'Pick a new code', () => { gate = 'new'; wrong = 0; render() }), 'plain'))
+  if (gate === 'new') return cover(h('<h1>Lock this device</h1>'), lead(`${who.name}, pick a code of six numbers or more. Your patients' charts stay locked behind it, even with no signal.`), foreign ? hint('Older work here isn\'t from this agency', `It was written for ${foreign}. It stays on this device, locked with the code it had, and none of it goes here.`) : '', code('New code', 'code'), code('Type it again', 'code2'), btn(busy ? 'Setting up…' : 'Set my code', setCode, 'primary'), muted('FAITH can\'t look this code up. If you forget it, what hasn\'t been sent from this device can\'t be opened.'), store.safe ? '' : hint('This connection can\'t be locked', 'Nothing will be stored on this device, so keep the page open until everything is sent.'))
+  cover(h('<h1>Welcome back</h1>'), lead(who.name), elsewhere ? hint('FAITH is open in another tab', 'One tab at a time has your work open. Put your code in to carry on in this one.', 'cyan') : '', d.inHands() ? hint('Keep this page open', 'This device is out of room, so what you typed last is only on this page. Put your code in and it\'s still in its box.', 'red') : '', code('Your code', 'code'), btn(busy ? 'Opening…' : 'Open', openCode, 'primary'), wrong ? hint(wrong > 4 ? 'Wait a moment, then try again' : 'That code didn\'t match', `${wrong} ${wrong === 1 ? 'try' : 'tries'} so far.`) : '', btn('Someone else is using this device', () => sheet('Someone else?', lead(`${who.name}'s work stays here, locked. Sign in as yourself to set up your own.`), btn('Sign in', () => { location.href = '/sign-in' }, 'primary')), 'plain'))
 }
 const read = (k) => D.querySelector(`[data-key="${k}"]`)?.value || ''
-async function setCode() { const a = read('code'), z = read('code2'); if (busy) return; if (!/^\d{6,}$/.test(a)) return toast('Use six numbers or more.'); if (/^(\d)\1+$/.test(a) || '01234567890123456789'.includes(a) || '98765432109876543210'.includes(a)) return toast('Pick one that\'s harder to guess.'); if (a !== z) return toast('The two don\'t match.'); busy = true; await store.make(who, a); busy = false; await wake() }
-async function openCode() { if (busy) return; busy = true; if (wrong > 4) await new Promise((r) => setTimeout(r, Math.min(30, 2 ** (wrong - 4)) * 1000)); const ok = await store.unlock(who, read('code')); busy = false; if (!ok) { wrong++; return render() } wrong = 0; await wake() }
-D.addEventListener('keydown', (e) => { if (e.key === 'Enter' && asleep && e.target.matches('.code')) { e.preventDefault(); gate === 'new' ? (e.target.dataset.key === 'code' ? D.querySelector('[data-key="code2"]').focus() : setCode()) : openCode() } })
+async function setCode() { const a = read('code'), z = read('code2'); if (busy) return; if (!/^\d{6,}$/.test(a)) return toast('Use six numbers or more.'); if (/^(\d)\1+$/.test(a) || '01234567890123456789'.includes(a) || '98765432109876543210'.includes(a)) return toast('Pick one that\'s harder to guess.'); if (a !== z) return toast('The two don\'t match.'); busy = true
+  const m = await d.whoami().catch(() => null); if (m && (m.id !== who.id || m.copy !== who.copy)) return location.reload()          // somebody else signed in while this was on the screen
+  let ok = true; try { ok = await store.make(who, a) } catch { return toast('This device is out of room. Free some space, then set your code.') } finally { busy = false } if (!ok) return location.reload(); await wake() }
+async function openCode() { if (busy) return; busy = true; if (wrong > 4) await new Promise((r) => setTimeout(r, Math.min(30, 2 ** (wrong - 4)) * 1000)); let ok; try { ok = await store.unlock(who, read('code')) } finally { busy = false } if (ok === null) return location.reload(); if (!ok) { wrong++; return render() } wrong = 0; await wake() }
+/** The drawer this device had before the update. Its own day says whose it is and which agency it was written for. */
+async function openOlder() { if (busy) return; busy = true; let r; try { if (wrong > 4) await new Promise((y) => setTimeout(y, Math.min(30, 2 ** (wrong - 4)) * 1000)); r = await store.bring(who, read('code'), (p) => !p || p.agency === agency && p.me?.id === who.id && p.me.name === who.name) } catch { return toast('This device is out of room. Free some space, then open it.') } finally { busy = false }
+  if (r === false) { wrong++; return render() } wrong = 0; if (r !== true) { foreign = r || ''; gate = 'new'; return render() } if (!await store.unlock(who, read('code'))) return location.reload(); await wake() }
+D.addEventListener('keydown', (e) => { if (e.key === 'Enter' && asleep && e.target.matches('.code')) { e.preventDefault(); gate === 'new' ? (e.target.dataset.key === 'code' ? D.querySelector('[data-key="code2"]').focus() : setCode()) : gate === 'reading' ? readIt() : gate === 'older' ? openOlder() : openCode() } })
 D.addEventListener('input', () => { touched = Date.now(); const l = views[page]?.label, m = D.querySelector('.barfoot .primary'); if (typeof l === 'function' && m && x?.v && !shut(x)) m.textContent = say(l) }); D.addEventListener('pointerdown', () => { touched = Date.now() })
-async function wake() { await d.wake(who); delete state.code; delete state.code2; if (!d.it.pack) { d.it.pack = null; $('app').innerHTML = t(div('content gate', stack(h('<h1>Getting your day</h1>'), muted('Your visits and their charts are coming down to this device.')))); try { await d.whoami(); await d.pull() } catch (e) { gate = 'offline'; who = null; return render() } } asleep = false; look().then(() => refresh()); store.room().then((r) => { state.room = r }); const [p, ...r] = location.hash.slice(1).split('/'); go(views[p] ? [p, ...r].join('/') : 'FD01', true); d.sync() }
-function sleep() { stop(); d.flush().catch(() => {}).finally(() => { asleep = true; closeSheet(); d.asleep(); store.lock(); gate = 'code'; render() }) }
-D.addEventListener('faith:lock', sleep)
-D.addEventListener('faith:out', async () => { await d.flush(); let ok = false; try { await d.whoami(); const f = new FormData(); f.set('csrf', d.it.csrf); await fetch('/sign-out', { method: 'POST', body: f, redirect: 'manual' }); ok = true } catch {} sleep(); if (ok) location.href = '/sign-in' })
+/** What the trial left unsent goes only when somebody says so. */
+const erase = () => ask('Erase it for good?', `${things(unsent.reduce((n, u) => n + u.had, 0))} that never reached the office. Nobody can get it back.`, 'Erase it', async () => { whole = true; for (const c of new Set(unsent.map((u) => u.who.copy))) { cleared = c; if (!await store.wipe(c)) whole = false } unsent = []; reads = null; wrong = 0; gate = 'ended'; render() })
+async function readIt() { if (busy) return; busy = true; let r; try { if (wrong > 4) await new Promise((y) => setTimeout(y, Math.min(30, 2 ** (wrong - 4)) * 1000)); r = await store.readUnsent(reads.who, read('code'), d.unwent) } finally { busy = false } if (!r) wrong++; else { reads.rows = r; wrong = 0 } render() }
+async function wake() { elsewhere = false; await d.wake(who); delete state.code; delete state.code2; if (!d.it.pack) { d.it.pack = null; $('app').innerHTML = t(div('content gate', stack(h('<h1>Getting your day</h1>'), muted('Your visits and their charts are coming down to this device.')))); try { await d.whoami(); await d.pull() } catch (e) { if (e.someone) return location.reload(); if (e.out) { who = null; gate = '' } else gate = 'cut'; return render() } } asleep = false; look().then(() => refresh()); store.room().then((r) => { state.room = r }); store.older(who).then((o) => { state.older = o; if (o && page === 'SYNC') refresh() }).catch(() => {}); const [p, ...r] = location.hash.slice(1).split('/'); go(views[p] ? [p, ...r].join('/') : 'FD01', true); d.sync() }
+const shutIt = () => { asleep = true; closeSheet(); $('toast').textContent = ''; d.asleep(); store.lock(); gate = 'code'; render() }
+const sleep = () => { stop(); return d.flush().catch(() => {}).finally(shutIt) }
+store.onLeave(() => { elsewhere = true; return sleep() }); D.addEventListener('faith:taken', () => { if (asleep) return; stop(); elsewhere = true; shutIt() })          // one tab at a time
+D.addEventListener('faith:lost', () => { if (!asleep) sheet('Keep this page open', lead('This browser just cleared everything FAITH kept on this device. What\'s on your screen is still here, and nowhere else until it\'s sent.'), btn('OK', closeSheet, 'primary')) })
+D.addEventListener('faith:lock', () => sleep()); addEventListener('storage', (e) => { if (e.key === 'faith_device' && asleep && who && store.last()?.copy !== who.copy) location.reload() })          // another tab made this device over to another copy
+D.addEventListener('faith:ended', (e) => { cleared = e.detail.copy; unsent = e.detail.unsent || []; stop(); asleep = true; closeSheet(); d.asleep(); store.lock(); who = null; gate = unsent.length ? 'unsent' : 'ended'; for (const k of Object.keys(state)) delete state[k]; render() })
+D.addEventListener('faith:out', async () => { await d.flush().catch(() => {}); if (d.loose() && !state.outAnyway) return ask('Sign out anyway?', 'This device is out of room, so what you typed and didn\'t save can\'t be kept. Signing out loses it.', 'Sign out', () => { state.outAnyway = true; D.dispatchEvent(new Event('faith:out')) })
+  delete state.outAnyway; let ok = false; try { await d.whoami(); const f = new FormData(); f.set('csrf', d.it.csrf); await fetch('/sign-out', { method: 'POST', body: f, redirect: 'manual' }); ok = true } catch {} await sleep(); if (ok) location.href = '/sign-in' })
 const CHARTING = ['VITALS', 'ASSESS', 'SCORES', 'TASKS', 'REPORT', 'SIGNED', 'MARA', 'CL08', 'SECT', 'REVIEW', 'SIGN']; setInterval(() => { if (!asleep && x.v && CHARTING.includes(page)) d.spend(x.v.id, 5) }, 5e3)
 const MINUTES = 15          // after this long without a touch the charts are locked again
 setInterval(() => { if (!asleep && Date.now() - touched > MINUTES * 60e3 && !state.listening) sleep(); else if (!asleep && !D.hidden && (d.it.out.some((r) => !r.why) || d.unsaid().length || Date.now() - d.it.got > 300e3)) d.sync() }, 30e3)
@@ -106,18 +129,25 @@ d.onData(() => { if (asleep) return; const el = D.activeElement; if (el?.matches
 addEventListener('hashchange', () => { if (!asleep && location.hash.slice(1) !== `${page}${arg ? '/' + arg : ''}`) go(location.hash.slice(1) || 'FD01') })
 addEventListener('online', () => { if (!asleep) d.sync(true) }); addEventListener('offline', () => { if (!asleep) { d.it.link = 'offline'; refresh() } })
 D.addEventListener('visibilitychange', () => { if (!asleep) { if (D.hidden) d.flush().catch(() => {}); else d.sync() } }); addEventListener('pagehide', () => { if (!asleep) d.flush().catch(() => {}) })
-addEventListener('beforeunload', (e) => { if (!store.safe && !asleep && d.it.out.length) e.preventDefault() })
+addEventListener('beforeunload', (e) => { if (asleep ? d.inHands() : !store.safe && (d.it.out.length || d.unsaved()) || d.it.full && d.loose()) e.preventDefault() })
 let compact = small(); addEventListener('resize', () => { if (small() !== compact) { compact = small(); closeSheet(); refresh() } })
 visualViewport?.addEventListener('resize', () => { const v = visualViewport; if (v.scale > 1.01) return; const k = v.height < innerHeight - 140; $('app').style.height = k ? Math.floor(v.height) + 'px' : ''; $('app').classList.toggle('keyboard', k); if (k && D.activeElement?.matches('textarea,input')) D.activeElement.scrollIntoView({ block: 'nearest' }) })
 
-async function start() {
+async function start(later = false) {
   try { document.cookie = `faith_w=${matchMedia('(max-width:1119px)').matches || matchMedia('(pointer:coarse)').matches ? 'touch' : 'desk'}; path=/; max-age=31536000; samesite=strict` } catch {}
   navigator.serviceWorker?.register('/field/sw.js', { scope: '/field' }).catch(() => {})
-  const had = store.last(); let m = null, off = false
+  let had = store.last(), m = null, off = false; reads = null; wrong = 0
   try { m = await d.whoami() } catch (e) { off = !e.out }
+  if (!off) {
+    const f = await d.forget(m?.copy); unsent = f.unsent; if (unsent.length && !later) { gate = 'unsent'; return render() }
+    if (later && f.gone.includes(had?.copy)) had = null          // its drawer waits, and nobody goes on working in it
+    else if (f.mine) { whole = f.whole; cleared = had.copy; gate = 'ended'; return render() }
+    if (had && f.gone.includes(had.copy)) return location.reload()          // the answer was slow, and another tab got there first
+  }
   if (m && !m.clinician) { gate = 'office'; return render() }
   who = m || (had && (off || true) ? had : null); if (!who) { gate = off ? 'offline' : ''; return render() }
-  if (!store.safe) { if (!m) { who = null; return render() } return wake() }
-  gate = await store.known(who) ? 'code' : 'new'; if (gate === 'new' && !m) { who = null; gate = 'offline' } render()
+  gate = ''; if (!store.safe) { if (!m) { who = null; return render() } return wake() }
+  gate = await store.known(who) ? 'code' : 'new'; before = gate === 'new' ? await store.older(who).catch(() => null) : null; agency = m?.agency
+  if (gate === 'new' && !m) { who = null; gate = before ? 'updated' : 'offline' } else if (before) gate = 'older'; render()
 }
 start()

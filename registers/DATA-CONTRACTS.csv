@@ -374,6 +374,8 @@ REC-26.06,Visit entry,how,"Tapped, typed or dictated",Always,"tap, type or dicta
 REC-26.07,Visit entry,words,"Exactly what was tapped, typed or said",Always,"Text, never changed",HH-627 HH-646
 REC-26.08,Visit entry,replaced_by,The later entry that corrects this one,When there is one,Link to one entry,HH-645
 REC-26.09,Visit entry,on_device_only,Whether it has left the device yet,Always,Yes or no,HH-642
+REC-26.10,Visit entry,key,"Which box on the page it came from, so a later save knows what it stands in for",When it came from a box of its own,"A box's name, such as signs, pain or weight",HH-627 HH-645
+REC-26.11,Visit entry,instead,The earlier entries this one takes the place of,When there are any,Links to entries,HH-645
 REC-27.01,Note section,section_id,One identity for life,Always,Text,HH-639
 REC-27.02,Note section,visit,The visit it belongs to,Always,Link to one visit,HH-639
 REC-27.03,Note section,area,Which of the fifteen areas,Always,One area from registers/CHART-SECTIONS.csv,HH-639 HH-640

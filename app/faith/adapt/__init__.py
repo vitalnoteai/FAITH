@@ -8,7 +8,7 @@ words that don't say no, and ^ means the fact starts that way. A test runs both 
     sort(entries, visit)            their facts in sections: lines, unsorted, dropped and two
     ask(sorted, visit)              the questions
     draft(entries, say, visit)      the note as it stands, with what the clinician placed, picked, answered and opened, and what's left before a signature"""
-import csv, functools, hashlib, json, os, re
+import csv, functools, hashlib, json, os, re, unicodedata
 from ..rules.library import HERE
 
 SECTIONS = ("vital_signs", "assessment", "skin", "diagnoses", "medicines", "interventions", "plan_of_care", "orders", "narrative", "signatures", "aide_plan", "coordination", "supplies", "incidents")
@@ -96,11 +96,19 @@ def number(words):
     return " ".join(out)
 
 @functools.lru_cache(200_000)
+def fold(t):
+    """The same letters without their accents, so a name like Ra\u00fal is one word and not two. Only for finding things. What was written stays the way it was written."""
+    return t if t.isascii() else re.sub("[\u2080-\u2089]", lambda m: str(ord(m[0]) - 0x2080), re.sub("[\u0300-\u036f]", "", unicodedata.normalize("NFD", t)))
+
+def upper(t):
+    """A line starts with a capital, unless it starts with a unit. A capital \u00b5 looks just like an M, and \u00b5g must never read as Mg. Only letters that every phone makes a capital of the same way."""
+    return t[0].upper() + t[1:] if re.match("(?!\u03bc|[a-z][A-Z]|mg\\b)[a-z\u00e0-\u00f6\u00f8-\u00fe\u0100-\u017f\u03b1-\u03c9\u0430-\u045f]", t, re.A) else t
+
 def plain(text):
     """The words as they'd be read aloud, for looking things up. What the clinician sees keeps its own abbreviations."""
-    l = lists(); text = rx(l["shorts"], False).sub(lambda m: l["short"][re.sub(r"\s+", " ", m[0])], text)
+    l = lists(); text = rx(l["shorts"], False).sub(lambda m: l["short"][re.sub(r"\s+", " ", m[0])], fold(text))
     text = rx(l["spoken"]).sub(lambda m: number(m[0]), text.replace("\u2019", "'").lower())
-    return re.sub(r"(\d) over (\d)", r"\1/\2", text)
+    return re.sub(r"(\d) over (\d)", r"\1/\2", text, flags=re.A)
 
 def matches(kind, text): return any(rx(p).search(text) for p in lists()["phrases"][kind])
 
@@ -127,7 +135,7 @@ def place(text):
     """Where one fact belongs: (section, how much is behind it, how it's known, the words that decided, another place it could go). Section is None when nothing speaks for one."""
     t = plain(text); best = {}
     by, always = index(); rows = lists()["words"]
-    for i in sorted(set(always).union(*(by.get(k, ()) for k in re.findall(r"(?<!\w)\w{1,3}", t)))):
+    for i in sorted(set(always).union(*(by.get(k, ()) for k in re.findall(r"(?<!\w)\w{1,3}", t, re.A)))):
         section, p, w, origin, words = rows[i]
         if rx(p).search(t):
             was = best.get(section); best[section] = (w, origin, words, 0) if not was else (max(was[0], w), *((origin, words) if w > was[0] else was[1:3]), min(3, was[3] + 1))
@@ -191,7 +199,7 @@ def split(text):
     hard.append((at, len(text)))
     trim = lambda a, b: (a + len(lead.match(text[a:b])[0]), b - len(re.search(r"[\s,;]*$", text[a:b])[0]))
     out = [trim(a + i, a + j) for a, b in (trim(a, b) for a, b in hard) if a < b for i, j in pieces(text[a:b], len(hard) > 2)]
-    return [(a, b) for a, b in out if a < b and re.search(r"\w", text[a:b])]
+    return [(a, b) for a, b in out if a < b and re.search(r"[^\W_]", text[a:b])]          # a letter in any alphabet
 
 @functools.lru_cache(200_000)
 def clean(text):
@@ -204,7 +212,7 @@ def known(section, origin, text):
     t = plain(text)
     if matches("told", t) and section not in ("orders", "coordination", "signatures", "interventions"): return "told"
     if matches("carried", t) and section in ("assessment", "skin", "diagnoses", "medicines"): return "carried"
-    return "measured" if origin == "seen" and section in ("assessment", "skin") and re.search(r"\d", t) else origin
+    return "measured" if origin == "seen" and section in ("assessment", "skin") and re.search(r"\d", t, re.A) else origin
 
 def sort(entries, visit=None):
     """Every entry's facts in their sections. Nothing is lost: what can't be placed comes back in unsorted, and what was taken back in dropped."""
@@ -219,10 +227,10 @@ def sort(entries, visit=None):
             elif plain(words).strip(" .") in listed: section, score, origin, why, maybe = "diagnoses", 99, "carried", "on the diagnosis list", None
             few = len(words.split()) <= 5
             if last and not e.get("section") and (score < ENOUGH or few and matches("attach", plain(words)) and score < 9 or few and score == 4):
-                last["text"] += ". " + words[0].upper() + words[1:]; last["to"] = b; last["parts"].append([a, b]); continue
+                last["text"] += ". " + upper(words); last["to"] = b; last["parts"].append([a, b]); continue
             if score < ENOUGH: unsorted.append(dict(n=e["n"], **{"from": a, "to": b}, text=words)); last = None; continue
-            last = dict(section=section, text=words[0].upper() + words[1:], n=[e["n"]], origin=known(section, origin, words), why=why, maybe=maybe, sure=score >= SURE and not maybe and len(words.split()) <= LONG, parts=[[a, b]], **{"from": a, "to": b}); lines.append(last)
-            if last["origin"] == "carried": last["first_dated"] = (re.search(r"\d{4}-\d\d-\d\d", words) or [visit.get("listed_on")])[0]
+            last = dict(section=section, text=upper(words), n=[e["n"]], origin=known(section, origin, words), why=why, maybe=maybe, sure=score >= SURE and not maybe and len(words.split()) <= LONG, parts=[[a, b]], **{"from": a, "to": b}); lines.append(last)
+            if last["origin"] == "carried": last["first_dated"] = (re.search(r"\d{4}-\d\d-\d\d", words, re.A) or [visit.get("listed_on")])[0]
             if last["origin"] == "carried" and not last["first_dated"]: last["origin"] = "unknown"          # a carried line with no date can't stand (HH-629)
     two = twice(lines); held = {id(l) for q in two for l in q["lines"]}
     return dict(lines=[l for l in lines if id(l) not in held], unsorted=unsorted, dropped=dropped, two=[dict(what=q["what"], values=q["values"], lines=[{k: v for k, v in l.items()} for l in q["lines"]]) for q in two])
@@ -251,7 +259,8 @@ def _ask(kind, section, visit):
     return None
 
 def ask(got, visit):
-    """One plain question for each thing that's missing. visit has type, discipline, sections, not_done {section: reason} and rules."""
+    """One plain question for each thing that's missing. visit has type, discipline, sections, not_done {section: reason} and rules.
+    A reason under "need" says what was done took nobody skilled. That isn't the same as nothing being done."""
     lines, no, out = got["lines"], visit.get("not_done") or {}, []; every = lines + [l for q in got["two"] for l in q["lines"]]; full = {l["section"] for l in every}
     thinly = {"assessment": (lambda l: matches("homebound", plain(l["text"])), "Only how hard it is to leave home is here, and nothing about what was found."), "interventions": (lambda l: any(rx(p).search(plain(l["text"])) for _, p in THINGS), "Only a reading is here, and nothing about what was done.")}
     bare = {s: why for s, (f, why) in thinly.items() if s in full and all(f(l) for l in every if l["section"] == s)}; full -= set(bare)          # something's there, and it doesn't answer what the section asks
@@ -260,11 +269,11 @@ def ask(got, visit):
         r = row or _ask(kind, section, visit)
         if r: out.append(dict(kind=kind, section=section, question=r["question"], why=why, order=int(r["order"]), **more))
     for q in got["two"]: add("two", q["lines"][0]["section"], f"Both {' and '.join(q['values'])} were given for {q['what']}.", values=q["values"], what=q["what"])
-    signs = " ".join(plain(l["text"]) for l in lines if l["section"] == "vital_signs"); thin = "vital_signs" in full and not got["two"] and not re.search(r"\d/\d", signs) and len(re.findall(r"\d+(?:\.\d+)?", signs)) < 3
+    signs = " ".join(plain(l["text"]) for l in lines if l["section"] == "vital_signs"); thin = "vital_signs" in full and not got["two"] and not re.search(r"\d/\d", signs, re.A) and len(re.findall(r"\d+(?:\.\d+)?", signs, re.A)) < 3
     if thin and "vital_signs" in needed(visit) and "vital_signs" not in no: add("empty", "vital_signs", "Only part of the vital signs was entered.")
     for s in needed(visit):
         if s not in full and s not in no: add("empty", s, bare.get(s) or "This kind of visit needs it, and nothing was entered.")
-    if visit["type"] in SKILLED and "interventions" not in no:
+    if visit["type"] in SKILLED and not {"interventions", "need"} & set(no):
         text = ". ".join(plain(l["text"]) for l in lines if l["section"] not in ("vital_signs", "diagnoses", "signatures"))
         if "interventions" in full and not any(rx(p).search(text) for _, p, who in lists()["needs"] if visit.get("discipline") in who): add("need", "interventions", "Nothing entered so far shows a skilled need.")
         phrase = "A common phrase stands alone here, and it doesn't say what happened."
@@ -281,10 +290,15 @@ def ask(got, visit):
 
 MUST = ("two", "empty", "need")          # these need an answer before a signature. The other questions can stand, and the section shows as thin
 
+def counted(text, n):
+    """Where the browser's n lands here. It counts a picture character as two, and Python counts it as one."""
+    return n if text.isascii() else len(text.encode("utf-16-le", "surrogatepass")[:2 * n].decode("utf-16-le", "ignore"))
+
 def draft(entries, say=None, visit=None):
     """The note as it stands. say is what the clinician did with it, and nothing in it is a word for the note:
     placed {"3:0": a section, or "out"} by entry number and where the fact starts, picked {thing: value}, not_done {section: reason}, opened {section: time}, struck [entry numbers]."""
     say, visit = say or {}, dict(visit or {}, not_done=(say or {}).get("not_done") or {}); placed, picked, opened, struck = (say.get(k) or {} for k in ("placed", "picked", "opened", "struck"))
+    text = {str(e["n"]): e["text"] for e in entries}; placed = {f"{n}:{counted(text[n], int(at))}" if n in text and at.isdigit() else k: v for k, v in placed.items() for n, _, at in [k.partition(":")]}
     kept = [e for e in entries if e["n"] not in struck]; got = sort(kept, visit); lines, dropped, two, rest = [], got["dropped"], [], got["unsorted"]; when = {e["n"]: e.get("at") or "" for e in kept}
     for q in got["two"]:
         if q["what"] not in picked: two.append(q); continue
@@ -297,13 +311,14 @@ def draft(entries, say=None, visit=None):
     for l in got["lines"] + rest:
         to = placed.get(f"{l['n'][0] if isinstance(l['n'], list) else l['n']}:{l['from']}")
         if to == "out": dropped.append(dict(n=l["n"][0] if isinstance(l["n"], list) else l["n"], said=l["text"], kept="", words=l["text"]))
-        elif to in SECTIONS and "section" not in l: lines.append(dict(section=to, text=l["text"][0].upper() + l["text"][1:], n=[l["n"]], origin="unknown", why="placed by the clinician", maybe=None, sure=True, parts=[[l["from"], l["to"]]], **{"from": l["from"], "to": l["to"]}, moved=True))
+        elif to in SECTIONS and "section" not in l: lines.append(dict(section=to, text=upper(l["text"]), n=[l["n"]], origin="unknown", why="placed by the clinician", maybe=None, sure=True, parts=[[l["from"], l["to"]]], **{"from": l["from"], "to": l["to"]}, moved=True))
         elif to in SECTIONS: lines.append(dict(l, section=to, why="placed by the clinician", maybe=None, sure=True, moved=True))
         elif "section" in l: lines.append(l)
     rest = [u for u in rest if f"{u['n']}:{u['from']}" not in placed]
     lines.sort(key=lambda l: (SECTIONS.index(l["section"]), l["n"][0], l["from"])); note = dict(lines=lines, unsorted=rest, dropped=dropped, two=two); note["questions"] = ask(note, visit)
     show = [s for s in SECTIONS if s in needed(visit) or any(l["section"] == s for l in lines) or any(l["section"] == s for q in two for l in q["lines"])]
     seen = lambda s: bool(opened.get(s)) and all(opened[s] >= when[l["n"][0]] for l in lines if l["section"] == s)          # a line added after they looked has to be looked at too
-    note["sections"] = [dict(section=s, n=sum(l["section"] == s for l in lines), opened=seen(s), answer=visit["not_done"].get(s) or "", asks=sum(q["section"] == s for q in note["questions"])) for s in show]
+    many = {s: sum(l["section"] == s for l in lines) for s in show}; need = {s: s == "interventions" and many[s] > 0 and visit["not_done"].get("need") or "" for s in show}
+    note["sections"] = [dict(section=s, n=many[s], opened=seen(s), answer=need[s] or visit["not_done"].get(s) or "", no_need=bool(need[s]), asks=sum(q["section"] == s for q in note["questions"])) for s in show]
     note["left"] = ([dict(kind="unsorted", section="", n=len(rest))] if rest else []) + [dict(kind=q["kind"], section=q["section"], n=1) for q in note["questions"] if q["kind"] in MUST] + [dict(kind="open", section=s["section"], n=1) for s in note["sections"] if not s["opened"]]
     return note

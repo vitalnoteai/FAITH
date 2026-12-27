@@ -1,0 +1,88 @@
+case_id,written_by_license,patient_story,records,as_of,visit_type_or_stage,is_something_wrong,what_is_wrong,who_can_settle_it,what_closes_it,would_missing_it_be_unsafe
+PRACTICE-1,RN,"She's 78, home after a hospital stay for heart failure. Lives with her daughter, who helps. Medicare.","2026-06-01 11:00 | Referral | Heart failure, and weak after five days in the hospital. Skilled nursing and physical therapy. Home on 2026-06-01. Accepted 2026-06-01.
+2026-06-01 11:00 | Hospital discharge summary | In hospital 2026-05-27 to 2026-06-01 for heart failure. Diagnoses: Heart failure; Weakness. Discharged home. She needs help to leave the house and tires quickly.
+2026-06-01 11:00 | Visit note from the ordering office | Main reason for this visit: heart failure. She was seen in person on 2026-06-01. She needs skilled nursing and physical therapy at home to watch her heart failure and teach her medicines. She leaves home only with help, and it takes a great effort.
+2026-06-01 11:00 | Home health referral order | Skilled nursing and physical therapy for heart failure. I will follow this patient. Signed 2026-06-01.
+2026-06-02 09:00 | Visit, RN, first visit | Vital signs: Blood pressure 132/74, pulse 78, breathing 18, temperature 98.1, oxygen 95%.
+Assessment: Function scores: eating 5, oral hygiene 5, toileting hygiene 4, roll left right 4, lying to sitting 3, sit to stand 3, chair transfer 3, toilet transfer 3, walk 10 feet 3, walk 50 feet 3. Leaving home takes the help of another person and a walker, and she has to rest after 20 feet. Leaves only for medical visits. Ankles swollen, lungs clear.
+Interventions: Taught her to weigh herself each morning and who to call for a 3 pound gain. She could say it back.
+2026-06-02 | Plan of care | Certification 2026-06-02 to 2026-07-31. Skilled nursing 1 a week for 8 weeks; Physical therapy 1 a week for 4 weeks. Purpose: watch heart failure and teach. Goals: know the call list; walk 150 feet safely. I50.9 Heart failure. Sent 2026-06-02. Signed 2026-06-05.
+2026-06-03 | Notice of admission | Sent, and Medicare took it
+2026-06-04 13:00 | Visit, PT, evaluation | Assessment: Walks 60 feet with a walker and one person close by. 
+Interventions: Started leg strengthening and stair practice.
+2026-06-09 10:00 | Visit, RN | Vital signs: Blood pressure 128/72, pulse 72, breathing 17, temperature 98.2, oxygen 96%.
+Assessment: Weight down 3 pounds since last week. Ankles less swollen. Still needs help to leave the house.
+Interventions: Went over the weight log and low salt choices. She named four foods to avoid.",2026-06-10,NURSE,No,,,,No
+PRACTICE-2,RN,"She's 78, home after a hospital stay for heart failure. Lives with her daughter, who helps. Medicare.","2026-06-01 11:00 | Referral | Heart failure, and weak after five days in the hospital. Skilled nursing and physical therapy. Home on 2026-06-01. Accepted 2026-06-01.
+2026-06-01 11:00 | Hospital discharge summary | In hospital 2026-05-27 to 2026-06-01 for heart failure. Diagnoses: Heart failure; Weakness. Discharged home. She needs help to leave the house and tires quickly.
+2026-06-01 11:00 | Visit note from the ordering office | Main reason for this visit: heart failure. She was seen in person on 2026-06-01. She needs skilled nursing and physical therapy at home to watch her heart failure and teach her medicines. She leaves home only with help, and it takes a great effort.
+2026-06-01 11:00 | Home health referral order | Skilled nursing and physical therapy for heart failure. I will follow this patient. Signed 2026-06-01.
+2026-06-05 09:00 | Visit, RN, first visit | Vital signs: Blood pressure 132/74, pulse 78, breathing 18, temperature 98.1, oxygen 95%.
+Assessment: Function scores: eating 5, oral hygiene 5, toileting hygiene 4, roll left right 4, lying to sitting 3, sit to stand 3, chair transfer 3, toilet transfer 3, walk 10 feet 3, walk 50 feet 3. Leaving home takes the help of another person and a walker, and she has to rest after 20 feet. Leaves only for medical visits. Ankles swollen, lungs clear.
+Interventions: Taught her to weigh herself each morning and who to call for a 3 pound gain. She could say it back.
+2026-06-05 | Plan of care | Certification 2026-06-05 to 2026-07-31. Skilled nursing 1 a week for 8 weeks; Physical therapy 1 a week for 4 weeks. Purpose: watch heart failure and teach. Goals: know the call list; walk 150 feet safely. I50.9 Heart failure. Sent 2026-06-05. Signed 2026-06-08.
+2026-06-06 | Notice of admission | Sent, and Medicare took it
+2026-06-08 13:00 | Visit, PT, evaluation | Assessment: Walks 60 feet with a walker and one person close by. 
+Interventions: Started leg strengthening and stair practice.",2026-06-09,SOC,Yes,"The first visit was made four days after she came home, and nothing says why",Intake nurse,A note that says why it was late,Yes. She was home with new heart medicines and nobody saw her
+PRACTICE-3,PT,"She's 78, home after a hospital stay for heart failure. Lives with her daughter, who helps. Medicare.","2026-06-01 11:00 | Referral | Heart failure, and weak after five days in the hospital. Skilled nursing and physical therapy. Home on 2026-06-01. Accepted 2026-06-01.
+2026-06-01 11:00 | Hospital discharge summary | In hospital 2026-05-27 to 2026-06-01 for heart failure. Diagnoses: Heart failure; Weakness. Discharged home. She needs help to leave the house and tires quickly.
+2026-06-01 11:00 | Visit note from the ordering office | Main reason for this visit: heart failure. She was seen in person on 2026-06-01. She needs skilled nursing and physical therapy at home to watch her heart failure and teach her medicines. She leaves home only with help, and it takes a great effort.
+2026-06-01 11:00 | Home health referral order | Skilled nursing and physical therapy for heart failure. I will follow this patient. Signed 2026-06-01.
+2026-06-02 09:00 | Visit, RN, first visit | Vital signs: Blood pressure 132/74, pulse 78, breathing 18, temperature 98.1, oxygen 95%.
+Assessment: Function scores: eating 5, oral hygiene 5, toileting hygiene 4, roll left right 4, lying to sitting 3, sit to stand 3, chair transfer 3, toilet transfer 3, walk 10 feet 3, walk 50 feet 3. Leaving home takes the help of another person and a walker, and she has to rest after 20 feet. Leaves only for medical visits. Ankles swollen, lungs clear.
+Interventions: Taught her to weigh herself each morning and who to call for a 3 pound gain. She could say it back.
+2026-06-02 | Plan of care | Certification 2026-06-02 to 2026-07-31. Skilled nursing 1 a week for 8 weeks; Physical therapy 1 a week for 4 weeks. Purpose: watch heart failure and teach. Goals: know the call list; walk 150 feet safely. I50.9 Heart failure. Sent 2026-06-02. Signed 2026-06-05.
+2026-06-03 | Notice of admission | Sent, and Medicare took it
+2026-06-04 13:00 | Visit, PT, evaluation | Assessment: Walks 60 feet with a walker and one person close by. Function scores: eating 5, oral hygiene 5, toileting hygiene 4, roll left right 4, lying to sitting 3, sit to stand 6, chair transfer 6, toilet transfer 3, walk 10 feet 6, walk 50 feet 6.
+Interventions: Started leg strengthening and stair practice.
+2026-06-09 10:00 | Visit, RN | Vital signs: Blood pressure 128/72, pulse 73, breathing 18, temperature 98.3, oxygen 97%.
+Assessment: Weight down 1 pounds since last week. Ankles less swollen. Still needs help to leave the house.
+Interventions: Went over the weight log and low salt choices. She named four foods to avoid.",2026-06-10,EVAL,Yes,"The nurse says she needs a lot of help to stand and walk, and two days later the therapist scores her as doing it alone",The nurse and the therapist,"They agree on one score, or one writes what changed",No. It changes the scores and not her care today
+PRACTICE-4,Coder,"She's 78, home after a hospital stay for heart failure. Lives with her daughter, who helps. Medicare.","2026-06-01 11:00 | Referral | Heart failure, and weak after five days in the hospital. Skilled nursing and physical therapy. Home on 2026-06-01. Accepted 2026-06-01.
+2026-06-01 11:00 | Hospital discharge summary | In hospital 2026-05-27 to 2026-06-01 for heart failure. Diagnoses: Heart failure; Weakness. Discharged home. She needs help to leave the house and tires quickly.
+2026-06-01 11:00 | Visit note from the ordering office | Main reason for this visit: heart failure. She was seen in person on 2026-06-01. She needs skilled nursing and physical therapy at home to watch her heart failure and teach her medicines. She leaves home only with help, and it takes a great effort.
+2026-06-01 11:00 | Home health referral order | Skilled nursing and physical therapy for heart failure. I will follow this patient. Signed 2026-06-01.
+2026-06-02 09:00 | Visit, RN, first visit | Vital signs: Blood pressure 132/74, pulse 78, breathing 18, temperature 98.1, oxygen 95%.
+Assessment: Function scores: eating 5, oral hygiene 5, toileting hygiene 4, roll left right 4, lying to sitting 3, sit to stand 3, chair transfer 3, toilet transfer 3, walk 10 feet 3, walk 50 feet 3. Leaving home takes the help of another person and a walker, and she has to rest after 20 feet. Leaves only for medical visits. Ankles swollen, lungs clear.
+Interventions: Taught her to weigh herself each morning and who to call for a 3 pound gain. She could say it back.
+2026-06-02 | Plan of care | Certification 2026-06-02 to 2026-07-31. Skilled nursing 1 a week for 8 weeks; Physical therapy 1 a week for 4 weeks. Purpose: watch heart failure and teach. Goals: know the call list; walk 150 feet safely. I50.9 Heart failure; J44.1 Chronic lung disease with a flare. Sent 2026-06-02. Signed 2026-06-05.
+2026-06-03 | Notice of admission | Sent, and Medicare took it
+2026-06-04 13:00 | Visit, PT, evaluation | Assessment: Walks 60 feet with a walker and one person close by. 
+Interventions: Started leg strengthening and stair practice.
+2026-06-09 10:00 | Visit, RN | Vital signs: Blood pressure 128/72, pulse 72, breathing 17, temperature 98.2, oxygen 96%.
+Assessment: Weight down 3 pounds since last week. Ankles less swollen. Still needs help to leave the house.
+Interventions: Went over the weight log and low salt choices. She named four foods to avoid.
+2026-06-11 13:00 | Visit, PT | Assessment: Walks 80 feet with a walker and one person close by.
+Interventions: Added a set to the leg exercises and practiced three stairs.
+2026-06-17 10:00 | Visit, RN | Vital signs: Blood pressure 126/70, pulse 74, breathing 15, temperature 98.4, oxygen 97%.
+Assessment: Weight 146 pounds. Ankles a little less swollen. Still needs help to leave the house.
+Interventions: Taught her to read a food label for salt. She could say back two of four points.
+2026-06-18 13:00 | Visit, PT | Assessment: Walks 100 feet with a walker and one person close by.
+Interventions: Added a set to the leg exercises and practiced three stairs.
+2026-06-24 10:00 | Visit, RN | Vital signs: Blood pressure 124/72, pulse 76, breathing 17, temperature 98.6, oxygen 94%.
+Assessment: Weight 144 pounds. Ankles a little less swollen. Still needs help to leave the house.
+Interventions: Taught her to read a food label for salt. She could say back two of four points.
+2026-06-25 13:00 | Visit, PT, discharge from one service | Assessment: Walks 150 feet with a walker alone. Goals met.
+Interventions: Went over the home exercise sheet. Therapy ends today and nursing goes on.
+2026-06-30 | Claim | 2026-06-02 to 2026-07-01",2026-07-02,Claim,Yes,The plan has lung disease on it and no doctor wrote that she has it,Coder,"A page in a doctor's own words, or the diagnosis comes off",No
+PRACTICE-5,RN,"She's 78, home after a hospital stay for heart failure. Lives with her daughter, who helps. Medicare.","2026-06-01 11:00 | Referral | Heart failure, and weak after five days in the hospital. Skilled nursing and physical therapy. Home on 2026-06-01. Accepted 2026-06-01.
+2026-06-01 11:00 | Hospital discharge summary | In hospital 2026-05-27 to 2026-06-01 for heart failure. Diagnoses: Heart failure; Weakness. Discharged home. She needs help to leave the house and tires quickly.
+2026-06-01 11:00 | Visit note from the ordering office | Main reason for this visit: heart failure. She was seen in person on 2026-01-12. She needs skilled nursing and physical therapy at home to watch her heart failure and teach her medicines. She leaves home only with help, and it takes a great effort.
+2026-06-01 11:00 | Home health referral order | Skilled nursing and physical therapy for heart failure. I will follow this patient. Signed 2026-06-01.
+2026-06-01 11:00 | Hospital medicine list | furosemide 40 mg daily; lisinopril 10 mg daily; metoprolol 25 mg twice a day
+2026-06-01 11:00 | Office medicine list | furosemide 40 mg daily; lisinopril 10 mg daily; metoprolol 25 mg twice a day",2026-06-02,Referral,Yes,"The visit note from the office is from January, and it has to be within 90 days before the start",Referral desk,A visit note inside the window,No. It holds up payment
+PRACTICE-6,RN,"She's 78, home after a hospital stay for heart failure. Lives with her daughter, who helps. Medicare.","2026-06-01 11:00 | Referral | Heart failure, and weak after five days in the hospital. Skilled nursing and physical therapy. Home on 2026-06-01. Accepted 2026-06-01.
+2026-06-01 11:00 | Hospital discharge summary | In hospital 2026-05-27 to 2026-06-01 for heart failure. Diagnoses: Heart failure; Weakness. Discharged home. She needs help to leave the house and tires quickly.
+2026-06-01 11:00 | Visit note from the ordering office | Main reason for this visit: heart failure. She was seen in person on 2026-06-01. She needs skilled nursing and physical therapy at home to watch her heart failure and teach her medicines. She leaves home only with help, and it takes a great effort.
+2026-06-01 11:00 | Home health referral order | Skilled nursing and physical therapy for heart failure. I will follow this patient. Signed 2026-06-01.
+2026-06-02 09:00 | Visit, RN, first visit | Vital signs: Blood pressure 132/74, pulse 78, breathing 18, temperature 98.1, oxygen 95%.
+Assessment: Function scores: eating 5, oral hygiene 5, toileting hygiene 4, roll left right 4, lying to sitting 3, sit to stand 3, chair transfer 3, toilet transfer 3, walk 10 feet 3, walk 50 feet 3. Leaving home takes the help of another person and a walker, and she has to rest after 20 feet. Leaves only for medical visits. Ankles swollen, lungs clear.
+Interventions: Taught her to weigh herself each morning and who to call for a 3 pound gain. She could say it back.
+2026-06-02 | Plan of care | Certification 2026-06-02 to 2026-07-31. Skilled nursing 1 a week for 8 weeks; Physical therapy 1 a week for 4 weeks. Purpose: watch heart failure and teach. Goals: know the call list; walk 150 feet safely. I50.9 Heart failure. Sent 2026-06-02. Signed 2026-06-05.
+2026-06-03 | Notice of admission | Sent, and Medicare took it
+2026-06-04 13:00 | Visit, PT, evaluation | Assessment: Walks 60 feet with a walker and one person close by. 
+Interventions: Started leg strengthening and stair practice.
+2026-06-09 10:00 | Missed visit, RN | She was at her heart doctor. Moved to 2026-06-10 with her say, and the doctor was told.
+2026-06-10 10:00 | Visit, RN | Vital signs: Blood pressure 128/72, pulse 72, breathing 17, temperature 98.2, oxygen 96%.
+Assessment: Weight down 3 pounds since last week. Ankles less swollen. Still needs help to leave the house.
+Interventions: Went over the weight log and low salt choices. She named four foods to avoid.",2026-06-11,NURSE,No,,,,No
