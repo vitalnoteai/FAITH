@@ -280,7 +280,7 @@ def routes(app, k):
         if waiting:
             field = lambda name, box: el("label", name, box, cls="rfField")
             body = f.stack(lead, post(f"/referrals/{x.id}/waiting", f.stack(field("Reason", el("textarea", ref.get("waiting_reason") or "", name="why", rows=4, required=True, placeholder="What has to happen before someone says yes or no")),
-                f.halves(field("Next owner", el("select", *[el("option", f"{p['name']}, {p['role'].lower()}", value=p["person_id"], selected=p["person_id"] == (ref.get("owner") or g.me["person_id"])) for p in people], name="owner")), field("Follow up by", el("input", type="datetime-local", name="by", value=(ref.get("follow_up_at") or x.due.get("at") or x.now.isoformat())[:16], min=x.now.isoformat()[:16], required=True))), el("div")), id="waiting"))
+                f.halves(field("Next owner", el("select", *[el("option", f"{p['name']}, {words.low(p['role'])}", value=p["person_id"], selected=p["person_id"] == (ref.get("owner") or g.me["person_id"])) for p in people], name="owner")), field("Follow up by", el("input", type="datetime-local", name="by", value=(ref.get("follow_up_at") or x.due.get("at") or x.now.isoformat())[:16], min=x.now.isoformat()[:16], required=True))), el("div")), id="waiting"))
             foot = j(link("", "Review checks", here(x, "checks")), f.wrap("actions", el("button", "Keep it waiting", cls="action secondary", form="waiting") if may else "", f.button("Accept or decline", desk, "primary", "check") if desk else ""))
         else:
             who = x.names.get(ref.get("decided_by"), "The agency"); body = f.stack(f.note("The office hasn't been told", "They hear the same day. Call them, then write it down.", "red") if x.state == "declined" and not ref.get("office_told_at") else lead if x.state == "accepted" else f.note(label, ref.get("decline_reason") or "No reason written yet", tone if tone != "red" else "warn"),
@@ -320,7 +320,7 @@ def routes(app, k):
     def to_whom(x, slug, v): return next((o for o in x.offices if o["office"] == v.get("to")), None) or q.right_office(slug, x.offices)
     def made(x, slug, v):
         """The question as it stands, with the words a person may have changed, and the five checks on it."""
-        to, by_us = to_whom(x, slug, v), f"{g.me['name']}, {g.me['role'].lower()}\n{k.s['name']}"; d = q.draft(x.checks.get(slug) or dict(slug=slug), x.docs, x.name, x.head.get("birth_date"), by_us, chosen(x, v)); d["words"] = (v.get("words") or d["words"]).replace("\r\n", "\n").strip()[:4000]
+        to, by_us = to_whom(x, slug, v), f"{g.me['name']}, {words.low(g.me['role'])}\n{k.s['name']}"; d = q.draft(x.checks.get(slug) or dict(slug=slug), x.docs, x.name, x.head.get("birth_date"), by_us, chosen(x, v)); d["words"] = (v.get("words") or d["words"]).replace("\r\n", "\n").strip()[:4000]
         return d, to, q.five(d["words"], d["says"], d["choices"], x.docs, q.open_ones(x.every, to), x.now.date(), d["names"], d["alone"])
     def letter(text, ask):
         """The exact words that go out, with the quotes, the question and the choices set apart."""

@@ -76,6 +76,23 @@ Steps 1 to 6 of 12: the base, the rule library, intake, ADAPT, tracking with the
 - A complaint or an incident opens only for the person who owns it and for compliance. Everyone else sees that one exists, or nothing.
 - The schedule, the day's staffing, who can take a visit, the concern review, orders, medicines, the doctor's questions, the hospital path, the renewal, the discharge and the handoff are built from the designs (OP05, OP06, OP08, CL06, CL07, CL12, CL13, CL15, CL17). Five pages had no design and were drawn to match: the approvals, the coverage checks, the concerns list, a case, and the orders to sign.
 
+### Claims and denials (step 7)
+
+- Every claim is checked piece by piece in one fixed order: the signed plan, the orders, the assessment, the face-to-face visit, the notes, the diagnoses, the plan's approval and, for Medicaid, the clock-in record the state matches. A held claim names the one thing it waits on first, and who has it.
+- A claim goes only after a named person says yes to it. The yes covers what that person looked at. If a visit, a date, a code, the payer or the amount changes, the yes is out. A line break doesn't end it.
+- A file that arrived isn't an accepted claim, and an accepted claim isn't a payment. Each of the nine steps shows by itself, with the days left to file.
+- Beside each diagnosis are the provider's own words for it, or the word none. FAITH never offers a different code. A coder decides, and the claim hears it.
+- FAITH works out Medicare's payment group from Medicare's own files. When an answer the group needs isn't in the record, it shows a question mark and a range.
+- Each denial says which piece was missing and who had it, or shows the proof that the payer was wrong. The reason goes back to the desk where it began, with no money in it and nobody blamed.
+- An appeal shows its last day, what's in the packet and what isn't. It's filed once, on a yes for those very pages.
+- When Medicare asks for records, the packet is put together from the chart. It's due a week before Medicare's own date, a missing page is named at the top, and it doesn't go without a name on it.
+- Every deposit is matched to the payments behind it, and the claims, the payers' notices, the bank and the books have to agree to the cent. One cent off shows as one cent and says where.
+- A payment that has to go back needs two people. Whoever writes it down can't be the one who releases it.
+- Money that could come in and money that may have to go back are listed apart and never added together. FAITH never says how many visits a payment level needs and never asks for a visit to protect one.
+- Only the people who handle money see dollars. A nurse or a scheduler sees what's missing.
+- A nurse with a note nobody signed can sign a statement that it's theirs, dated the day they sign it. Nobody can sign it for them.
+- RV01 to RV12 are built from the designs. Six pages had no design and were drawn to match: the claims list, the diagnoses, the denials list, the record requests, one request and its packet, and the page that shows whether the totals agree.
+
 ## Start it
 
 It needs Python 3.13, PostgreSQL 16 and pdftotext (the poppler-utils package on Linux, poppler on a Mac).
@@ -99,7 +116,7 @@ python3 tests/run.py test_step2_windows.py one file
 
 It makes its own copies of the made-up agency and removes them when it ends. The test that keeps two agencies apart also needs one called test_b, built from a copy of data/made-up-agency/build with a different seed in agency.py.
 
-There are 455 tests. In the last full run, on December 26, 2026, 454 passed and one failed, because the test file before it left a chart half put away. The clean-up was fixed, and those two files pass together in the order that failed. The full run wasn't repeated after that. A full run takes about 20 minutes with three groups at a time and nothing else running. Each group needs about 1.2 GB of memory, and the database restarts if the computer runs out, so use a smaller -j on a small one.
+There are 533 tests. In the last full run, on December 27, 2026, 530 passed and three failed. One had the old number of rules written into it, and now has the new number. The other two waited a minute for the phone app to open while the computer was doing other work at the same time. Those two files pass when they run by themselves. The full run wasn't repeated after that. A full run takes about 20 minutes with three groups at a time and nothing else running. Each group needs about 1.2 GB of memory, and the database restarts if the computer runs out, so use a smaller -j on a small one.
 
 | Step | Done when | Result |
 |---|---|---|
@@ -123,6 +140,12 @@ There are 455 tests. In the last full run, on December 26, 2026, 454 passed and 
 | 6 | The planted mistakes of these kinds are found, and the ones that only look wrong stay quiet | Mostly passed. All 96 planted mistakes of the three kinds new in this step are caught. 126 of the 127 missed visits that had a good reason stayed quiet. FAITH also flags 12 the key doesn't have: 5 patients whose charts are short of the visits ordered, and 7 with visits past an approval. The records support them, so they were left in |
 | 6 | The request to the plan opens before the last approved visit, for all 33 patients whose visits ran past (HH-673) | Passed |
 | 6 | Only a yes moves a visit, and nobody learns who the patient is before that (HH-676) | Passed |
+| 7 | Each held claim names one missing thing | Passed on three days of the year. On May 25, 61 claims are held: 17 for an order, 17 for a signed plan, 14 for an assessment, 6 for the face-to-face visit, 2 for an approval, 2 for a note, and 1 each for the payment group, the clock-in record and a diagnosis |
+| 7 | The money ties out to the penny | Passed. Claims, notices, the bank and the books agree, counted from both ends, and moving one payment by a cent shows one cent |
+| 7 | Each of the 24 record packets is ready a week early and none goes without a name (HH-684) | Passed. Three packets come up short a face-to-face visit, and the page says so first |
+| 7 | The 33 diagnoses no provider wrote show the word none (HH-683) | Passed |
+| 7 | Ten claims in a file, three turned down (HH-157) | Passed. Seven wait on the payer, three on somebody here, each with its own count of days |
+| 7 | The payment group agrees with Medicare's own program | 202 of Medicare's 211 published cases match. The other nine test how that program turns away a bad date or a blank field, which FAITH reads from its own record |
 
 `tests/test_every_button.py` signs in as each kind of job, opens every page they can reach and presses everything on it.
 
@@ -136,6 +159,7 @@ There are 455 tests. In the last full run, on December 26, 2026, 454 passed and 
 - ADAPT: every one of the 2,806 planted gaps gets a question. The run before that missed 4. Two were asked under another label, which the scorer now counts, and two led to a rule for a section that holds only a number or only how hard it is to leave home. Of 199,508 lines, 197,843 landed in the section the key has, 791 in another one and 874 weren't found whole. It asks 415 questions the key doesn't call for, 277 of them about the plan of care. 330 of 337 numbers taken back out loud were caught, and the other 7 still need work.
 - Is it still needed (step 5): FAITH asked about all 30 patients whose need ended while visits went on. It stayed quiet on all 41 who aren't improving and still need skilled care, and on all 11 whose wound closed while teaching goes on. None of its questions gave lack of improvement as the reason. FAITH was run several times while this was being built, and only the last run was kept.
 - Between the visits (step 6): the first run caught 676 of 776 planted mistakes of every kind. The other 100 belong to later steps. It raised 44 the key doesn't have: the 29 first visits and second recertifications above, 8 patients short of an ordered visit, and 7 with visits past an approval. As it ships, it catches the same 676 and raises 41, because 3 patients short of a visit went quiet. 1 of the 127 visits missed for a good reason is still flagged.
+- Claims and denials (step 7): the first run caught 742 of 776 planted mistakes of every kind. That adds the two kinds new in this step, all 33 notes never signed and all 33 diagnoses no provider wrote. Of the 34 missed, 33 are promises nobody could staff, which belong to step 9, and one is a pair of function scores that disagree. It raised the same 41 the key doesn't have as step 6 did. All 52 claims a payer denied by mistake were left alone.
 - Copied vital signs: all 33 are caught now. Step 2's code caught 21, because an oxygen reading taken after suction was read as the first one.
 
 ## Known limits
@@ -145,8 +169,15 @@ There are 455 tests. In the last full run, on December 26, 2026, 454 passed and 
 - These numbers from step 6 are mine and nobody has approved them: a concern is answered by the next business day and an urgent one the same day, a complaint or incident within 10 business days, an offer runs out after an hour, and the schedule runs 8 to 5.
 - An office that sends patients to two branches can get a reminder from each.
 - No hospital stay in the made-up data has a visit planned inside it, so the question about holding visits only comes up when someone records a stay. That was tested by recording one.
-- The discharge page says a person can close a claim. Claims come in step 7.
 - These parts of step 6 weren't tested: the day 31 form when nobody knows if the patient is home, sending someone back to the hospital from that page, and the forms that pop up on the orders pages at phone and tablet size.
+- Nothing is really sent. Claims, appeals, packets and replies go to stand-ins, and nothing in the made-up year has a money reversal or a patient's dispute, so those pages are empty until somebody starts one.
+- The made-up agency has no commercial plan. Indiana's rule that a person reviews a commercial claim before software sends it was tested by adding one.
+- What Medicare paid in the made-up year is invented. The answers Medicare's payment group needs aren't in the records either, so the group shows a question mark and the price is a range, before the local wage adjustment.
+- 12 denials for visits above the approved number look like the plan's mistake by the record. 5 claims are held for a signature that belongs to the next claim. Both follow what's on file.
+- How long a plan gives to file or appeal is in each contract, and no contract is on file. Medicare's own time limit for giving money back isn't in the rule library yet.
+- These numbers from step 7 are mine and nobody has approved them: somebody asks when there's no word a claim arrived after 2 business days, a claim with no decision in 30 days goes on a list, and a filing limit is raised 60 days ahead.
+- The finance lead can't be given an investigation, because that job has no Tasks page yet.
+- These parts of step 7 weren't tested: the forms that pop up on the denial and approval pages were pressed by the tests and not looked at in pictures, and on a phone some long labels wrap to two lines.
 - These numbers are mine and nobody has approved them: a wound counts as nearly closed at 0.6 of its first length, teaching counts as learned at two of three, watching a patient is asked about after about three weeks, a day holds eight hours and driving is 25 miles an hour.
 - The needs list and the two pages beside it need signal. A phone keeps the count with no signal and can't open the list.
 - The assigned work page scrolls sideways on a phone. The design only has it for desktop.

@@ -17,7 +17,7 @@ def items(kind): return [i for i in LIB.items if i.kind == kind]
 
 def test_nothing_is_missing():
     count = {k: len({i.item_id for i in items(k)}) for k in library.KINDS.values()}
-    assert count == {"limit": 53, "visit type": 21, "skilled need": 18, "chart section": 15, "payer rule": 6}
+    assert count == {"limit": 60, "visit type": 21, "skilled need": 18, "chart section": 15, "payer rule": 6}
     assert {i.item_id for i in items("visit type")} == set(table("registers/VISIT-TYPES.csv", "visit_type"))
     assert {i.item_id for i in items("skilled need")} == set(table("registers/SKILLED-NEEDS.csv", "need"))
     assert {i.data["number"] for i in items("chart section")} == set(table("registers/CHART-SECTIONS.csv", "section_id"))
@@ -77,7 +77,8 @@ NUMBERS = {"first-visit": (48, "hours"), "full-assessment": (5, "days"), "resump
     "therapy-reassessment": (30, "days"), "aide-supervision-skilled": (14, "days"), "aide-supervision-unskilled": (60, "days"), "discharge-summary": (5, "business days"), "transfer-summary": (2, "business days"),
     "record-copy": (4, "business days"), "rights-to-representative": (4, "business days"), "coverage-ending-notice": (2, "days"), "watching-a-risk": (21, "days"), "b12": (30, "days"), "catheter-change": (30, "days"),
     "order-sent": (1, "days"), "order-reminder-1": (7, "days"), "order-reminder-2": (14, "days"), "order-late": (30, "days"), "missed-visit-note": (0, "days"), "not-admitted-note": (0, "days"),
-    "call-after-discharge": (2, "business days"), "wound-photo": (7, "days"), "days-after-discharge": (31, "days"), "concern-answer": (1, "business days"), "concern-urgent": (0, "days"), "case-answer": (10, "business days")}
+    "call-after-discharge": (2, "business days"), "wound-photo": (7, "days"), "days-after-discharge": (31, "days"), "concern-answer": (1, "business days"), "concern-urgent": (0, "days"), "case-answer": (10, "business days"),
+    "claim-filing": (1, "years"), "claim-receipt": (2, "business days"), "claim-decision": (30, "days"), "filing-near": (60, "days"), "packet-ready": (7, "days")}
 def test_the_numbers_code_counts_with():
     got = {(i.item_id, i.data["amount"], i.data["unit"]) for i in items("limit") if "amount" in i.data}
     assert got == {(k, *v) for k, v in NUMBERS.items()}

@@ -25,7 +25,9 @@ def nice_day(v):
     except ValueError: return str(v)
     return d.strftime("%b %-d, %Y")
 
+def dollars(cents): return "not on file" if cents is None else f"{'-' if cents < 0 else ''}${abs(cents) / 100:,.2f}"
 def short_day(v): return nice_day(v).rsplit(",", 1)[0]
+def low(t): return t if not t or t[1:2].isupper() or t.split()[0].endswith("'s") else t[0].lower() + t[1:]          # inside a sentence: an intake nurse, and still an RN, and still Parkinson's
 def a(t): return f"{'an' if t[:1].lower() in 'aeiou' or t[:1] in 'FHLMNRSX' and t[1:3].isupper() else 'a'} {t}"          # an LPN and an RN, the way they're said
 
 def visit(b):

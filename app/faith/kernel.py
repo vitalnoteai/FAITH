@@ -146,12 +146,12 @@ class Kernel:
         links = [(k, l, self.url(k, **ctx)) for k, l in group]; links = [x for x in links if x[2]]
         tabrow = el("nav", (el("a", l, href=u_, cls="on" if k == sid else None, aria_current="page" if k == sid else None) for k, l, u_ in links), cls="routeTabs", aria_label="Related views") if len(links) > 1 else ""
         head = "" if custom else j(desk.wrap("screen-title", el("div", desk.wrap("typehead", area or meta.get("area", "")), el("h1", t)), desk.wrap("flex", *actions)), tabrow)
-        first = me["role"] not in ("Founder",) and sid and sid[:2] in ("RV", "QA", "EX", "AS", "AD", "ME", "IN", "WF")
+        first = me["role"] not in ("Founder",) and sid and active(sid)[:2] in ("RV", "QA", "EX", "AS", "AD", "ME", "IN", "WF")
         one, two = (DESK, DESK2) if first or me["role"] in OFFICE_LEAD else (CARE, CARE2)
         link = lambda k, label, ico, u_, on: el("a", ic(ico, 23), el("span", label), href=u_, cls="navlink", title=label, aria_label=label, aria_current="page" if on else None)
         n1, n2 = self._nav(one, sid, link, ctx), self._nav(two, sid, link, ctx)
         shown = {k for k, _, _ in one + two}
-        if sid and active(sid) not in shown and self.door(active(sid), **ctx): n2 = n2[:2] + [link(active(sid), meta.get("area", ""), AREA_ICON.get(sid[:2], "grid"), self.door(active(sid), **ctx), True)]
+        if sid and active(sid) not in shown and self.door(active(sid), **ctx): n2 = n2[:2] + [link(active(sid), meta.get("area", ""), AREA_ICON.get(active(sid)[:2], "grid"), self.door(active(sid), **ctx), True)]
         new = el("a", ic("activity", 23), el("span", "New today"), href="/new", cls="navlink", title="New today", aria_label="New today", aria_current="page" if request.path == "/new" else None)
         rail = el("aside", desk.wrap("railTitle", "Workspace"), n1 or el("a", ic("home", 23), el("span", "Today"), href="/", cls="navlink", title="Today", aria_label="Today"), desk.wrap("railTitle divided", "Branch"), n2, new,
             desk.wrap("bottomNav", el("button", ic("menu", 22), el("span", "All screens"), cls="navlink", type="button", title="All screens", aria_label="All screens", data_open="finder"), el("button", ic("file", 22), el("span", "Screen guide"), cls="navlink", type="button", title="Screen guide", aria_label="Screen guide", data_open="guide"),

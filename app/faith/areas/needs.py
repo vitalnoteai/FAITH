@@ -55,15 +55,15 @@ def silent(top):
 def door(k, pid, record):
     """Where a record opens."""
     if not record: return None
-    s, key = record[:2]
-    if s == "visits": return k.url("CL09", encounterId=key) or f"/patients/{pid}?tab=records&show=visits"
-    if s == "assessments": return k.url("CL05", assessmentId=key) or f"/patients/{pid}?tab=records&show=assessments"
+    s, key = record[:2]; chart = lambda t: None if not k.may("patients") else f"/patients/{pid}?tab=records&show={t}" if k.may(t) else f"/patients/{pid}"          # some jobs see the money and not the chart
+    if s == "visits": return k.url("CL09", encounterId=key) or chart("visits")
+    if s == "assessments": return k.url("CL05", assessmentId=key) or chart("assessments")
     if s == "concern": return k.url("OP08", eid=key)
-    if s == "orders": return k.url("CL06", orderId=key, patientId=pid) or f"/patients/{pid}?tab=records&show=orders"
-    if s == "medicines": u = k.url("CL07", patientId=pid); return u and f"{u}?m={key}" or f"/patients/{pid}?tab=records&show=medicines"
-    if s == "hospital-stays": return k.url("CL17", episodeId=key) or f"/patients/{pid}?tab=records&show=hospital-stays"
-    if s == "referrals": return k.url("RF02", referralId=key) or f"/patients/{pid}?tab=records&show=referrals"
-    return f"/patients/{pid}?tab=records&show={s}" if k.may(s) else f"/patients/{pid}"
+    if s == "orders": return k.url("CL06", orderId=key, patientId=pid) or chart("orders")
+    if s == "medicines": u = k.url("CL07", patientId=pid); return u and f"{u}?m={key}" or chart("medicines")
+    if s == "hospital-stays": return k.url("CL17", episodeId=key) or chart("hospital-stays")
+    if s == "referrals": return k.url("RF02", referralId=key) or chart("referrals")
+    return chart(s)
 
 class Look:
     """One patient, read once for these three pages. None of it is there unless this person may see it."""
@@ -143,11 +143,13 @@ def routes(app, k):
         elif kind in ("discharge-assessment", "discharge-summary", "call-after-discharge", "coverage-ending-notice"): go("CL13", "Open the discharge")
         elif kind == "medicine" and (u := url("CL07")): out.append(("Compare the lists", f"{u}?m={b['record'][1]}", None))
         elif kind == "plan" and (u := url("APR")) and b.get("record"): out.append(("Ask for more visits", f"{u}?for={x.pid}:{b['record'][1]}", None))
+        elif kind == "note" and (u := url("CL09", encounterId=b["record"][1]) or (f"/my/notes/{b['record'][1]}" if (b["from_whom"] or {}).get("person") == g.me["person_id"] else None)): out.append(("Open the note", u, None))
+        elif kind == "mismatch" and b["record"] and b["record"][0] == "orders" and (u := url("COD")): out.append(("See what the pages say", u, None))
         elif kind == "coverage" and (u := url("COV")): out.append(("Open coverage checks", u + "?show=changed", None))
         elif kind in ("missed", "week", "missed-visit-note") and (u := url("OP06")) and (s := x.gap(b)): out.append(("See who can go" if kind == "week" else "Say why, or fill it", f"{u}?for={s}", None))
         if kind == "concern" and (u := door(k, x.pid, b["record"])): out.append(("Answer it", u, None))
         if (u := door(k, x.pid, b["record"])) and not (out and out[0][1] == u): out.append(("Open the record", u, None))
-        if b["state"] == "overdue" and kind != "concern" and (u := url("OP08", eid=b["line_id"])): out.append(("Ask somebody to decide", u, None))
+        if b["state"] == "overdue" and kind != "concern" and k.may("need-line") and (u := url("OP08", eid=b["line_id"])): out.append(("Ask somebody to decide", u, None))
         return out
 
     def here(pid, b): return f"/patients/{pid}/needs?line={short(b['line_id'])}"

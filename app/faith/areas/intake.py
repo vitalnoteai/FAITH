@@ -16,6 +16,7 @@ from ..rules.dates import day, day_end, moment
 from ..reading import packet as packet_words
 from ..ui import desk as d, care as v
 from ..ui.html import j, el, post
+from .denials import lesson_panel
 from .patients import when
 
 DESK = {"Founder", "Intake nurse", "Intake coordinator", "Patient care manager", "Branch manager", "Director of nursing", "Administrator"}
@@ -146,6 +147,7 @@ def routes(app, k):
             matched = {r["patient_id"] for r in c.execute("select distinct d.patient_id from part d join part p on p.source = 'patients' and p.patient_id = d.patient_id and p.body ? 'last' where d.source = 'documents' and d.patient_id = any(%s) and d.body->>'text' ilike '%%' || (p.body->>'last') || '%%'", ([r["patient"] for r in lately],))}
             k.note(c, "read", "Referral queue", found=len(every)); room = {}
             for r in store.find(c, "open-capacity", week_of=(now.date() - timedelta(now.weekday())).isoformat()): room[(r["body"]["branch"], r["body"]["discipline"])] = r["body"]["openings_for_new_patients"]
+            taught = lesson_panel(c, "Intake nurse")
         live = every; waiting = [x for x in live if x["state"] == "Waiting"]; yes = [x for x in live if x["state"] == "Accepted"]
         lacks = [x for x in waiting if x["short"]]; ready = [x for x in waiting if not x["short"]]; src, show, newest = a.get("from", ""), a.get("show", ""), a.get("sort") == "new"
         rows = {"ready": ready, "records": lacks, "accepted": yes, "today": [x for x in live if x["b"]["received_at"][:10] == today]}.get(show, live); rows = [x for x in rows if not src or x["route"] == src]
@@ -177,7 +179,7 @@ def routes(app, k):
         kinds = sorted({x["route"] for x in live if x["route"]}); filt = d.dialog("sources", "Where it came from", d.stack(d.sheet_link("All sources", here(**{"from": ""}), "layers"), *[d.sheet_link(f"{s} ({sum(x['route'] == s for x in live)})", here(**{"from": s.replace(" ", "+")}), "mail") for s in kinds]))
         tools = [d.btn(src or "All sources", open="sources"), d.btn("Least time first" if newest else "Newest first", here(sort="" if newest else "new")), d.btn("Review referral", k.url("OP03", referralId=sel["key"]), "primary") if sel else ""]
         held = d.note("Not taken in", told, "red", ) if told else ""
-        return k.desk("OP02", j(held, top, d.cols(1.7, 1, j(listed, going), j(side, bring))), actions=tools, dialogs=[filt], ctx=dict(referralId=sel["key"], patientId=sel["pid"]) if sel else None, code=code)
+        return k.desk("OP02", j(held, top, d.cols(1.7, 1, j(listed, going, taught), j(side, bring))), actions=tools, dialogs=[filt], ctx=dict(referralId=sel["key"], patientId=sel["pid"]) if sel else None, code=code)
 
     def turned_back(why, typed=None, pages=None):
         """Nothing of the file is kept, and the log says that it was refused and never what was in it."""

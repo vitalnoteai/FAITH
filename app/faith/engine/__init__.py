@@ -18,7 +18,7 @@ from collections import defaultdict, namedtuple
 from datetime import datetime, date, timedelta
 from .. import db
 
-MODULES = ["status", "needs", "windows", "payers", "referral", "visits", "lines", "between"]        # each step adds its own module here, in the order they run
+MODULES = ["status", "needs", "windows", "payers", "referral", "visits", "lines", "between", "claims"]        # each step adds its own module here, in the order they run
 ME = "FAITH-ENGINE"
 Row = namedtuple("Row", "key patient branch body")
 PATIENT, AGENCY, LOADED = [], [], []; TROUBLE = "not-worked-out"
@@ -40,9 +40,9 @@ def load():
 def version():
     """Changes when the code or the rule files change, so old results are never mistaken for new ones."""
     h = hashlib.sha256(); here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    for d in ("engine", "reading", "rules"):
+    for d in ("engine", "reading", "rules", os.path.join("rules", "medicare")):
         for n in sorted(os.listdir(os.path.join(here, d))):
-            if n.endswith((".py", ".csv", ".json")): h.update(open(os.path.join(here, d, n), "rb").read())
+            if n.endswith((".py", ".csv", ".json", ".gz")): h.update(open(os.path.join(here, d, n), "rb").read())
     return h.hexdigest()[:16]
 
 class Rec:
@@ -159,7 +159,7 @@ def ensure(s, whole=False):
         gc.disable()          # all of it is kept until it's saved, so looking for what to clear away only takes time, about a quarter of it
         try: ag = build(itertools.chain(keep.get(None, ()), *(l for p, l in keep.items() if p and (only is None or p in only))), st["now_at"], lib, stopped=st["stopped"]); made = work(ag)
         finally: gc.enable()
-        _kept[at] = (*_kept[at][:3], (read or set()) | ag.read if only is not None else ag.read, st["aside"])
+        _kept[at] = (*_kept[at][:3], (read or set()) | ag.read if only is not None else set(ag.read), st["aside"])          # a copy, so what only the whole-agency counts read never makes every patient worked out again
         rows = [(k, r.key, r.patient, r.branch, r.body) for k, l in made.items() for r in l]
         def save(rows):
             for i in range(0, len(rows), 5000):

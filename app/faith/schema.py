@@ -186,6 +186,23 @@ create function my_visit(p_visit text) returns table(source text, record_key tex
   select source, record_key, min(known_at), max(known_at), merged(body order by known_at, part_id) from mine group by source, record_key having merged(body order by known_at, part_id)->>'visit' = p_visit or (source = 'visit-entries' and record_key = p_visit) or (source = 'function-comparison' and record_key = p_visit || '-FC') or merged(body order by known_at, part_id)->>'visit_id' = p_visit $$;
 create function my_notes() returns table(visit text) language sql stable security definer set search_path = public as $$
   select distinct p.body->>'visit' from part p join batch b using (batch_id) where p.source = 'visit-entry' and b.added_by = (me()).person_id and p.known_at <= (select now_at from agency_clock) and p.known_at > (select now_at from agency_clock) - interval '45 days' and p.body ? 'visit' $$;
+-- Somebody reads the newest version of a note from their own visit, even after they leave the patient's team. An aide can't open the rest of the chart.
+create function my_note(p_visit text) returns table(doc text, note jsonb, visit jsonb, patient text) language sql stable security definer set search_path = public as $$
+  with v as (select max(patient_id) pid, merged(body order by known_at, part_id) b from part where source = 'visits' and record_key = p_visit and known_at <= (select now_at from agency_clock) and part_id not in (select part_id from set_aside)),
+       n as (select p.record_key, merged(p.body order by p.known_at, p.part_id) b, min(p.known_at) first_at from part p, v where v.b->>'staff_id' = (me()).person_id and p.source = 'documents' and p.patient_id = v.pid
+         and p.known_at <= (select now_at from agency_clock) and p.part_id not in (select part_id from set_aside) group by p.record_key)
+  select n.record_key, n.b, v.b, v.pid from n, v where n.b->>'visit_id' = p_visit and n.b->>'kind' like 'Visit note,%' order by n.first_at desc, n.record_key desc limit 1 $$;
+create function my_unsigned() returns table(visit text, line jsonb) language sql stable security definer set search_path = public as $$
+  select body->'record'->>1, body from worked_out where source = 'need-line' and body->>'kind' = 'note' and body->>'state' <> 'done' and body->'from_whom'->>'person' = (me()).person_id $$;
+-- The writer's statement that an unsigned note is theirs, with today's date. The note stays as it was. Says why not, or nothing when it's signed.
+create function sign_my_note(p_visit text, p_doc text, p_source text) returns text language plpgsql security definer set search_path = public as $$
+declare n record; t timestamp; b bigint; begin
+  perform pg_advisory_xact_lock(hashtext('note ' || p_visit)); select * into n from my_note(p_visit); select now_at into t from agency_clock;
+  if n.doc is null then return 'not yours'; elsif n.doc <> p_doc then return 'newer'; elsif coalesce(n.note->>'signed_at', n.note->>'signed_time', n.note->>'attested') is not null then return 'signed'; end if;
+  insert into batch(name, added_by, typed_by, records, parts) values ('A statement that the note is theirs', (me()).person_id, coalesce(nullif(current_setting('faith.typed_by', true), ''), (me()).person_id), 1, 1) returning batch_id into b;
+  insert into part(source, record_key, patient_id, branch, known_at, body, batch_id) select 'documents', p_doc, n.patient, (select branch from part where patient_id = n.patient and branch is not null limit 1), t,
+    jsonb_build_object('attested', jsonb_build_object('by', (me()).person_id, 'name', (me()).name, 'role', (me()).role, 'at', to_char(t, 'YYYY-MM-DD"T"HH24:MI:SS'), 'day', n.visit->>'date', 'patient', n.patient, 'source', p_source)), b;
+  return null; end $$;
 create function make_visit(p_visit text) returns int language plpgsql security definer set search_path = public as $$
 declare n int; t timestamp; pid text; begin
   select now_at into t from agency_clock; select max(patient_id) into pid from part where source = 'visits' and record_key = p_visit and known_at <= t;
@@ -229,5 +246,5 @@ grant usage on schema public to {app};
 grant select on all tables in schema public to {app};
 grant insert on log, part, batch to {app}; grant insert, update, delete on worked_out to {app}; grant update on worked_state to {app}; grant insert, update, delete on session to {app}; grant insert, update on preference to {app};
 grant insert, update on device_sent to {app};
-grant execute on function me(), owns_case(text,text), offered(text), my_visit(text), my_notes(), make_visit(text), own_visit(text), taken_slots(text[]), take_offer(text), outside_once(text,text,jsonb), add_rule(text,text,date,text,jsonb,text,text,text,text), set_clock(timestamp), stop_chart(boolean), join_team(text,text), next_patient(), lapsed(text), ai_spend(text,text,numeric,text), ai_set_limits(numeric,numeric), merged(jsonb), jsonb_concat(jsonb,jsonb) to {app};
+grant execute on function me(), owns_case(text,text), offered(text), my_visit(text), my_notes(), my_note(text), my_unsigned(), sign_my_note(text,text,text), make_visit(text), own_visit(text), taken_slots(text[]), take_offer(text), outside_once(text,text,jsonb), add_rule(text,text,date,text,jsonb,text,text,text,text), set_clock(timestamp), stop_chart(boolean), join_team(text,text), next_patient(), lapsed(text), ai_spend(text,text,numeric,text), ai_set_limits(numeric,numeric), merged(jsonb), jsonb_concat(jsonb,jsonb) to {app};
 """

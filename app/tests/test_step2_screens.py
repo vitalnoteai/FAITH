@@ -21,7 +21,7 @@ def test_the_library_reads_like_the_design(cody, staff):
 def test_every_rule_opens_with_its_source(cody):
     from faith.areas.rules import slug
     from faith.rules import library
-    ids = sorted({slug(r) for r in library.starting().items}); assert len(ids) == 113
+    ids = sorted({slug(r) for r in library.starting().items}); assert len(ids) == 120
     for i in ids:
         r = cody.get(f"/admin/obligations/{i}"); t = r.get_data(as_text=True); assert r.status_code == 200 and "Where it comes from" in t, i
         assert not re.search(r"\b[SDQ]\d{2,3}\b|registers/|>None<", t), i

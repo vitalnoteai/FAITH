@@ -103,6 +103,7 @@ def routes(app, k):
             who = me
             if not mine and g.me["role"] == "Founder":        # Cody has no visits of their own, so show a nurse who does
                 r = c.execute("select body->>'staff_id' s, count(distinct record_key) n from part where source='visits' and day = %s and body ? 'staff_id' group by 1 order by 2 desc, 1 limit 1", (now.date().isoformat(),)).fetchone(); who = r["s"] if r else me; mine = people.on_day(c, now.date(), who)
+            bare = c.execute("select visit, line from my_unsigned() order by line->>'sort'").fetchall()
             team = {r["patient_id"] for r in c.execute("select patient_id from care_team where staff_id = %s", (who,))}
             live = {r["id"]: r for r in people.roster(c) if r["status"] in people.HERE}
             duties = sorted((x for x in cases(k, c, names, now) if x["pid"] in team and x["pid"] in live and k.may("orders")), key=lambda x: (x["state"] == "due soon", x["due"] if x["state"] == "due soon" else ""))
@@ -128,6 +129,7 @@ def routes(app, k):
             r = live[x["pid"]]; tone, ico, lead = LEAD[x["state"]]
             return fpanel("Work details", person(f"{r['first']} {r['last']}", x["what"], [("Assigned to", x["owner"]), ("Was due" if x["state"] == "overdue" else "Due", when(x["due"]) if x["due"] else "")], tone, ico, x["what"], x["why"], fbtn("Open the chart", x["href"], "arrow", True)), pill(lead, tone), id=f"task-{i}", hidden=True)
         work = fpanel("Assigned work", j(*[duty(i, x) for i, x in enumerate(shown)] or [d.wrap("pbody", d.txt("Nothing is late or due soon for your patients."))], d.wrap("fh-foot", d.icon("check", 19), "Dates worked out from each chart, soonest first")))
+        if bare: work = d.wrap("fh-pile", fpanel("Your notes to settle", j(*[el("a", el("span", d.icon("alert", 23), cls="fh-symbol", style="--tone:var(--warn)"), el("span", el("strong", x["line"]["what"]), el("span", "Nobody signed it, so a claim can't use it", cls="fh-patient")), pill("Not signed", "warn"), d.icon("chevron", 21), cls="fh-row fh-duty", href=f"/my/notes/{x['visit']}") for x in bare]), pill(str(len(bare)), "warn")), work)
         details = el("div", *[visit_info(i, r) for i, r in enumerate(mine)], *[duty_info(i, x) for i, x in enumerate(shown)]) if mine or shown else fpanel("New today", fresh(k))
         going = mine[nxt] if nxt is not None else None; jump = [fbtn("Patient chart", f"/patients/{(going or mine[0])['patient_id']}", "file")] if mine else [fbtn("My patients", k.url("OP09"), "users", True)]
         if going: jump.append(fbtn(f"Open {going['first']}’s visit", k.url("EV01", patientId=going["patient_id"], id=going["record_key"]) if k.may_open("EV01") else f"/patients/{going['patient_id']}", "arrow", True))

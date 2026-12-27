@@ -1,5 +1,12 @@
 # Version history
 
+## Step 7 of 12, claims and denials · 2026-12-26
+
+- Every claim is checked in one order and a held one names the one thing it waits on. A named person says yes to each, and the yes ends if the claim changes. Coding, denials, appeals, record requests, deposits, reversals, disputes and the money totals are built (HH-025, HH-144, HH-150, HH-157, HH-317, HH-374, HH-446, HH-604, HH-673, HH-683 to HH-685). Screens RV01 to RV12 come from edition 1.3. Six pages had no design and were drawn to match.
+- Medicare's grouper, weights and thresholds are in the rule library, from Medicare's own files. 202 of its 211 published cases match, and the other nine test how its program handles bad input. data/medicare/README.md says what came from where.
+- First score against the answer key: 742 of 776 planted mistakes caught. 33 of the 34 missed belong to step 9.
+- A nurse can sign a dated statement for a note nobody signed.
+
 ## Step 6 of 12, between the visits · 2026-12-26
 
 - The schedule and who can take a visit, approvals from plans, medicine lists, orders and signatures, questions to doctors, hospital stays, renewals, discharges, coverage checks, concerns, and complaints and incidents are built (HH-672 to HH-682, HH-687 to HH-689). Screens OP05, OP06, OP08, CL06, CL07, CL12, CL13, CL15 and CL17 come from edition 1.3. Five pages had no design and were drawn to match.

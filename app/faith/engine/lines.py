@@ -264,6 +264,11 @@ def needs(p, ag):
             c = r.body
             if c["state"] == "open": who = next((x for x in (clinician(p, ag, d) for d in WHO) if x and x["name"] == c["who"]), None) or (manager if c["who"] == "Patient care manager" else dict(person=None, name=c["who"], role=None)); add(f"mismatch:{r.key}", {"scores_contradict": "Settle a score that doesn't match the notes", "note_copied_forward": "Check vital signs that repeat exactly", "wrong_person_did_assessment": "An assessment by someone who may do it", "need_ended_visits_went_on": "Name the skilled need, or end the visits"}.get(c["flag"], "Settle a mismatch in the notes"), c["sentence"], None, who, "Two parts of the record don't agree", c["closes_with"], "visits", words="Before the claim", state="open", jobs=[x for x in [who["role"]] if x], record=["visits", c["visit"]] if c["visit"] else None, kind="mismatch", sort=c["opened_at"][:10])
     if here: between(p, ag, b, manager, add)
+    for r in p.made["mismatch-claim"]:          # these stay after care ends, because the record still has a hole in it. Nothing here says what it's worth
+        c = r.body
+        if c["state"] != "open": continue
+        if c["flag"] == "unsigned_note_on_claim": v = p.get("visits", c["visit"]); add(f"unsigned:{r.key}", f"Settle the unsigned note from {short_day(v['date'])}", f"{c['sentence'].split(' is on a claim')[0]} has {'a note nobody signed' if 'signed' in c['sentence'] else 'no note in the chart'}.", v["date"], person(ag, c["person"]) or manager, "The note was never signed", "The person who wrote it signs a statement that it's theirs, or the visit comes off the claim", "visits", state="overdue", record=["visits", c["visit"]], jobs=[(person(ag, c["person"]) or manager)["role"]], kind="note", sort=v["date"], visit=c["visit"])
+        else: add(f"code:{r.key}", "Find a provider's words for a diagnosis on the plan", c["sentence"], None, desk(ag, "Coder", p.branch), "No provider wrote it", c["closes_with"], "claim", words="Before the claim", jobs=["Coder"], record=["orders", c["order"]], kind="mismatch", sort=c["opened_at"][:10], code=c["code"])
     yield from sorted(out, key=lambda x: (x[1]["kind"] != "feed", x[1]["state"] != "overdue", x[1]["sort"], x[0]))
 
 def between(p, ag, b, manager, add):

@@ -16,6 +16,8 @@ def add(start, amount, unit):
     if unit == "hours": return moment(start) + timedelta(hours=amount)
     if unit == "days": return day_end(day(start) + timedelta(days=amount))
     if unit == "business days": return day_end(add_business_days(start, amount))
+    if unit == "years":          # the same day of the year. February 29 ends on February 28
+        d = day(start); n = d.year + amount; return day_end(d.replace(year=n) if (d.month, d.day) != (2, 29) else date(n, 2, 28))
     raise ValueError("Unknown unit " + unit)
 def episode_day(start_of_care, d):
     """Day 1 is the start of care."""

@@ -14,13 +14,15 @@ Read on 2026-12-25 from free public pages. Nothing here is about a patient.
 
 **A worked example.** 1CC11 is a wound patient with high function needs in her first 30 days, from the community, with no added comorbidity. Her weight is 1.5010. Before the local wage adjustment her period pays 1.5010 times $2,092.69, which is $3,141.13. If she gets fewer than 4 visits, Medicare pays by the visit.
 
-**What still has to come from Medicare as a file.** The pages link to these, and they can't be opened from this workspace. They're free to download in any browser.
+**What came from Medicare as a file, on December 26, 2026.** These couldn't be opened from the first workspace. They can now, and they're free.
 
-| File | Why it's needed |
-|---|---|
-| Discharge function imputation and risk adjustment appendix (spreadsheet) | The exact numbers for expected function. The report prints them to two decimals, and one of them multiplies a squared score, so rounding alone could move an expected score by several points |
-| CY 2027 wage index (zip) | The local wage adjustment |
-| CY 2027 comorbidity adjustment lists (zip) | Which diagnoses add a low or high comorbidity amount |
-| Home health grouper software and its diagnosis list | Which clinical group each main diagnosis falls in |
+| File | Where FAITH keeps it | What it's for |
+|---|---|---|
+| Weights and low-visit thresholds, 2026 and 2027 | app/faith/rules/medicare/weights.csv | What a payment group is worth, and how few visits turn a period into pay by the visit |
+| The home health grouper, October 2026 and January 2027 versions | app/faith/rules/medicare: diagnosis-codes, clinical-groups, comorbidity-groups, comorbidity-pairs and function-answers | Which payment group a period falls in. FAITH's own copy of the logic is run against the cases Medicare ships with it |
+| Expected function at discharge, 2026 | app/faith/rules/medicare-function-2026.csv | The expected discharge score, to every decimal Medicare gives |
+| Wage index, 2026 and 2027 | Not kept yet | The local wage adjustment. FAITH shows a price before it and says so |
 
-**Don't use the outside agency's 2026 thresholds for payment.** Medicare says 11 groups changed by one visit for 2027. Set against Juniper Shoals' 2026 list, 38 did. Medicare's own 2026 file hasn't been opened, so which one is off isn't settled.
+They're on cms.gov, under Home Health PPS, on the pages for the grouper software, the case-mix weights and the wage index.
+
+**Two things the files settled.** Every weight and threshold read off the page matches Medicare's own 2027 file, all 432 of them. And the 38 thresholds that differ from Juniper Shoals' 2026 list look like a real change between the years: Medicare's own 2026 and 2027 files also differ on 38 groups. Juniper Shoals' list isn't in this repository, so the 38 weren't matched name by name. FAITH goes by the date of the period: 2026's list for 2026, 2027's for 2027. The sentence in the final rule about 11 groups must be measured against something else, and FAITH doesn't use it.

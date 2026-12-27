@@ -62,9 +62,9 @@ class Approvals:
         return self.kind == "never" or self.in_time or (self.kind == "free" and episode_day(self.start, d) <= self.days) or (self.kind == "visit" and self.n < self.days)
     def take(self, d, look=False):
         """None when the visit is covered or needs no approval. Otherwise the reason it isn't. look: only see, and use nothing up."""
-        self.n += not look; bs = self.blocks; b = next((b for b in bs if b.left and b.first <= d <= b.last), None)
+        self.n += not look; bs = self.blocks; b = next((b for b in bs if b.left and b.first <= d <= b.last), None); self.by = None
         if not self.active(d): return OVER
-        if b: b.left -= not look; return None
+        if b: b.left -= not look; self.by = None if look else b.rec.key; return None
         if self.free(d): return None
         if not bs: return UNSAID if self.kind == "free" else NONE
         return PAST if any(b.first <= d <= b.last for b in bs) or not any(b.left for b in bs) else EARLY if d < bs[0].first else LATE if d > max(b.last for b in bs) else BETWEEN
@@ -110,7 +110,7 @@ def denials(p, ag, payer_id, today):
 # ---- The answer
 
 BLANK = dict(payer_id=None, payer=None, kind=None, network=None, pays=None, state=None, next=None, who="Authorization clerk", needs_approval="Not known", approved=None, used=None, left=None, left_in_all=None, first_day=None, last_day=None, block=None, auth_id=None,
-             ask_by=None, waiting=None, over=[], over_next=[], cant_tell=[], why={}, claims_to_hold=[], forms="Not known", how_it_pays="Not known", denial=None, based_on=[])
+             ask_by=None, waiting=None, over=[], over_next=[], cant_tell=[], why={}, uses={}, claims_to_hold=[], forms="Not known", how_it_pays="Not known", denial=None, based_on=[])
 def row(payer_id, rule, **more):
     known = dict(payer=rule.name, kind=rule.kind, network=rule.network, needs_approval=rule.words) if rule else {}
     return plain({**BLANK, "payer_id": payer_id or None, **known, **more})
@@ -148,9 +148,15 @@ def answer(p, ag, payer_id, spans, current):
         return row(payer_id, None, payer=name, pays=pays, state="not known", based_on=based, denial={"appeal_days": None, "open": no},
                    next=f"FAITH doesn't have the rules for {short(name) if name else 'this plan'}. The authorization clerk calls the plan and writes them down." if payer_id else "No plan is on file. The authorization clerk finds out who pays.")
     asks = sorted((a for a in p.all("authorizations") if a["payer_id"] == payer_id), key=lambda a: (a["asked"], a.key)); ok = Approvals(rule.need, asks, start, today, lambda d: on(d).active)
-    why = {v.key: w for v in here if (v["status"] == "done" or day(v["date"]) < today) and (w := ok.take(day(v["date"]), look=v["status"] != "done"))}
+    why, uses = {}, {}          # uses: which visits each approval covers. One approved visit is never under two of them, because each takes what's left in turn
+    def lay(v, look=False):
+        if w := ok.take(day(v["date"]), look): why[v.key] = w
+        elif ok.by: uses.setdefault(ok.by, []).append(v.key)
+    for v in here:
+        if v["status"] == "done" or day(v["date"]) < today: lay(v, v["status"] != "done")
     left_all, live = ok.left(), ok.now(); used = live and live.cap - live.left; left = live and (live.left if live.last >= today else 0)
-    why |= {v.key: w for v in here if v["status"] != "done" and day(v["date"]) >= today and (w := ok.take(day(v["date"])))}
+    for v in here:
+        if v["status"] != "done" and day(v["date"]) >= today: lay(v)
     past = [v for v in here if why.get(v.key, UNSAID) != UNSAID]; over = [v for v in past if v["status"] == "done"]; unsaid = [v for v in here if why.get(v.key) == UNSAID]
     # Care has ended when the record says so and no visit came after
     status, ref = p.info["status"], p.one("referrals"); ended = not current or (bool(status) and not any(day(v["date"]) > p.info.known("status").date() for v in here))
@@ -171,7 +177,7 @@ def answer(p, ag, payer_id, spans, current):
     if made: based.append(about("visits", made[-1].key, made[-1]["date"], f"{many(len(made), 'visit')} made that count"))
     sent = next((d for a in reversed(asks) for i in a["sent_with"] or () if (d := p.get("documents", i))), None); keys = [v.key for v in over]
     return row(payer_id, rule, pays=pays, state=state, next=say, approved=live and live.cap, used=used, left=left, left_in_all=left_all if live else None, first_day=live and live.first, last_day=live and live.last, auth_id=live and live.rec.key,
-        block=live and f"Approval {ok.blocks.index(live) + 1} of {len(ok.blocks)}, answered {short_day(live.rec['answered'])}", ask_by=f.ask_by, waiting=waiting, over=keys, over_next=[v.key for v in f.soon], cant_tell=[v.key for v in unsaid], why=why,
+        block=live and f"Approval {ok.blocks.index(live) + 1} of {len(ok.blocks)}, answered {short_day(live.rec['answered'])}", ask_by=f.ask_by, waiting=waiting, over=keys, over_next=[v.key for v in f.soon], cant_tell=[v.key for v in unsaid], why=why, uses=uses,
         claims_to_hold=[r.key for r in p.all("claims") if not r["sent"] and set(r["visit_ids"] or ()) & set(keys)], denial={"appeal_days": now.appeal, "open": no}, based_on=based,
         forms=rule.forms or ("None needed" if rule.need[0] == "never" else "The plan's own form isn't on file." + (f" The last request went with the {lower(sent['kind'])}." if sent else "")),
         how_it_pays=how(ag, payer_id, rule))

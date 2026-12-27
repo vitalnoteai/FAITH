@@ -40,16 +40,16 @@ class R:
     """One table row that can be chosen or opened."""
     def __init__(self, *cells, href=None, on=False, **a): self.cells, self.href, self.on, self.a = cells, href, on, a
 
-def table(head, body, empty="Nothing here right now.", **a):
-    """Rows are lists of cells, or R(...) when a row opens something."""
+def table(head, body, empty="Nothing here right now.", stacks=False, **a):
+    """Rows are lists of cells, or R(...) when a row opens something. stacks: on a phone each row becomes one entry, and every cell keeps the word it lost from the top."""
     out = []
     for r in body:
         r = r if isinstance(r, R) else R(*r)
         cells = list(r.cells)
         if r.href and cells: cells[0] = el("a", cells[0], href=r.href)
-        out.append(el("tr", (el("td", c) for c in cells), **{"cls": "selected" if r.on else None, "data_href": r.href, **r.a}))
+        out.append(el("tr", (el("td", c, data_h=(h or None) if stacks else None) for c, h in zip(cells, head + [""] * len(cells))), **{"cls": "selected" if r.on else None, "data_href": r.href, **r.a}))
     if not out: out = [el("tr", el("td", empty, colspan=len(head), cls="muted"))]
-    return wrap("grid-scroll", el("table", el("thead", el("tr", (el("th", h) for h in head))), el("tbody", *out), cls="tbl", **a))
+    return wrap("grid-scroll", el("table", el("thead", el("tr", (el("th", h) for h in head))), el("tbody", *out), cls="tbl stacks" if stacks else "tbl", **a))
 
 def stats(*items):
     """Each one: (label, value, line under it, tone, link). The last two can be left out."""

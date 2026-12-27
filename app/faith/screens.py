@@ -49,6 +49,7 @@ def active(sid):
     """Which side bar item a screen belongs under."""
     g, h = sid[:2], sid[2:]
     if sid == "CL02": return "CL02"
+    if sid in ("CLM", "DNL", "RRL", "RRQ"): return "RV01"          # step 7's own pages nobody drew
     if g == "CL": return "CL01"
     if g in ("EV", "CM"): return {"EV": "EV01", "CM": "CM02"}[g]
     if g == "OP": return "OP05" if h in ("05", "06", "10") else "OP07" if h in ("07", "08") else "OP09" if h == "09" else "OP01"

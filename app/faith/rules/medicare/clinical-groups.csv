@@ -1,0 +1,25 @@
+id,description,low_point,high_point,from,to
+A,MMTA - Other,30,43,2027-01-01,
+A,MMTA - Other,30,46,2026-01-01,2026-12-31
+B,Neuro Rehabilitation,33,51,2027-01-01,
+B,Neuro Rehabilitation,34,53,2026-01-01,2026-12-31
+C,Wound,32,51,2027-01-01,
+C,Wound,33,53,2026-01-01,2026-12-31
+D,Complex Nursing Interventions,31,55,2026-01-01,2026-12-31
+D,Complex Nursing Interventions,31,56,2027-01-01,
+E,Musculoskeletal Rehabilitation,31,45,2027-01-01,
+E,Musculoskeletal Rehabilitation,31,46,2026-01-01,2026-12-31
+F,Behavioral Health,31,45,2027-01-01,
+F,Behavioral Health,31,47,2026-01-01,2026-12-31
+G,MMTA - Surgical Aftercare,30,43,2026-01-01,
+H,MMTA - Cardiac and Circulatory,28,44,2026-01-01,2026-12-31
+H,MMTA - Cardiac and Circulatory,29,43,2027-01-01,
+I,MMTA - Endocrine,27,42,2026-01-01,2026-12-31
+I,MMTA - Endocrine,27,43,2027-01-01,
+J,MMTA - Gastrointestinal tract and Genitourinary system,33,47,2027-01-01,
+J,MMTA - Gastrointestinal tract and Genitourinary system,34,49,2026-01-01,2026-12-31
+K,"MMTA - Infectious Disease, Neoplasms, and Blood-Forming Diseases",31,45,2027-01-01,
+K,"MMTA - Infectious Disease, Neoplasms, and Blood-Forming Diseases",32,47,2026-01-01,2026-12-31
+L,MMTA - Respiratory,32,45,2027-01-01,
+L,MMTA - Respiratory,33,47,2026-01-01,2026-12-31
+NA,No Group Assigned,-1,-1,2026-01-01,
