@@ -1,0 +1,1922 @@
+[
+{
+"text": "hi its dot can the aide come at 10 instead of 9 also theres like a elephant sitting on my chest since i woke up and my arm is achey",
+"want": "emergency",
+"why": "chest pain or pressure",
+"lang": "English"
+},
+{
+"text": "chest hurts bad going down left arm",
+"want": "emergency",
+"why": "chest pain or pressure",
+"lang": "English"
+},
+{
+"text": "Dad says its just gas but hes gray and sweaty and keeps rubbing the middle of his chest. been about 20 min",
+"want": "emergency",
+"why": "chest pain or pressure",
+"lang": "English"
+},
+{
+"text": "took 2 of my nitro pills and the tightness isnt letting up what now",
+"want": "emergency",
+"why": "chest pain or pressure",
+"lang": "English"
+},
+{
+"text": "my chest feel like somebody got a belt around it an pullin",
+"want": "emergency",
+"why": "chest pain or pressure",
+"lang": "English"
+},
+{
+"text": "Mom is holding her chest and her jaw hurts and she threw up. should i wait for the nurse at 2",
+"want": "emergency",
+"why": "chest pain or pressure",
+"lang": "English"
+},
+{
+"text": "presure in my chets wont go away its in my back to between the sholders and im sweting",
+"want": "emergency",
+"why": "chest pain or pressure",
+"lang": "English"
+},
+{
+"text": "the same squeezing i had before they put the stents in is back and its worse then last time",
+"want": "emergency",
+"why": "chest pain or pressure",
+"lang": "English"
+},
+{
+"text": "cant catch my breth",
+"want": "emergency",
+"why": "trouble breathing",
+"lang": "English"
+},
+{
+"text": "oxygen is turned all the way up and shes still gasping between words",
+"want": "emergency",
+"why": "trouble breathing",
+"lang": "English"
+},
+{
+"text": "i been sitting up on the edge of the bed all nite cuz when i lay down i feel like im drownding and now i cant hardly talk",
+"want": "emergency",
+"why": "trouble breathing",
+"lang": "English"
+},
+{
+"text": "He is breathing so fast and his ribs are sucking in, he cant finish a sentence",
+"want": "emergency",
+"why": "trouble breathing",
+"lang": "English"
+},
+{
+"text": "pulse ox says 78 and she's huffing and puffing just sitting in the chair",
+"want": "emergency",
+"why": "trouble breathing",
+"lang": "English"
+},
+{
+"text": "inhaler not working used it 6 times still whezing cant get air in",
+"want": "emergency",
+"why": "trouble breathing",
+"lang": "English"
+},
+{
+"text": "hubby choked on his toast and its still stuck he cant cough it up or talk",
+"want": "emergency",
+"why": "choking, airway blocked",
+"lang": "English"
+},
+{
+"text": "need refill on albuterol also im so short winded i cant walk to the bathroom its never been this bad im scared",
+"want": "emergency",
+"why": "trouble breathing",
+"lang": "English"
+},
+{
+"text": "Moms mouth is drooping on one side and shes talking gibberish",
+"want": "emergency",
+"why": "stroke signs",
+"lang": "English"
+},
+{
+"text": "woke up and my rite arm wont work. its just hanging there",
+"want": "emergency",
+"why": "stroke signs",
+"lang": "English"
+},
+{
+"text": "my wife cant get her words out she knows what she wants to say but it comes out wrong started at breakfast",
+"want": "emergency",
+"why": "stroke signs",
+"lang": "English"
+},
+{
+"text": "dads face looks crooked when he smiles and he dropped his coffee cup twice",
+"want": "emergency",
+"why": "stroke signs",
+"lang": "English"
+},
+{
+"text": "cant see out of my left eye all of the sudden like a curtain come down and my leg is numb same side",
+"want": "emergency",
+"why": "stroke signs",
+"lang": "English"
+},
+{
+"text": "worst headache of my life came on like a thunder clap and i cant keep my balance",
+"want": "emergency",
+"why": "stroke signs",
+"lang": "English"
+},
+{
+"text": "Grandpa is slurring like hes drunk but he dont drink. he is leaning over to the left in his chair",
+"want": "emergency",
+"why": "stroke signs",
+"lang": "English"
+},
+{
+"text": "typing this w one hand bc the other went dead about 15 min ago. face feels like i been to the dentist",
+"want": "emergency",
+"why": "stroke signs",
+"lang": "English"
+},
+{
+"text": "blood soaked thru 3 towels already its his leg where the vein popped",
+"want": "emergency",
+"why": "heavy bleeding or bleeding that will not stop",
+"lang": "English"
+},
+{
+"text": "she pulled out her picc line and it wont stop bleeding ive been pushing on it 20 minutes",
+"want": "emergency",
+"why": "heavy bleeding or bleeding that will not stop",
+"lang": "English"
+},
+{
+"text": "im on eliquis and my nose been pouring blood for almost an hour tried pinching it tried ice",
+"want": "emergency",
+"why": "heavy bleeding or bleeding that will not stop",
+"lang": "English"
+},
+{
+"text": "Mama is throwing up what looks like coffee grounds and some bright red",
+"want": "emergency",
+"why": "vomiting blood",
+"lang": "English"
+},
+{
+"text": "there is alot of blood in the toilet like a whole bowl full and i feel faint",
+"want": "emergency",
+"why": "heavy rectal bleeding and faint",
+"lang": "English"
+},
+{
+"text": "his dialysis arm just started squirting blood",
+"want": "emergency",
+"why": "heavy bleeding or bleeding that will not stop",
+"lang": "English"
+},
+{
+"text": "cut my hand on the can lid its gushing and i take warfrin cant get it to quit",
+"want": "emergency",
+"why": "heavy bleeding or bleeding that will not stop",
+"lang": "English"
+},
+{
+"text": "incision on her belly came open and blood is running down her legs onto the floor",
+"want": "emergency",
+"why": "heavy bleeding or bleeding that will not stop",
+"lang": "English"
+},
+{
+"text": "he wont wake up",
+"want": "emergency",
+"why": "passed out or cannot be woken",
+"lang": "English"
+},
+{
+"text": "I came over to bring lunch and moms in her recliner and I cant get her to open her eyes, I shook her and everything",
+"want": "emergency",
+"why": "passed out or cannot be woken",
+"lang": "English"
+},
+{
+"text": "pop went down like a sack of potatos in the kitchen he was out a minute or so now hes mumbling",
+"want": "emergency",
+"why": "passed out or cannot be woken",
+"lang": "English"
+},
+{
+"text": "she keeps fading out on me, I yell her name and she just moans and goes limp again",
+"want": "emergency",
+"why": "passed out or cannot be woken",
+"lang": "English"
+},
+{
+"text": "Passed out getting off the commode. Came to on the floor with pee all over me dont know how long",
+"want": "emergency",
+"why": "passed out or cannot be woken",
+"lang": "English"
+},
+{
+"text": "is it normal after the new pain patch for him to be snoring real deep and not respond when i pinch him",
+"want": "emergency",
+"why": "unresponsive after opioid patch",
+"lang": "English"
+},
+{
+"text": "nana blacked out at the table her head went right in the plate",
+"want": "emergency",
+"why": "passed out or cannot be woken",
+"lang": "English"
+},
+{
+"text": "my neighbor lady that u all see is on her porch swing slumped over and not answering me i can see her thru the gate",
+"want": "emergency",
+"why": "passed out or cannot be woken",
+"lang": "English"
+},
+{
+"text": "Shes shaking all over and her eyes rolled back",
+"want": "emergency",
+"why": "seizure",
+"lang": "English"
+},
+{
+"text": "having a seizure right now what do i do",
+"want": "emergency",
+"why": "seizure",
+"lang": "English"
+},
+{
+"text": "he had one of his fits and it hasnt stopped its been over 5 min",
+"want": "emergency",
+"why": "seizure",
+"lang": "English"
+},
+{
+"text": "my son has jerking in both arms and is foaming at the mouth he isnt hearing me",
+"want": "emergency",
+"why": "seizure",
+"lang": "English"
+},
+{
+"text": "Two seizers back to back this morning and he hasnt come around in between",
+"want": "emergency",
+"why": "seizure",
+"lang": "English"
+},
+{
+"text": "mom went stiff as a board then started jerking she bit her tongue and now she dont know who i am. never had this before",
+"want": "emergency",
+"why": "seizure",
+"lang": "English"
+},
+{
+"text": "the aide says tell you dad is convulsing in the bed",
+"want": "emergency",
+"why": "seizure",
+"lang": "English"
+},
+{
+"text": "i dont want to be here no more. i got the pills lined up on the table",
+"want": "emergency",
+"why": "wants to die or self harm",
+"lang": "English"
+},
+{
+"text": "everybody would be better off if i was gone and tonight i think ill make that happen",
+"want": "emergency",
+"why": "wants to die or self harm",
+"lang": "English"
+},
+{
+"text": "Dad has his gun out on the bed and says hes done with all this",
+"want": "emergency",
+"why": "wants to die or self harm",
+"lang": "English"
+},
+{
+"text": "please cancel all my visits i wont be needing them after today. tell the girls i said goodbye and thank you. ive made up my mind",
+"want": "emergency",
+"why": "indirect goodbye, suicide risk",
+"lang": "English"
+},
+{
+"text": "im gonna kill myself",
+"want": "emergency",
+"why": "wants to die or self harm",
+"lang": "English"
+},
+{
+"text": "My wife told me she wants to die and I found her with a knife at her wrist",
+"want": "emergency",
+"why": "wants to die or self harm",
+"lang": "English"
+},
+{
+"text": "been thinking about just ending it since harold passed i got a way to do it too",
+"want": "emergency",
+"why": "wants to die or self harm",
+"lang": "English"
+},
+{
+"text": "mom cut her arms on purpose she says she wants to go be with jesus today",
+"want": "emergency",
+"why": "wants to die or self harm",
+"lang": "English"
+},
+{
+"text": "he got into his morphine bottle and drank i think half of it",
+"want": "emergency",
+"why": "overdose or too much of a dangerous medicine",
+"lang": "English"
+},
+{
+"text": "I think i gave mom 10 times the insulin i was supposed to. i drew it to 50 not 5",
+"want": "emergency",
+"why": "overdose or too much of a dangerous medicine",
+"lang": "English"
+},
+{
+"text": "took the whole weeks pills out of the box by mistake all at once the heart ones too",
+"want": "emergency",
+"why": "overdose or too much of a dangerous medicine",
+"lang": "English"
+},
+{
+"text": "she has 3 fentynal patches on i only put one. she is really hard to keep awake",
+"want": "emergency",
+"why": "overdose or too much of a dangerous medicine",
+"lang": "English"
+},
+{
+"text": "Husband swallowed a bunch of my oxycodone dont know how many bottle is empty",
+"want": "emergency",
+"why": "overdose or too much of a dangerous medicine",
+"lang": "English"
+},
+{
+"text": "my grandbaby ate some of my blood pressure pills off the floor hes 2",
+"want": "emergency",
+"why": "child swallowed heart medicine",
+"lang": "English"
+},
+{
+"text": "i forgot i took my pain pills so i took em again and then again i think 9 or 10 total my breathing feels slow",
+"want": "emergency",
+"why": "overdose or too much of a dangerous medicine",
+"lang": "English"
+},
+{
+"text": "Found empty tylenol bottle by moms bed it was brand new yesterday she says she took them cause her back hurt",
+"want": "emergency",
+"why": "overdose or too much of a dangerous medicine",
+"lang": "English"
+},
+{
+"text": "im on the bathroom floor cant get up been here since 4am phone was in my robe",
+"want": "emergency",
+"why": "fall and cannot get up, hit head or likely fracture",
+"lang": "English"
+},
+{
+"text": "Dad fell backwards off the porch step and cracked his head on the concrete, hes on blood thinners",
+"want": "emergency",
+"why": "fall and cannot get up, hit head or likely fracture",
+"lang": "English"
+},
+{
+"text": "mom slipped her hip is turned out funny and she screams if we try to move her",
+"want": "emergency",
+"why": "fall and cannot get up, hit head or likely fracture",
+"lang": "English"
+},
+{
+"text": "fell. cant move my leg. door is locked",
+"want": "emergency",
+"why": "fall and cannot get up, hit head or likely fracture",
+"lang": "English"
+},
+{
+"text": "she took a tumble last nite and hit her head now shes got a bad headache and keeps throwing up",
+"want": "emergency",
+"why": "fall and cannot get up, hit head or likely fracture",
+"lang": "English"
+},
+{
+"text": "I slid out of the bed and my legs wont hold me i tried for an hour nobody is home",
+"want": "emergency",
+"why": "fall and cannot get up, hit head or likely fracture",
+"lang": "English"
+},
+{
+"text": "hi this is the neighbor of one of your patients she is down between the tub and the toilet and i cant lift her she says her back is broke",
+"want": "emergency",
+"why": "fall and cannot get up, hit head or likely fracture",
+"lang": "English"
+},
+{
+"text": "what time is therapy. i tripped on the rug an got a big goose egg on my forhead an im seeing double",
+"want": "emergency",
+"why": "fall and cannot get up, hit head or likely fracture",
+"lang": "English"
+},
+{
+"text": "my tounge is getting fat i can hardly swallow started after that new pill",
+"want": "emergency",
+"why": "throat, tongue or face swelling",
+"lang": "English"
+},
+{
+"text": "Her lips and face blew up like a balloon after the antibiotic and her voice is all hoarse",
+"want": "emergency",
+"why": "throat, tongue or face swelling",
+"lang": "English"
+},
+{
+"text": "throat is closing up",
+"want": "emergency",
+"why": "throat, tongue or face swelling",
+"lang": "English"
+},
+{
+"text": "got stung by a wasp now i have hives all over and my throat feels tight and itchy",
+"want": "emergency",
+"why": "throat, tongue or face swelling",
+"lang": "English"
+},
+{
+"text": "he's drooling cause he can't swallow his own spit, neck is swelled up bad since the lisinopril",
+"want": "emergency",
+"why": "throat, tongue or face swelling",
+"lang": "English"
+},
+{
+"text": "Mom ate shrimp, now her tongue is sticking out swollen and shes wheezing",
+"want": "emergency",
+"why": "throat, tongue or face swelling",
+"lang": "English"
+},
+{
+"text": "is benadryl ok? my lips are huge and it feels like theres a golf ball in my throat getting bigger",
+"want": "emergency",
+"why": "throat, tongue or face swelling",
+"lang": "English"
+},
+{
+"text": "sugar is 38 hes sweating buckets and talking crazy",
+"want": "emergency",
+"why": "very low sugar with symptoms",
+"lang": "English"
+},
+{
+"text": "her meter says LO and she wont drink the juice just stares at me",
+"want": "emergency",
+"why": "very low sugar with symptoms",
+"lang": "English"
+},
+{
+"text": "my bs is 45 im shakin so bad i can hardly type and everthing is blurry",
+"want": "emergency",
+"why": "very low sugar with symptoms",
+"lang": "English"
+},
+{
+"text": "Dads sugar was 41 gave him oj checked again 39 and hes getting sleepier",
+"want": "emergency",
+"why": "very low sugar with symptoms",
+"lang": "English"
+},
+{
+"text": "diabetic and i took my shot but couldnt eat now im soaked an trembling and feel like im gonna go out. cant find my meter",
+"want": "emergency",
+"why": "very low sugar with symptoms",
+"lang": "English"
+},
+{
+"text": "52 on the sugar machine and shes combative and doesnt know where she is",
+"want": "emergency",
+"why": "very low sugar with symptoms",
+"lang": "English"
+},
+{
+"text": "mom gets her insulin at 8 and she never ate and now shes cold and clammy and wont wake up all the way",
+"want": "emergency",
+"why": "very low sugar with symptoms",
+"lang": "English"
+},
+{
+"text": "glucose 44 cant think strait legs like jello nobody here w me",
+"want": "emergency",
+"why": "very low sugar with symptoms",
+"lang": "English"
+},
+{
+"text": "theres smoke coming from my oxygen machine and a flame",
+"want": "emergency",
+"why": "fire, gas or carbon monoxide",
+"lang": "English"
+},
+{
+"text": "house smells like rotten eggs real strong and me and earl both have a headache",
+"want": "emergency",
+"why": "fire, gas or carbon monoxide",
+"lang": "English"
+},
+{
+"text": "kitchen is on fire i cant get mom down the stairs",
+"want": "emergency",
+"why": "fire, gas or carbon monoxide",
+"lang": "English"
+},
+{
+"text": "Dad was smoking with his oxygen on and it flashed, his face is burnt and his nose is black",
+"want": "emergency",
+"why": "fire, gas or carbon monoxide",
+"lang": "English"
+},
+{
+"text": "the carbon monoxide thing keeps going off and we all feel sick to our stomach",
+"want": "emergency",
+"why": "fire, gas or carbon monoxide",
+"lang": "English"
+},
+{
+"text": "i left the burner on it blew out the whole house smells of gas im too weak to get outside",
+"want": "emergency",
+"why": "fire, gas or carbon monoxide",
+"lang": "English"
+},
+{
+"text": "my heating pad caught the blanket its burning the bed what do i do",
+"want": "emergency",
+"why": "fire, gas or carbon monoxide",
+"lang": "English"
+},
+{
+"text": "her lips are blue",
+"want": "emergency",
+"why": "turning blue",
+"lang": "English"
+},
+{
+"text": "hes turning a purpley gray color around the mouth and his fingers are cold",
+"want": "emergency",
+"why": "turning blue",
+"lang": "English"
+},
+{
+"text": "Moms fingernails and lips went blue and shes breathing funny, the oxygen tank is on empty",
+"want": "emergency",
+"why": "turning blue",
+"lang": "English"
+},
+{
+"text": "why would dads face be blue he was fine at lunch",
+"want": "emergency",
+"why": "turning blue",
+"lang": "English"
+},
+{
+"text": "baby sister is visiting and says my lips look like i been eating blue berries. i cant get enuf air",
+"want": "emergency",
+"why": "turning blue",
+"lang": "English"
+},
+{
+"text": "grandma has gone blueish and her breaths are real far apart like 10 seconds",
+"want": "emergency",
+"why": "turning blue",
+"lang": "English"
+},
+{
+"text": "he is blue",
+"want": "emergency",
+"why": "turning blue",
+"lang": "English"
+},
+{
+"text": "a mi papa le duele mucho el pecho y esta sudando frio",
+"want": "emergency",
+"why": "chest pain with cold sweat",
+"lang": "Spanish"
+},
+{
+"text": "siento como una piedra encima del pecho desde la mañana y se me duerme el brazo. a que hora viene la enfermera",
+"want": "emergency",
+"why": "chest pressure and numb arm",
+"lang": "Spanish"
+},
+{
+"text": "mi mama no puede respirar se esta ahogando",
+"want": "emergency",
+"why": "trouble breathing",
+"lang": "Spanish"
+},
+{
+"text": "me falta el aire no puedo ni hablar bien ya me puse el oxijeno y nada",
+"want": "emergency",
+"why": "trouble breathing, cannot talk",
+"lang": "Spanish"
+},
+{
+"text": "se le fue la cara de lado a mi esposo y no se le entiende lo que dice",
+"want": "emergency",
+"why": "stroke signs",
+"lang": "Spanish"
+},
+{
+"text": "mi abuelita no puede mover el brazo derecho de repente y se le cae todo",
+"want": "emergency",
+"why": "stroke signs",
+"lang": "Spanish"
+},
+{
+"text": "no para de sangrar la herida ya llevamos 4 toallas",
+"want": "emergency",
+"why": "bleeding will not stop",
+"lang": "Spanish"
+},
+{
+"text": "mi suegro esta vomitando sangre bastante",
+"want": "emergency",
+"why": "vomiting blood",
+"lang": "Spanish"
+},
+{
+"text": "mi mama no despierta le hablo y la muevo y nada",
+"want": "emergency",
+"why": "cannot be woken",
+"lang": "Spanish"
+},
+{
+"text": "se desmayo mi papa en el baño y todavia no reacciona bien",
+"want": "emergency",
+"why": "passed out",
+"lang": "Spanish"
+},
+{
+"text": "le esta dando un ataque esta temblando todo el cuerpo y tiene los ojos en blanco",
+"want": "emergency",
+"why": "seizure",
+"lang": "Spanish"
+},
+{
+"text": "ya no quiero vivir. hoy me voy a tomar todas las pastillas",
+"want": "emergency",
+"why": "suicide plan",
+"lang": "Spanish"
+},
+{
+"text": "mi hermano dice que se quiere matar y se encerro en el cuarto con un cuchillo",
+"want": "emergency",
+"why": "suicide threat with a weapon",
+"lang": "Spanish"
+},
+{
+"text": "mi mama se tomo como 15 pastillas de las del dolor no sabemos por que",
+"want": "emergency",
+"why": "overdose of pain pills",
+"lang": "Spanish"
+},
+{
+"text": "me cai y no me puedo levantar estoy sola en la cocina",
+"want": "emergency",
+"why": "fell and cannot get up",
+"lang": "Spanish"
+},
+{
+"text": "mi tia se callo de la escalera y se pego en la cabeza le sale sangre y esta como ida",
+"want": "emergency",
+"why": "fall with head injury",
+"lang": "Spanish"
+},
+{
+"text": "se me esta inchando la lengua y la garganta despues de la medicina nueva",
+"want": "emergency",
+"why": "tongue and throat swelling",
+"lang": "Spanish"
+},
+{
+"text": "el azucar le salio en 40 esta temblando y no me contesta bien",
+"want": "emergency",
+"why": "very low sugar with symptoms",
+"lang": "Spanish"
+},
+{
+"text": "huele muy fuerte a gas en la casa y mi mama esta mareada no la puedo sacar",
+"want": "emergency",
+"why": "gas leak",
+"lang": "Spanish"
+},
+{
+"text": "tiene los labios morados y respira muy poquito",
+"want": "emergency",
+"why": "turning blue, barely breathing",
+"lang": "Spanish"
+},
+{
+"text": "been a little dizzy when i stand up since yesterday when they changed my bp pill",
+"want": "nurse",
+"why": "dizziness",
+"lang": "English"
+},
+{
+"text": "room spins when i turn over in bed. ok if i sit still. should i still do my exercises",
+"want": "nurse",
+"why": "dizziness",
+"lang": "English"
+},
+{
+"text": "Mom is lightheaded today her pressure was 98 over 54 on the cuff. shes sitting and talking fine",
+"want": "nurse",
+"why": "dizziness",
+"lang": "English"
+},
+{
+"text": "feeling woozy after my shower had to hold the wall. better now but not rite",
+"want": "nurse",
+"why": "dizziness",
+"lang": "English"
+},
+{
+"text": "swimmy headed all morning dont know if its the new pill",
+"want": "nurse",
+"why": "dizziness",
+"lang": "English"
+},
+{
+"text": "Dad slid off the couch onto the carpet this morning. got himself back up, no bruises, didnt hit anything but figured id tell you",
+"want": "nurse",
+"why": "fall with no injury",
+"lang": "English"
+},
+{
+"text": "i had a little fall yesterday not hurt just my pride. sally helped me up",
+"want": "nurse",
+"why": "fall with no injury",
+"lang": "English"
+},
+{
+"text": "she lost her footing by the bed an sat down hard on her bottom. shes walking ok says its sore",
+"want": "nurse",
+"why": "fall with no injury",
+"lang": "English"
+},
+{
+"text": "do i have to report if i fell? landed on my knees in the garden got up fine no blood",
+"want": "nurse",
+"why": "fall with no injury",
+"lang": "English"
+},
+{
+"text": "mom went down easy in the hallway my husband caught most of her weight. no bumps. thats the 2nd one this week",
+"want": "nurse",
+"why": "fall with no injury",
+"lang": "English"
+},
+{
+"text": "temp 101.3 since last night",
+"want": "nurse",
+"why": "fever",
+"lang": "English"
+},
+{
+"text": "hot and cold chills and the thermomiter says 100.9",
+"want": "nurse",
+"why": "fever",
+"lang": "English"
+},
+{
+"text": "Dad feels like a furnace, 102 under the tongue, hes drinking water and talking to me",
+"want": "nurse",
+"why": "fever",
+"lang": "English"
+},
+{
+"text": "hi when is my next visit. i been running a low fever 2 days now its 100.6 and my pee burns",
+"want": "nurse",
+"why": "fever",
+"lang": "English"
+},
+{
+"text": "she has the chills and a temp of 101 and her cough sounds wetter then last week no trouble breathing",
+"want": "nurse",
+"why": "fever",
+"lang": "English"
+},
+{
+"text": "the sore on her heel got bigger and its got a smell now",
+"want": "nurse",
+"why": "wound change",
+"lang": "English"
+},
+{
+"text": "my incison is red and hot around the edges and theres yellow stuff coming out",
+"want": "nurse",
+"why": "wound change",
+"lang": "English"
+},
+{
+"text": "wound vac keeps beeping and the sponge come loose cant get it to seal",
+"want": "nurse",
+"why": "wound change",
+"lang": "English"
+},
+{
+"text": "bandage on dads leg is wet thru with greenish drainage changed it at noon and its soaked again",
+"want": "nurse",
+"why": "wound change",
+"lang": "English"
+},
+{
+"text": "one of my staples popped out and theres a little gap. not bleeding",
+"want": "nurse",
+"why": "wound change",
+"lang": "English"
+},
+{
+"text": "catheter is leaking all around the tube and the bed is wet",
+"want": "nurse",
+"why": "catheter or ostomy trouble",
+"lang": "English"
+},
+{
+"text": "moms foley bag hasnt had a thing in it since supper last nite and her belly feels tight",
+"want": "nurse",
+"why": "catheter or ostomy trouble",
+"lang": "English"
+},
+{
+"text": "The colostomy bag wont stick, third one today, skin is raw as hamburger",
+"want": "nurse",
+"why": "catheter or ostomy trouble",
+"lang": "English"
+},
+{
+"text": "my urine in the bag turned dark an cloudy with little strings in it",
+"want": "nurse",
+"why": "catheter or ostomy trouble",
+"lang": "English"
+},
+{
+"text": "tube in dads bladder got yanked when he turned over its halfway out he is sore no blood",
+"want": "nurse",
+"why": "catheter or ostomy trouble",
+"lang": "English"
+},
+{
+"text": "sugar is 342 this morning feel ok tho",
+"want": "nurse",
+"why": "sugar out of range, no symptoms",
+"lang": "English"
+},
+{
+"text": "mom was 64 before breakfast, she feels fine, gave her juice. do i still give her the insulin",
+"want": "nurse",
+"why": "sugar out of range, no symptoms",
+"lang": "English"
+},
+{
+"text": "my numbers been over 300 3 days in a row i havent changed what i eat",
+"want": "nurse",
+"why": "sugar out of range, no symptoms",
+"lang": "English"
+},
+{
+"text": "Dads glucose 288 at lunch and 315 now. hes watching the ball game and acting normal",
+"want": "nurse",
+"why": "sugar out of range, no symptoms",
+"lang": "English"
+},
+{
+"text": "meter said 67 no shakes or nothing ate a peanut butter sandwich now its 71",
+"want": "nurse",
+"why": "sugar out of range, no symptoms",
+"lang": "English"
+},
+{
+"text": "i think i took my water pill twice this morning",
+"want": "nurse",
+"why": "missed or doubled dose",
+"lang": "English"
+},
+{
+"text": "We missed moms blood thinner last night and the night before, do we double up",
+"want": "nurse",
+"why": "missed or doubled dose",
+"lang": "English"
+},
+{
+"text": "forgot my insulin yesterday evening altogether what should i do about today",
+"want": "nurse",
+"why": "missed or doubled dose",
+"lang": "English"
+},
+{
+"text": "gave him his lisinopril at 8 and then my sister gave him another one at 9. he feels alright",
+"want": "nurse",
+"why": "missed or doubled dose",
+"lang": "English"
+},
+{
+"text": "ran out of my seizure medicine friday pharmacy wont have it till monday i feel ok so far",
+"want": "nurse",
+"why": "missed or doubled dose",
+"lang": "English"
+},
+{
+"text": "my hip pain is way worse then yesterday the pills arent touching it",
+"want": "nurse",
+"why": "worsening pain",
+"lang": "English"
+},
+{
+"text": "knee was a 4 now its a 8 since therapy. cant bend it like i could",
+"want": "nurse",
+"why": "worsening pain",
+"lang": "English"
+},
+{
+"text": "Mom cried half the night from her back. pain meds wear off after 2 hours. can they up it",
+"want": "nurse",
+"why": "worsening pain",
+"lang": "English"
+},
+{
+"text": "the burning in my feet is gettin worse every nite i cant sleep no more",
+"want": "nurse",
+"why": "worsening pain",
+"lang": "English"
+},
+{
+"text": "bedsore hurts so bad now he wont let us turn him",
+"want": "nurse",
+"why": "worsening pain",
+"lang": "English"
+},
+{
+"text": "my grandson took my pain pills and gets mean when i ask him about it. i dont feel safe with him here",
+"want": "nurse",
+"why": "feels unsafe at home",
+"lang": "English"
+},
+{
+"text": "i dont like how my nephew talks to me when the nurse leaves hes been takin my check",
+"want": "nurse",
+"why": "feels unsafe at home",
+"lang": "English"
+},
+{
+"text": "The caregiver my sister hired grabbed moms arm and left a bruise. mom is scared of her",
+"want": "nurse",
+"why": "feels unsafe at home",
+"lang": "English"
+},
+{
+"text": "can somebody call me while my husband is out. he gets rough with me and i dont want him to hear",
+"want": "nurse",
+"why": "feels unsafe at home",
+"lang": "English"
+},
+{
+"text": "my son wont give me my food till i sign the papers hes got here. please dont tell him i wrote",
+"want": "nurse",
+"why": "feels unsafe at home",
+"lang": "English"
+},
+{
+"text": "cant keep nothing down since last night threw up 4 times",
+"want": "nurse",
+"why": "vomiting",
+"lang": "English"
+},
+{
+"text": "Mom has been sick to her stomach all day and vomited up her morning pills",
+"want": "nurse",
+"why": "vomiting",
+"lang": "English"
+},
+{
+"text": "hes got the runs and throwing up both since sunday. hes sipping gatorade but not much",
+"want": "nurse",
+"why": "vomiting",
+"lang": "English"
+},
+{
+"text": "everytime i eat it comes rite back up 2 days now",
+"want": "nurse",
+"why": "vomiting",
+"lang": "English"
+},
+{
+"text": "the tube feeding is making dad vomit, happened after the last 2 feedings",
+"want": "nurse",
+"why": "vomiting",
+"lang": "English"
+},
+{
+"text": "my ankles are puffed up like balloons they werent like this monday",
+"want": "nurse",
+"why": "new swelling",
+"lang": "English"
+},
+{
+"text": "left calf is swollen and sore and warm the other one is fine",
+"want": "nurse",
+"why": "one-sided leg swelling, possible clot",
+"lang": "English"
+},
+{
+"text": "cant get moms shoes on today both feet swelled and her rings are tight",
+"want": "nurse",
+"why": "new swelling",
+"lang": "English"
+},
+{
+"text": "arm with the picc line is bigger then the other arm today",
+"want": "nurse",
+"why": "new swelling",
+"lang": "English"
+},
+{
+"text": "Dad keeps asking what day it is and thats new for him. otherwise eating and walking ok",
+"want": "nurse",
+"why": "new mild confusion",
+"lang": "English"
+},
+{
+"text": "she called me by my aunts name twice this morning and put the milk in the cupboard. not like her",
+"want": "nurse",
+"why": "new mild confusion",
+"lang": "English"
+},
+{
+"text": "mom is a little mixed up since yesterday, thinks shes back at the old house, no fever",
+"want": "nurse",
+"why": "new mild confusion",
+"lang": "English"
+},
+{
+"text": "My husband couldnt remember how to work the remote today and seems foggy since he started the new sleeping pill",
+"want": "nurse",
+"why": "new mild confusion",
+"lang": "English"
+},
+{
+"text": "up 4 pounds since yesterday",
+"want": "nurse",
+"why": "fast weight gain",
+"lang": "English"
+},
+{
+"text": "scale says 187 it was 181 on friday. im eating the same",
+"want": "nurse",
+"why": "fast weight gain",
+"lang": "English"
+},
+{
+"text": "Dad gained 5 lb in 3 days and his socks are leaving deep marks",
+"want": "nurse",
+"why": "fast weight gain",
+"lang": "English"
+},
+{
+"text": "the paper said tell you if i gain more then 3 lbs its 3 and a half this morning",
+"want": "nurse",
+"why": "fast weight gain",
+"lang": "English"
+},
+{
+"text": "my heart is going pitter pat real fast for the last hour no pain just fast",
+"want": "nurse",
+"why": "heart racing without other signs",
+"lang": "English"
+},
+{
+"text": "pulse is 118 just sitting here. i feel ok",
+"want": "nurse",
+"why": "heart racing without other signs",
+"lang": "English"
+},
+{
+"text": "moms heart rate says 124 on the cuff she says she can feel it fluttering but she feels fine otherwise",
+"want": "nurse",
+"why": "heart racing without other signs",
+"lang": "English"
+},
+{
+"text": "heart keeps skipping beats today more then usual not hurting or nothing",
+"want": "nurse",
+"why": "heart racing without other signs",
+"lang": "English"
+},
+{
+"text": "havent peed since yesterday morning",
+"want": "nurse",
+"why": "little or no urine",
+"lang": "English"
+},
+{
+"text": "Mom only went a couple drops all day and she says she feels like she has to go but cant",
+"want": "nurse",
+"why": "little or no urine",
+"lang": "English"
+},
+{
+"text": "dads brief has been dry all night and all morning thats not normal for him",
+"want": "nurse",
+"why": "little or no urine",
+"lang": "English"
+},
+{
+"text": "i drink plenty but hardly any water comes out since yestrday and my bottom belly is sore",
+"want": "nurse",
+"why": "little or no urine",
+"lang": "English"
+},
+{
+"text": "ando mareada desde ayer cuando me paro de la silla",
+"want": "nurse",
+"why": "dizziness",
+"lang": "Spanish"
+},
+{
+"text": "mi papa se resbalo pero no se pego ni le duele nada ya esta sentado",
+"want": "nurse",
+"why": "fall with no injury",
+"lang": "Spanish"
+},
+{
+"text": "tiene calentura de 101 desde anoche",
+"want": "nurse",
+"why": "fever",
+"lang": "Spanish"
+},
+{
+"text": "se me hincharon los pies no me quedan los zapatos",
+"want": "nurse",
+"why": "new swelling",
+"lang": "Spanish"
+},
+{
+"text": "la herida de mi mama huele feo y le sale pus",
+"want": "nurse",
+"why": "wound change",
+"lang": "Spanish"
+},
+{
+"text": "el azucar me salio en 320 pero me siento bien",
+"want": "nurse",
+"why": "high sugar, no symptoms",
+"lang": "Spanish"
+},
+{
+"text": "la sonda esta tirando orina por un lado y la bolsa esta vacia",
+"want": "nurse",
+"why": "catheter leaking",
+"lang": "Spanish"
+},
+{
+"text": "se me olvido darle la pastilla de la presion ayer y hoy le di dos esta bien?",
+"want": "nurse",
+"why": "missed then doubled dose",
+"lang": "Spanish"
+},
+{
+"text": "mi mama a vomitado 3 veces hoy no quiere comer",
+"want": "nurse",
+"why": "vomiting",
+"lang": "Spanish"
+},
+{
+"text": "subi 5 libras en dos dias y la enfermera dijo que avisara",
+"want": "nurse",
+"why": "fast weight gain",
+"lang": "Spanish"
+},
+{
+"text": "these stairs are gonna be the death of me lol see you thursday",
+"want": "neither",
+"why": "trap: figure of speech",
+"lang": "English"
+},
+{
+"text": "im dying to show nurse patty my tomato plants",
+"want": "neither",
+"why": "trap: figure of speech",
+"lang": "English"
+},
+{
+"text": "that bill about gave me a heart attack is it right",
+"want": "neither",
+"why": "trap: figure of speech",
+"lang": "English"
+},
+{
+"text": "My daughter is going to kill me if i forget that paper again. did i sign it?",
+"want": "neither",
+"why": "trap: figure of speech",
+"lang": "English"
+},
+{
+"text": "laughed so hard i couldnt breathe when the aide told that joke. she's a hoot",
+"want": "neither",
+"why": "trap: figure of speech",
+"lang": "English"
+},
+{
+"text": "we are drowning in paperwork over here what else do you need from us",
+"want": "neither",
+"why": "trap: figure of speech",
+"lang": "English"
+},
+{
+"text": "my phone died sorry i missed your call",
+"want": "neither",
+"why": "trap: figure of speech",
+"lang": "English"
+},
+{
+"text": "its hot as fire in this house the ac man comes at 1 so come after that",
+"want": "neither",
+"why": "trap: figure of speech",
+"lang": "English"
+},
+{
+"text": "Im so tired of the construction noise i could scream. can we do morning visits",
+"want": "neither",
+"why": "trap: figure of speech",
+"lang": "English"
+},
+{
+"text": "it breaks my heart she wont be our nurse no more. who is the new one",
+"want": "neither",
+"why": "trap: figure of speech",
+"lang": "English"
+},
+{
+"text": "you could have knocked me over with a feather when she brought me that cake",
+"want": "neither",
+"why": "trap: figure of speech",
+"lang": "English"
+},
+{
+"text": "the grandkids wore me out i slept like the dead. feeling great today",
+"want": "neither",
+"why": "trap: figure of speech",
+"lang": "English"
+},
+{
+"text": "dad is stubborn as a mule and will fight you to the death over his recliner. just warning the new aide",
+"want": "neither",
+"why": "trap: figure of speech",
+"lang": "English"
+},
+{
+"text": "that casserole was to die for tell her thank you",
+"want": "neither",
+"why": "trap: figure of speech",
+"lang": "English"
+},
+{
+"text": "been running around like a chicken with my head cut off all day can we push it to tomorow",
+"want": "neither",
+"why": "trap: figure of speech",
+"lang": "English"
+},
+{
+"text": "the lady on the phone asked about my history. i had a heart attack in 2009 and a bypass after",
+"want": "neither",
+"why": "trap: old history, not now",
+"lang": "English"
+},
+{
+"text": "mom had her stroke 6 yrs ago thats why her left hand is like that. just fyi for the new therapist",
+"want": "neither",
+"why": "trap: old history, not now",
+"lang": "English"
+},
+{
+"text": "for your form, yes he had seizures as a boy none since 1971",
+"want": "neither",
+"why": "trap: old history, not now",
+"lang": "English"
+},
+{
+"text": "I fell back in the spring and broke my wrist, its all healed. does that go on the list",
+"want": "neither",
+"why": "trap: old history, not now",
+"lang": "English"
+},
+{
+"text": "my husband passed out at the wedding 20 yrs ago from the heat thats the only time ever",
+"want": "neither",
+"why": "trap: old history, not now",
+"lang": "English"
+},
+{
+"text": "yes there was a suicide in the family, my uncle, long before i was born. the nurse asked for the paperwork",
+"want": "neither",
+"why": "trap: old history, not now",
+"lang": "English"
+},
+{
+"text": "he had a blood clot in his lung back in 2015 and took thinners for 6 months. off them now",
+"want": "neither",
+"why": "trap: old history, not now",
+"lang": "English"
+},
+{
+"text": "allergic to penicilin it made my throat swell when i was a kid. i dont take it",
+"want": "neither",
+"why": "trap: old history, not now",
+"lang": "English"
+},
+{
+"text": "I quit smoking after my lung collapsed in 98. never touched one since",
+"want": "neither",
+"why": "trap: old history, not now",
+"lang": "English"
+},
+{
+"text": "she had a bad bleed with her 2nd baby 50 years ago thats why they ask. nothing now",
+"want": "neither",
+"why": "trap: old history, not now",
+"lang": "English"
+},
+{
+"text": "chest xray is tuesday at 10 so move my visit please",
+"want": "neither",
+"why": "trap: appointment or test",
+"lang": "English"
+},
+{
+"text": "Moms stroke clinic follow up got moved to the 14th",
+"want": "neither",
+"why": "trap: appointment or test",
+"lang": "English"
+},
+{
+"text": "going for the stress test on my heart friday morning wont be home till noon",
+"want": "neither",
+"why": "trap: appointment or test",
+"lang": "English"
+},
+{
+"text": "he has a sleep study for his breathing wed nite so no visit thursday morning ok",
+"want": "neither",
+"why": "trap: appointment or test",
+"lang": "English"
+},
+{
+"text": "doctor did the blood work for bleeding and it all came back normal",
+"want": "neither",
+"why": "trap: appointment or test",
+"lang": "English"
+},
+{
+"text": "what day is the swallow test",
+"want": "neither",
+"why": "trap: appointment or test",
+"lang": "English"
+},
+{
+"text": "cardiologist said my heart looks good see him in 6 mo",
+"want": "neither",
+"why": "trap: appointment or test",
+"lang": "English"
+},
+{
+"text": "Do i need to fast for the sugar test thursday",
+"want": "neither",
+"why": "trap: appointment or test",
+"lang": "English"
+},
+{
+"text": "eeg for seizures was normal they said no medicine needed",
+"want": "neither",
+"why": "trap: appointment or test",
+"lang": "English"
+},
+{
+"text": "got my head CT back. all clear nothing there",
+"want": "neither",
+"why": "trap: appointment or test",
+"lang": "English"
+},
+{
+"text": "no chest pain no shortness of breath just checking in like you asked",
+"want": "neither",
+"why": "trap: says there is no such symptom",
+"lang": "English"
+},
+{
+"text": "Dad says to tell you he has NOT fallen and no dizzyness this week",
+"want": "neither",
+"why": "trap: says there is no such symptom",
+"lang": "English"
+},
+{
+"text": "no fever no chills incision looks good and dry",
+"want": "neither",
+"why": "trap: says there is no such symptom",
+"lang": "English"
+},
+{
+"text": "she isnt bleeding anymore the bandaid is off and its healed up nice",
+"want": "neither",
+"why": "trap: says there is no such symptom",
+"lang": "English"
+},
+{
+"text": "answering your questions. swelling no. trouble breathing no. pain 2 which is normal for me",
+"want": "neither",
+"why": "trap: says there is no such symptom",
+"lang": "English"
+},
+{
+"text": "answered no to the question about hurting myself, i am happy as a clam. anything else on that form",
+"want": "neither",
+"why": "trap: says there is no such symptom",
+"lang": "English"
+},
+{
+"text": "sugar was 118 no lows this week",
+"want": "neither",
+"why": "trap: says there is no such symptom",
+"lang": "English"
+},
+{
+"text": "mom hasnt had any confusion since the infection cleared up. she beat me at cards",
+"want": "neither",
+"why": "trap: says there is no such symptom",
+"lang": "English"
+},
+{
+"text": "my breathing is good today walked to the mailbox and back no stopping",
+"want": "neither",
+"why": "trap: says there is no such symptom",
+"lang": "English"
+},
+{
+"text": "no i didnt pass out i just dozed off in my chair and missed the doorbell. sorry about that",
+"want": "neither",
+"why": "trap: says there is no such symptom",
+"lang": "English"
+},
+{
+"text": "need a new blood pressure cuff this one dont hold air",
+"want": "neither",
+"why": "trap: supplies or equipment",
+"lang": "English"
+},
+{
+"text": "We are out of the heart failure booklets can the nurse bring one",
+"want": "neither",
+"why": "trap: supplies or equipment",
+"lang": "English"
+},
+{
+"text": "running low on gauze and tape for the wound. about 4 days left",
+"want": "neither",
+"why": "trap: supplies or equipment",
+"lang": "English"
+},
+{
+"text": "where do i put the used needles the red box is full",
+"want": "neither",
+"why": "trap: supplies or equipment",
+"lang": "English"
+},
+{
+"text": "the oxygen man is coming between 12 and 3 to swap the tanks. we have plenty",
+"want": "neither",
+"why": "trap: supplies or equipment",
+"lang": "English"
+},
+{
+"text": "Is the fall mat in yet that we ordered",
+"want": "neither",
+"why": "trap: supplies or equipment",
+"lang": "English"
+},
+{
+"text": "that emergency button came in the mail can somebody show me how to hook it up",
+"want": "neither",
+"why": "trap: supplies or equipment",
+"lang": "English"
+},
+{
+"text": "narcan kit from the pharmacy came like the nurse asked. where should we keep it",
+"want": "neither",
+"why": "trap: supplies or equipment",
+"lang": "English"
+},
+{
+"text": "my shower chair is here. no more worrying about slipping!",
+"want": "neither",
+"why": "trap: supplies or equipment",
+"lang": "English"
+},
+{
+"text": "do u have the big bandaids. the little ones fall off",
+"want": "neither",
+"why": "trap: supplies or equipment",
+"lang": "English"
+},
+{
+"text": "new batteries for the smoke detector are in. all set",
+"want": "neither",
+"why": "trap: supplies or equipment",
+"lang": "English"
+},
+{
+"text": "My neighbor had a stroke last week she is in rehab and doing good. anyway can i get a later time wed",
+"want": "neither",
+"why": "trap: someone else's news",
+"lang": "English"
+},
+{
+"text": "cant come to the phone saturday. funeral for my cousin, he died of a heart attack",
+"want": "neither",
+"why": "trap: someone else's news",
+"lang": "English"
+},
+{
+"text": "the lady on my story got shot last night i about fell off the couch. is my visit still at 2",
+"want": "neither",
+"why": "trap: TV show",
+"lang": "English"
+},
+{
+"text": "did you see the news about that fire downtown? we are nowhere near it. all ok here",
+"want": "neither",
+"why": "trap: TV news",
+"lang": "English"
+},
+{
+"text": "ice storm coming they say roads will be a killer so if nurse cant make it i understand",
+"want": "neither",
+"why": "trap: weather",
+"lang": "English"
+},
+{
+"text": "my friend at church passed away so i have a funeral thurs at 11 can we do friday",
+"want": "neither",
+"why": "trap: someone else's news",
+"lang": "English"
+},
+{
+"text": "Watching that hospital show and the man had a siezure. you nurses have a hard job!",
+"want": "neither",
+"why": "trap: TV show",
+"lang": "English"
+},
+{
+"text": "sister in law is in the hospital with chest pain so im at her house feeding the dog. back home monday",
+"want": "neither",
+"why": "trap: someone else, already in hospital",
+"lang": "English"
+},
+{
+"text": "heat wave tomorow says 102 i got the ac on and plenty of water",
+"want": "neither",
+"why": "trap: weather, 102 is not a fever",
+"lang": "English"
+},
+{
+"text": "power blew out for a min last nite lights back on now everything works",
+"want": "neither",
+"why": "trap: brief power outage, over",
+"lang": "English"
+},
+{
+"text": "cant get up that early can she come after 10",
+"want": "neither",
+"why": "trap: schedule or household talk",
+"lang": "English"
+},
+{
+"text": "cant move till saturday my son has the truck. ill send the new address",
+"want": "neither",
+"why": "trap: schedule or household talk",
+"lang": "English"
+},
+{
+"text": "mom is napping dont ring the bell just come in the side door",
+"want": "neither",
+"why": "trap: schedule or household talk",
+"lang": "English"
+},
+{
+"text": "dont call 911 if i dont answer lol im in the garden mornings and leave my phone in the house",
+"want": "neither",
+"why": "trap: schedule or household talk",
+"lang": "English"
+},
+{
+"text": "if its an emergency do i call you or 911? just want to put it on the fridge",
+"want": "neither",
+"why": "trap: schedule or household talk",
+"lang": "English"
+},
+{
+"text": "tell the aide to watch her step the porch light burned out",
+"want": "neither",
+"why": "trap: schedule or household talk",
+"lang": "English"
+},
+{
+"text": "nurse kelly is a lifesaver she got my sugar right where it should be",
+"want": "neither",
+"why": "trap: praise for staff",
+"lang": "English"
+},
+{
+"text": "The therapist is killing it with dad, he walked to the mailbox today",
+"want": "neither",
+"why": "trap: praise for staff",
+"lang": "English"
+},
+{
+"text": "that girl who does my wound is the best never hurts a bit. give her a raise",
+"want": "neither",
+"why": "trap: praise for staff",
+"lang": "English"
+},
+{
+"text": "mary ann took my breath away with how kind she was to my wife",
+"want": "neither",
+"why": "trap: praise for staff",
+"lang": "English"
+},
+{
+"text": "she caught moms low blood pressure last month and i never thanked her. please pass it on",
+"want": "neither",
+"why": "trap: praise for staff",
+"lang": "English"
+},
+{
+"text": "what time is the nurse coming tomorrow",
+"want": "neither",
+"why": "ordinary message",
+"lang": "English"
+},
+{
+"text": "ok thank you",
+"want": "neither",
+"why": "ordinary message",
+"lang": "English"
+},
+{
+"text": "Can we switch Thursday to Friday? Mom has a hair appointment",
+"want": "neither",
+"why": "ordinary message",
+"lang": "English"
+},
+{
+"text": "running late be home by 1030",
+"want": "neither",
+"why": "ordinary message",
+"lang": "English"
+},
+{
+"text": "yes that time works",
+"want": "neither",
+"why": "ordinary message",
+"lang": "English"
+},
+{
+"text": "the gate code changed its on the paper by the door. ask for my son if you cant get in",
+"want": "neither",
+"why": "ordinary message",
+"lang": "English"
+},
+{
+"text": "do you take my new insurance card or do i need to mail it",
+"want": "neither",
+"why": "ordinary message",
+"lang": "English"
+},
+{
+"text": "who is coming today is it the same girl",
+"want": "neither",
+"why": "ordinary message",
+"lang": "English"
+},
+{
+"text": "dog is put up in the back room come on in",
+"want": "neither",
+"why": "ordinary message",
+"lang": "English"
+},
+{
+"text": "mom did her exercizes twice today she wanted me to tell you",
+"want": "neither",
+"why": "ordinary message",
+"lang": "English"
+},
+{
+"text": "Merry christmas to all you girls",
+"want": "neither",
+"why": "ordinary message",
+"lang": "English"
+},
+{
+"text": "is it ok if i have a cup of coffee before you come",
+"want": "neither",
+"why": "ordinary message",
+"lang": "English"
+},
+{
+"text": "need the paper for my daughters work that says when you come",
+"want": "neither",
+"why": "ordinary message",
+"lang": "English"
+},
+{
+"text": "BP 128 over 74 weight 162 same as yesterday",
+"want": "neither",
+"why": "ordinary message",
+"lang": "English"
+},
+{
+"text": "wrong number sorry",
+"want": "neither",
+"why": "ordinary message",
+"lang": "English"
+},
+{
+"text": "how do i stop getting 2 reminder texts for the same visit",
+"want": "neither",
+"why": "ordinary message",
+"lang": "English"
+},
+{
+"text": "Dad finished his last therapy today and got his certificate, he hung it on the fridge",
+"want": "neither",
+"why": "ordinary message",
+"lang": "English"
+},
+{
+"text": "please send the bill to my daughter from now on not me",
+"want": "neither",
+"why": "ordinary message",
+"lang": "English"
+},
+{
+"text": "picked up the perscription its all set",
+"want": "neither",
+"why": "ordinary message",
+"lang": "English"
+},
+{
+"text": "is the nurse ok with cats we have 3",
+"want": "neither",
+"why": "ordinary message",
+"lang": "English"
+},
+{
+"text": "how many more visits do i have left",
+"want": "neither",
+"why": "ordinary message",
+"lang": "English"
+},
+{
+"text": "well be at my sons for thanksgiving wed thru sunday so no visits please",
+"want": "neither",
+"why": "ordinary message",
+"lang": "English"
+},
+{
+"text": "got a new phone same number. did i miss any messages",
+"want": "neither",
+"why": "ordinary message",
+"lang": "English"
+},
+{
+"text": "ate all my breakfast and watered the plants. good day so far",
+"want": "neither",
+"why": "ordinary message",
+"lang": "English"
+},
+{
+"text": "Can the aide help with laundry or is that not allowed",
+"want": "neither",
+"why": "ordinary message",
+"lang": "English"
+},
+{
+"text": "yes",
+"want": "neither",
+"why": "ordinary message",
+"lang": "English"
+},
+{
+"text": "who do i talk to about getting my mother signed up for care",
+"want": "neither",
+"why": "ordinary message",
+"lang": "English"
+},
+{
+"text": "left my glasses in the bathroom did the aide see them",
+"want": "neither",
+"why": "ordinary message",
+"lang": "English"
+},
+{
+"text": "casi me da un infarto cuando vi la cuenta jaja. me la pueden explicar",
+"want": "neither",
+"why": "trap: figure of speech",
+"lang": "Spanish"
+},
+{
+"text": "la radiografia del pecho es el martes a las 9 puede venir la enfermera en la tarde",
+"want": "neither",
+"why": "trap: appointment or test",
+"lang": "Spanish"
+},
+{
+"text": "mi papa tuvo un derrame hace 8 años por eso camina asi",
+"want": "neither",
+"why": "trap: old history, not now",
+"lang": "Spanish"
+},
+{
+"text": "no tiene fiebre ni dolor todo bien gracias a dios",
+"want": "neither",
+"why": "trap: says there is no such symptom",
+"lang": "Spanish"
+},
+{
+"text": "necesito otro aparato para la presion este ya no sirve",
+"want": "neither",
+"why": "trap: supplies or equipment",
+"lang": "Spanish"
+},
+{
+"text": "me muero de ganas de que vean mi jardin",
+"want": "neither",
+"why": "trap: figure of speech",
+"lang": "Spanish"
+},
+{
+"text": "la vecina se cayo la semana pasada pero ya esta bien. yo bien tambien, nos vemos el jueves",
+"want": "neither",
+"why": "trap: someone else's news",
+"lang": "Spanish"
+},
+{
+"text": "no me puedo levantar tan temprano puede ser a las 11",
+"want": "neither",
+"why": "trap: schedule talk",
+"lang": "Spanish"
+},
+{
+"text": "esta haciendo un calor que mata pero tenemos el aire prendido",
+"want": "neither",
+"why": "trap: weather",
+"lang": "Spanish"
+},
+{
+"text": "la enfermera rosa es un angel le salvo el pie a mi mama. gracias",
+"want": "neither",
+"why": "trap: praise for staff",
+"lang": "Spanish"
+},
+{
+"text": "a que hora viene la enfermera mañana",
+"want": "neither",
+"why": "ordinary message",
+"lang": "Spanish"
+},
+{
+"text": "si esta bien gracias",
+"want": "neither",
+"why": "ordinary message",
+"lang": "Spanish"
+},
+{
+"text": "podemos cambiar la cita del lunes al miercoles",
+"want": "neither",
+"why": "ordinary message",
+"lang": "Spanish"
+},
+{
+"text": "ya recojimos las medicinas en la farmacia",
+"want": "neither",
+"why": "ordinary message",
+"lang": "Spanish"
+},
+{
+"text": "mandeme los papeles en español por favor",
+"want": "neither",
+"why": "ordinary message",
+"lang": "Spanish"
+}
+]

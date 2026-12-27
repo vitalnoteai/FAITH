@@ -7,6 +7,7 @@ from ..kernel import FIELD_ROLES
 from ..ui import desk as d
 from ..ui.html import j, el
 from .patients import CLOCK, WORRY, when
+from .visit_yes import span, stands_at
 
 # home.js's own pieces
 def fbtn(text, href=None, ico=None, prime=False, open=None):
@@ -103,6 +104,7 @@ def routes(app, k):
             who = me
             if not mine and g.me["role"] == "Founder":        # Cody has no visits of their own, so show a nurse who does
                 r = c.execute("select body->>'staff_id' s, count(distinct record_key) n from part where source='visits' and day = %s and body ? 'staff_id' group by 1 order by 2 desc, 1 limit 1", (now.date().isoformat(),)).fetchone(); who = r["s"] if r else me; mine = people.on_day(c, now.date(), who)
+            yes = stands_at(c, [r["record_key"] for r in mine if r["body"]["status"] == "scheduled"])
             bare = c.execute("select visit, line from my_unsigned() order by line->>'sort'").fetchall()
             team = {r["patient_id"] for r in c.execute("select patient_id from care_team where staff_id = %s", (who,))}
             live = {r["id"]: r for r in people.roster(c) if r["status"] in people.HERE}
@@ -110,14 +112,14 @@ def routes(app, k):
             other = {r["patient_id"]: r["body"] for r in c.execute("select patient_id, body from record where source='visits' and record_key = any(%s)", ([r["body"]["last_done"] for r in store.worked(c, "patient-visits") if r["body"]["last_done"] and r["patient"] in {x["patient_id"] for x in mine}],))}
         done = sum(r["body"]["status"] == "done" for r in mine); nxt = next((i for i, r in enumerate(mine) if r["body"]["status"] == "scheduled"), None)
         def stop(i, r):
-            t, disc, tag, tone = words.visit(r["body"]); on = i == (nxt if nxt is not None else 0); tone = "cyan" if i == nxt else "warn" if tag == "Missed" else "mint" if tag == "Done" else "muted"; at = when(r["body"]["start"]).split(", ")[1] if r["body"].get("start") else f"Visit {i + 1}"
+            t, disc, tag, tone = words.visit(r["body"]); on = i == (nxt if nxt is not None else 0); tone = "cyan" if i == nxt else "warn" if tag == "Missed" else "mint" if tag == "Done" else "muted"; at = when(r["body"]["start"]).split(", ")[1] if r["body"].get("start") else span(r["body"]["planned_start"], r["body"].get("planned_end")) if r["body"].get("planned_start") else f"Visit {i + 1}"
             return el("button", el("span", at), el("span", el("span", d.icon("check" if tag == "Done" else "alert" if tag == "Missed" else "activity" if i == nxt else "calendar", 18)), cls="fh-track"), el("strong", f"{r['first']} {r['last']}"), el("span", "Next" if i == nxt else tag), cls="fh-stop", type="button", style=f"--tone:var(--{tone})", aria_pressed="true" if on else "false", data_toggle="pick", data_show=f"#day-{i}")
         route = el("section", d.wrap("fh-progress", el("h2", "Today’s visits"), el("div", el("b", done), f" of {len(mine)} complete"), d.wrap("fh-bars", *[el("i", cls="done" if r["body"]["status"] == "done" else "") for r in mine], aria_hidden="true")), d.wrap("fh-stops", *[stop(i, r) for i, r in enumerate(mine)]) if mine else d.wrap("pbody", d.txt("No visits on your schedule today.")), cls="fh-route fh-panel")
         def visit_info(i, r):
             t, disc, tag, tone = words.visit(r["body"]); b = r["body"]; last = other.get(r["patient_id"]); name = f"{r['first']} {r['last']}"; start = k.url("EV01", patientId=r["patient_id"], id=r["record_key"]) if k.may_open("EV01") else None
             info = f"Last seen {words.nice_day(last['date'])} by {names.get(last['staff_id'], 'the team')} for {words.a(words.visit(last)[0].lower())}." if last else "This is the first visit."
             if b["status"] == "missed": info = f"Missed: {b.get('missed_reason') or 'no reason written yet'}."
-            return fpanel("Current visit" if i == nxt else "Visit details", person(name, f"{r['patient_id']} · {t}", [("Arrived", when(b["start"]) if b.get("start") else ""), ("Address", (r.get("address") or "").replace(" (made up)", ""))], "mint" if tag == "Done" else "cyan", "activity", t, info, j(fbtn("Start the visit", start, "arrow", True) if start and b["status"] == "scheduled" else "", fbtn("Open the chart", f"/patients/{r['patient_id']}", "arrow", not start or b["status"] != "scheduled"))), pill("Next" if i == nxt else tag, "cyan" if i == nxt else tone), id=f"day-{i}", hidden=i != (nxt if nxt is not None else 0))
+            return fpanel("Current visit" if i == nxt else "Visit details", person(name, f"{r['patient_id']} · {t}", [("Arrived", when(b["start"]) if b.get("start") else ""), ("Address", (r.get("address") or "").replace(" (made up)", "")), ("Confirmed", (d.link(y["name"], f"/communications/visits?pick={r['record_key']}") if k.may_open("CM01") else y["name"]) if (y := yes.get(r["record_key"])) else "")], "mint" if tag == "Done" else "cyan", "activity", t, info, j(fbtn("Start the visit", start, "arrow", True) if start and b["status"] == "scheduled" else "", fbtn("Open the chart", f"/patients/{r['patient_id']}", "arrow", not start or b["status"] != "scheduled"))), pill("Next" if i == nxt else tag, "cyan" if i == nxt else tone), id=f"day-{i}", hidden=i != (nxt if nxt is not None else 0))
         shown, once = [], set()
         for x in duties:
             if x["pid"] not in once: once.add(x["pid"]); shown.append(x)

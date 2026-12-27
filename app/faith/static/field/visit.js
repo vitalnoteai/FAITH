@@ -15,13 +15,15 @@ const over = (v) => ['Departed', 'Not made'].includes(status(v)[0]), aide = (v) 
 export const today = () => { const t = (d.it.pack?.now || '').slice(0, 10); return d.visits().filter((v) => v.date === t || v.date === d.today()) }
 export const late = () => d.visits().filter((v) => !today().includes(v))
 export const current = () => today().find((v) => status(v)[0] === 'In visit') || today().find((v) => !over(v) && v.may_open)
-const when = (v) => d.hm(d.arrived(v) || v.start) || v.window || 'Time not set', short = (v) => d.hm(d.arrived(v) || v.start).replace(/ [AP]M/, '') || '--:--'
+const plan = (v) => v.planned?.[0] ? d.hm(v.planned[0]) + (v.planned[1] ? ` to ${d.hm(v.planned[1])}` : '') : ''          // the hours the office gave the patient
+const when = (v) => d.hm(d.arrived(v) || v.start) || plan(v) || v.window || 'Time not set', short = (v) => d.hm(d.arrived(v) || v.start || v.planned?.[0]).replace(/ [AP]M/, '') || '--:--'
+const yes = (v) => status(v)[0] === 'To do' && v.agreed ? v.agreed : null, TINT = { mint: 'mint', warn: 'amber', red: 'red', cyan: 'cyan' }          // where the patient's yes stands, the same words the office sees (HH-557)
 
 // ---- My day
 export const enter = (v) => status(v)[0] === 'In visit' ? to('VISIT', v.id) : over(v) ? (d.missed(v) ? to('STOP', v.id) : to('DONE', v.id)) : v.may_open ? to('PREP', v.id) : to('STOP', v.id)
 export function rows(list = today(), on = '') {
   if (!list.length) return card(muted('No visits are on your schedule for this day.'))
-  return div('schedule', list.map((v) => { const [s, c] = status(v); return tap([div('time', short(v)), div('bullet ' + c, ''), div('col fill', [b(d.name(v.patient)), div('small ' + (c === 'amber' ? 'amber' : 'muted'), `${s} · ${kindOf(v)}`)]), color(icon('chevron', 20), 'chev')], enter(v), 'visitrow' + (v.id === on ? ' active' : '')) }))
+  return div('schedule', list.map((v) => { const [s, c] = status(v); return tap([div('time', short(v)), div('bullet ' + c, ''), div('col fill', [b(d.name(v.patient)), div('small ' + (c === 'amber' ? 'amber' : 'muted'), `${yes(v)?.name || s} · ${kindOf(v)}`)]), color(icon('chevron', 20), 'chev')], enter(v), 'visitrow' + (v.id === on ? ' active' : '')) }))
 }
 const head = () => div('day', [col(h('<h1>My day</h1>'), muted(d.long(d.today()))), square('calendar', 'WEEK', 'Open schedule')])
 const count = () => { const t = today(), n = t.filter(over).length; return [n, t.length] }
@@ -30,7 +32,7 @@ export const day = (x) => stack(head(), progress(), rows(today(), x?.v?.id || cu
 export function next(detailed) {
   const v = current(); if (!v) return div('next', [flex(color(icon('check', 21), 'mint'), b(count()[1] ? 'Every visit today is done' : 'No visits today')), h(`<h2>${late().length ? 'Some notes still need you' : 'Nothing is waiting'}</h2>`), btn('Open my inbox', 'INBOX', 'primary')])
   const [s, c] = status(v), p = d.patient(v.patient), why = v.brief?.order?.words || v.brief?.why?.words
-  return div('next', [between(flex(color(icon('clock', 21), 'cyan'), b(when(v))), tag(s, c)), col(h(`<h2>${p.name.replace(/[<&]/g, '')}</h2>`), muted(`${kindOf(v)} · ${v.name}`)), detailed && why ? div('evidence', [b('Today\'s order'), lead(why)]) : '', p.address ? flex(color(icon('pin', 21), 'cyan'), div('small', p.address)) : '',
+  return div('next', [between(flex(color(icon('clock', 21), 'cyan'), b(when(v))), tag(s, c)), col(h(`<h2>${p.name.replace(/[<&]/g, '')}</h2>`), muted(`${kindOf(v)} · ${v.name}`)), yes(v) ? flex(color(icon(yes(v).state === 'confirmed' ? 'check' : 'clock', 21), TINT[yes(v).tone] || 'cyan'), div('small', yes(v).state === 'confirmed' ? 'Confirmed for this time' : `${yes(v).name}. ${yes(v).means}`)) : '', detailed && why ? div('evidence', [b('Today\'s order'), lead(why)]) : '', p.address ? flex(color(icon('pin', 21), 'cyan'), div('small', p.address)) : '',
     btn([s === 'In visit' ? 'Resume visit' : 'Open visit', icon('arrow', 22)], enter(v), 'primary')])
 }
 const TONE = { 'two versions': ['layers', 'red'], stuck: ['alert', 'red'], unsigned: ['edit', 'amber'], waiting: ['sync', 'cyan'], message: ['message', 'cyan'], mismatch: ['alert', 'amber'], offer: ['calendar', 'violet'] }
@@ -53,13 +55,23 @@ add('STOP', 'Schedule details', (x) => {
 
 // ---- Before the door
 const said = (i, title, f, go) => f?.words ? item(i, title, h(`${muted(f.words)}<div class="muted aged">${[f.from, d.age(f.at)].filter(Boolean).join(' · ').replace(/[<&]/g, '')}</div>`), go || (() => sheet(title, lead(f.words), muted(`${f.from} · ${d.age(f.at)}`)))) : told(i, title, f?.why || 'FAITH can\'t tell.', 'muted')
+/** The agency's number calls the patient, so nobody's own number is on their phone (HH-555). What they say about the visit is written down here, once, by the person who heard it. */
+const calling = (v, p) => {
+  const url = (x) => `/field/api/visit/${v.id}/${x}`, box = (...a) => sheet('Call through the agency', ...a, btn('Close', closeSheet, 'plain')), busy = (f, words) => { box(lead(words)); f().catch((e) => box(lead(e.message))) }
+  const tell = (said, words) => btn(words, () => busy(async () => box(lead((await d.live(url('answer'), { said })).says)), 'Writing it down…'), said === 'yes' ? 'primary' : '')
+  const go = () => busy(async () => { const r = await d.live(url('call')); box(lead(r.says), ...(r.up && r.may_answer ? [muted(`If they said something about ${d.day(v.date)}, ${plan(v)}, write it down once.`), tell('yes', 'They said yes to that time'), tell('another time', 'They want another time'), tell('can\'t', 'They canceled this visit'), tell('no', 'They don\'t want the care')] : [])) }, 'Calling…')
+  sheet('Call through the agency', lead(`${p.name} sees the agency's number, not yours.`), muted('This is a made-up patient, so nothing is dialed. FAITH keeps who called, when, and whether anybody picked up. It never keeps what was said.'), btn([icon('phone', 21), ' Call now'], go, 'primary'), btn('Close', closeSheet, 'plain'))
+}
+/** One text that says who's late and by how much (HH-589). When it can't go, the call button is right there. */
+const lateBy = (v, p) => { const send = (n) => { sheet('Running late', lead('Telling them…')); d.live(`/field/api/visit/${v.id}/late`, { minutes: n }).then((r) => r, (e) => ({ says: e.message })).then((r) => sheet('Running late', lead(r.says), r.sent ? '' : btn([icon('phone', 21), ' Call through the agency'], () => calling(v, p), 'primary'), btn('Close', closeSheet, 'plain'))) }
+  sheet('Running late', lead(`How late will you be to ${p.name}?`), grid(...[15, 30, 45, 60].map((n) => btn(`${n} minutes`, () => send(n)))), muted('They get one text with your first name and the minutes. It never says why.'), btn('Close', closeSheet, 'plain')) }
 add('PREP', 'Visit details', (x) => {
   const { v } = x, p = d.patient(v.patient), k = v.brief, [s, c] = status(v), w = d.chart(v.patient)?.visits?.find((y) => y.visit_id === v.id)
-  return stack(card(between(tag(s, c), muted(d.day(v.date))), lg(when(v)), lead(`${kindOf(v)} · ${me()}`), p.address ? flex(color(icon('pin'), 'cyan'), lead(p.address)) : '', btn([icon('phone', 21), ' Call through the agency'], () => sheet('Call through the agency', lead(`The number on the chart is ${p.phone || 'missing'}.`), muted('This is a made-up patient, so nothing is dialed. Calls from the agency\'s own number come with step 8.'), btn('Close', closeSheet, 'primary')))),
+  return stack(card(between(tag(s, c), muted(d.day(v.date))), lg(when(v)), lead(`${kindOf(v)} · ${me()}`), p.address ? flex(color(icon('pin'), 'cyan'), lead(p.address)) : '', btn([icon('phone', 21), ' Call through the agency'], () => calling(v, p)), s === 'To do' && v.date === d.today() ? btn([icon('clock', 21), ' I\'m running late'], () => lateBy(v, p)) : ''),
     before(v), v.type === 'AIDE' ? taskCard(v) : k ? section('Before you go', said('home', 'Why home health', k.why, to('CL14', v.patient)), k.changed.map((f) => said('activity', 'What changed', f, to('CL03', v.patient))), said('clip', 'What the order says today', k.order, to('CL06', v.patient)), said('note', 'What the last clinician planned', k.last_plan, to('CL09', v.patient)), k.questions.map((f) => said('message', 'Still open from intake', f))) : hint('No brief for this visit', 'This device doesn\'t have it. It comes with the next sync.', 'cyan'),
     k?.missing?.length ? hint('Something hasn\'t come in yet', k.missing.join(' ')) : '',
     k?.plan ? hint('This plan', k.plan.words, 'cyan') : '',
-    section('Visit agreement', row('Chart updated', d.Age(d.it.pack.now)), row('On the schedule since', w ? d.day(w.learned) : 'Not known'), row('Confirmed with the patient', v.confirmed ? d.Age(v.confirmed) : 'Not on record')),
+    section('Visit agreement', row('Chart updated', d.Age(d.it.pack.now)), row('On the schedule since', w ? d.day(w.learned) : 'Not known'), row('Where their yes stands', v.agreed ? v.agreed.name : v.confirmed ? `Confirmed ${d.age(v.confirmed)}` : 'Not on record')),
     btn('This visit isn\'t happening', to('MISSED', x), 'plain'))
 }, (x) => d.arrived(x.v) ? 'Back to the visit' : 'Check in', (x) => show(d.arrived(x.v) ? to('VISIT', x) : to('ARRIVAL', x)))
 /** What isn't in the home yet, what somebody raised since you were last here, and a visit that's on hold (HH-678, HH-688, HH-679). */
@@ -96,9 +108,17 @@ export const sentFor = (v) => [...(d.it.pack.sent || []).filter((m) => m.visit =
 export const place = (s, x) => s === 'CL07' ? to('CL07', x.v.patient) : to(s, x)
 export function bar(v) { const need = v.ask.sections, n = need.filter((s) => done(v, s)).length; return col(div('bartrack', h(`<i style="width:${n / need.length * 100}%"></i>`)), muted(`${n} of ${need.length} parts of the note filled in`)) }
 const check = (v) => (d.chart(v.patient)?.clock || []).find((k) => /reassess/i.test(k.name) && k.due && (!k.who || k.who.includes(v.discipline)))
+/** Words in this note that name a kind of trouble. FAITH points at them. Whether it's trouble is the clinician's to say. */
+function trouble(x, t) {
+  const going = d.it.out.some((r) => r.kind === 'start' && r.visit === x.v.id && r.body.kind === t.kind)
+  if (t.over) return ''
+  if (t.item) return item('flag', `${t.name} is being followed`, `${t.has || 'Nobody'} has it${t.due ? t.due.slice(11, 16) === '23:59' ? ` until the end of ${d.day(t.due)}` : ` until ${d.hm(t.due)}, ${d.day(t.due)}` : ''}`, () => { location.href = '/workflows/runs/' + encodeURIComponent(t.item) }, 'amber')
+  if (going) return hint('This is waiting to go', 'It opens as soon as there\'s signal. If it can\'t wait, call the doctor now.', 'amber')
+  return hint(t.doctor ? 'This may need a doctor today' : 'This may need somebody today', `“${t.words}”`, 'amber', btn('Follow it until it\'s over', () => ask(t.name, 'One item opens with your name on it. FAITH gets the call ready, and it stays open until the record shows it\'s over.', 'Open it', async () => { await d.post('start', x.v.id, { kind: t.kind, words: t.words }); d.later(0); refresh(); toast('It\'s yours. The call is ready on its page.') })))
+}
 add('VISIT', (x) => x.v.name, (x) => {
   const { v } = x, [s, c] = status(v), k = ['PT', 'OT', 'ST'].includes(v.discipline) && check(v)
-  return stack(card(between(b(kindOf(v)), tag(s, c)), muted(d.arrived(v) ? `Arrived ${d.hm(d.arrived(v))} · ${me()}` : `${when(v)} · ${me()}`), bar(v)), k ? hint(`A therapist's reassessment is due ${d.day(k.due)}`, k.why, 'cyan') : '',
+  return stack(card(between(b(kindOf(v)), tag(s, c)), muted(d.arrived(v) ? `Arrived ${d.hm(d.arrived(v))} · ${me()}` : `${when(v)} · ${me()}`), bar(v)), k ? hint(`A therapist's reassessment is due ${d.day(k.due)}`, k.why, 'cyan') : '', (v.trouble || []).map((t) => trouble(x, t)),
     section('Visit documentation', steps(v).map(([p, i, title, says, ok]) => item(i, title, says, place(p, x), p === 'CL07' && !ok ? 'amber' : ok ? 'mint' : 'cyan'))),
     aide(v) ? '' : btn('Something was refused or put off', to('MARA', x), 'plain'), aide(v) || d.standing(v).signed ? '' : btn('Something changed, or the family is worried', to('REPORT', x), 'plain'), v.rule ? btn('What this visit has to cover', () => sheet(v.name, lead(v.must_have), row('Who may do it', v.who_may), v.ask.rules.map((r) => row(r.rule.name, `version ${r.rule.version}`)), muted(`Rule library, version ${v.rule.version}, source ${v.rule.source}`)), 'plain') : '')
 }, 'Continue visit', (x) => { if (!d.arrived(x.v)) return show(to('ARRIVAL', x)); if (d.leftAt(x.v)) return show(to('DONE', x)); const n = steps(x.v).find((s) => !s[4] && !['CL12', 'REPORT', 'CL07'].includes(s[0])); show(place(n ? n[0] : 'REVIEW', x)) })

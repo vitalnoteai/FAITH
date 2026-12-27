@@ -9,7 +9,7 @@ export const views = {}, handlers = [], state = {}
 export const add = (id, title, renderer, label = '', go = '') => { views[id] = { id, title, renderer, label, go } }
 
 export const div = (c, s, style = '') => h(`<div class="${c}"${style ? ` style="${style}"` : ''}>${t(s)}</div>`)
-export const stack = (...x) => div('stack', x), card = (...x) => div('card', x), flex = (...x) => div('flex', x), between = (a, b) => div('between', [a, b]), col = (...x) => div('col', x), grid = (a, b) => div('grid2', [a, b])
+export const stack = (...x) => div('stack', x), card = (...x) => div('card', x), flex = (...x) => div('flex', x), between = (a, b) => div('between', [a, b]), col = (...x) => div('col', x), grid = (...x) => div('grid2', x)
 export const icon = (n, s = 24) => h(`<svg aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${glyph[n] || glyph.file}"/></svg>`)
 export const b = (s) => h(`<b>${t(s)}</b>`), lead = (s) => h(`<p class="lead">${t(s)}</p>`), muted = (s) => div('muted', s), caption = (s) => div('caption', s), lg = (s) => div('large', s)
 export const color = (s, c = 'cyan') => h(`<span class="${c}">${t(s)}</span>`), tag = (s, c = 'cyan') => h(`<span class="tag ${c}">${t(s)}</span>`), tick = (s, c = 'mint') => flex(color(icon('check', 22), c), b(s))

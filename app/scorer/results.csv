@@ -318,3 +318,40 @@ at,after_commit,what,note,kind,planted,caught,missed,false
 2026-12-26 23:58,fdc5e49,only looks wrong,"Step 7, first run",visit_note_after_start,24,24,0,
 2026-12-26 23:58,fdc5e49,only looks wrong,"Step 7, first run",walks_alone_needs_two_to_stand,21,21,0,
 2026-12-26 23:58,fdc5e49,only looks wrong,"Step 7, first run",wound_closed_teaching_goes_on,11,11,0,
+2026-12-27 02:50,90bf40b,flags,"Step 8, as it ships",aide_supervision_late,33,33,0,0
+2026-12-27 02:50,90bf40b,flags,"Step 8, as it ships",diagnosis_not_in_doctors_record,33,33,0,0
+2026-12-27 02:50,90bf40b,flags,"Step 8, as it ships",discharge_summary_late,33,33,0,0
+2026-12-27 02:50,90bf40b,flags,"Step 8, as it ships",first_visit_late,33,33,0,27
+2026-12-27 02:50,90bf40b,flags,"Step 8, as it ships",goal_said_met_and_not_met,30,30,0,0
+2026-12-27 02:50,90bf40b,flags,"Step 8, as it ships",homebound_contradicted,33,33,0,0
+2026-12-27 02:50,90bf40b,flags,"Step 8, as it ships",late_resumption,30,30,0,0
+2026-12-27 02:50,90bf40b,flags,"Step 8, as it ships",medicine_lists_disagree,34,34,0,0
+2026-12-27 02:50,90bf40b,flags,"Step 8, as it ships",need_ended_visits_went_on,30,30,0,0
+2026-12-27 02:50,90bf40b,flags,"Step 8, as it ships",note_copied_forward,33,33,0,0
+2026-12-27 02:50,90bf40b,flags,"Step 8, as it ships",notice_late,33,33,0,0
+2026-12-27 02:50,90bf40b,flags,"Step 8, as it ships",order_never_signed,33,33,0,0
+2026-12-27 02:50,90bf40b,flags,"Step 8, as it ships",order_vs_note,31,31,0,0
+2026-12-27 02:50,90bf40b,flags,"Step 8, as it ships",ordered_visit_not_made,33,33,0,5
+2026-12-27 02:50,90bf40b,flags,"Step 8, as it ships",promise_without_staff,33,0,33,0
+2026-12-27 02:50,90bf40b,flags,"Step 8, as it ships",recertification_outside_window,31,31,0,2
+2026-12-27 02:50,90bf40b,flags,"Step 8, as it ships",scores_contradict,34,33,1,0
+2026-12-27 02:50,90bf40b,flags,"Step 8, as it ships",therapy_check_late,30,30,0,0
+2026-12-27 02:50,90bf40b,flags,"Step 8, as it ships",transfer_recorded_late,33,33,0,0
+2026-12-27 02:50,90bf40b,flags,"Step 8, as it ships",unsigned_note_on_claim,33,33,0,0
+2026-12-27 02:50,90bf40b,flags,"Step 8, as it ships",visit_note_out_of_window,33,33,0,0
+2026-12-27 02:50,90bf40b,flags,"Step 8, as it ships",visit_note_wrong_problem,34,34,0,0
+2026-12-27 02:50,90bf40b,flags,"Step 8, as it ships",visits_past_approval,33,33,0,7
+2026-12-27 02:50,90bf40b,flags,"Step 8, as it ships",wrong_person_did_assessment,30,30,0,0
+2026-12-27 02:50,90bf40b,only looks wrong,"Step 8, as it ships",denied_in_error,52,52,0,
+2026-12-27 02:50,90bf40b,only looks wrong,"Step 8, as it ships",later_start_was_ordered,30,30,0,
+2026-12-27 02:50,90bf40b,only looks wrong,"Step 8, as it ships",left_home_for_a_good_reason,46,46,0,
+2026-12-27 02:50,90bf40b,only looks wrong,"Step 8, as it ships",lists_differed_and_were_settled,46,46,0,
+2026-12-27 02:50,90bf40b,only looks wrong,"Step 8, as it ships",missed_with_a_reason,127,126,1,
+2026-12-27 02:50,90bf40b,only looks wrong,"Step 8, as it ships",no_improvement_but_still_skilled,41,41,0,
+2026-12-27 02:50,90bf40b,only looks wrong,"Step 8, as it ships",observation_is_not_a_transfer,24,24,0,
+2026-12-27 02:50,90bf40b,only looks wrong,"Step 8, as it ships",return_serves_as_recert,15,15,0,
+2026-12-27 02:50,90bf40b,only looks wrong,"Step 8, as it ships",signed_late_but_before_the_claim,35,35,0,
+2026-12-27 02:50,90bf40b,only looks wrong,"Step 8, as it ships",therapist_opened_the_case,44,44,0,
+2026-12-27 02:50,90bf40b,only looks wrong,"Step 8, as it ships",visit_note_after_start,24,24,0,
+2026-12-27 02:50,90bf40b,only looks wrong,"Step 8, as it ships",walks_alone_needs_two_to_stand,21,21,0,
+2026-12-27 02:50,90bf40b,only looks wrong,"Step 8, as it ships",wound_closed_teaching_goes_on,11,11,0,

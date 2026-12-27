@@ -106,6 +106,11 @@ async function call(url, body) {
   if (r.type === 'opaqueredirect' || r.status === 401) throw Object.assign(new Error('Sign in again to send.'), { out: true })
   const j = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(j.why || 'The office didn\'t answer.'), { code: r.status, says: j.why }); return j
 }
+/** One thing that only works with a signal, like a call. It's never kept for later: a call that goes out an hour late isn't the call somebody asked for. */
+export async function live(path, body = {}) {
+  if (it.paused || !navigator.onLine) throw new Error('There\'s no signal here, so the call can\'t go from FAITH.')
+  try { await whoami(); const j = await call(path, body); setTimeout(() => sync(true), 0); return j } catch (e) { throw e.says || e.out ? e : new Error('The office didn\'t answer. Try again when there\'s a signal.') }
+}
 export const whoami = async () => { const m = await call('/field/api/me'); it.csrf = m.csrf; return m }
 /** Notes with changes no version holds yet. A version is made once the clinician has paused for a minute, so a visit leaves a few versions and not one for every tap. Entries themselves go right away. */
 export const unsaid = (all = false) => Object.keys(it.works).filter((id) => { const w = it.works[id]; return visit(id) && w.entries.length && same(w) !== w.made && (all || Date.now() - (w.touched || 0) > 60e3) })
@@ -133,10 +138,12 @@ function learned(r, g) {
 }
 let pack = '/field/api/pack'
 export const from = (url) => { pack = url; it.desk = true }          // the desk asks for one visit
+const told = new Set()
 export async function pull() {
   const p = await call(pack); if (p.words !== it.words?.version) { it.words = await call('/field/words.json'); load(it.words); cache.clear(); await store.write({ words: it.words }) }
   // The made-up agency's clock stands still until somebody moves it. The device's own keeps going from where it was, and never runs backward by itself.
   p.offset = it.pack?.now === p.now ? it.pack.offset : Date.parse(p.now + 'Z') - Date.now(); it.csrf = p.csrf; delete p.csrf; for (const [i, c] of Object.entries(it.more || {})) p.charts[i] ||= c; it.pack = p; it.got = Date.now(); merge(); await keep([], { pack: p, got: it.got })
+  const fresh = (p.inbox || []).filter((i) => i.kind === 'message' && !i.here && !told.has(i.id)); for (const i of fresh) { told.add(i.id); await keep([{ uid: uid(), kind: 'got', visit: i.patient, at: now(), body: { message: i.id, did: 'here' } }]) } if (fresh.length) later()          // it reached this device. That's all it proves
 }
 /** What another device sent comes in only when nothing here is waiting. If both changed, both stay and the clinician picks. */
 function merge() {

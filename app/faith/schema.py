@@ -35,7 +35,7 @@ def shared_records():
     return "\n".join(sql)
 
 BASE = r"""
-create table person (person_id text primary key, name text not null, role text not null, branch text, kind text not null check (kind in ('person','part of FAITH')),
+create table person (person_id text primary key, name text not null, role text not null, branch text, kind text not null check (kind in ('person','family','part of FAITH')),
   login text unique, password_hash text, active boolean not null default true);
 create table session (token_hash text primary key, person_id text not null references person, acts_as text references person, csrf text not null, last_patient text, locked boolean not null default false, device text, last_used timestamptz not null default now(), started timestamptz not null default now(), ends timestamptz not null,
   verified_at timestamptz not null default now(), left_at text);   -- when they last gave their password, and the page they were on when they locked it
@@ -44,6 +44,11 @@ create table batch (batch_id bigint generated always as identity primary key, na
 create table part (part_id bigint generated always as identity primary key, source text not null, record_key text not null, patient_id text, branch text, known_at timestamp not null, body jsonb not null, batch_id bigint not null references batch,
   day text collate "C" generated always as (left(body->>'date', 10)) stored);   -- a real column, because row-level security won't use an index on what's inside the body
 create index on part (source, record_key); create index on part (patient_id, source); create index on part (known_at); create index on part (source, day);
+-- The patient's and the family's own door. A staff sign-in is never in these tables, and theirs is never in session
+create table family_session (token_hash text primary key, person_id text not null references person, csrf text not null, how text not null, started timestamptz not null default now(), last_used timestamptz not null default now(), ends timestamptz not null);
+create table passkey (credential_id text primary key, person_id text not null references person, x text not null, y text not null, uses bigint not null, name text, made timestamptz not null default now(), last_used timestamptz, ended timestamptz);
+create table family_try (id text primary key, kind text not null check (kind in ('code','passkey','new passkey','invite')), person_id text references person, secret text, tries int not null default 0, used boolean not null default false, made timestamptz not null default now(), ends timestamptz not null);
+create table family_rule (role text not null, source text not null, field text not null, primary key (role, source, field));          -- the only fields a patient or a helper may be handed, from access.FAMILY
 create table care_team (staff_id text not null, patient_id text not null, from_at timestamp not null, primary key (staff_id, patient_id));
 create table write_rule (role text not null, source text not null, scope text not null check (scope in ('all','branch','mine')), primary key (role, source));
 create table access_rule (role text not null, source text not null, scope text not null check (scope in ('all','branch','mine')), primary key (role, source));
@@ -70,6 +75,8 @@ create table set_aside (part_id bigint primary key references part, visit text n
 -- What a device sent, by its own number, with the answer it got. The same thing sent twice gets the first answer again.
 create table device_sent (uid text primary key, person_id text not null, device text, kind text not null, visit text, answer jsonb, at timestamptz not null default now());
 -- The stand-ins for everyone outside: the chart, and later the fax line, the phone company and the clearinghouse. One key can land there once.
+create table practice (only_one boolean primary key default true check (only_one), body jsonb not null default '{}');          -- what's broken today on the made-up phones. The founder sets it, and nothing decides by it
+insert into practice default values;
 create table outside (service text not null, key text not null, at_clock timestamp not null, body jsonb not null, primary key (service, key));
 
 create aggregate merged(jsonb) (sfunc = jsonb_concat, stype = jsonb, initcond = '{}');
@@ -86,6 +93,23 @@ create policy seen on part for select using (
 -- A message can always be read by the one it was sent to and the one who sent it, whatever their job. Nobody else gains anything from this.
 create policy to_me on part for select using (source = 'message' and known_at <= (select now_at from agency_clock) and part_id not in (select part_id from set_aside)
   and (select (me()).person_id) in (body->'to'->>'person', body->'about'->>'sent_by'));
+-- A possible emergency can be opened by everyone who was called about it, and a job by whoever's job it is, whatever else they may read (HH-568).
+create function called_me(k text) returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from part where source = 'emergency' and record_key = k and body->'called' @> jsonb_build_array(jsonb_build_object('person', (me()).person_id))) $$;
+create policy my_emergency on part for select using (source = 'emergency' and known_at <= (select now_at from agency_clock) and called_me(record_key));
+create function my_job(k text) returns boolean language sql stable security definer set search_path = public as $$
+  select coalesce((select p.body->'has_it'->>'person' = (me()).person_id or p.body->'has_it'->>'person' is null and p.body->'has_it'->>'seat' = (me()).role and (p.branch = (me()).branch or (me()).branch is null or (me()).branch = 'All')
+    from part p where source = 'promise' and record_key = k and body ? 'has_it' and known_at <= (select now_at from agency_clock) order by known_at desc, part_id desc limit 1), false) $$;
+create policy my_job on part for select using (source = 'promise' and known_at <= (select now_at from agency_clock) and part_id not in (select part_id from set_aside) and my_job(record_key));
+create policy does_job on part for insert with check (source = 'promise' and known_at = (select now_at from agency_clock) and my_job(record_key));
+-- A complaint that came in as a message is read by whoever handles complaints and by whoever has the job. The person it may be about can't open it on a page, in a list or on a
+-- phone, and neither can anyone else on the care (HH-562). This narrows every rule above for these three kinds of record, so no page has to remember to hide it.
+create function handles_complaints() returns boolean language sql stable security definer set search_path = public as $$
+  select coalesce((me()).kind = 'part of FAITH' or (me()).role = any ('{Founder,Patient care manager,Branch manager,Director of nursing,Administrator,Compliance lead,Privacy officer}'), false) $$;
+create function hushed(k text) returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from part where source = 'promise' and record_key = k and body->'problem'->>'kind' = 'complaint') or exists (select 1 from part where source = 'conversation' and record_key = k and body->'read_as' @> '[{"kind": "complaint"}]') $$;
+create policy quiet on part as restrictive for select using (source not in ('promise', 'conversation', 'communication-event') or (select handles_complaints())
+  or not hushed(case when source = 'communication-event' then split_part(record_key, ':', 1) else record_key end) or source = 'promise' and my_job(record_key));
 -- A complaint or an incident can be opened by the person who has it. Its owner's job and the compliance lead come from the rules above (HH-687).
 create function owns_case(s text, k text) returns boolean language sql stable security definer set search_path = public as $$
   select coalesce((select body->>'owner_person' from part where source = s and record_key = k and body ? 'owner_person' order by known_at desc, part_id desc limit 1) = (me()).person_id, false) $$;
@@ -100,6 +124,69 @@ create policy added on part for insert with check (known_at = (select now_at fro
     or (a.scope = 'branch' and part.branch = (select (me()).branch))
     or (a.scope = 'mine' and part.patient_id in (select t.patient_id from care_team t where t.staff_id = (select (me()).person_id) and t.from_at <= (select now_at from agency_clock))))));
 
+-- A patient or a helper reads no record. They have no access rule, so part, worked_out and every view of them are empty for them. What they get is family(), below:
+-- the listed fields of the listed records about their one patient. The same goes for everything else in this database: it's closed to them, even after their access ended.
+create function outsider() returns boolean language sql stable security definer set search_path = public as $$ select exists (select 1 from person where person_id = current_setting('faith.person', true) and kind = 'family') $$;
+-- How many things have been said on one patient's line, held back or not, so two people who see different parts of it never give two calls the same number. It's a count and nothing else.
+create function said_so_far(p text) returns bigint language sql stable security definer set search_path = public as $$
+  select count(distinct (record_key, body->>'sent_at' is not null)) from part where source = 'conversation' and patient_id = p and not outsider() $$;
+create function my_patient() returns text language sql stable security definer set search_path = public as $$
+  select t.patient_id from care_team t, agency_clock k, me() m where m.kind = 'family' and t.staff_id = m.person_id and t.from_at <= k.now_at
+    and (m.role = 'Patient' or m.role = 'Helper' and exists (select 1 from (select merged(body order by known_at, part_id) b from part where source = 'contact' and record_key = 'contact-' || t.patient_id || '-helper' and known_at <= k.now_at) h
+      where h.b->'may_hear_about' ?| '{visits,everything}' and coalesce(h.b->>'state', '') not in ('ended', 'wrong number')))
+    and not exists (select 1 from (select merged(body order by known_at, part_id) b from part where source = 'patients' and record_key = t.patient_id and known_at <= k.now_at) p where p.b->>'status' like 'Died%') limit 1 $$;
+-- Keeps the listed fields of one record and drops the rest. 'answers.who' reaches inside, and inside each line of a list.
+create function only_these(b jsonb, f text[]) returns jsonb language plpgsql immutable set search_path = public as $$ begin
+  if jsonb_typeof(b) = 'array' then return (select coalesce(jsonb_agg(only_these(x, f) order by n), '[]') from jsonb_array_elements(b) with ordinality t(x, n)); end if;
+  if jsonb_typeof(b) <> 'object' then return null; end if;
+  return (select coalesce(jsonb_object_agg(e.k, case when e.k = any(f) then e.v else only_these(e.v, s.sub) end), '{}') from jsonb_each(b) e(k, v), lateral (select array_agg(substr(p, length(e.k) + 2)) sub from unnest(f) p where starts_with(p, e.k || '.')) s where e.k = any(f) or s.sub is not null); end $$;
+create function family(p_source text, p_as text default null) returns table(key text, first_known timestamp, last_known timestamp, body jsonb) language plpgsql stable security definer set search_path = public as $$
+#variable_conflict use_column
+declare pid text := my_patient(); r text := (me()).role; f text[]; t timestamp; stopped timestamp; begin
+  if p_as is distinct from r and p_as is not null then if r = 'Patient' and p_as = 'Helper' then r := p_as; else return; end if; end if;          -- a patient may look at what their helper sees, and nobody else may look as anyone
+  select array_agg(field) into f from family_rule where role = r and source = p_source; if pid is null or f is null then return; end if;
+  select now_at, coalesce(chart_stopped, 'infinity') into t, stopped from agency_clock;
+  return query select x.k, x.a, x.z, only_these(x.b, f) from (
+      select p.record_key k, min(p.known_at) a, max(p.known_at) z, merged(p.body order by p.known_at, p.part_id) b from part p where p.source = p_source and p.patient_id = pid and p.known_at <= t and p.part_id not in (select part_id from set_aside)
+        and (p.known_at <= stopped or p.batch_id not in (select batch_id from batch where added_by = 'FAITH-LOADER')) group by p.record_key
+      union all select w.record_key, w.at_clock, w.at_clock, w.body from worked_out w where w.source = p_source and w.patient_id = pid) x
+    where case p_source when 'conversation' then x.b->'about'->>'direction' = 'In' or x.b->>'sent_at' is not null          -- a message nobody has sent yet isn't theirs to read
+      when 'communication-event' then exists (select 1 from part q where q.source = 'conversation' and q.record_key = x.b->>'thread' and q.patient_id = pid)          -- what staff say to each other never shows
+      when 'promise' then x.b->'came_from'->>'entry' is not null and x.k not like 'ITEM-%' when 'follow-line' then x.k not like 'ITEM-%'          -- jobs from their own messages, and not what a nurse opened
+      when 'orders' then x.b->>'signed' is not null when 'contact' then r = 'Patient' or x.k = 'contact-' || pid || '-helper' else true end order by x.a, x.k; end $$;
+-- Whether this person's job writes this kind of record for this patient. The same three answers as the policy above.
+create function writes_for(p_source text, p_patient text) returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from write_rule a, me() m where a.role = m.role and a.source = p_source and (a.scope = 'all' or a.scope = 'branch' and m.branch = (select max(branch) from part where source = 'patients' and patient_id = p_patient)
+    or a.scope = 'mine' and p_patient in (select patient_id from care_team where staff_id = m.person_id and from_at <= (select now_at from agency_clock)))) $$;
+-- The office opens the door. One sign-in for the patient and one for the helper the patient named. A new helper takes the place of the one before.
+create function invite_family(p_patient text, p_role text, p_name text) returns text language plpgsql security definer set search_path = public as $$
+declare k text := 'FAM-' || p_patient; old text; begin
+  if p_role not in ('Patient', 'Helper') or not writes_for('contact', p_patient) then raise exception 'Only the people who keep this patient''s contact page invite anyone'; end if;
+  perform pg_advisory_xact_lock(hashtext('family ' || p_patient));
+  if p_role = 'Helper' then
+    select person_id into old from person where kind = 'family' and role = 'Helper' and active and person_id like k || '-H%';
+    if old is not null and (select name from person where person_id = old) = p_name then return old; end if;
+    if old is not null then perform end_family(old); end if;
+    k := k || '-H' || (select count(*) + 1 from person where person_id like k || '-H%'); end if;
+  insert into person(person_id, name, role, branch, kind) select k, p_name, p_role, (select max(branch) from part where source = 'patients' and patient_id = p_patient), 'family' on conflict (person_id) do update set active = true, name = excluded.name;
+  insert into care_team select k, p_patient, now_at from agency_clock on conflict (staff_id, patient_id) do update set from_at = least(care_team.from_at, excluded.from_at); return k; end $$;
+-- And closes it, at once: every page open anywhere, every passkey and every code. A patient can do it to their helper.
+create function end_family(p_person text) returns boolean language plpgsql security definer set search_path = public as $$
+declare pid text; begin
+  select patient_id into pid from care_team where staff_id = p_person; if not exists (select 1 from person where person_id = p_person and kind = 'family') then return false; end if;
+  if not writes_for('contact', pid) and not ((me()).role = 'Patient' and my_patient() = pid and (select role from person where person_id = p_person) = 'Helper') then raise exception 'That sign-in isn''t yours to close'; end if;
+  update person set active = false where person_id = p_person; delete from family_session where person_id = p_person; update passkey set ended = now() where person_id = p_person and ended is null; update family_try set used = true where person_id = p_person; return true; end $$;
+create function end_helpers() returns int language sql security definer set search_path = public as $$
+  select count(*) filter (where end_family(p.person_id))::int from person p join care_team t on t.staff_id = p.person_id where p.kind = 'family' and p.role = 'Helper' and p.active and t.patient_id = my_patient() and (me()).role = 'Patient' $$;
+do $$ declare t text; begin
+  foreach t in array '{person,session,family_session,passkey,family_try,care_team,batch,log,notice,ai_use,ai_limit,outside,practice,device_sent,set_aside}'::text[] loop
+    execute format('alter table %I enable row level security', t); execute format('create policy inside on %I for all using (not (select outsider())) with check (not (select outsider()))', t); end loop; end $$;
+create policy myself on person for select using (person_id = (select (me()).person_id));
+create policy myself on family_session for select using (person_id = (select (me()).person_id));
+create policy myself on passkey for select using (person_id = (select (me()).person_id));
+create policy myself on care_team for select using (staff_id = (select (me()).person_id));
+create policy writes on log for insert with check (true);          -- what they did is written down like everyone else's
+
 -- What the engine works out for the day the clock shows. It's thrown away and worked out again, so nothing here is anyone's record.
 create table worked_out (source text not null, record_key text not null, patient_id text, branch text, body jsonb not null, at_clock timestamp not null, primary key (source, record_key));
 create index on worked_out (patient_id, source);
@@ -111,7 +198,8 @@ create policy seen on worked_out for select using (
     or (a.scope = 'branch' and worked_out.branch = (select (me()).branch))
     or (a.scope = 'mine' and worked_out.patient_id in (select t.patient_id from care_team t where t.staff_id = (select (me()).person_id) and t.from_at <= (select now_at from agency_clock))))));
 -- Whoever has a concern can read it, whatever their job. So can whoever wrote it down, so they see it was answered.
-create policy my_concern on worked_out for select using (source = 'concern' and (body->'owner'->>'person' = (select (me()).person_id) or body->'reports' @> jsonb_build_array(jsonb_build_object('taken_by', (select (me()).person_id)))));
+create policy my_concern on worked_out for select using (source = 'concern' and (select (me()).person_id) is not null and (body->'owner'->>'person' = (select (me()).person_id) or body->'reports' @> jsonb_build_array(jsonb_build_object('taken_by', (select (me()).person_id)))));
+create policy quiet on worked_out as restrictive for select using (source <> 'follow-line' or body->>'kind' is distinct from 'complaint' or (select handles_complaints()) or body->'owner'->>'person' = (select (me()).person_id));
 create policy works on worked_out for all using ((select (me()).kind) = 'part of FAITH') with check ((select (me()).kind) = 'part of FAITH');
 
 alter table library enable row level security;
@@ -161,7 +249,7 @@ declare n int; t timestamp; pid text; br text; begin
   get diagnostics n = row_count; return n; end $$;
 -- Which visits somebody has already said yes to. Everyone who was offered one can learn that much, and not who took it.
 create function taken_slots(p_slots text[]) returns setof text language sql stable security definer set search_path = public as $$
-  select body->>'slot' from (select merged(body order by known_at, part_id) body from part where source = 'visit-offer' and known_at <= (select now_at from agency_clock) group by record_key) o where body->>'state' = 'accepted' and body->>'slot' = any(p_slots) $$;
+  select body->>'slot' from (select 1 where not outsider()) y, (select merged(body order by known_at, part_id) body from part where source = 'visit-offer' and known_at <= (select now_at from agency_clock) group by record_key) o where body->>'state' = 'accepted' and body->>'slot' = any(p_slots) $$;
 -- Taking an offered visit. Two people can say yes at the same moment, so the check and the yes happen together, one at a time for each visit and
 -- each person's day. Says why not, or nothing when the visit is theirs. The scheduler who offered it can write down a yes said by phone.
 create function take_offer(p_offer text) returns text language plpgsql security definer set search_path = public as $$
@@ -203,6 +291,16 @@ declare n record; t timestamp; b bigint; begin
   insert into part(source, record_key, patient_id, branch, known_at, body, batch_id) select 'documents', p_doc, n.patient, (select branch from part where patient_id = n.patient and branch is not null limit 1), t,
     jsonb_build_object('attested', jsonb_build_object('by', (me()).person_id, 'name', (me()).name, 'role', (me()).role, 'at', to_char(t, 'YYYY-MM-DD"T"HH24:MI:SS'), 'day', n.visit->>'date', 'patient', n.patient, 'source', p_source)), b;
   return null; end $$;
+-- The number a new order gets: the next one in this patient's chart. The chart's own number comes back when it's the same doctor and day, so one order never becomes two.
+create function order_number(p_patient text, p_day text, p_doctor text) returns text language plpgsql stable security definer set search_path = public as $$
+declare n int; k text; t timestamp; r record; begin
+  if outsider() then return null; end if; select now_at into t from agency_clock; select coalesce(max((regexp_match(record_key, '-O(\d+)$'))[1]::int), 0) + 1 into n from part where source = 'orders' and patient_id = p_patient and known_at <= t;
+  k := p_patient || '-O' || lpad(n::text, 2, '0');
+  select body into r from part where source = 'orders' and record_key = k order by known_at, part_id limit 1;
+  if not found or (r.body->>'taken' = p_day and r.body->>'prescriber' = p_doctor) then return k; end if;
+  return p_patient || '-F' || substr(md5(random()::text), 1, 6); end $$;
+create function set_practice(p jsonb) returns void language plpgsql security definer set search_path = public as $$
+begin if (me()).role is distinct from 'Founder' then raise exception 'Only the founder breaks the made-up phones'; end if; update practice set body = p; end $$;
 create function make_visit(p_visit text) returns int language plpgsql security definer set search_path = public as $$
 declare n int; t timestamp; pid text; begin
   select now_at into t from agency_clock; select max(patient_id) into pid from part where source = 'visits' and record_key = p_visit and known_at <= t;
@@ -212,17 +310,19 @@ declare n int; t timestamp; pid text; begin
   get diagnostics n = row_count; return n; end $$;
 create function outside_once(p_service text, p_key text, p_body jsonb) returns table(got jsonb, landed_at timestamp, fresh boolean) language plpgsql security definer set search_path = public as $$
 declare n int; begin
+  if outsider() then raise exception 'Only FAITH talks to anyone outside'; end if;
   insert into outside select p_service, p_key, now_at, p_body from agency_clock on conflict do nothing; get diagnostics n = row_count;
   return query select o.body, o.at_clock, n = 1 from outside o where o.service = p_service and o.key = p_key; end $$;
 -- The next free chart number. It looks past the clock, because a number that shows up next week is already taken.
 -- Which licenses on file had ended by a day. A scheduler learns that much and nothing else from anybody's file.
 create function lapsed(p_day text) returns table(staff_id text, credential text, expires text) language sql stable security definer set search_path = public as $$
   select body->>'staff_id', body->>'credential', body->>'expires' from (select merged(body order by known_at, part_id) body from part where source = 'credentials' and known_at <= (select now_at from agency_clock) group by record_key) x
-  where body->>'expires' < p_day and body->>'credential' ~* 'license|registry' and body->>'credential' !~* 'driver' $$;
+  where not outsider() and body->>'expires' < p_day and body->>'credential' ~* 'license|registry' and body->>'credential' !~* 'driver' $$;
 create function next_patient() returns text language sql stable security definer set search_path = public as $$
-  select 'MU-' || lpad(n, greatest(4, length(n)), '0') from (select (coalesce(max(substring(record_key from 4)::int), 0) + 1)::text n from part where source = 'patients' and record_key ~ '^MU-[0-9]+$') x $$;
+  select 'MU-' || lpad(n, greatest(4, length(n)), '0') from (select (coalesce(max(substring(record_key from 4)::int), 0) + 1)::text n from part where source = 'patients' and record_key ~ '^MU-[0-9]+$') x where not outsider() $$;
 create function ai_spend(p_what text, p_model text, p_cost numeric, p_month text) returns text language plpgsql security definer set search_path = public as $$
 declare l ai_limit; used numeric; begin
+  if outsider() then raise exception 'Nothing here spends money for a patient'; end if;
   select * into l from ai_limit for update;
   select coalesce(sum(cost),0) into used from ai_use where month = p_month and result = 'made';
   if used + p_cost > l.stop_at then
@@ -245,6 +345,6 @@ revoke all on all tables in schema public from public; revoke execute on all fun
 grant usage on schema public to {app};
 grant select on all tables in schema public to {app};
 grant insert on log, part, batch to {app}; grant insert, update, delete on worked_out to {app}; grant update on worked_state to {app}; grant insert, update, delete on session to {app}; grant insert, update on preference to {app};
-grant insert, update on device_sent to {app};
-grant execute on function me(), owns_case(text,text), offered(text), my_visit(text), my_notes(), my_note(text), my_unsigned(), sign_my_note(text,text,text), make_visit(text), own_visit(text), taken_slots(text[]), take_offer(text), outside_once(text,text,jsonb), add_rule(text,text,date,text,jsonb,text,text,text,text), set_clock(timestamp), stop_chart(boolean), join_team(text,text), next_patient(), lapsed(text), ai_spend(text,text,numeric,text), ai_set_limits(numeric,numeric), merged(jsonb), jsonb_concat(jsonb,jsonb) to {app};
+grant insert, update on device_sent, passkey, family_try to {app}; grant insert, update, delete on family_session to {app};
+grant execute on function me(), outsider(), my_patient(), only_these(jsonb,text[]), family(text,text), writes_for(text,text), invite_family(text,text,text), end_family(text), end_helpers(), owns_case(text,text), offered(text), called_me(text), my_job(text), handles_complaints(), hushed(text), said_so_far(text), order_number(text,text,text), set_practice(jsonb), my_visit(text), my_notes(), my_note(text), my_unsigned(), sign_my_note(text,text,text), make_visit(text), own_visit(text), taken_slots(text[]), take_offer(text), outside_once(text,text,jsonb), add_rule(text,text,date,text,jsonb,text,text,text,text), set_clock(timestamp), stop_chart(boolean), join_team(text,text), next_patient(), lapsed(text), ai_spend(text,text,numeric,text), ai_set_limits(numeric,numeric), merged(jsonb), jsonb_concat(jsonb,jsonb) to {app};
 """

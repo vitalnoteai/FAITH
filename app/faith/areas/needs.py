@@ -58,7 +58,7 @@ def door(k, pid, record):
     s, key = record[:2]; chart = lambda t: None if not k.may("patients") else f"/patients/{pid}?tab=records&show={t}" if k.may(t) else f"/patients/{pid}"          # some jobs see the money and not the chart
     if s == "visits": return k.url("CL09", encounterId=key) or chart("visits")
     if s == "assessments": return k.url("CL05", assessmentId=key) or chart("assessments")
-    if s == "concern": return k.url("OP08", eid=key)
+    if s == "concern": return k.url("OP08", eid=key) if k.may("concern") else None
     if s == "orders": return k.url("CL06", orderId=key, patientId=pid) or chart("orders")
     if s == "medicines": u = k.url("CL07", patientId=pid); return u and f"{u}?m={key}" or chart("medicines")
     if s == "hospital-stays": return k.url("CL17", episodeId=key) or chart("hospital-stays")

@@ -93,6 +93,22 @@ Steps 1 to 6 of 12: the base, the rule library, intake, ADAPT, tracking with the
 - A nurse with a note nobody signed can sign a statement that it's theirs, dated the day they sign it. Nobody can sign it for them.
 - RV01 to RV12 are built from the designs. Six pages had no design and were drawn to match: the claims list, the diagnoses, the denials list, the record requests, one request and its packet, and the page that shows whether the totals agree.
 
+### Messages (step 8)
+
+- Every message starts as something that has to happen, and FAITH keeps that apart from the words, the sending and the answer. Sent, delivered, opened, understood, promised, done and checked are seven different proofs. One never stands in for another.
+- When a nurse finds something that can't wait, like a sore, swollen leg after hip surgery, FAITH asks what she wants done, times the call to the surgeon, and writes the message to the therapist from the chart. The therapist can't just press OK. FAITH shows what they agreed to do and asks for it back in their own words. The item closes when the result is read and someone has seen the patient again.
+- A visit is confirmed only when the patient, the clinician and the schedule agree on the same version of the same time. Change any one of them and the yes no longer counts for the new time. It stays on file as a yes to the old one.
+- The scheduler and the clinical manager see who has said yes, who hasn't, and what to do next for each visit. When a patient has several visits in one day, one text asks about all of them, and "all but B" settles the others and leaves B.
+- A patient can write back in their own words. FAITH splits "I'm fine with Tuesday but I'm almost out of gauze and I got dizzy" into three things with three owners, and the dizziness goes first. Plain word lists do this, never AI. A yes with a condition on it isn't a yes. Words the lists don't know go to a person within the hour.
+- A complaint is read by the people who handle one. The database itself keeps it from the nurse it may be about, on every page, on the phone and in every table. The nurse only sees that something is held back, and who to ask. Anything clinical in the same message goes to the care manager in the same hour, so somebody hurt by a nurse isn't called back by that nurse.
+- Words that could be an emergency get 911 words back at once, and FAITH calls the nurse, then the backup, then the manager until a person has it. Nobody at FAITH decides it was nothing.
+- Texts never carry a medicine, a result, a reason for a visit or money. Those are said on a call. A call never keeps what was said, only who called, when and whether anyone picked up. A nurse's own number never shows.
+- Yes to texts, no to texts and wrong numbers are each kept with the words they came in. A helper hears about visits, or everything, or nothing, as the patient decides, and it can be taken back at any time.
+- When a nurse calls out, their whole day opens in order of who can't wait. Nobody tells a patient about a new time until someone has said yes to it.
+- Patients and helpers have their own pages: visits, messages, the plan in plain words, requests, costs and who may see what. They sign in with a texted code or a passkey. The database itself refuses them anything but their own line.
+- From the phone, a clinician can call through the agency's number, write down the answer once, and tell a patient they're running late.
+- CM01 to CM07 and PF01 to PF08 are built from the designs. The page for a danger message, who covers the line tonight, a patient's rights request, one piece of work from start to finish, the finding with every proof under it, and the practice agency had no design and were drawn to match.
+
 ## Start it
 
 It needs Python 3.13, PostgreSQL 16 and pdftotext (the poppler-utils package on Linux, poppler on a Mac).
@@ -116,7 +132,7 @@ python3 tests/run.py test_step2_windows.py one file
 
 It makes its own copies of the made-up agency and removes them when it ends. The test that keeps two agencies apart also needs one called test_b, built from a copy of data/made-up-agency/build with a different seed in agency.py.
 
-There are 533 tests. In the last full run, on December 27, 2026, 530 passed and three failed. One had the old number of rules written into it, and now has the new number. The other two waited a minute for the phone app to open while the computer was doing other work at the same time. Those two files pass when they run by themselves. The full run wasn't repeated after that. A full run takes about 20 minutes with three groups at a time and nothing else running. Each group needs about 1.2 GB of memory, and the database restarts if the computer runs out, so use a smaller -j on a small one.
+There are 733 tests. The last full run was on December 27, 2026, with 732 of them, and 728 passed. The other four had old facts written into them: the number of rules in the library, how many things go unlisted when one record is broken, and that nobody else writes down that a duty was taken. All four were put right, and every file touched since that run was run again: 248 tests, all passed. A full run takes about 40 minutes with three groups at a time. Each group needs about 1.2 GB of memory, and the database restarts if the computer runs out, so use a smaller -j on a small one.
 
 | Step | Done when | Result |
 |---|---|---|
@@ -146,6 +162,15 @@ There are 533 tests. In the last full run, on December 27, 2026, 530 passed and 
 | 7 | The 33 diagnoses no provider wrote show the word none (HH-683) | Passed |
 | 7 | Ten claims in a file, three turned down (HH-157) | Passed. Seven wait on the payer, three on somebody here, each with its own count of days |
 | 7 | The payment group agrees with Medicare's own program | 202 of Medicare's 211 published cases match. The other nine test how that program turns away a bad date or a blank field, which FAITH reads from its own record |
+| 8 | Ruth's day 12 runs from the calf to the closed item | Passed on her chart: the finding, the call to the surgeon, the order, the message to her therapist, the scan, the result and the visit where someone looks again |
+| 8 | Every stage is proved apart | Passed. Take one proof away and only its own stage goes blank |
+| 8 | A visit counts as confirmed only when all three agree on one version (HH-551, HH-552) | Passed. Every way to take one yes away leaves it unconfirmed |
+| 8 | Emergencies in a patient's own words (HH-581) | See the two exams below. No list catches everything, so words nobody knows go to a person |
+| 8 | Four hours with no phone company and 200 messages waiting (HH-612) | Passed. None went late with something that had stopped being true |
+| 8 | A complaint stays from the nurse it may be about (HH-562) | Passed on 16 pages, the nurse's phone and three tables. I first hid it page by page and missed three places, so now the database holds it back |
+| 8 | A patient or helper can reach only their own record | Passed through the pages and straight at the database, for every table |
+| 8 | Twenty people over 75 sign up without help (HH-543), and ten kinds of real phones show the name (HH-544) | **Not tested.** Both need real people and real phones |
+| 8 | A thousand messages in six languages (HH-580) | **Not tested.** 20 were tried. The danger words were written in English and Spanish, and no translator has checked them |
 
 `tests/test_every_button.py` signs in as each kind of job, opens every page they can reach and presses everything on it.
 
@@ -160,10 +185,20 @@ There are 533 tests. In the last full run, on December 27, 2026, 530 passed and 
 - Is it still needed (step 5): FAITH asked about all 30 patients whose need ended while visits went on. It stayed quiet on all 41 who aren't improving and still need skilled care, and on all 11 whose wound closed while teaching goes on. None of its questions gave lack of improvement as the reason. FAITH was run several times while this was being built, and only the last run was kept.
 - Between the visits (step 6): the first run caught 676 of 776 planted mistakes of every kind. The other 100 belong to later steps. It raised 44 the key doesn't have: the 29 first visits and second recertifications above, 8 patients short of an ordered visit, and 7 with visits past an approval. As it ships, it catches the same 676 and raises 41, because 3 patients short of a visit went quiet. 1 of the 127 visits missed for a good reason is still flagged.
 - Claims and denials (step 7): the first run caught 742 of 776 planted mistakes of every kind. That adds the two kinds new in this step, all 33 notes never signed and all 33 diagnoses no provider wrote. Of the 34 missed, 33 are promises nobody could staff, which belong to step 9, and one is a pair of function scores that disagree. It raised the same 41 the key doesn't have as step 6 did. All 52 claims a payer denied by mistake were left alone.
+- Messages (step 8): the same 742 of 776 caught and the same 41 the key doesn't have, so nothing in this step changed what FAITH finds in a chart.
+- Danger words in a text (step 8). I wrote 490 made-up texts in two sets, and kept the first score of each, before any word was changed because of it. On the first 320, the list alone sent 45 of 100 emergencies in English and 13 of 20 in Spanish straight to 911 words, and a person was told now for 98 and 20 of them. After the list was widened it was tried on 170 new ones: 33 of 65 in English and 10 of 15 in Spanish went straight to 911, and a person was told now for all 80. Six of the 90 that weren't emergencies got 911 words too. After widening again it catches 78 of those 80, but that's no longer a blind score. I wrote the texts and the list, so real patients will do worse than this.
 - Copied vital signs: all 33 are caught now. Step 2's code caught 21, because an oxygen reading taken after suction was read as the first one.
 
 ## Known limits
 
+- No real text, call or email goes out. The line, the phone companies and the people who answer are stand-ins, and every page that sends says so.
+- Nobody has approved the words patients get, the danger words, the quiet way a patient can say they aren't safe at home, or what an oxygen, sugar or blood pressure number has to be before it counts as danger. The page for texting rules shows all eleven texting actions as not approved, and nothing in FAITH can approve them.
+- These numbers from step 8 are mine and nobody has approved them: a reply within the hour when it's about how someone feels, by 5 PM otherwise, another way tried after four hours, a nurse has 60 seconds to pick up an emergency before it moves on, and a complaint shows beside a visit for 30 days.
+- With no signal, a phone can't tell a nurse that something they wrote may need a doctor. It shows after the next sync.
+- The pages for patients are in English. Someone who needs another language gets an interpreter's name and never a machine's translation.
+- There's nowhere yet to say that a patient is deaf or hard of hearing, so FAITH still offers a call as one of the ways to reach them.
+- If a patient says in one message that a nurse hurt them and that they want to complain, the injury goes in the chart, where the care team reads it. The complaint stays held back.
+- A question about three visits in one day takes two texts, because one can hold 160 letters.
 - The product document says Ruth is expected to score 45.2 at discharge. Medicare's 2026 formula needs answers her record doesn't have. With likely ones it gives about 57.6. FAITH shows 45.2 as the chart's own number and says it can't check it.
 - Ruth's made-up record doesn't follow the walk-through on every day. On day 21 her incision is 5.0 cm and still open, and the extra therapy order is taken on May 28. FAITH shows the record. The walk-through's version is tested by acting it out on a copy.
 - These numbers from step 6 are mine and nobody has approved them: a concern is answered by the next business day and an urgent one the same day, a complaint or incident within 10 business days, an offer runs out after an hour, and the schedule runs 8 to 5.
@@ -191,12 +226,12 @@ There are 533 tests. In the last full run, on December 27, 2026, 530 passed and 
 - When a hospital wrote the order, a question goes to the doctor following the patient at home unless a person picks another office.
 - A decline can't be undone on a screen yet, and weekend openings aren't known.
 - Eight or more made-up discharge summaries give an age one year off from the birth date. That's a flaw in the made-up data.
-- An agency made before step 6 has to be made again, because who may see what changed.
+- An agency made before step 8 has to be made again, because who may see what changed.
 - No qualified person has approved any rule's reading yet. The screen says so on each one.
 - Business days skip weekends and not federal holidays, so a date can come out a day early and never late. State rules aren't in.
 - On June 16, 278 patients on service wait on one answer, how often someone must check on an assistant's work, because state law and the agency's policy set it and neither is on file.
 - 18 hip patients have nursing work in their plan and only therapy ordered. FAITH says nobody is ordered for it. That may be a flaw in the made-up data.
-- Alerts aren't sent yet, passkeys aren't built, and sign-in uses a password.
+- Staff sign in with a password. Passkeys are built only for patients and helpers, and were tested with a stand-in for the phone's own lock.
 - The 35 shared records exist as tables. The steps that own them fill them in.
 - The made-up data doesn't say when a visit was booked. FAITH takes a week's schedule as known on its Monday, and gives a visit with no hour a place in the clinician's day.
 - Record request results show from the due date, because the data has no answer date.

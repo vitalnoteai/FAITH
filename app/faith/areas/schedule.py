@@ -5,11 +5,12 @@ from datetime import date, datetime, timedelta
 from urllib.parse import urlencode
 from flask import g, request
 from .. import field, store
-from ..cover import NO, OPENS, ROLE, SAME, SHUTS, Day, clash, length, load, minutes, offers, put_visit, road, settle, when
+from ..cover import NO, OPENS, ROLE, SAME, SHUTS, Day, clash, crowd, length, load, minutes, offers, put_visit, road, settle, when
 from ..ui import desk as d
 from ..ui.html import el, j
 from ..words import DISCIPLINE, VISIT, short_day
 from .intake import skills_for
+from .visit_yes import stands_at
 
 SEES = {"Founder", "Scheduler", "Patient care manager", "Branch manager", "Director of nursing", "Administrator", "Quality lead"}
 BRANCHES = ("North", "South", "East", "West"); A, Z = OPENS.hour * 60, SHUTS.hour * 60          # the board runs 8 to 5
@@ -66,7 +67,7 @@ def routes(app, k):
             now = k.now(c); today = now.date()
             try: on = date.fromisoformat(a["day"]) if a.get("day") else today
             except ValueError: on = today
-            day = Day(c, on.isoformat()); folk = [p for p in day.folk if p["branch"] == br]; mine = {p["id"]: day.of(p["id"]) for p in folk}; name = heads(c, {b["patient_id"] for l in mine.values() for b in l}); out = {o["visit"]: o for o in day.held if o.get("visit")}
+            day = Day(c, on.isoformat()); folk = [p for p in day.folk if p["branch"] == br]; mine = {p["id"]: day.of(p["id"]) for p in folk}; name = heads(c, {b["patient_id"] for l in mine.values() for b in l}); out = {o["visit"]: o for o in day.held if o.get("visit")}; yes = stands_at(c, [b["visit_id"] for l in mine.values() for b in l])
             gaps = [r for r in store.worked(c, "visit-gap") if r["branch"] == br]; gaps.sort(key=lambda r: ({"no word": 0, "no day yet": 1, "short week": 2}[r["body"]["kind"]], r["body"]["opened_at"], r["key"])); gname = heads(c, {r["patient"] for r in gaps})
             k.note(c, "read", "The visit schedule", branch=br, day=day.day)
             near = Day(c, max(on, today).isoformat()) if on < today else day; able = {}
@@ -74,7 +75,7 @@ def routes(app, k):
         folk = [p for p in folk if mine[p["id"]]]; Q = lambda **n: "/operations/schedule?" + urlencode({y: z for y, z in {"day": day.day if on != today else "", "role": role, "who": who, "branch": br if g.me["branch"] in (None, "", "All") else "", **n}.items() if z}); writes = k.may_write("visits")
         trouble = {}
         for p in folk:
-            l = laid(day, mine[p["id"]], now); hits = {b["visit_id"] for b, s, e, t in l if t and b["status"] == "scheduled" and any(t2 and b2 is not b and clash((s, e), (s2, e2)) for b2, s2, e2, t2 in l)}; total = load(mine[p["id"]], day.took)
+            l = laid(day, mine[p["id"]], now); hits = {b["visit_id"] for b, s, e, t in l if t and b["status"] == "scheduled" and any(t2 and b2 is not b and crowd((s, e), b["visit_type"], (s2, e2), b2["visit_type"], day.took) for b2, s2, e2, t2 in l)}; total = load(mine[p["id"]], day.took)
             trouble[p["id"]] = dict(laid=l, hits=hits, off=(p["id"], day.day) in day.gone, total=total, late=[x for x in l if x[2] > Z], untimed=sum(b["status"] == "scheduled" and not t for b, s, e, t in l), license=day.old.get(p["id"]))
         bad = lambda p: (t := trouble[p["id"]]) and (t["off"] and any(b["status"] == "scheduled" for b in mine[p["id"]]), bool(t["hits"]), t["total"] > 480)
         folk.sort(key=lambda p: (tuple(not z for z in bad(p)), p["name"])); inside = lambda t: [p for p in folk if not t[2] or p["role"] in t[2]]; tab = next(t for t in TABS if t[0] == role); show = [p for p in inside(tab) if not who or p["id"] == who]; cut = 6 if a.get("all") != "1" else len(show); rest = len(show) - cut; show = show[:cut]
@@ -88,6 +89,7 @@ def routes(app, k):
             if b["visit_id"] in T["hits"]: return "red", "Conflict", "Two visits at once", "Another visit has the same time. Move one of them or offer it to somebody else."
             if o: return "violet", "Offered", "Waiting for an answer", f"Offered to {next((q['name'] for q in day.folk if q['id'] == o['to']), 'someone')} until {said_time(o['expires'])}. It stays with {p['name']} until they say yes."
             if day.day < today.isoformat(): return "warn", "No word", "Nobody knows if this happened", "There's no note and no reason. Ask, or write down why it wasn't made."
+            if t and (y := yes.get(b["visit_id"])): return ("red", "Conflict", y["name"], y["means"] + ".") if y["state"] in ("conflict", "told old", "no cover", "hospital", "order ended", "died") else ("cyan", "Confirmed" if y["state"] == "confirmed" else "Planned", y["name"], y["means"] + ".")          # the same record Visit confirmations and My day show (HH-557)
             return ("cyan", "Planned", "A time is set", "Nobody has confirmed it with the patient in FAITH yet.") if t else ("warn", "No time yet", "Needs a time", "It's drawn in the next open spot. Nobody has picked a time.")
         told = {b["visit_id"]: tell(b, s, e, t, p) for p in show for b, s, e, t in trouble[p["id"]]["laid"] if s < Z}; pick = a.get("pick") if a.get("pick") in told else min(told, key=lambda i: ("red", "violet", "warn", "cyan", "mint").index(told[i][0]), default=None)          # the first one that needs somebody
         for p in show:
@@ -132,11 +134,11 @@ def routes(app, k):
             for key, v in f.items():
                 b = mine.get(key[2:]) if key.startswith("t_") else None
                 if key.startswith("t_") and not b and v: return k.back("One of those visits isn't on this day any more, so nothing was saved. Look again.")
-                if not b or not v or b["status"] != "scheduled" or b.get("start"): continue
+                if not b or not v or b["status"] != "scheduled" or b.get("start") or b.get("planned_start") == f"{on}T{v}": continue          # a start nobody moved keeps its whole window
                 try: at = datetime.fromisoformat(f"{on}T{v}")
                 except ValueError: return k.back("One of those isn't a time, so nothing was saved.", again=True)
                 new[key[2:]] = (at, at + timedelta(minutes=length(b["visit_type"], day.took)))
-            all_ = [((s.hour * 60 + s.minute, s.hour * 60 + s.minute + (e - s).seconds // 60), i) for i, (s, e) in new.items()] + [(w, i) for i, b in mine.items() if i not in new and (w := when(b))]; two = next(((i, z) for n, (w, i) in enumerate(all_) for w2, z in all_[n + 1:] if clash(w, w2)), None)
+            all_ = [((s.hour * 60 + s.minute, s.hour * 60 + s.minute + (e - s).seconds // 60), i) for i, (s, e) in new.items()] + [(w, i) for i, b in mine.items() if i not in new and (w := when(b))]; two = next(((i, z) for n, (w, i) in enumerate(all_) for w2, z in all_[n + 1:] if crowd(w, mine[i]["visit_type"], w2, mine[z]["visit_type"], day.took)), None)
             if two: a, b = (name.get(mine[i]["patient_id"], "One patient") for i in two); return k.back(f"{a} and {b} would overlap, so nothing was saved. Move one of them.", again=True)
             n = 0
             for i, (s, e) in new.items():

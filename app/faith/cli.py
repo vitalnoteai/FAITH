@@ -8,7 +8,7 @@ from werkzeug.security import generate_password_hash
 from . import settings, schema, loader, db
 
 ADMIN = os.environ.get("FAITH_ADMIN", "host=/var/run/postgresql user=postgres dbname=postgres")
-PARTS = [("FAITH-LOADER", "Loader"), ("FAITH-CLOCK", "Clock"), ("FAITH-PERMISSION", "Permission"), ("FAITH-AI", "AI counter"), ("FAITH-WEB", "Screens"), ("FAITH-ENGINE", "Dates and checks"), ("FAITH-STAND-IN", "Stand-ins for the people outside")]
+PARTS = [("FAITH-LOADER", "Loader"), ("FAITH-CLOCK", "Clock"), ("FAITH-PERMISSION", "Permission"), ("FAITH-AI", "AI counter"), ("FAITH-WEB", "Screens"), ("FAITH-ENGINE", "Dates and checks"), ("FAITH-LINE", "The patient line"), ("FAITH-STAND-IN", "Stand-ins for the people outside")]
 
 def create(slug, name, data, start="2026-06-16T10:30"):
     s = settings.create(slug, name)

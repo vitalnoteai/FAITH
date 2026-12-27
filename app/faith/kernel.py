@@ -107,6 +107,7 @@ class Kernel:
         with self.seen() as c:
             now = self.now(c)
             words_ = [r["words"] for r in c.execute("select words from notice where to_whom = %s and once_key like concat('%% ', to_char(now(), 'YYYY-MM'), ' %%') order by notice_id desc limit 2", (g.me["role"],))]
+            g.waiting = bool(c.execute("select 1 from part where source = 'message' and body->'to'->>'person' = %s and known_at <= %s and known_at > %s - interval '3 days' and not exists (select 1 from part p where p.source = 'message' and p.record_key = part.record_key and p.body->>'received_at' is not null) limit 1", (g.me["person_id"], now, now)).fetchone()) if self.may("message") else False
         return now, words_
     def shell(self, css, title, body, now):
         said = unquote(request.cookies.get("faith_said", ""))
@@ -162,7 +163,7 @@ class Kernel:
             el("button", ic("layers", 23), el("span", where), ic("down"), cls="orgswitch", type="button", aria_label=where, data_open="where"),
             el("button", ic("search", 22), el("span", "Find a patient or a screen"), el("kbd", "Ctrl K"), cls="quickFind", type="button", aria_label="Find a patient or a screen", data_open="finder"),
             desk.wrap("mastActions", el("a", b[1], cls="btn", href=jump) if jump else "", el("button", "Aa", cls="iconbox", type="button", title="Change text size", aria_label="Larger text", data_text_size=True),
-                el("a", ic("bell", 24), cls="iconbox" + (" alerts" if notices else ""), title="Notifications", aria_label="Notifications", href=self.url("ST07") or "/new"),
+                el("a", ic("bell", 24), cls="iconbox" + (" alerts" if notices or g.get("waiting") else ""), title="Notifications", aria_label="Notifications", href=self.url("ST07") or "/new"),
                 el("button", desk.wrap("avatar", "".join(x[0] for x in me["name"].split()[:2]).upper()), el("div", el("b", me["name"]), el("small", me["role"])), ic("down", 20), cls="people", type="button", aria_label="Account and display", data_open="account")), cls="mast")
         where_sheet = desk.dialog("where", where, desk.stack(el("p", self.s["name"]), desk.sheet_link("Today", "/", "layers"), desk.sheet_link("Patients", self.url("OP09"), "users") if self.may_open("OP09") else "", desk.sheet_link("Team availability", self.url("OP10"), "calendar") if self.may_open("OP10") else "", desk.sheet_link("Choose workspace", self.url("AC03"), "grid") if self.may_open("AC03") else ""))
         told = j(desk.note(n, "", "warn") for n in notices)

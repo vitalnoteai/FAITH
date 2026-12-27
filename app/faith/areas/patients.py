@@ -9,6 +9,7 @@ from ..kernel import OFFICE_LEAD
 from ..screens import ALL
 from ..ui import desk as d, care as v
 from ..ui.html import j, el
+from .visit_yes import span, stands_at
 
 TEAM = {"SN": "RN", "PT": "PT", "OT": "OT", "ST": "ST", "AIDE": "Aide", "MSW": "MSW"}
 CLOCK = {"overdue": ("red", "Late"), "can't tell": ("violet", "Your call"), "due soon": ("warn", "Due soon"), "open": ("cyan", "Open"), "done late": ("warn", "Done late"), "done on time": ("mint", "On time"), "closed": ("mute", "Closed")}
@@ -165,11 +166,12 @@ def overview(k, x):
     # Today's care: each visit today, or the last one made
     now_ = [b for b in x.visits if b["date"] == today]; past = [b for b in x.visits if b["date"] < today]
     notes = {r["record_key"]: r["body"] for r in x.by.get("documents", [])}; cards = []
+    with k.seen() as c: yes = stands_at(c, [b["visit_id"] for b in now_ if b["status"] == "scheduled"])
     for b in (now_ or past[:1]):
-        t, disc, tag, tone = words.visit(b); note = notes.get(b.get("note_id")); at = f"{when(b['start']).split(', ')[1]} to {when(b['end']).split(', ')[1]}" if b.get("start") and b.get("end") else "Time not set" if b["status"] == "scheduled" else ""
+        t, disc, tag, tone = words.visit(b); note = notes.get(b.get("note_id")); at = f"{when(b['start']).split(', ')[1]} to {when(b['end']).split(', ')[1]}" if b.get("start") and b.get("end") else (span(b.get("planned_start"), b.get("planned_end")) if b.get("planned_start") else "Time not set") if b["status"] == "scheduled" else ""
         step = 0 if b["status"] != "done" else 5 if note and note.get("signed_at") else 4 if note else 3
         cards.append(d.stack(v.bar(el("div", v.h(at or t), v.muted(f"{t}   ·   {x.names.get(b['staff_id'], '')}, {b['role']}   ·   {'Today' if b['date'] == today else words.short_day(b['date'])}")), d.tag(tag, tone)),
-            d.note("Missed", b.get("missed_reason") or "No reason written yet", "warn") if b["status"] == "missed" else v.path(["On the schedule", "Arrived", "Visit finished", "Note in the chart", "Signed"], step if step else 0)))
+            d.note("Missed", b.get("missed_reason") or "No reason written yet", "warn") if b["status"] == "missed" else v.path(["On the schedule", "Arrived", "Visit finished", "Note in the chart", "Signed"], step if step else 0), d.between(d.sub(y["name"], y["means"] + "."), d.btn("Who said yes", f"/communications/visits?pick={b['visit_id']}") if k.may_open("CM01") else "") if (y := yes.get(b["visit_id"])) else ""))
     if not k.may("visits"): care = d.txt("Visits aren't part of your job here.")
     else: care = d.stack(*cards) if cards else d.txt("No visits yet.")
     # The plan: each skilled need with what last showed it, then the goals
@@ -179,10 +181,11 @@ def overview(k, x):
     rows += [[goal, "Plan of care", "The team", d.tag("Goal", "violet")] for goal in x.goals()]
     signed = ("Signed " + words.short_day(x.plan["signed"]) if x.plan.get("signed") else "Needs signature") if x.plan else ""
     # In the patient's own words
+    pages, invite = k.family_pages(x.pid)
     said = [r["body"] for r in x.by.get("patient-messages", []) if r["body"].get("direction") == "In" or r["body"].get("answer")]; last = said[0] if said else None
     told = (last["text"], f"By {last['way'].lower()}") if last and last["direction"] == "In" else (last["answer"], f"{last['text'].rstrip('.')}, by {last['way'].lower()}") if last else None
     voice = d.stack(*([el("div", f"“{told[0]}”", cls="strong"), v.muted(f"{told[1]}  ·  {when(last['at'])}")] if told else [d.txt("Nothing from the patient on file yet.")]),
-        d.row("Phone", h["phone"]), d.row("Texting", h.get("texting") or "Not asked"), d.row("Language", (h.get("language") or "Not asked yet") + (", needs an interpreter" if h.get("needs_interpreter") else "")), d.row("Helper at home", h.get("helper") or "None listed"), d.row("Lives", h.get("lives") or ""))
+        d.row("Phone", h["phone"]), d.row("Texting", h.get("texting") or "Not asked"), d.row("Language", (h.get("language") or "Not asked yet") + (", needs an interpreter" if h.get("needs_interpreter") else "")), d.row("Helper at home", h.get("helper") or "None listed"), pages, d.row("Lives", h.get("lives") or ""))
     worry = sorted((b for b in clocks if presses(b)), key=lambda b: (WORRY.index(b["state"]) if b["state"] in WORRY else 1, b.get("due") or ""))
     waiting = d.note(f"{len(x.unsigned)} order{'' if len(x.unsigned) == 1 else 's'} waiting on a signature", "Oldest was taken " + words.short_day(min(r["body"]["taken"] for r in x.unsigned)) + ".", "warn") if x.unsigned else ""
     attention = d.stack(*[d.stack(d.note(b["name"], b["why"], "violet" if b.get("confirm") else CLOCK[b["state"]][0]), decide(b)) for b in worry[:3]], waiting, d.txt("Nothing is late or waiting.") if not worry and not waiting else "", d.btn("See every date", open="dates") if clocks else "")
@@ -195,7 +198,7 @@ def overview(k, x):
         j(d.panel("Patient voice", voice, when(last["at"]).split(",")[0] if last else ""), d.panel("Needs attention", attention, f"{len(worry) + bool(waiting)} open"))))
     going = next((r["record_key"] for r in x.by.get("referrals", []) if r["body"].get("decision") == "Accepted" and not r["body"].get("first_visit")), None)
     tools = [d.btn("Admission assessment", k.url("CL14", referralId=going)) if going and k.may_open("CL14") else "", d.btn("Timeline", f"/patients/{x.pid}/timeline") if k.may_open("CL03") else "", d.btn(f"About {h['first']}", open="about"), d.btn("Visits", f"/patients/{x.pid}?tab=records&show=visits", "primary") if "visits" in x.by else ""]
-    return k.desk("CL01", body, actions=tools, dialogs=[x.records(), dates, who, *changes, *[call_sheet(x.pid, b) for b in clocks if decide(b)]])
+    return k.desk("CL01", body, actions=tools, dialogs=[x.records(), dates, who, invite, *changes, *[call_sheet(x.pid, b) for b in clocks if decide(b)]])
 
 def timeline_days(k, x, upto=None):
     """Every part of the record in the order the agency learned it: [(day, [(part, words)])], newest day first."""

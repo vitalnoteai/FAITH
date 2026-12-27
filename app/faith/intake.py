@@ -328,6 +328,8 @@ def check_plan(c, me, pid, active, other_agency, hospice):
     now = c.execute("select now_at from agency_clock").fetchone()["now_at"]
     store.put(c, "eligibility-checks", store.new_key("eligibility", pid), dict(patient_id=pid, payer_id=b["payer_id"], checked_at=now.isoformat(timespec="minutes"), why="Referral", active=active == "yes", other_agency_open=other_agency == "yes", hospice=hospice == "yes", checked_by=me), pid, b["branch"], why="Checked the coverage")
 
+HEARS = {"Nothing yet": [], "Visit times only": ["visits"], "Visit times and how it's going": ["visits", "how it's going"], "Everything the patient hears": ["everything"]}          # what each choice opens. The line, the family pages and the database's own rules read this list
+def scope_words(l): return next((w for w, x in HEARS.items() if x and x == list(l or [])), None)
 def helper(c, me, pid, name, tie, phone, scope, asked):
     """The person who helps, and what the patient says they may hear."""
     b = store.get(c, "patients", pid); now = c.execute("select now_at from agency_clock").fetchone()["now_at"].isoformat(timespec="minutes")
@@ -335,7 +337,7 @@ def helper(c, me, pid, name, tie, phone, scope, asked):
     if not name.strip() or not tie.strip(): raise Gone("Write down who the helper is, and how they know the patient.")
     if scope != "Nothing yet" and not asked: raise Gone("Only the patient can say what a helper may hear. Ask first, then check the box.")
     store.put(c, "patients", pid, {k: v for k, v in dict(helper=tie.strip()[:40], helper_name=name.strip()[:80], helper_phone=phone.strip()[:30] or None).items() if v != b.get(k)}, pid, b["branch"], why="Registration")
-    return store.put(c, "contact", f"contact-{pid}-helper", dict(contact_id=f"contact-{pid}-helper", reaches=f"{name.strip()[:80]}, {tie.strip()[:40].lower()}", number=phone.strip()[:30] or None, came_from=f"Registration, {now}", confirmed_at=now if asked else None, may_hear_about=scope, state="on" if scope != "Nothing yet" else "not asked"), pid, b["branch"], why="What a helper may hear")
+    return store.put(c, "contact", f"contact-{pid}-helper", dict(contact_id=f"contact-{pid}-helper", reaches=f"{name.strip()[:80]}, {tie.strip()[:40].lower()}", number=phone.strip()[:30] or None, came_from=f"Registration, {now}", confirmed_at=now if asked else None, may_hear_about=HEARS[scope], state="on" if scope != "Nothing yet" else "not asked"), pid, b["branch"], why="What a helper may hear")
 
 # ---- the first visit, held against the referral ----
 FOUND = [("priority", "Patient's priority", "stated"), ("mobility", "Observed mobility", "observed"), ("evidence", "Evidence source", "observed"), ("help", "Help available at home", "stated"), ("medicines", "Medicines in the home", "observed"), ("home", "What the home is like", "observed")]

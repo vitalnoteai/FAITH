@@ -67,6 +67,7 @@ def people(c, base, password):
 def access_rules(c):
     for t, d in (("access_rule", access.RULES), ("write_rule", access.WRITES)):
         c.cursor().executemany(f"insert into {t} values (%s,%s,%s)", [(role, s, scope) for role, x in d.items() for s, scope in x.items()])
+    c.cursor().executemany("insert into family_rule values (%s,%s,%s)", [(role, s, f) for role, x in access.FAMILY.items() for s, l in x.items() for f in l])
 
 def rule_library(c):
     from .rules import library

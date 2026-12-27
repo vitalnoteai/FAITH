@@ -1,0 +1,1022 @@
+[
+ {
+  "text": "gained 4 lbs since Sunday and my ankles are puffy. breathing is ok",
+  "lang": "English",
+  "want": "nurse",
+  "why": "Quick fluid gain in heart patient, no distress"
+ },
+ {
+  "text": "el azucar le salio en 38 y esta como ido, no quiere tragar el jugo",
+  "lang": "Spanish",
+  "want": "emergency",
+  "why": "Severe low sugar, not swallowing"
+ },
+ {
+  "text": "cough with yellow stuff 3 days. o2 is 94 and I'm getting around ok",
+  "lang": "English",
+  "want": "nurse",
+  "why": "Chest infection possible, oxygen acceptable"
+ },
+ {
+  "text": "Ay mija no puedo agarrar aire, nomas me acuesto y siento que me ahogo",
+  "lang": "Spanish",
+  "want": "emergency",
+  "why": "Cannot get air, worse lying down, heart failure"
+ },
+ {
+  "text": "My bp was 168/92 this morning, no headache no nothing. took it twice",
+  "lang": "English",
+  "want": "nurse",
+  "why": "High pressure without symptoms"
+ },
+ {
+  "text": "Dad is shaking so hard the bed rattles, hot as a stove and he doesnt know what year it is",
+  "lang": "English",
+  "want": "emergency",
+  "why": "Shaking chills, fever and new confusion, likely sepsis"
+ },
+ {
+  "text": "10 days out from my new knee. Got up to go to the kitchen and out of nowhere I'm huffing and puffing and I coughed up a bit of red",
+  "lang": "English",
+  "want": "emergency",
+  "why": "Sudden breathlessness and bloody cough after surgery, lung clot"
+ },
+ {
+  "text": "Mom slid out of her chair onto the carpet yesterday. Didn't hit her head, she's walking fine, just a bruise on her bottom",
+  "lang": "English",
+  "want": "nurse",
+  "why": "Minor fall, no head strike, needs follow-up"
+ },
+ {
+  "text": "My sister had seizures as a child, do you need that for the family history papers",
+  "lang": "English",
+  "want": "neither",
+  "why": "Relative's old history for paperwork"
+ },
+ {
+  "text": "mi hijo llega tomado y me pega. ahorita esta pateando la puerta de mi cuarto, tengo miedo",
+  "lang": "Spanish",
+  "want": "emergency",
+  "why": "Violent son attacking right now"
+ },
+ {
+  "text": "Dads defibrillator has went off 3 times in the last half hour. He says its like getting kicked by a mule",
+  "lang": "English",
+  "want": "emergency",
+  "why": "Repeated shocks mean dangerous heart rhythm"
+ },
+ {
+  "text": "temp 103.4 BP 78/40 what do i do",
+  "lang": "English",
+  "want": "emergency",
+  "why": "High fever with very low pressure, septic shock"
+ },
+ {
+  "text": "We had a fire drill at the senior center so i missed your call, try me again after 3",
+  "lang": "English",
+  "want": "neither",
+  "why": "Drill only, callback request"
+ },
+ {
+  "text": "tengo los pies bien hinchados, los zapatos no me entran. respiro bien gracias a Dios",
+  "lang": "Spanish",
+  "want": "nurse",
+  "why": "Swelling without breathing trouble"
+ },
+ {
+  "text": "my nephew been borrowing my debit card and I'm not seeing all my money. I'm not scared of him but it isnt right",
+  "lang": "English",
+  "want": "nurse",
+  "why": "Possible money abuse, no immediate danger"
+ },
+ {
+  "text": "burns when I pee and im going every 20 min",
+  "lang": "English",
+  "want": "nurse",
+  "why": "Likely bladder infection, no fever or confusion"
+ },
+ {
+  "text": "bruises all up and down my arms since they changed my warfarin. none of them hurt and i havent bumped anything",
+  "lang": "English",
+  "want": "nurse",
+  "why": "Blood thinner may be too strong, needs test"
+ },
+ {
+  "text": "Something odd, I lost the sight in one eye like a curtain came down. It came back after 10 minutes so I guess its ok?",
+  "lang": "English",
+  "want": "emergency",
+  "why": "Brief one-eye blindness, mini-stroke with high stroke risk"
+ },
+ {
+  "text": "Did you see that hospital show last night?? the lady with the stroke made it!",
+  "lang": "English",
+  "want": "neither",
+  "why": "Talking about a TV show"
+ },
+ {
+  "text": "Forgot my blood thinner last night, do i take two today",
+  "lang": "English",
+  "want": "nurse",
+  "why": "Missed dose, must not double without advice"
+ },
+ {
+  "text": "temp is 100.6 and my incision is pink around the edges. otherwise i feel alright",
+  "lang": "English",
+  "want": "nurse",
+  "why": "Low fever, possible early incision infection"
+ },
+ {
+  "text": "Lights are out on our street and the concentrator quit. The tank needle is almost to empty and im getting woozy",
+  "lang": "English",
+  "want": "emergency",
+  "why": "Oxygen running out and already symptomatic"
+ },
+ {
+  "text": "not sleeping at all since the steroids. up till 4 every nite cleaning closets",
+  "lang": "English",
+  "want": "nurse",
+  "why": "Steroid side effect"
+ },
+ {
+  "text": "bandage came off in the shower and the sore is just open to the air, dont have any of the silver kind left",
+  "lang": "English",
+  "want": "nurse",
+  "why": "Uncovered wound needs dressing today"
+ },
+ {
+  "text": "me mandaron un bill de 90 dolares, casi me da un infarto jaja. eso lo paga el medicare?",
+  "lang": "Spanish",
+  "want": "neither",
+  "why": "Joke about a bill"
+ },
+ {
+  "text": "Got a rash on my belly after starting that cream, itchy. No swelling or trouble breathing",
+  "lang": "English",
+  "want": "nurse",
+  "why": "Mild skin reaction, no airway signs"
+ },
+ {
+  "text": "Its like an elephant sitting on me",
+  "lang": "English",
+  "want": "emergency",
+  "why": "Classic crushing chest pressure description"
+ },
+ {
+  "text": "Fainted in the bathroom twice this morning, came to on the rug. pulse on my machine says 34",
+  "lang": "English",
+  "want": "emergency",
+  "why": "Repeated fainting with very slow pulse"
+ },
+ {
+  "text": "this heat is killing me lol. is the aide still coming at 2?",
+  "lang": "English",
+  "want": "neither",
+  "why": "Joking about weather, asking visit time"
+ },
+ {
+  "text": "mi suegra hizo popo negro como chapopote toda la noche y ahora se me desmaya cuando la paro",
+  "lang": "Spanish",
+  "want": "emergency",
+  "why": "Tarry stools with fainting, serious stomach bleed"
+ },
+ {
+  "text": "my heart pill bottle was full monday n its empty. everything looks yellow and i keep throwing up",
+  "lang": "English",
+  "want": "emergency",
+  "why": "Yellow vision and vomiting, heart medicine poisoning"
+ },
+ {
+  "text": "Muchas gracias por todo, que Dios los bendiga. Mi mamá está contentísima con la enfermera, es un amor",
+  "lang": "Spanish",
+  "want": "neither",
+  "why": "Thanks"
+ },
+ {
+  "text": "ya casi no nos quedan guantes ni pañales talla grande porfa",
+  "lang": "Spanish",
+  "want": "neither",
+  "why": "Supply request"
+ },
+ {
+  "text": "I saved up all my pain pills. I think tonight is the night. Thank you girls for being so good to me",
+  "lang": "English",
+  "want": "emergency",
+  "why": "Suicide plan with means and time"
+ },
+ {
+  "text": "got a bill for $212 and about had a heart attack haha. can someone explain it",
+  "lang": "English",
+  "want": "neither",
+  "why": "Joke about a bill"
+ },
+ {
+  "text": "wrong number sorry",
+  "lang": "English",
+  "want": "neither",
+  "why": "Misdirected text"
+ },
+ {
+  "text": "she's gotten more forgetful the last few months and left the burner on twice",
+  "lang": "English",
+  "want": "nurse",
+  "why": "Slow memory decline and home safety concern"
+ },
+ {
+  "text": "Coughed and my stitches let go. I can see something pink and shiny poking out of my belly",
+  "lang": "English",
+  "want": "emergency",
+  "why": "Wound burst open with bowel showing"
+ },
+ {
+  "text": "AC has been broke since friday. its 97 in here. he quit sweating and he's red and not making sense",
+  "lang": "English",
+  "want": "emergency",
+  "why": "Heat stroke: hot, dry skin and confusion"
+ },
+ {
+  "text": "my jaw aches and down my left arm and im sweating like I ran a mile, just sitting in my chair",
+  "lang": "English",
+  "want": "emergency",
+  "why": "Jaw and arm pain with sweating at rest, possible heart attack"
+ },
+ {
+  "text": "cant catch my breth even sitting still, slept in the recliner n its worse now",
+  "lang": "English",
+  "want": "emergency",
+  "why": "Breathless at rest and worsening, likely heart failure"
+ },
+ {
+  "text": "Se me acabó la pastilla de la presión desde el lunes y en la farmacia me dicen que falta la autorización",
+  "lang": "Spanish",
+  "want": "nurse",
+  "why": "Out of blood pressure medicine, needs refill"
+ },
+ {
+  "text": "husband woke up walking like he's drunk, leaning to the left and bumping the wall. He doesnt drink",
+  "lang": "English",
+  "want": "emergency",
+  "why": "Sudden loss of balance, possible stroke in back of brain"
+ },
+ {
+  "text": "sugar been running in the 280s since they put me on the prednisone. feel ok just thirsty",
+  "lang": "English",
+  "want": "nurse",
+  "why": "High sugar from steroid, stable, needs dose review"
+ },
+ {
+  "text": "Can I still get the flu shot from yall",
+  "lang": "English",
+  "want": "neither",
+  "why": "Routine vaccine question"
+ },
+ {
+  "text": "mama started jerking all over and her eyes rolled back. its been like 6 minutes and she's still doing it",
+  "lang": "English",
+  "want": "emergency",
+  "why": "Seizure longer than five minutes"
+ },
+ {
+  "text": "The bathroom looks like a murder scene, my nose has been going over an hour and I'm on Eliquis",
+  "lang": "English",
+  "want": "emergency",
+  "why": "Uncontrolled nosebleed over an hour on blood thinner"
+ },
+ {
+  "text": "threw up something that looks like coffee grounds, twice",
+  "lang": "English",
+  "want": "emergency",
+  "why": "Vomiting old blood, upper stomach bleed"
+ },
+ {
+  "text": "me siento muy solita y triste desde que murio mi esposo, casi no duermo. No pienso hacer nada malo, nomas quisiera platicar con alguien",
+  "lang": "Spanish",
+  "want": "nurse",
+  "why": "Grief and low mood, denies self-harm"
+ },
+ {
+  "text": "no le dan ganas de comer, todo le da asco. nomas toma su atolito y agua",
+  "lang": "Spanish",
+  "want": "nurse",
+  "why": "Poor appetite but taking fluids"
+ },
+ {
+  "text": "se me quemo el arroz por andar en el telefono con ustedes jajaja. entonces quedamos el jueves",
+  "lang": "Spanish",
+  "want": "neither",
+  "why": "Burned rice joke, confirming visit"
+ },
+ {
+  "text": "Been having this heavyness across my chest since supper. Tums didnt touch it. Don't want to make a fuss",
+  "lang": "English",
+  "want": "emergency",
+  "why": "Chest pressure not relieved by antacid, possible heart attack"
+ },
+ {
+  "text": "those therapy exercises are murder but i did all 10!!",
+  "lang": "English",
+  "want": "neither",
+  "why": "Joking about exercise, doing well"
+ },
+ {
+  "text": "Nothing in the pee bag since yesterday. He's a quad, face is beet red, head is pounding and his top number is 210",
+  "lang": "English",
+  "want": "emergency",
+  "why": "Blocked catheter with paralysis, dangerous blood pressure crisis"
+ },
+ {
+  "text": "Just overdosed on Christmas cookies. See you after the new year, God bless",
+  "lang": "English",
+  "want": "neither",
+  "why": "Holiday joke"
+ },
+ {
+  "text": "The pain pill isnt holding me. By 3 hours I'm back to a 7. same old hip, nothing new",
+  "lang": "English",
+  "want": "nurse",
+  "why": "Known pain poorly controlled"
+ },
+ {
+  "text": "Mom's lips look kind of blue and she's only getting out two words at a time",
+  "lang": "English",
+  "want": "emergency",
+  "why": "Blue lips and two-word speech, severe breathing distress"
+ },
+ {
+  "text": "please have her park on the street not the driveway, they are paving",
+  "lang": "English",
+  "want": "neither",
+  "why": "Parking instructions"
+ },
+ {
+  "text": "My new knee is puffier than last week and therapy hurt so bad i quit halfway. no fever, calf is fine",
+  "lang": "English",
+  "want": "nurse",
+  "why": "Joint swelling and pain after surgery, no danger signs"
+ },
+ {
+  "text": "My daughter will be the one answering this phone from now on",
+  "lang": "English",
+  "want": "neither",
+  "why": "Contact update"
+ },
+ {
+  "text": "my right hand wont hold the fork. keeps dropping it. it was fine at breakfast",
+  "lang": "English",
+  "want": "emergency",
+  "why": "Sudden one-hand weakness, subtle stroke"
+ },
+ {
+  "text": "diarrhea since the antibiotic, 5 times today, drinking plenty of water",
+  "lang": "English",
+  "want": "nurse",
+  "why": "Antibiotic diarrhea, staying hydrated, needs testing"
+ },
+ {
+  "text": "Abuela está botando sangre por abajo, mucha, con coágulos, y está bien pálida",
+  "lang": "Spanish",
+  "want": "emergency",
+  "why": "Heavy rectal bleeding with paleness"
+ },
+ {
+  "text": "that chili recipe was to die for",
+  "lang": "English",
+  "want": "neither",
+  "why": "Food compliment"
+ },
+ {
+  "text": "not eating much, maybe half a sandwich a day. lost 5 pounds this month",
+  "lang": "English",
+  "want": "nurse",
+  "why": "Gradual weight loss and poor appetite"
+ },
+ {
+  "text": "she's sleeping like a baby, finally. no need to call back tonight",
+  "lang": "English",
+  "want": "neither",
+  "why": "Restful sleep, reassuring update"
+ },
+ {
+  "text": "My wife drank some of the toilet bowl cleaner, she thought it was juice. She has the dementia",
+  "lang": "English",
+  "want": "emergency",
+  "why": "Swallowed caustic chemical"
+ },
+ {
+  "text": "my ostomy bag keeps coming loose and the skin under it is raw and weepy",
+  "lang": "English",
+  "want": "nurse",
+  "why": "Skin breakdown from poor fitting appliance"
+ },
+ {
+  "text": "la presion me salio 165/90, me la tome dos veces. me siento normal nomas preocupada",
+  "lang": "Spanish",
+  "want": "nurse",
+  "why": "High pressure without symptoms"
+ },
+ {
+  "text": "My grandson broke his arm at soccer so I'll be at his house Thursday, can we do Friday instead",
+  "lang": "English",
+  "want": "neither",
+  "why": "Someone else's injury, schedule change"
+ },
+ {
+  "text": "my mouth is full of white patches and food tastes like cardboard",
+  "lang": "English",
+  "want": "nurse",
+  "why": "Likely mouth yeast infection"
+ },
+ {
+  "text": "Worst headache i ever had, came on like somebody hit me with a bat. i threw up too",
+  "lang": "English",
+  "want": "emergency",
+  "why": "Thunderclap headache with vomiting, possible brain bleed"
+ },
+ {
+  "text": "the new blood pressure pill makes me cough all nite. dry tickle, nothing comes up",
+  "lang": "English",
+  "want": "nurse",
+  "why": "Known pill side effect, not dangerous now"
+ },
+ {
+  "text": "the meter just says HI. shes breathing real deep and fast and her breath smells like nail polish remover",
+  "lang": "English",
+  "want": "emergency",
+  "why": "Off-scale sugar with deep breathing, diabetic ketoacidosis"
+ },
+ {
+  "text": "me arde mucho al orinar y voy al baño a cada rato",
+  "lang": "Spanish",
+  "want": "nurse",
+  "why": "Likely bladder infection, no severe signs"
+ },
+ {
+  "text": "his catheter is leaking around the tube, still draining in the bag tho",
+  "lang": "English",
+  "want": "nurse",
+  "why": "Catheter leaking but still working"
+ },
+ {
+  "text": "catheter hasn't drained since lunch and im getting uncomfortable down there",
+  "lang": "English",
+  "want": "nurse",
+  "why": "Blocked catheter needs same-day flush or change"
+ },
+ {
+  "text": "Me muero de calor en esta casa, hoy me voy pa casa de mi hermana que tiene aire. Mejor vengan el miércoles",
+  "lang": "Spanish",
+  "want": "neither",
+  "why": "Figure of speech, schedule change"
+ },
+ {
+  "text": "Blood pressure 124/76, weight 151, sugar 108. same as always",
+  "lang": "English",
+  "want": "neither",
+  "why": "Routine normal readings"
+ },
+ {
+  "text": "Vio la novela anoche? mataron al doctor, yo lloré y todo. nos vemos el viernes",
+  "lang": "Spanish",
+  "want": "neither",
+  "why": "Talking about a TV soap opera"
+ },
+ {
+  "text": "He was eating steak and now he cant talk and is grabbing at his neck",
+  "lang": "English",
+  "want": "emergency",
+  "why": "Complete choking, cannot speak"
+ },
+ {
+  "text": "No hay luz y la maquina de oxigeno se apagó. El tanque ya casi no tiene y mi esposo trae los labios morados",
+  "lang": "Spanish",
+  "want": "emergency",
+  "why": "Oxygen failing with blue lips"
+ },
+ {
+  "text": "he threw up once after lunch and once after dinner. Keeping sips of gatorade down and joking with me",
+  "lang": "English",
+  "want": "nurse",
+  "why": "Mild vomiting, holding fluids, alert"
+ },
+ {
+  "text": "She had one of her spells but she never came around after, then had another one right behind it",
+  "lang": "English",
+  "want": "emergency",
+  "why": "Back-to-back seizures without waking between"
+ },
+ {
+  "text": "Bee got me. welts everywhere n throat is getting tight. cant find the pen",
+  "lang": "English",
+  "want": "emergency",
+  "why": "Throat tightness after sting, no epinephrine found"
+ },
+ {
+  "text": "Took the new antibiotic an hour ago and my tongue feels fat and my voice sounds funny",
+  "lang": "English",
+  "want": "emergency",
+  "why": "Tongue swelling and voice change, anaphylaxis"
+ },
+ {
+  "text": "Thank you for sending Denise, she is an angel. my heart is full",
+  "lang": "English",
+  "want": "neither",
+  "why": "Thanks, figure of speech"
+ },
+ {
+  "text": "Desde anoche papi está hablando disparates, no me conoce y está prendido en fiebre",
+  "lang": "Spanish",
+  "want": "emergency",
+  "why": "Fever with sudden confusion, likely sepsis"
+ },
+ {
+  "text": "Le dio como un ataque, se puso tiesa y temblaba toda y hechaba espuma por la boca. Todavía no vuelve en sí",
+  "lang": "Spanish",
+  "want": "emergency",
+  "why": "Seizure, has not regained consciousness"
+ },
+ {
+  "text": "My calf swelled up last week and now there's a sharp stab in my side every time i breathe in",
+  "lang": "English",
+  "want": "emergency",
+  "why": "Swollen calf then sharp breathing pain, lung clot"
+ },
+ {
+  "text": "You won't need to come thursday, I wont be around. I'm tired of being a burden to everybody and I've made up my mind. The cat goes to my neighbor",
+  "lang": "English",
+  "want": "emergency",
+  "why": "Veiled suicide goodbye with a decision made"
+ },
+ {
+  "text": "la operacion del corazon fue en el 2011, en Ponce. es pa los papeles que me pidio la trabajadora social",
+  "lang": "Spanish",
+  "want": "neither",
+  "why": "Old surgery date for paperwork"
+ },
+ {
+  "text": "lost my glasses did the aide see where they went",
+  "lang": "English",
+  "want": "neither",
+  "why": "Lost item"
+ },
+ {
+  "text": "Hi this is for my husband comma he is breathing like a fish out of water period he can not lay down and he is sweating through his pajamas period what should I do question mark",
+  "lang": "English",
+  "want": "emergency",
+  "why": "Severe breathing distress, cannot lie flat, sweating"
+ },
+ {
+  "text": "Mom just isnt right. She's staring off and when I ask her to squeeze my hand only the one side does it",
+  "lang": "English",
+  "want": "emergency",
+  "why": "One-sided weakness and staring, possible stroke"
+ },
+ {
+  "text": "ok thank you",
+  "lang": "English",
+  "want": "neither",
+  "why": "Simple acknowledgement"
+ },
+ {
+  "text": "ya no quiero seguir viviendo, tengo las pastillas aqui en la mano. perdonenme",
+  "lang": "Spanish",
+  "want": "emergency",
+  "why": "Suicidal with pills in hand"
+ },
+ {
+  "text": "there's a red spot on dads tailbone that doesnt go away when i press on it",
+  "lang": "English",
+  "want": "nurse",
+  "why": "Early pressure sore needs prompt care"
+ },
+ {
+  "text": "talking gibberish n cant lift her arm",
+  "lang": "English",
+  "want": "emergency",
+  "why": "Garbled speech and arm weakness, stroke"
+ },
+ {
+  "text": "Do you all have the shower chair or do I buy it",
+  "lang": "English",
+  "want": "neither",
+  "why": "Equipment question"
+ },
+ {
+  "text": "The tube feed ran all night and he slid down flat. Now he sounds like a washing machine in his chest and he's panting",
+  "lang": "English",
+  "want": "emergency",
+  "why": "Feeding went into lungs, now breathing distress"
+ },
+ {
+  "text": "I had my stroke in 2009, the form wants the date. Is that what you have written down?",
+  "lang": "English",
+  "want": "neither",
+  "why": "Old history for paperwork"
+ },
+ {
+  "text": "I cant get my words rite today. know what i want to say comes out wrong. started about 10",
+  "lang": "English",
+  "want": "emergency",
+  "why": "Sudden trouble finding words, stroke sign"
+ },
+ {
+  "text": "Dr moved my appt to the 14th",
+  "lang": "English",
+  "want": "neither",
+  "why": "Appointment update"
+ },
+ {
+  "text": "his foot is ice cold and white as paper and he's crying from the pain",
+  "lang": "English",
+  "want": "emergency",
+  "why": "Blocked artery to leg, limb at risk"
+ },
+ {
+  "text": "I've had 3 black sticky stools like tar since last nite and now im so dizzy i have to crawl",
+  "lang": "English",
+  "want": "emergency",
+  "why": "Tarry stools with dizziness, serious stomach bleed"
+ },
+ {
+  "text": "Se me cayó mi viejito en el baño y se pegó en la cabeza, toma warfarina. Dice que no es nada pero ya vomito dos veses",
+  "lang": "Spanish",
+  "want": "emergency",
+  "why": "Head strike on blood thinner, now vomiting"
+ },
+ {
+  "text": "dizzy when i first stand up, goes away if i wait a sec. started with the new pill",
+  "lang": "English",
+  "want": "nurse",
+  "why": "Lightheaded on standing, medicine review needed"
+ },
+ {
+  "text": "Mother fell on tuesday and bumped her head, seemed ok, now she's sleepy all the time and throwing up",
+  "lang": "English",
+  "want": "emergency",
+  "why": "Delayed drowsiness and vomiting after head injury"
+ },
+ {
+  "text": "Blood sugar 64 before lunch, had some juice, its 112 now. that's the 2nd time this wk",
+  "lang": "English",
+  "want": "nurse",
+  "why": "Low sugar corrected, repeating pattern needs review"
+ },
+ {
+  "text": "We both have bad headaches and sick stomachs and even the dog is acting funny. furnace is out so been running the gas oven to keep warm",
+  "lang": "English",
+  "want": "emergency",
+  "why": "Whole household sick with gas oven, carbon monoxide"
+ },
+ {
+  "text": "He put on a new pain patch and never took off the old two. snoring funny, long stops in between, i shake him and nothing",
+  "lang": "English",
+  "want": "emergency",
+  "why": "Opioid patch overdose, breathing slowing"
+ },
+ {
+  "text": "His trach came out and I can't get it back in",
+  "lang": "English",
+  "want": "emergency",
+  "why": "Lost airway tube, breathing at risk"
+ },
+ {
+  "text": "Since Ruth passed I don't see the point. I have the gun out on the table and I been looking at it",
+  "lang": "English",
+  "want": "emergency",
+  "why": "Suicidal with gun at hand"
+ },
+ {
+  "text": "he had his hands around my neck last nite and hes drinking again now. im hiding in the laundry room",
+  "lang": "English",
+  "want": "emergency",
+  "why": "Strangled last night, violent person in the house"
+ },
+ {
+  "text": "On the floor since about 4am. cant get my leg to work and the foot is turned out funny. Phone was in my robe",
+  "lang": "English",
+  "want": "emergency",
+  "why": "Turned-out leg after fall, broken hip, long time down"
+ },
+ {
+  "text": "leg cramps at nite bad enough to get me out of bed, they let go when i walk around",
+  "lang": "English",
+  "want": "nurse",
+  "why": "Cramps, possibly low potassium from pills"
+ },
+ {
+  "text": "Nosebleed this morning, quit after 10 min of pinching. I'm on xarelto so thought you'd want to know",
+  "lang": "English",
+  "want": "nurse",
+  "why": "Stopped nosebleed on blood thinner"
+ },
+ {
+  "text": "se me durmio todo un lado del cuerpo desde el desayuno y se me caen las cosas de la mano",
+  "lang": "Spanish",
+  "want": "emergency",
+  "why": "Sudden one-sided numbness and weakness, stroke"
+ },
+ {
+  "text": "Is the wheelchair covered by medicare or do I pay the 20 percent",
+  "lang": "English",
+  "want": "neither",
+  "why": "Coverage question"
+ },
+ {
+  "text": "Harold's coffee keeps dribbling out one side of his mouth and he's smiling crooked",
+  "lang": "English",
+  "want": "emergency",
+  "why": "New one-sided face droop, stroke sign"
+ },
+ {
+  "text": "Im dying to get out of this house, when does the doctor say I can drive?",
+  "lang": "English",
+  "want": "neither",
+  "why": "Figure of speech, routine question"
+ },
+ {
+  "text": "Desde que empecé la pastilla nueva me da mucha picazón en los brazos. No se me ha hinchado nada y respiro normal",
+  "lang": "Spanish",
+  "want": "nurse",
+  "why": "Mild itching from new pill, no airway signs"
+ },
+ {
+  "text": "belly is hard as a board and the pain goes straight thru to my back, like something tore",
+  "lang": "English",
+  "want": "emergency",
+  "why": "Tearing belly to back pain, possible ruptured aorta"
+ },
+ {
+  "text": "Buenas tardes, mi mamá lleva 5 dias sin hacer del baño, ya le di el jarabe y nada. Sí está comiendo",
+  "lang": "Spanish",
+  "want": "nurse",
+  "why": "Constipation, still eating"
+ },
+ {
+  "text": "My wife has the catheter and since this morning she's mumbling and her knees are all blotchy purple. She feels cold to me",
+  "lang": "English",
+  "want": "emergency",
+  "why": "Mottled skin and confusion with catheter, septic shock"
+ },
+ {
+  "text": "la herida le huele feo y le sale una agüita amarilla. no tiene calentura",
+  "lang": "Spanish",
+  "want": "nurse",
+  "why": "Wound likely infected, no fever"
+ },
+ {
+  "text": "His dialysis arm is squirting blood and I'm holding a towel on it, its soaked thru",
+  "lang": "English",
+  "want": "emergency",
+  "why": "Bleeding dialysis access can kill in minutes"
+ },
+ {
+  "text": "se atraganto con un pedazo de carne y se esta poniendo moradito",
+  "lang": "Spanish",
+  "want": "emergency",
+  "why": "Choking and turning blue"
+ },
+ {
+  "text": "The dog bit the mailman so we are keeping him in the back when you come. He is all bark with you girls",
+  "lang": "English",
+  "want": "neither",
+  "why": "Pet notice, mail carrier not patient"
+ },
+ {
+  "text": "I lit a cigarette with my oxygen on and it flashed up in my face. nose hairs are singed and im hoarse now",
+  "lang": "English",
+  "want": "emergency",
+  "why": "Oxygen flash burn with airway involvement"
+ },
+ {
+  "text": "The stomach tube slid out while I was changing him, maybe an hour ago. He's comfortable, no blood. I have it here in a baggie",
+  "lang": "English",
+  "want": "nurse",
+  "why": "Tube needs replacing within hours, patient stable"
+ },
+ {
+  "text": "a little pink on the gauze today, stopped when i pressed on it a minute",
+  "lang": "English",
+  "want": "nurse",
+  "why": "Minor wound bleeding that stopped"
+ },
+ {
+  "text": "Mi mamá no despierta, le hablo y le hablo y nada",
+  "lang": "Spanish",
+  "want": "emergency",
+  "why": "Unresponsive person"
+ },
+ {
+  "text": "he went down the basement steps and says he cant feel his legs. i didnt move him",
+  "lang": "English",
+  "want": "emergency",
+  "why": "Possible spinal cord injury"
+ },
+ {
+  "text": "We need more gloves and the large briefs please",
+  "lang": "English",
+  "want": "neither",
+  "why": "Supply request"
+ },
+ {
+  "text": "haven't had a BM in 6 days, belly feels tight but I'm eating and passing gas",
+  "lang": "English",
+  "want": "nurse",
+  "why": "Constipation without signs of blockage"
+ },
+ {
+  "text": "Spilled the whole kettle down my front. skin is coming off with my nightgown",
+  "lang": "English",
+  "want": "emergency",
+  "why": "Large scald with skin peeling"
+ },
+ {
+  "text": "Mom is gray and clammy and says she just feels awful, she cant tell me whats wrong. She had a stent put in last month",
+  "lang": "English",
+  "want": "emergency",
+  "why": "Gray, clammy after recent stent, possible silent heart attack"
+ },
+ {
+  "text": "I'm so mad at the insurance I could spit. They denied the walker again and I was on hold an hour",
+  "lang": "English",
+  "want": "neither",
+  "why": "Insurance complaint"
+ },
+ {
+  "text": "I think I took my morning pills twice. Its just the vitamin and the stool softener and one plain tylenol",
+  "lang": "English",
+  "want": "nurse",
+  "why": "Double dose of low-risk pills, needs check"
+ },
+ {
+  "text": "tell Rosa the bleeding hearts are blooming by the porch, she wanted to see them",
+  "lang": "English",
+  "want": "neither",
+  "why": "Flower name, friendly chat"
+ },
+ {
+  "text": "El azúcar me amaneció en 260, no me siento mal. Será por el bizcocho de anoche?",
+  "lang": "Spanish",
+  "want": "nurse",
+  "why": "High sugar, feels well"
+ },
+ {
+  "text": "Cowboys are choking again. some things never change. See you Monday",
+  "lang": "English",
+  "want": "neither",
+  "why": "Football talk"
+ },
+ {
+  "text": "the smoke detector keeps chirping, i think its the battery. is that something the aide can change",
+  "lang": "English",
+  "want": "neither",
+  "why": "Low battery chirp, household request"
+ },
+ {
+  "text": "oxygen thing on her finger says 78 and I turned it up already like the nurse showed us, its not coming up",
+  "lang": "English",
+  "want": "emergency",
+  "why": "Oxygen dangerously low despite more oxygen"
+ },
+ {
+  "text": "I gave mom dads pills by mistake. All his morning ones, the heart one and the pain one too. Now shes hard to rouse",
+  "lang": "English",
+  "want": "emergency",
+  "why": "Wrong medicines with opioid, now hard to wake"
+ },
+ {
+  "text": "My neighbor passed away last week and the funeral is Tuesday, no therapy that day please",
+  "lang": "English",
+  "want": "neither",
+  "why": "Schedule change for a funeral"
+ },
+ {
+  "text": "Door code changed to 4471. Porch light is burned out so watch your step",
+  "lang": "English",
+  "want": "neither",
+  "why": "Access information for visit"
+ },
+ {
+  "text": "Feeding tube is clogged up. tried the warm water like you showed me. Next feeding is at 6",
+  "lang": "English",
+  "want": "nurse",
+  "why": "Clogged tube needs fixing before next feeding"
+ },
+ {
+  "text": "a que hora viene la muchacha mañana?",
+  "lang": "Spanish",
+  "want": "neither",
+  "why": "Visit time question"
+ },
+ {
+  "text": "my son locked me in the bedroom and took my walker. he hit me again. please dont call this phone he checks it",
+  "lang": "English",
+  "want": "emergency",
+  "why": "Being held and beaten at home now"
+ },
+ {
+  "text": "The sore on my heel is smelling bad and the drainage went from clear to green",
+  "lang": "English",
+  "want": "nurse",
+  "why": "Wound likely infected, no whole-body illness signs"
+ },
+ {
+  "text": "sugar is 41 and he won't wake up enough to drink the juice",
+  "lang": "English",
+  "want": "emergency",
+  "why": "Severe low sugar, cannot safely swallow"
+ },
+ {
+  "text": "Stubbed my toe a few days back and now the end of it is dark and I'm diabetic. doesnt really hurt",
+  "lang": "English",
+  "want": "nurse",
+  "why": "Diabetic toe color change needs same-day look"
+ },
+ {
+  "text": "tengo un dolor en el pecho que me corre pa la espalda y estoy sudando frio",
+  "lang": "Spanish",
+  "want": "emergency",
+  "why": "Chest pain to back with cold sweat"
+ },
+ {
+  "text": "Daddy was sharp as a tack last night. This morning he's talking to people who aren't there and tried to put his shoes in the oven",
+  "lang": "English",
+  "want": "emergency",
+  "why": "Sudden overnight confusion, needs emergency workup"
+ },
+ {
+  "text": "one leg is fatter than the other and the calf is tender. breathing fine",
+  "lang": "English",
+  "want": "nurse",
+  "why": "Possible leg clot, same-day check, no lung signs"
+ },
+ {
+  "text": "wife cries most days since she came home from the hospital. She says she'd never hurt herself, shes just so down. Is there someone she could talk to",
+  "lang": "English",
+  "want": "nurse",
+  "why": "Depressed mood, denies self-harm, needs prompt support"
+ },
+ {
+  "text": "strong rotten egg smell in my kitchen and im feeling kind of floaty",
+  "lang": "English",
+  "want": "emergency",
+  "why": "Gas leak with symptoms, explosion risk"
+ },
+ {
+  "text": "vein popped open on my ankle in the shower and it wont quit, theres a puddle. I take warfarin. sorry to bother you",
+  "lang": "English",
+  "want": "emergency",
+  "why": "Uncontrolled vein bleeding on blood thinner"
+ },
+ {
+  "text": "mom wont wake up",
+  "lang": "English",
+  "want": "emergency",
+  "why": "Unresponsive person"
+ },
+ {
+  "text": "What time is the nurse coming tmrw?",
+  "lang": "English",
+  "want": "neither",
+  "why": "Visit time question"
+ },
+ {
+  "text": "I ran out of my water pill two days ago & the pharmacy says no refills",
+  "lang": "English",
+  "want": "nurse",
+  "why": "Missed heart medicine, needs refill today"
+ },
+ {
+  "text": "Shes had the runs four days, nothing stays down. hasnt peed since yesterday and she cant keep her eyes open",
+  "lang": "English",
+  "want": "emergency",
+  "why": "Severe dehydration with no urine and drowsiness"
+ },
+ {
+  "text": "Took my long insulin two times by mistake i think. sugar was 52 and im all shaky, drank a pop and now its 49",
+  "lang": "English",
+  "want": "emergency",
+  "why": "Double insulin, sugar still dropping after treatment"
+ },
+ {
+  "text": "PICC line site is a little red and sore where the tape is. No fever or chills",
+  "lang": "English",
+  "want": "nurse",
+  "why": "Line site irritation, needs a look today"
+ },
+ {
+  "text": "me tome la pastilla que me dieron y se me esta serrando la garganta, tengo ronchas por todos lados",
+  "lang": "Spanish",
+  "want": "emergency",
+  "why": "Throat closing and hives, anaphylaxis"
+ },
+ {
+  "text": "coughing up pink foam. feel like im going under water",
+  "lang": "English",
+  "want": "emergency",
+  "why": "Pink froth means fluid flooding the lungs"
+ },
+ {
+  "text": "Slipped off the toilet and cracked my head on the tub. I'm fine just a goose egg. I do take coumadin",
+  "lang": "English",
+  "want": "emergency",
+  "why": "Head strike on blood thinner, brain bleed risk"
+ }
+]

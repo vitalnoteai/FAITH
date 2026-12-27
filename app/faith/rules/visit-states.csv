@@ -1,0 +1,25 @@
+state,register,name,means,next,seat,chip,tone
+confirmed,VST-01,Confirmed,"The patient, the clinician and the schedule all show the same visit",Nothing. FAITH watches for changes,,Confirmed,mint
+not asked,,Nobody has asked yet,"The visit is on the schedule, and nobody has asked the patient",Ask the patient,Scheduler,Patient,warn
+asked,VST-02,"Asked, no answer yet","The message got there, and there's still time",Wait for the answer,,Patient,cyan
+clinician,VST-03,The clinician hasn't said yes,"The patient said yes, and may be waiting for nobody",Ask the clinician,Clinician,Clinician,warn
+conflict,VST-04,The schedule doesn't match,"The yeses are real, and the schedule says something else",Fix the schedule,Scheduler,Schedule,red
+no answer,VST-05,No answer,The patient got it and hasn't answered,Call the patient,Scheduler,Patient,warn
+not delivered,VST-06,It never got there,"The message didn't land, so the patient hasn't been asked",Call the patient,Scheduler,Patient,red
+refused,VST-07,The patient said no,"The patient doesn't want this care. That isn't a schedule change",Call and find out why,Clinician,Patient,red
+canceled,VST-08,The patient canceled this one,"This one visit is off, and the care may still be owed",Work out the four answers,Scheduler,Patient,warn
+another time,VST-09,The patient wants another time,The visit has to move,Offer times that fit the order,Scheduler,Patient,warn
+can't reach,VST-10,Nobody can reach the patient,"Two or more ways were tried, and nobody has heard from them",Find the patient,Patient care manager,Patient,red
+hospital,VST-11,In the hospital,The plan is on hold and the visits that week open up,Hold the visit,Patient care manager,Patient,red
+elsewhere,VST-12,The patient was somewhere else,"The patient wasn't home at the time",Find out where and for how long,Patient care manager,Patient,warn
+somebody else,VST-13,Somebody else answered,"A yes came back, and it may not be the patient's",Call the patient,Clinician,Patient,red
+no cover,VST-15,The agency can't cover it,Nobody who can go has said yes yet,Find someone who can go,Scheduler,Clinician,red
+no door,VST-16,Nobody came to the door,"The patient was expecting someone. That's the most worrying kind of no answer",Find the patient now,Patient care manager,Patient,red
+held,,On hold,"A therapist held it until a result is in the chart",Wait for the result to be read,Clinician,Schedule,warn
+told old,VST-26,The patient was told something else,"The visit changed after the patient was told",Tell the patient what changed,Scheduler,Patient,red
+not safe,VST-17,It wasn't safe to go,The patient still needs the care,"Find another way, another person or another day",Patient care manager,Clinician,red
+order ended,VST-18,No order covers it,"The visit on the schedule isn't one that's ordered now",Hold it and ask the nurse who took the order,Patient care manager,Schedule,red
+not approved,VST-19,The plan hasn't approved it,"The care is ordered, and nobody has agreed to pay",Ask the plan. The care question is a separate one,Authorization clerk,Schedule,warn
+died,VST-20,The patient died,Nobody should text this number about a visit again,Stop everything. A person calls the family,Patient care manager,Patient,red
+made,VST-22,Made,A clinician was there and gave care,Nothing. The visit happened,,Made,mint
+no word,,Nobody has said if it was made,"The day passed with no note and no reason",Find out if it was made,Scheduler,Schedule,red

@@ -1,0 +1,51 @@
+asked,said,means,note
+visit,1,yes,
+visit,2,another time,
+visit,fine,yes,The only thing it can mean here
+visits,1,yes,
+visits,fine,yes,The only thing it can mean here
+visits,works,yes,
+visits,they work,yes,
+visits,they all work,yes,
+visits,all of them,yes,
+visits,no,,A no isn't a schedule change. Somebody asks why
+changed,1,yes,
+changed,2,another time,
+changed,fine,yes,The only thing it can mean here
+sign-up,yes,agrees,
+sign-up,1,agrees,
+sign-up,no,stop,
+sign-up,fine,,It could mean the number is right or that texts are all right. A yes to texts has to be plain
+supplies,1,enough,
+supplies,2,supplies,
+supplies,3,supplies,
+supplies,yes,enough,
+supplies,no,supplies,
+supplies,fine,enough,
+refill,1,has it,
+refill,2,refill,
+refill,3,told to stop,
+refill,yes,has it,
+refill,no,refill,
+refill,fine,,"It could mean they have it, or that somebody should get it"
+anything-new,1,new medicine,
+anything-new,2,a fall,
+anything-new,3,hospital,
+anything-new,4,nothing new,
+anything-new,no,nothing new,
+anything-new,yes,,Something is new and nobody knows what
+anything-new,fine,,It could mean nothing is new or that they feel all right
+times,fine,,It doesn't say which time
+times,yes,,It doesn't say which time
+times,no,none of these,
+confirmed,change,another time,
+supplies,running low,supplies,
+supplies,low,supplies,
+supplies,out,supplies,
+supplies,almost out,supplies,
+supplies,enough,enough,
+supplies,we have enough,enough,
+visit,works,yes,
+visit,that works,yes,
+visit,no,,A no isn't a schedule change. Somebody asks why
+changed,no,,A no isn't a schedule change. Somebody asks why

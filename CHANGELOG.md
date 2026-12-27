@@ -1,5 +1,12 @@
 # Version history
 
+## Step 8 of 12, messages · 2026-12-27
+
+- Ruth's day 12 runs from the sore calf to the closed item, with each proof kept apart (HH-582 to HH-586). A visit is confirmed only when the patient, the clinician and the schedule agree on one version (HH-551, HH-552). Texts and replies, danger words, the 911 path, coverage, callbacks, several visits in one text, a nurse calling out, running late, permissions and helpers are built (HH-536 to HH-624). Screens CM01 to CM07 and PF01 to PF08 come from edition 1.3.
+- Patients and helpers have their own sign-in, and the database refuses them everything but their own line.
+- Nothing reaches a real phone. Nobody has approved the words, and the page that lists them says so.
+- Two blind exams of the danger words are in app/README.md with their first scores.
+
 ## Step 7 of 12, claims and denials · 2026-12-26
 
 - Every claim is checked in one order and a held one names the one thing it waits on. A named person says yes to each, and the yes ends if the claim changes. Coding, denials, appeals, record requests, deposits, reversals, disputes and the money totals are built (HH-025, HH-144, HH-150, HH-157, HH-317, HH-374, HH-446, HH-604, HH-673, HH-683 to HH-685). Screens RV01 to RV12 come from edition 1.3. Six pages had no design and were drawn to match.

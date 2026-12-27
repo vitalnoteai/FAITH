@@ -63,7 +63,7 @@ def routes(app, k):
         for p in folk: roles.setdefault(p["role"], []).append(p)
         who = d.panel("You", d.stack(d.sub(me["name"], f"{me['role']}{', ' + me['branch'] + ' branch' if me['branch'] and me['branch'] != 'All' else ''}"),
             d.do(f"Go back to being {me['real_name']}", "/be", person=me["signed_in"]) if me["person_id"] != me["signed_in"] else "",
-            d.sheet_link("The log", "/log", "shield") if me["role"] in access.SEES_LOG else "", d.sheet_link("AI cost", "/ai", "chart") if me["role"] == "Founder" else "", d.sheet_link("The rules FAITH goes by", k.url("AD07"), "file") if k.may_open("AD07") else "", d.sheet_link("My profile and preferences", k.url("AC04"), "user") if k.may_open("AC04") else "",
+            d.sheet_link("The log", "/log", "shield") if me["role"] in access.SEES_LOG else "", d.sheet_link("AI cost", "/ai", "chart") if me["role"] == "Founder" else "", d.sheet_link("The practice agency", "/practice", "message") if me["role"] == "Founder" and k.may_open("PRC") else "", d.sheet_link("The rules FAITH goes by", k.url("AD07"), "file") if k.may_open("AD07") else "", d.sheet_link("My profile and preferences", k.url("AC04"), "user") if k.may_open("AC04") else "",
             post("/sign-out", el("button", d.icon("lock", 22), "Sign out", cls="sheetButton"))))
         if not boss: return k.desk(None, d.cols(1, 1, who, ""), title="More", area="FAITH")
         jump = lambda label, add, tone="": d.do(label, "/clock", tone, day=now.date().isoformat(), time=f"{now:%H:%M}", add=add)

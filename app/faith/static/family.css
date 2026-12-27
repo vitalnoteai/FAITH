@@ -1,0 +1,18 @@
+/* The patient's and family's pages. flow.css already holds the design's own pf- rules. These are the few things the boards didn't draw. */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:absolute;left:-999px;top:8px;z-index:20;background:#caffed;color:#082435;padding:12px 18px;border-radius:10px;font-weight:700}.skip:focus{left:12px}
+.org{margin-right:auto}span.ident{cursor:default}a.ident{text-decoration:none}
+.pf-label input{width:100%;font-weight:400;font-size:1.0625rem;min-height:50px;color:var(--ink)}.pf-label small{font-weight:400}.pf-label select{appearance:none;background-image:url(chev.svg);background-repeat:no-repeat;background-position:right 14px center;padding-right:40px}
+.pf-code input{font-size:1.6rem;letter-spacing:.3em;font-weight:700;max-width:260px}
+.pf-page :is(.action,.sq,.navBtn),.pf-panel .action{min-height:48px;white-space:normal}
+:is(a,button,input,select,textarea,summary):focus-visible{outline:3px solid #74edff;outline-offset:3px}
+.pf-page .actions>form.inline>button,.pf-panel .actions>form.inline>button{white-space:normal}
+.pf-wide{display:flex;flex-direction:column;gap:14px}.pf-wide p{margin:0}
+.pf-list{display:grid;gap:10px;margin:0;padding:0;list-style:none}.pf-list a{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 14px;border:1px solid var(--line);border-radius:12px;min-height:56px}.pf-list a:hover,.pf-list a[aria-current]{background:#113e50}
+.pf-plain{margin:0;padding-left:22px;display:grid;gap:6px}.pf-urgent{border-width:2px}.pf-urgent .action{margin-top:12px}
+.pf-page .boxBody>.stack>.actions:empty{display:none}
+:is(.pf-page,.pf-panel) .stack>.pill{justify-self:start;align-self:start}
+#places .navBtn{justify-content:flex-start;text-align:left}#places .navBtn span{display:inline}#places form{display:block}#places form .navBtn{width:100%}
+@container(max-width:690px){.pf-page :is(.boxBody,.boxFoot) .actions>:is(a,form.inline>button){flex-grow:1}}@media(max-width:690px){.pf-panel .actions>:is(a,form.inline>button){flex-grow:1}}
+@media print{.skip{display:none}}
+.pf-when{flex-wrap:wrap}.pf-stamp{width:max-content;min-width:80px}@container(max-width:690px){.pf-stamp{min-width:61px}}.pf-stamp>*{white-space:nowrap;padding-inline:10px}.pf-window{flex:1 1 60%;min-width:0}

@@ -25,7 +25,7 @@ SERVICE = {"SN": "nursing", "PT": "physical therapy", "OT": "occupational therap
 RESULT = {"met": ("Met", "mint"), "not met": ("Not met", "warn"), "can't tell": ("Can't tell", "violet")}
 SLUGS = ["face-to-face", "skilled-need", "homebound", "order", "diagnoses", "medicines", "who-signs", "payer", "getting-there", "other-care"]
 WAY = {"Phone": "by phone", "Fax": "by fax", "Referral platform": "on the referral platform", "Secure email": "by secure email", "Dropped in": "dropped in here", "Portal": "on the portal"}
-SCOPE = ["Nothing yet", "Visit times only", "Visit times and how it's going", "Everything the patient hears"]
+SCOPE = list(intake.HEARS)
 
 def many(n, one, more=None): return f"{n:,} {one if n == 1 else more or one + 's'}"
 def join(a): a = list(a); return a[0] if len(a) == 1 else ", ".join(a[:-1]) + " and " + a[-1] if a else ""
@@ -380,7 +380,7 @@ def routes(app, k):
             d.note("Still needed", ", ".join(lacks) + ".", "warn") if lacks else d.note("Everything is here", "Finishing writes your name and the time on it. Any of it can still be corrected later.", "mint"), d.flex(d.do("Finish registration", url + "/finish", "primary", off="Fill in what's missing first" if lacks else None), d.btn("Keep editing", url))), "Step 3 of 3", id="review") if reviewing and not done else ""
         details = d.panel("Patient details", d.stack(d.grid(2, ask("first", need=True), ask("last", need=True)), d.grid(2, d.field("Chart reference", x.pid), d.field("Branch", x.ref["branch"])), d.grid(2, choose("language"), ask("birth_date", "date", need=True, max=now.date().isoformat())), d.grid(2, ask("phone", "tel"), choose("phone_kind")),
             d.between(d.tag("Two identifiers checked", "mint") if both else d.tag(t, tone), d.btn("Review match", open="match"))), step_)
-        said = (rep or {}).get("may_hear_about"); help_ = f"{p['helper_name']} · {str(p.get('helper') or 'helper').lower()}" if p.get("helper_name") else p.get("helper") if p.get("helper") and p["helper"] != "None" else None
+        said = intake.scope_words((rep or {}).get("may_hear_about")); help_ = f"{p['helper_name']} · {str(p.get('helper') or 'helper').lower()}" if p.get("helper_name") else p.get("helper") if p.get("helper") and p["helper"] != "None" else None
         helper_ = d.panel("Representative", d.row(d.sub(help_ or "Nobody named", f"{'Checked with the patient' if (rep or {}).get('confirmed_at') else 'Not checked with the patient yet'} · {(said or 'nothing agreed yet')[:1].lower() + (said or 'nothing agreed yet')[1:]}" if help_ else "The packet doesn't name a helper"), d.btn("Review scope" if help_ else "Add a helper", open="scope")), "1 named" if help_ else "None")
         home = d.panel("Home and health", d.stack(ask("address", rows=1), d.grid(2, ask("lives"), choose("advance_directive")), d.grid(2, ask("allergies", rows=2), ask("home_hazards", rows=2))), "For the first visit")
         about_plan = [y for y in x.docs.values() if y["kind"] == PLAN_PAGE or quiet(y["text"], x.payers) != y["text"]]; seen_ = x.plan_seen; late_ok = plan and str(plan.get("approval", "")).lower() == "before the first visit"

@@ -1,0 +1,13 @@
+kind,name,words,text,link,voice,why
+door,A door code or where the key is,code/key/keypad/lockbox/key ... door/garage/gate/front/mat/under/box/is,no,yes,the right person,Whoever holds the phone could walk in
+door,A door code or where the key is,door/gate/garage/lockbox code,no,yes,the right person,Whoever holds the phone could walk in
+money,Money or a Medicare number,medicare/member/card/account/social number,never,a secure page,call the number on file back,Real agencies don't ask for it this way and thieves do
+money,Money or a Medicare number,owe/balance/copay/deductible/invoice/bill/charge/$#,never,a secure page,call the number on file back,Real agencies don't ask for it this way and thieves do
+ending,Care is ending,care/services/home health ... ending/ends/end/stopping/discharged,no,not by itself,with the paper notice in their hands,There's a right to appeal and it needs the notice
+protected,A record with extra protection,hiv/aids/methadone/suboxone/rehab/detox/psychiatric/schizophrenia/bipolar/substance,never,only with the right permission,with care,The law gives these records extra protection (HH-167)
+grave,"Abuse, suicide or a death",abuse/abused/suicide/suicidal/died/dead/death,never,no,"always, from someone trained",Nobody should learn this from a screen
+grave,"Abuse, suicide or a death",passed away,never,no,"always, from someone trained",Nobody should learn this from a screen
+result,A diagnosis or a test result,positive/negative/clot/cancer/infection/infected/pneumonia/diabetes/stroke/failure/biopsy,if they asked for it that way,after someone has told them,first,An ordinary text isn't private from whoever holds the phone
+result,A diagnosis or a test result,result/results/lab/labs/scan/x-ray/potassium/hemoglobin/a1c/inr ... is/are/was/were/came/shows/showed/low/high/normal/#,if they asked for it that way,after someone has told them,first,An ordinary text isn't private from whoever holds the phone
+medicine,A medicine's name or dose,# mg/mcg/units/milligrams,if they asked for it that way,yes,yes,A name on a lock screen says what somebody has
+why,Why the visit is needed,wound/catheter/insulin/injection/dressing/incision/ostomy/colostomy ... visit/change/care/check,if they asked for it that way,yes,yes,The reason for a visit is private too

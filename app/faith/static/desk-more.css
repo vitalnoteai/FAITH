@@ -120,3 +120,45 @@ select.btn{appearance:none;background-image:url(chev.svg);background-repeat:no-r
 .stacks td:first-child{display:block;text-align:left}.stacks td:first-child::before{content:none}.stacks td[colspan]{text-align:left}}
 @media(max-width:650px){:is(#CLM) .statsline{grid-template-columns:1fr 1fr!important;gap:10px}:is(#CLM) .stat{padding:12px 14px}}
 .fh-pile{display:grid;gap:18px;align-content:start}
+/* one message's eleven stages, and the team's own conversation */
+.ladder{display:grid;gap:0}
+.rung{display:grid;grid-template-columns:24px 1fr auto;gap:12px;align-items:start;padding:11px 0;border-top:1px solid var(--line)}
+.rung:first-child{border-top:0}
+.rung:not(.on) b{color:#a9bfd1}
+.said{background:#183045;border-radius:13px 13px 13px 2px;max-width:85%;padding:12px 15px;justify-self:start;align-self:start}
+.said.own{background:#104153;border-radius:13px 13px 2px 13px;justify-self:end;align-self:end}
+@media (max-width:640px){.rung{grid-template-columns:24px 1fr}.rung>span:last-child{grid-column:2}}
+/* what's waiting on somebody (ST07), and who's watching the line */
+.alertRow{display:grid;grid-template-columns:42px 1fr auto;gap:14px;align-items:center;padding:13px 18px;border-top:1px solid var(--line);color:inherit;text-decoration:none;min-height:76px}
+.alertRow.on{background:#103242;box-shadow:inset 3px 0 var(--cyan)}.alertRow:hover{background:#112d40}
+.alertRow>span:nth-child(2),.alertRow>span:last-child{display:grid;gap:3px;min-width:0}.alertRow>span:last-child{justify-items:end}
+.alertIcon{width:42px;height:42px;border-radius:9px;display:grid;place-items:center;background:#17334a}
+.alertBand{display:grid;grid-template-columns:42px 1fr auto;gap:14px;align-items:center;border:1px solid var(--warn);border-radius:11px;padding:16px 18px}
+.cover-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:18px}
+@media(max-width:650px){.alertRow{grid-template-columns:42px 1fr}.alertRow>span:last-child{grid-column:2;display:flex;gap:10px;justify-content:flex-start}.alertBand{grid-template-columns:42px 1fr}.alertBand .btn{grid-column:1/-1}}
+@media(max-width:650px){#emgWay{order:2}}
+/* Visit confirmations, one changed visit and the delivery queue (areas/visit_yes.py) */
+.vy-ev .sc-event{grid-template-columns:4.4rem 12px 1fr}
+.vy-ev .sc-event:not(:last-child):before{left:calc(4.4rem + 17px)}
+.vy-ev .sc-event time{white-space:nowrap}
+.vy-early{margin-bottom:12px}.vy-early summary{color:var(--muted);cursor:pointer;padding:8px 0;font-size:.9375rem}
+.sc-receipt .vy-rows{margin:14px 0}.sc-receipt>.btn{width:100%}
+.vy-near{display:grid;gap:8px;margin-bottom:12px}.vy-near a{color:var(--cyan);padding:4px 0}
+.vy-hidden{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px;padding:10px 14px;border:1px solid var(--warn);border-radius:9px}.vy-hidden svg{color:var(--warn)}
+.vy-big{font-size:1.5rem;font-weight:700;letter-spacing:-.01em}
+.vy-fixed{min-height:48px;display:flex;align-items:center;padding:0 14px;border:1px solid var(--line);border-radius:9px;color:var(--muted)}
+.vy-fits{display:grid;gap:10px}.vy-next{flex-wrap:wrap}.vy-next .btn{flex:auto}
+.vy-text{padding:14px 16px;border-radius:12px;background:#173249;color:#d8eaf7;font-size:1.0625rem;line-height:1.5}
+.sc-filter.vy-pick select{padding-left:14px}
+.sc-footer a{color:var(--cyan);padding:6px 4px;margin-left:10px}
+.vy-steps{display:grid;gap:8px}.vy-steps>.flex{flex-wrap:nowrap}.vy-steps>.flex>:first-child{flex:none}
+.vy-sides{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+@media(max-width:700px){.vy-sides{grid-template-columns:1fr;gap:12px}.vy-sides .panel>:last-child{padding-block:12px}}
+/* conversations (CM02), contact permissions (CM03) and callbacks (CM04) */
+.cm-card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px;border-radius:9px;background:#0a1725;color:inherit;text-decoration:none}.cm-card>span{display:grid;gap:1px;min-width:0}.cm-card time{white-space:nowrap}
+.cm-card:hover{background:#112d40}.cm-card.on{background:#104151}.cut{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cm-job{display:grid;gap:2px;color:inherit;text-decoration:none}.cm-job:hover b,a.small:hover{text-decoration:underline;text-underline-offset:3px}
+.cm-check{border-top:1px solid var(--line);margin-top:16px;padding-top:16px}.btn.on{border-color:var(--cyan);color:var(--cyan)}
+#CM04 .cardpair .row>div:first-child{white-space:nowrap}#CM02 .asks .columns{gap:12px}
+.cm-link{background:none;border:0;padding:0;font-family:inherit;cursor:pointer;text-align:left}.cm-link:hover{text-decoration:underline;text-underline-offset:3px}.cm-check:focus{outline:none}
+#CM02 select{text-overflow:ellipsis}
+:is(#CM02,#CM03,#CM04) .row>div:has(>.chip){flex:none}#CM03 .flex:has(>.mono){flex-wrap:nowrap}#CM03 .flex>.mono{flex:none}

@@ -34,6 +34,9 @@ def when(b):
     """When a visit is or was, in minutes of the day: the real times once it's been made, or else the time somebody planned. None when nobody has picked one."""
     x, y = (b["start"], b.get("end")) if b.get("start") else (b.get("planned_start"), b.get("planned_end")); return (minutes(x), max(minutes(y), minutes(x) + 5)) if x and y and x[:10] == b["date"] else None
 def clash(a, b): return a[0] < b[1] and b[0] < a[1]
+def crowd(a, s, b, t, took):
+    """Whether two visits can't both fit in the times they were given. A two-hour window leaves room for a 45-minute visit, so two windows can share an hour. s and t are the kinds of visit."""
+    m, n = min(length(s, took), a[1] - a[0]), min(length(t, took), b[1] - b[0]); return a[0] + m > b[1] - n and b[0] + n > a[1] - m
 
 # why a yes didn't count, in words for whoever gave it
 NO = {"not yours": "That offer was made to someone else.", "filled": "Somebody else already took that visit.", "expired": "That offer ran out before the answer came. The visit is still with scheduling.", "changed": "That visit changed after the offer went out, so nothing was saved. Look at it again.", "off": "They have that day off, so nothing was saved.",
@@ -83,7 +86,7 @@ class Day:
         for p in d.folk:
             if p["branch"] != want["branch"] or p["role"] not in SAME.get(want["role"], (want["role"],)): continue
             mine = d.of(p["id"], want.get("visit")); wait = [o for o in d.held if o["to"] == p["id"] and o["slot"] != want.get("slot")]; busy = [(*w, b["patient_id"]) for b in mine if (w := when(b))]
-            total = load(mine + [dict(visit_type=t)], d.took); hits = [x for x in busy if slot and clash(x, slot)]; near = [o for o in wait if not slot or not o.get("start") or clash((minutes(o["start"]), minutes(o["end"])), slot)]; has = [s for s in skills if s in (p["skills"] or "")]; lic = d.old.get(p["id"])
+            total = load(mine + [dict(visit_type=t)], d.took); hits = [b for b in mine if slot and (w := when(b)) and crowd(w, b["visit_type"], slot, t, d.took)]; near = [o for o in wait if not slot or not o.get("start") or clash((minutes(o["start"]), minutes(o["end"])), slot)]; has = [s for s in skills if s in (p["skills"] or "")]; lic = d.old.get(p["id"])
             result = ("Off that day", "red") if (p["id"], d.day) in d.gone else ("Overlap", "red") if hits else ("On hold", "warn") if near else ("License ended", "red") if lic else ("Over 8 hours", "warn") if total > FULL_DAY else ("Available", "mint")
             out.append(p | dict(made=been.get(p["id"], 0), visits=mine, waiting=near, busy=busy, minutes=total, road=road(t, d.took), result=result, now=p["id"] == want.get("staff_id"), has=has, lacks=[s for s in skills if s not in has and p["role"] in ("RN", "LPN")], speaks=not language or language == "English" or language in (p["languages"] or ""), license=lic))
         rank = {"Available": 0, "Over 8 hours": 1, "On hold": 2, "License ended": 3, "Overlap": 4, "Off that day": 5}

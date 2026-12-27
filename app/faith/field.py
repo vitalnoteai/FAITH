@@ -9,7 +9,7 @@ What was entered is kept word for word and never changes. A note is a version: t
 picked, answered and opened. Two devices that both started from the same version leave two, and only the visit's own clinician picks."""
 import csv, functools, hashlib, json, os, re
 from datetime import datetime
-from . import access, adapt, cover, db, engine, people, store, words
+from . import access, adapt, cover, db, engine, follow, line, messages, people, store, words
 from .adapt import chart, model
 from .adapt.check import check
 from .engine import visits as V
@@ -267,13 +267,40 @@ def got_it(x, b, at, uid):
     """Seen, taken or turned down by the one it was sent to."""
     m = store.get(x.c, "message", str(b.get("message") or "")); did = b.get("did")
     if not m or (m.get("to") or {}).get("person") != x.me["person_id"]: raise No("This message wasn't sent to you.")
-    if did not in ("seen", "taken", "can't"): raise No("Say you have it, or that you can't take it.")
-    x.put("message", b["message"], dict(to=m["to"], about=m.get("about"), received_at=m.get("received_at") or at, **(dict(acknowledged_at=at) if did == "taken" else {})), "Read a message")
-    line = (m.get("about") or {}).get("line")
-    if did == "taken" and line and line.startswith(f"{x.pid}:need:"): x.put("need-line", line, dict(line_id=line, patient=x.pid, from_whom=dict(person=x.me["person_id"], name=x.me["name"], role=x.me["role"])), "Took a line on the needs list")          # it moves now, and not when it was sent
-    back = (m.get("about") or {}).get("sent_by"); t = (b.get("words") or "").strip()
+    if did not in ("here", "seen", "taken", "back", "will", "hold", "can't"): raise No("Say you have it, or that you can't take it.")
+    me, key, t = x.me, b["message"], (b.get("words") or "").strip()          # reaching the phone, opening it, a tap, saying it back and saying what you'll do are five different things, and none of them stands in for another (HH-596)
+    try:
+        if did == "here":
+            if not m.get("delivered_at"): x.put("message", key, dict(to=m["to"], about=m.get("about"), delivered_at=at), "It got to their phone"); line.event(x.c, key, "delivered", dict(says="Their phone picked it up"), x.pid, who="FAITH", to=me["name"], channel="FAITH")
+            return dict(did=did)
+        if did == "back": follow.said_back(x.c, me, key, t); return dict(did=did)
+        if did == "will": follow.accepted(x.c, me, key, t, b.get("by")); return dict(did=did)
+        if did == "hold": follow.hold(x.c, me, key, t); return dict(did=did)
+        if did == "seen": x.put("message", key, dict(to=m["to"], about=m.get("about"), received_at=m.get("received_at") or at), "Opened a message"); line.event(x.c, key, "received", dict(says="They opened it in FAITH"), x.pid, who=me["name"], to="FAITH", channel="FAITH")
+        if did == "taken": x.put("message", key, dict(to=m["to"], about=m.get("about"), acknowledged_at=at), "Tapped that they have it"); line.event(x.c, key, "acknowledged", dict(says="A tap"), x.pid, who=me["name"], to=(m.get("about") or {}).get("sent_by_name"), channel="FAITH")
+    except line.Not as n: raise No(str(n))
+    need = (m.get("about") or {}).get("line")
+    if did == "taken" and need and need.startswith(f"{x.pid}:need:"): x.put("need-line", need, dict(line_id=need, patient=x.pid, from_whom=dict(person=x.me["person_id"], name=x.me["name"], role=x.me["role"])), "Took a line on the needs list")          # it moves now, and not when it was sent
+    back = (m.get("about") or {}).get("sent_by")
     if (did == "can't" or t) and back: x.put("message", uid, dict(message_id=uid, about=dict(visit=(m.get("about") or {}).get("visit"), patient=x.pid, kind="Can't take it" if did == "can't" else "An answer", answers=b["message"], sent_by=x.me["person_id"], sent_by_name=f"{x.me['name']}, {x.me['role']}"), to=dict(person=back, seat="Whoever asked", name=x.k.names(x.c).get(back)), why_them="They asked", why_now="They're waiting on it.", words=t or "I can't take this one.", where="Inbox", made_at=at, was_it_needed="not known yet", after_hours=False), "An answer")
     return dict(did=did)
+
+def start(x, b, at, uid):
+    """The clinician says these words mean trouble. One item opens and stays with them until the record shows it's over. The same trouble at the same visit never opens a second one."""
+    if x.me["role"] not in follow.ACTS: raise No("Your job doesn't include this. Tell the nurse on the case.")
+    try: key, new = follow.start(x.c, x.me, x.pid, x.id, (b.get("words") or "").strip(), b.get("kind") or None)
+    except line.Not as n: raise No(str(n))
+    return dict(item=key, new=new)
+def troubles(x):
+    """Words in this visit's own entries that name a kind of trouble, and whether anybody's following it yet. Whether it's trouble is for whoever wrote it to say."""
+    if x.me["role"] not in follow.ACTS: return []
+    said, out = {}, []; had = {r["key"]: r["body"] for r in store.find(x.c, "promise", x.pid)}
+    for y in x.rows:
+        if y["source"] == "visit-entry":
+            for kind, w in messages.spotted(y["body"]["words"]).items(): said.setdefault(kind, w)
+    for kind, w in said.items():
+        r = follow.recipes()[kind]; key = f"ITEM-{x.id}-{kind.replace(' ', '-')}"; b = had.get(key); out.append(dict(kind=kind, name=r["name"], words=w, doctor=r["ask"] == "Doctor", item=b and key, over=bool(b) and b["state"] in ("proved", "let go"), has=b and b["has_it"].get("name"), due=b and (b.get("due") or {}).get("by")))
+    return out
 
 def amend(x, b, at, uid):
     """A correction to a note this person signed before. The first one stays, and both say so."""
@@ -296,7 +323,7 @@ def offer(k, c, me, b, at):
     if why: raise No(cover.NO.get(why, "That offer is over."))
     return dict(said=b.get("said"), patient=o["patient"], day=o["day"])
 
-DO = dict(arrive=arrive, entry=entry, version=version, pick=pick, scores=scores, settle=settle, report=report, looked=looked, leave=leave, missed=missed, sign=sign, placed=lambda x, b, at, uid: chart.placed(x, b, at), again=lambda x, b, at, uid: chart.send(x, b.get("version")))
+DO = dict(start=start, arrive=arrive, entry=entry, version=version, pick=pick, scores=scores, settle=settle, report=report, looked=looked, leave=leave, missed=missed, sign=sign, placed=lambda x, b, at, uid: chart.placed(x, b, at), again=lambda x, b, at, uid: chart.send(x, b.get("version")))
 ABOUT = dict(ask=ask_someone, got=got_it, amend=amend)          # these belong to a chart, and carry the patient where the others carry the visit
 
 def take(k, device, batch):
@@ -337,10 +364,11 @@ def draft_on(s): return bool(s.get("ai_drafting"))
 
 def one(x, names):
     """One visit, with everything a device needs to finish it alone."""
+    from .areas.visit_yes import stands_at
     v, c = x.v, x.c; ok, why = x.may(); r = {s: next((y["body"] for y in store.worked(c, s, key=q)), None) for s, q in (("brief", x.id), ("aide-tasks", x.pid))}; s = x.scores(); t = x.lib.visit_type(v["visit_type"], v["date"]) if ok or v["visit_type"] in words.VISIT else None; heads = x.vs["heads"]
-    return dict(id=x.id, patient=x.pid, type=v["visit_type"], name=words.VISIT.get(v["visit_type"], "Visit"), discipline=v["discipline"], date=v["date"], window=v.get("window"), status=v["status"], start=v.get("start"), end=v.get("end"), arrived=v.get("arrived"), left_at=v.get("left"), held=v.get("held"), may_open=ok, why_not=why, ask=x.ask(), who_may=t and t.data["who_words"], must_have=t and t.data["must_have"], rule=t and dict(version=t.version, starts_on=t.starts_on and str(t.starts_on), source=t.source),
+    return dict(id=x.id, patient=x.pid, type=v["visit_type"], name=words.VISIT.get(v["visit_type"], "Visit"), discipline=v["discipline"], date=v["date"], window=v.get("window"), planned=[v.get("planned_start"), v.get("planned_end")], agreed=stands_at(x.c, [x.id]).get(x.id) if v["status"] == "scheduled" else None, status=v["status"], start=v.get("start"), end=v.get("end"), arrived=v.get("arrived"), left_at=v.get("left"), held=v.get("held"), may_open=ok, why_not=why, ask=x.ask(), who_may=t and t.data["who_words"], must_have=t and t.data["must_have"], rule=t and dict(version=t.version, starts_on=t.starts_on and str(t.starts_on), source=t.source),
         scored=v["visit_type"] in SCORED, scale=dict(items=V.ITEM, score=V.SCORE, other=NOT_TRIED) if v["visit_type"] in SCORED else None, form=instrument(v, x.lib)[0] if v["visit_type"] in SCORED else None, brief=r["brief"], tasks=r["aide-tasks"] if v["discipline"] == "AIDE" or v["visit_type"] == "AIDE_SUP" else None, entries=[dict(uid=y["record_key"], at=y["body"]["entered_at"], how=y["body"]["how"], text=y["body"]["words"]) for y in x.rows if y["source"] == "visit-entry"],
-        versions=[{f: h.get(f) for f in ("id", "entries", "decided", "changes_from", "from_device", "signed_by", "signed_at", "chart_state", "proof_of_arrival", "route", "picked_by")} for h in x.vs["all"]], heads=[h["id"] for h in heads], scores=s and {f: s["body"].get(f) for f in ("ten_items", "total", "scored_at", "shown_at", "settled")}, comparison=compare(x) if s and s["body"].get("shown_at") else None)
+        versions=[{f: h.get(f) for f in ("id", "entries", "decided", "changes_from", "from_device", "signed_by", "signed_at", "chart_state", "proof_of_arrival", "route", "picked_by")} for h in x.vs["all"]], heads=[h["id"] for h in heads], scores=s and {f: s["body"].get(f) for f in ("ten_items", "total", "scored_at", "shown_at", "settled")}, comparison=compare(x) if s and s["body"].get("shown_at") else None, trouble=troubles(x))
 
 DROP = {"patients", "visit-entries", "visit-entry", "note-version", "note-line", "note-section", "function-comparison", "chart-activity"}
 def facts(k, c, pid, names):
@@ -367,12 +395,19 @@ def inbox(k, c, visits, names):
         elif h and h[0]["chart_state"] == "waiting": add("waiting", "A signed note isn't in the chart yet", "Place each section and tick it.")
     for r in store.find(c, "message"):
         b = r["body"]
-        if isinstance(b.get("to"), dict) and b["to"].get("person") == me["person_id"]: out.append(dict(kind="message", id=r["key"], title=(b.get("about") or {}).get("kind") or "A message", words=b["words"], patient=r["patient"], visit=(b.get("about") or {}).get("visit"), at=b["made_at"], tone="cyan", seen=b.get("received_at"), taken=b.get("acknowledged_at"), sent_by=(b.get("about") or {}).get("sent_by_name"), due=(b.get("about") or {}).get("due")))
+        if isinstance(b.get("to"), dict) and b["to"].get("person") == me["person_id"]: out.append(dict(kind="message", id=r["key"], title=(b.get("about") or {}).get("kind") or "A message", words=b["words"], patient=r["patient"], visit=(b.get("about") or {}).get("visit"), at=b["made_at"], tone="cyan", seen=b.get("received_at"), taken=b.get("acknowledged_at"), sent_by=(b.get("about") or {}).get("sent_by_name"), due=(b.get("about") or {}).get("due"), here=b.get("delivered_at"), **asked_of_me(c, r["key"], b)))
     for o in cover.offers(c, to=me["person_id"]):
         if o["state"] == "offered": out.append(dict(kind="offer", id=o["key"], title="A visit is offered to you", words=f"{words.VISIT.get(o['visit_type'], 'A visit')}, {words.short_day(o['day'])}{cover.at_time(o)}, in {o.get('town') or o['branch']}", patient=None, visit=None, at=o["at"], tone="violet", about={f: o.get(f) for f in ("day", "start", "end", "town", "minutes", "drive", "seen", "expires", "asked", "branch")} | dict(name=words.VISIT.get(o["visit_type"], "A visit"), discipline=o["discipline"], sent_by=names.get(o["sent_by"]))))
     for r in store.worked(c, "mismatch-visit"):
         if r["body"]["state"] == "open" and r["body"]["who"] == me["name"]: out.append(dict(kind="mismatch", id=r["key"], title=HEADS.get(r["body"]["flag"], "Two parts of the chart don't match"), about=r["body"], words=r["body"]["sentence"], patient=r["patient"], visit=r["body"]["visit"], at=r["body"]["opened_at"], tone="amber"))
     return sorted(out, key=lambda x: str(x["at"]), reverse=True)
+
+def asked_of_me(c, key, b):
+    """For a message about something being followed: what's been said back, what was promised, and whether the visit is on hold."""
+    it = (b.get("about") or {}).get("item")
+    if not it: return {}
+    e = line.events(c, key); first = lambda s: next((x["proof"] for x in e if x["stage"] == s), None)
+    return dict(item=it, hold=(b.get("about") or {}).get("kind") == "Hold a visit", back=(first("understood") or {}).get("words"), will=first("accepted"), held=next((h["body"]["words"] for h in store.find(c, "visit-hold", (b.get("about") or {}).get("patient")) if h["body"].get("message") == key and not h["body"].get("lifted_at")), None))
 
 def week(c, me, now):
     """This person's visits from Sunday to today, and any later one that's on the schedule already."""
