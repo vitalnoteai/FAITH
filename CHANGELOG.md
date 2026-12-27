@@ -1,5 +1,12 @@
 # Version history
 
+## Step 9 of 12, business development · 2026-12-27
+
+- Each referring office has a page in two halves, the packet and the patients, never blended (HH-703, HH-704). One request for one office is counted again a month later, and an office signs in and sees only its own patients (HH-705). Openings before a promise, the shared line, each day's referrals, the week's five, who the agency says yes to, the record beside the care and what each episode taught are built (HH-702, HH-706 to HH-712). Screens BD01 to BD03, EX02, EX07 and OP10 come from edition 1.3. Seven pages had no design and were drawn to match.
+- The finish line isn't fully met. 3 of the 4 offices with poor packets are found and 1 of the 3 with sicker patients. None of those three is blamed for its packets. app/README.md says why.
+- All 33 starts promised in a week with nobody to staff them are found, which step 7 left for this one.
+- Fixed: the denial page broke for a patient who also had an order out for signature. The letter to the payer had one of FAITH's own side notes in it.
+
 ## Step 8 of 12, messages · 2026-12-27
 
 - Ruth's day 12 runs from the sore calf to the closed item, with each proof kept apart (HH-582 to HH-586). A visit is confirmed only when the patient, the clinician and the schedule agree on one version (HH-551, HH-552). Texts and replies, danger words, the 911 path, coverage, callbacks, several visits in one text, a nurse calling out, running late, permissions and helpers are built (HH-536 to HH-624). Screens CM01 to CM07 and PF01 to PF08 come from edition 1.3.

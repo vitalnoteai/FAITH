@@ -14,9 +14,9 @@ def test_one_change_reworks_one_patient_and_matches_a_full_run(a):
     for src, r, body in [("hospital-stays", r, {"to": "2026-06-14", "expected_back": True}) for r in stays] + [("orders", r, {"signed": "2026-06-15"}) for r in orders]:
         with db.as_person(a, "FAITH-ENGINE") as c: store.put(c, src, r["k"], body, r["p"], why="A test")
         t = time.time(); done = engine.ensure(a); took.append(time.time() - t); assert done["only"] == {r["p"]}
-    quick = everything(a); assert quick != was
+    engine.ensure(a, whole=True); quick = everything(a); assert quick != was          # the whole-agency counts too, so it doesn't matter whether another test had asked for them
     with db.connect(a, "owner") as c: c.execute("update worked_state set version = 'old'")
-    engine._kept.clear(); engine.ensure(a); assert everything(a) == quick
+    engine._kept.clear(); engine.ensure(a, whole=True); assert everything(a) == quick
     print([round(x, 2) for x in took]); assert sorted(took)[len(took) // 2] < 0.6
 
 def test_a_change_to_the_agency_reworks_everyone_only_when_a_worker_reads_it(a):

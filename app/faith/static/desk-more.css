@@ -137,6 +137,8 @@ select.btn{appearance:none;background-image:url(chev.svg);background-repeat:no-r
 .cover-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:18px}
 @media(max-width:650px){.alertRow{grid-template-columns:42px 1fr}.alertRow>span:last-child{grid-column:2;display:flex;gap:10px;justify-content:flex-start}.alertBand{grid-template-columns:42px 1fr}.alertBand .btn{grid-column:1/-1}}
 @media(max-width:650px){#emgWay{order:2}}
+/* A group of checkboxes inside a form, with its question as the legend */
+fieldset.asks{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:0;display:block}fieldset.asks legend{font-weight:700;color:var(--muted);padding:0 6px;font-size:.95rem}fieldset.asks label{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding-right:14px}fieldset.asks input{width:20px;height:20px;accent-color:var(--cyan)}
 /* Visit confirmations, one changed visit and the delivery queue (areas/visit_yes.py) */
 .vy-ev .sc-event{grid-template-columns:4.4rem 12px 1fr}
 .vy-ev .sc-event:not(:last-child):before{left:calc(4.4rem + 17px)}

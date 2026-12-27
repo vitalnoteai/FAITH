@@ -38,6 +38,8 @@ CARE2 = [("OP01", "Handoff", "layers"), ("ME01", "Measures", "chart"), ("IN01", 
 DESK = [("OP01", "Handoff", "home"), ("OP07", "Tasks", "check"), ("CM02", "Messages", "message"), ("EX01", "Leadership", "chart"), ("QA01", "Quality", "shield"), ("RV01", "Revenue", "money"), ("ME01", "Measures", "activity")]
 DESK2 = [("IN01", "Intelligence", "grid"), ("WF01", "Workflows", "layers"), ("AD01", "Settings", "settings")]
 FLOW = [("RF01", "Referral review", "clipboard"), ("CN01", "Patient needs", "heart"), ("ADP1", "ADAPT", "mic"), ("BD01", "Partners", "building"), ("BD04", "Agency flow", "chart")]
+GROW = [("OP01", "Today", "home"), ("BD01", "Partners", "building"), ("RDY", "Referrals", "clipboard"), ("OPN", "Openings", "calendar"), ("PRF", "The week's five", "layers"), ("CM02", "Messages", "message")]          # business development opens none of the patient pages
+GROW2 = [("EX01", "Leadership", "chart")]
 AREA_ICON = {"RV": "money", "QA": "check", "AD": "settings", "AS": "shield", "WF": "layers", "EX": "chart", "AC": "user"}
 # The button in the top bar that jumps to the related workflow screen
 BRIDGE = {"OP02": ("RF01", "Review intake"), "OP03": ("RF01", "Ten checks"), "CL01": ("CN01", "Patient needs"), "CL04": ("CN03", "Function vs. plan"), "EV01": ("CN02", "Skilled need"), "EV04": ("ADP1", "Dictate with ADAPT"),
@@ -50,6 +52,8 @@ def active(sid):
     g, h = sid[:2], sid[2:]
     if sid == "CL02": return "CL02"
     if sid in ("CLM", "DNL", "RRL", "RRQ"): return "RV01"          # step 7's own pages nobody drew
+    if sid in ("RDY", "OPN", "PRF"): return sid
+    if sid in ("DOQ", "ACC", "LOP"): return "QA01"
     if g == "CL": return "CL01"
     if g in ("EV", "CM"): return {"EV": "EV01", "CM": "CM02"}[g]
     if g == "OP": return "OP05" if h in ("05", "06", "10") else "OP07" if h in ("07", "08") else "OP09" if h == "09" else "OP01"

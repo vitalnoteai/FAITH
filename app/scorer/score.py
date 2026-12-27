@@ -4,6 +4,7 @@
     python3 scorer/score.py needs  AGENCY          skilled needs found against the ones each patient has (HH-658)
     python3 scorer/score.py still  AGENCY          whether FAITH asks if a nurse is still needed when the need is gone, and stays quiet when it isn't (HH-659, 660)
     python3 scorer/score.py adapt                  every entry sorted, every gap asked about, every number taken back (HH-627, 628, 629, 645)
+    python3 scorer/score.py offices AGENCY         the offices that send poor packets and the ones that send sicker patients, and whether either is taken for the other (HH-703, 704)
     add --keep "what changed" to write the counts to scorer/results.csv, --only KIND,KIND for some kinds, --show KIND for the patients
 
 It asks FAITH what it found on the last day of the made-up year, then opens the key and counts. It prints counts and not patients, so
@@ -30,7 +31,7 @@ def found(s):
     with db.connect(s, "owner") as c:
         was = c.execute("select now_at from agency_clock").fetchone()["now_at"]; last = c.execute("select max(known_at) t from part").fetchone()["t"]; c.execute("update agency_clock set now_at = %s", (last,))
     try:
-        done = engine.ensure(s)
+        done = engine.ensure(s, whole=True)          # some flags are counted across the whole agency, so those counts have to be done first
         with db.as_person(s, "FAITH-ENGINE") as c: rows = c.execute("select source, patient_id, body from worked_out where source like 'mismatch-%%' or source in ('clock', 'skilled-need-on-a-patient')").fetchall()
     finally:
         with db.connect(s, "owner") as c: c.execute("update agency_clock set now_at = %s", (was,))
@@ -110,6 +111,25 @@ def keep(what, note, rows):
         w = csv.writer(h); w.writerow(["at", "after_commit", "what", "note", "kind", "planted", "caught", "missed", "false"]) if new else None
         for r in rows: w.writerow([datetime.now().strftime("%Y-%m-%d %H:%M"), sha, what, note, r["kind"], r["planted"], r.get("caught", r.get("stayed_quiet")), r.get("missed", r["planted"] - r.get("stayed_quiet", 0)), r.get("false", "")])
 
+def score_offices(s):
+    """Which offices FAITH says stand out for their packets, and which send sicker patients, against the key. Counts only, never which office."""
+    yes = {"true", "yes", "1", "y"}; says = lambda r, word: any(word in str(v).lower() or word in k.lower() and str(v).strip().lower() in yes for k, v in r.items())
+    rows = list(csv.DictReader(open(os.path.join(KEY, "office-truth.csv"), encoding="utf-8"))); name = lambda r: next(v for v in r.values() if re.fullmatch(r"REF-\d+", str(v)))
+    poor, sick = {name(r) for r in rows if says(r, "poor")}, {name(r) for r in rows if says(r, "sick")}
+    if (len(poor), len(sick)) != (4, 3): raise SystemExit(f"The key isn't laid out the way this reads it. It found {len(poor)} and {len(sick)} offices, and specs/23 says 4 and 3.")
+    with db.connect(s, "owner") as c:
+        was = c.execute("select now_at from agency_clock").fetchone()["now_at"]; last = c.execute("select max(known_at) t from part").fetchone()["t"]; c.execute("update agency_clock set now_at = %s", (last,))
+    try:
+        done = engine.ensure(s, whole=True)
+        with db.as_person(s, "FAITH-ENGINE") as c: got = {r["record_key"]: r["body"] for r in c.execute("select record_key, body from worked_out where source = 'partner'")}
+    finally:
+        with db.connect(s, "owner") as c: c.execute("update agency_clock set now_at = %s", (was,))
+    return count_offices(got, poor, sick), done["seconds"]
+
+def count_offices(got, poor, sick):
+    p, k = {o for o, b in got.items() if b["packet"]["stands_out"]}, {o for o, b in got.items() if b["episodes"]["sicker"]}; line = lambda kind, real, f: dict(kind=kind, planted=len(real), caught=len(real & f), missed=len(real - f), false=len(f - real))
+    return [line("poor packets", poor, p), line("sicker patients", sick, k), dict(kind="sicker patients taken for poor packets", planted=len(sick), caught=len(sick - p), missed=len(sick & p), false=0), dict(kind="a share shown under 20 episodes", planted=sum(b["episodes"]["finished"] < 20 for b in got.values()), caught=sum(b["episodes"]["finished"] < 20 and not b["episodes"]["shown"] for b in got.values()), missed=sum(b["episodes"]["finished"] < 20 and b["episodes"]["shown"] for b in got.values()), false=0)]
+
 def main():
     a = sys.argv[1:]; opt = lambda n: a[a.index(n) + 1] if n in a else None; what, s = a[0], None if a[0] == "adapt" else settings.load(a[1]); note = opt("--keep"); show = opt("--show"); note = f"{note} (patients shown for {show})" if note and show else note
     if what == "flags":
@@ -119,6 +139,8 @@ def main():
         import adapt_score
         t = adapt_score.score("--wrong" in a); show_table(t); n = {k: sum(r[k] for r in t if r["kind"][:4] != "gap:" and r["kind"] != "number taken back") for k in ("planted", "caught", "missed", "false")}
         print(f"\n{n['caught']} of {n['planted']} lines in the section the key has, {n['false']} somewhere else, {n['missed']} not whole or not there"); note and keep("ADAPT", note, t)
+    if what == "offices":
+        t, sec = score_offices(s); show_table(t); print(f"\nWorked out in {sec} seconds"); note and keep("offices", note, t)
     if what == "still":
         t, why, of = score_still(s); show_table(t); print(f"\nA kind that only looks like it counts as caught when FAITH stays quiet. {of} times FAITH asked, and {why} of them gave lack of improvement as the reason"); note and keep("still needed", note, t)
     if what == "needs":

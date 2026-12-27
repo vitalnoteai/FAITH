@@ -16,3 +16,6 @@
 @container(max-width:690px){.pf-page :is(.boxBody,.boxFoot) .actions>:is(a,form.inline>button){flex-grow:1}}@media(max-width:690px){.pf-panel .actions>:is(a,form.inline>button){flex-grow:1}}
 @media print{.skip{display:none}}
 .pf-when{flex-wrap:wrap}.pf-stamp{width:max-content;min-width:80px}@container(max-width:690px){.pf-stamp{min-width:61px}}.pf-stamp>*{white-space:nowrap;padding-inline:10px}.pf-window{flex:1 1 60%;min-width:0}
+/* The referring office's one page */
+.oneDoor .workArea{grid-column:1/-1}.of-list>li{display:block}.of-row{display:flex;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;padding:12px 14px;border:1px solid var(--line);border-radius:12px}.of-row>.detail:last-child{justify-items:start;max-width:46ch}.of-ask{margin:0;white-space:pre-line}
+.oneDoor .topline>form{margin-left:auto}@container(max-width:690px){.oneDoor .split>.stack{order:-1}}

@@ -53,6 +53,7 @@ def routes(app, k):
     @k.screen("OP01")
     def handoff():
         if g.me["role"] in FIELD_ROLES: return my_day()
+        if g.me["role"] in k.first: return k.first[g.me["role"]]()
         k.fresh()
         with k.seen() as c:
             now = k.now(c); names = k.names(c); k.note(c, "read", "Home"); gauges = []

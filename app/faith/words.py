@@ -13,7 +13,7 @@ SOURCE = {"visits": ("Visits", "calendar"), "visit-entries": ("What was charted"
           "after-hours-calls": ("After-hours calls", "phone"), "after-discharge": ("The 31 days after", "home"), "incidents": ("Incidents", "alert"), "complaints": ("Complaints", "alert"), "infections": ("Infections", "alert"),
           "denials": ("Denials", "alert"), "remittances": ("Payments", "money"), "claim-replies": ("Claim replies", "money"), "eligibility-checks": ("Coverage checks", "shield"), "promises": ("Promises made", "check"),
           "ambulance-runs": ("Ambulance runs", "alert"), "phone-number-checks": ("Phone checks", "phone"), "admission-notices": ("Notice to Medicare", "mail"), "electronic-visit-verification": ("Visit verification", "check"),
-          "record-requests": ("Record requests", "file"), "chart-activity": ("Chart activity", "clock")}
+          "record-requests": ("Record requests", "file"), "chart-activity": ("Chart activity", "clock"), "partner-fix": ("Requests to offices", "message"), "partner-week": ("The week's one change", "check"), "partner-call": ("Calls owed to offices", "phone"), "partner-seat": ("Office sign-ins", "lock"), "open-capacity": ("Openings posted", "calendar")}
 CARE = "visits visit-entries documents orders assessments medicines referrals hospital-stays lab-and-imaging home-readings supplies patient-messages".split()
 SCORES = [("eating", "Eating"), ("oral_hygiene", "Oral hygiene"), ("toileting_hygiene", "Toileting"), ("roll_left_right", "Roll left and right"), ("lying_to_sitting", "Lying to sitting"), ("sit_to_stand", "Sit to stand"),
           ("chair_transfer", "Chair transfer"), ("toilet_transfer", "Toilet transfer"), ("walk_10_feet", "Walk 10 feet"), ("walk_50_feet", "Walk 50 feet")]

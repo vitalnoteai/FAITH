@@ -56,7 +56,16 @@ RULES["Compliance lead"] = {**RULES["Compliance lead"], **g("all", PRIVATE)}; RU
 for _r, _d in RULES.items():
     _d = RULES[_r] = dict(_d); _d.update({k: _d[v] for k, v in LIKE.items() if v in _d})
     if _r in ("Founder", "Administrator", "Compliance lead", "Privacy officer", "Director of nursing", "Quality lead", "Information systems lead"): _d.update({k: "all" for k in LEADS_ONLY})
-KINDS = sorted(set(EVERYTHING + list(LIKE) + LEADS_ONLY))
+# Referral offices, promises and openings (step 9). Nobody who accepts a referral at the desk has these, so what an office's patients cost or how they did can't be found on that screen (HH-700)
+PARTNERS = "partner promise-line mismatch-promise partner-five partner-fix partner-week partner-call partner-seat".split()
+for _r, _s in {"Founder": "all", "Administrator": "all", "Director of nursing": "all", "Quality lead": "all", "Compliance lead": "all", "Branch manager": "branch", "Patient care manager": "branch", "Business development": "branch"}.items(): RULES[_r].update(g(_s, PARTNERS + ["referral-line"]))
+for _r in ("Intake nurse", "Intake coordinator"): RULES[_r]["referral-line"] = "branch"          # the day's counts, and nothing about an office's results
+for _d in RULES.values(): _d.update({"opening": _d["open-capacity"], "opening-desk": _d["open-capacity"]} if "open-capacity" in _d else {})
+for _r in ("Founder", "Administrator", "Compliance lead"): RULES[_r]["acceptance"] = "all"          # the two people told when a group is being turned away (HH-709)
+PAPER = "paper paper-line paper-group loop-line loop-lesson".split()          # how good the record is, and what each finished episode taught (HH-711, HH-712)
+for _r, _s in {"Founder": "all", "Administrator": "all", "Director of nursing": "all", "Quality lead": "all", "Compliance lead": "all", "Branch manager": "branch", "Patient care manager": "branch"}.items(): RULES[_r].update(g(_s, PAPER))
+for _d in RULES.values(): _d.update({"taught": _d["visits"]} if "visits" in _d else {})          # one question, with nobody's name in it
+KINDS = sorted(set(EVERYTHING + list(LIKE) + LEADS_ONLY + PARTNERS + PAPER + ["referral-line", "opening", "opening-desk", "acceptance", "taught"]))
 RULES["Part of FAITH"] = g("all", KINDS)
 
 # Who may add to which records. The scope works as it does above. Signing has its own checks on top, because a screen that lets
@@ -85,6 +94,8 @@ WRITES = {
     "Supply clerk": g("all", ["supplies", "concern-work"]),
 }
 for _r in ("Compliance lead", "Privacy officer"): WRITES[_r] = {**WRITES[_r], **g("all", ["contact", "conversation", "promise", "communication-event"])}          # they answer for who hears what about a patient (AD08)
+for _r, _s in {"Administrator": "all", "Director of nursing": "all", "Branch manager": "branch", "Patient care manager": "branch", "Business development": "branch"}.items(): WRITES[_r] = {**WRITES[_r], **g(_s, ["partner-fix", "partner-week", "partner-call", "partner-seat"])}
+for _r, _s in {"Director of nursing": "all", "Branch manager": "branch", "Patient care manager": "branch"}.items(): WRITES[_r] = {**WRITES[_r], "loop-lesson": _s}          # a clinical lead approves what an episode taught
 for _r, _d in RULES.items():          # anybody who works with a patient can say what they noticed, or report a complaint or an incident. Few can open one
     if "patients" in _d and _r in WRITES: WRITES[_r] = {**{s: _d["patients"] for s in ("concern-report", "complaints", "incidents")}, **WRITES[_r]}
 # What a patient, and the helper the patient named, may be handed about that one patient, field by field. They have no line in RULES or WRITES, so they can't
@@ -95,7 +106,9 @@ FAMILY = {r: {s: f.split() for s, f in d.items()} for r, d in {
         "episode-goal": "words said.who said.words said.at started ended set_at", "orders": "kind taken signed frequencies", "supplies": "item ordered needed_by arrived", "medicines": "medicine last_filled stopped",
         "conversation": "words from_whom.who from_whom.name about.direction about.way about.kind about.group about.answers about.visit about.job about.medicine about.goal about.reply_by about.seq sent_at reached_phone_at", "communication-event": "thread stage happened_at", "emergency": "has_her.name has_her.at recognized_at.came tried_and_left.entry tried_and_left.hush ended",
         "promise": "came_from.entry came_from.words problem.kind problem.visit due.by has_it.seat has_it.name has_it.at state", "follow-line": "state ending.done.at ending.resolved.at", "balance-work": "dispute step at statement_day said_cents next_day owes_cents"},
-    "Helper": {"patients": "first", "contact": "reaches may_hear_about state", "visit-yes": VISIT_TIMES, "visits": "arrived left"}}.items()}
+    "Helper": {"patients": "first", "contact": "reaches may_hear_about state", "visit-yes": VISIT_TIMES, "visits": "arrived left"},
+    # Somebody at a referring office: what they sent, where it stands and what we asked them. Never how a patient did: what may be shared about results is for counsel (O13)
+    "Office": {"referral-line": "referral came status why started outcome decided_at", "patients": "first last", "outside-request": "words sent_at answered_at our_owner.name"}}.items()}
 SEES_MONEY = {"Founder", "Administrator", "Finance lead", "Billing lead", "Biller", "Coder"}
 MAY_CHANGE = {"Founder": {"phone", "address"}, "Intake nurse": {"phone", "address"}, "Intake coordinator": {"phone", "address"}, "Scheduler": {"phone"}}
 SEES_LOG = {"Founder", "Privacy officer", "Compliance lead", "Administrator"}

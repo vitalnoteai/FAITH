@@ -1,6 +1,6 @@
 # FAITH app
 
-Steps 1 to 6 of 12: the base, the rule library, intake, ADAPT, tracking with the needs list, and what happens between the visits. Made-up patients only.
+Steps 1 to 9 of 12: the base, the rule library, intake, ADAPT, tracking with the needs list, what happens between the visits, claims and denials, messages, and business development. Made-up patients only.
 
 ## What works
 
@@ -109,6 +109,20 @@ Steps 1 to 6 of 12: the base, the rule library, intake, ADAPT, tracking with the
 - From the phone, a clinician can call through the agency's number, write down the answer once, and tell a patient they're running late.
 - CM01 to CM07 and PF01 to PF08 are built from the designs. The page for a danger message, who covers the line tonight, a patient's rights request, one piece of work from start to finish, the finding with every proof under it, and the practice agency had no design and were drawn to match.
 
+### Business development (step 9)
+
+- Every referring office has one page with two halves that are never blended into a grade. One half is the packet: how many came complete, what's missing most, how often the order and the note disagree, and how long an answer takes. The other is the patients: how they did beside patients who came for the same reason.
+- An office with fewer than 20 finished episodes shows no share at all. A gap the agency caused, like a late first visit, counts on the agency's side and never against the office.
+- Each office gets one request, in one sentence, only when the same gap comes back. The same count is taken again a month later and the page says whether it worked.
+- Before anyone promises a start, they see what the scheduler says is really open by service and day, and how old that answer is. If nobody has posted openings, the page says it can't tell.
+- Each referral has one line that business development and clinical both read: what was promised, what arrived, whether there was staff, when care started and how the patient did. Once a week both leads see the same five where the promise and the result were furthest apart, and agree on one change.
+- When an episode closes, FAITH writes down what it taught. After a clinical lead approves it, the office's page shows the one change, and the next nurse to see a patient like that one gets one question before the visit. Neither says whose episode it came from.
+- If one group of patients starts being turned away more often, the administrator and compliance are told, with the referrals behind it.
+- An office can sign in and see its own patients, where each one stands and what FAITH is waiting on them for. The database refuses it every other office's patients.
+- How good the record is gets counted the same way for referrals, visits and orders, and it's shown beside how patients did and never mixed into it.
+- No page here has a place for a gift, a meal, a payment or a favor, and nobody's pay is tied to referrals.
+- BD01 to BD03, EX02, EX07 and OP10 are built from the designs. Seven pages had no design and were drawn to match: each day's referrals, openings before a promise, the week's five, the record beside the care, who the agency says yes to, what each episode taught, and the office's own page.
+
 ## Start it
 
 It needs Python 3.13, PostgreSQL 16 and pdftotext (the poppler-utils package on Linux, poppler on a Mac).
@@ -132,7 +146,11 @@ python3 tests/run.py test_step2_windows.py one file
 
 It makes its own copies of the made-up agency and removes them when it ends. The test that keeps two agencies apart also needs one called test_b, built from a copy of data/made-up-agency/build with a different seed in agency.py.
 
-There are 733 tests. The last full run was on December 27, 2026, with 732 of them, and 728 passed. The other four had old facts written into them: the number of rules in the library, how many things go unlisted when one record is broken, and that nobody else writes down that a duty was taken. All four were put right, and every file touched since that run was run again: 248 tests, all passed. A full run takes about 40 minutes with three groups at a time. Each group needs about 1.2 GB of memory, and the database restarts if the computer runs out, so use a smaller -j on a small one.
+There are 754 tests. The last run of all of them was on December 27, 2026, in two halves, because the computer restarted in the middle. The first half ran before the last small changes to step 9, so the pages, the buttons and the counts were run again with the second half. Two groups failed. In the first, two tests that drive a real browser failed in test_step4_app.py. The reason was lost with the restart, and they passed when they ran again, so the likely cause is a slow computer, but that isn't proved. The other was a real mistake: after one change, the list of patients behind an office's results could come out in a different order than a count of everything would give. The numbers were the same. FAITH now sorts them before it counts, and the test that found it now compares the whole-agency counts too. After that fix, the tests for the counts, the money, the gaps, the partner offices and the growth pages were run again and passed. One partner office test had to be changed first. It took for granted that nobody had approved a change for that office before it ran, and another test had.
+
+A second real mistake turned up after the full run, while walking one patient through step 11. The denial page broke for anybody who also had an order out for signature, and it had been that way since step 7. It's fixed, the letter to the payer no longer carries one of FAITH's own side notes, and a new test covers both. The denial tests were run again and passed. Putting the old code back makes the new test fail.
+
+A full run takes over an hour with three groups at a time when the computer has other work. Each group needs about 1.2 GB of memory, and the database restarts if the computer runs out, so use a smaller -j on a small one.
 
 | Step | Done when | Result |
 |---|---|---|
@@ -171,6 +189,14 @@ There are 733 tests. The last full run was on December 27, 2026, with 732 of the
 | 8 | A patient or helper can reach only their own record | Passed through the pages and straight at the database, for every table |
 | 8 | Twenty people over 75 sign up without help (HH-543), and ten kinds of real phones show the name (HH-544) | **Not tested.** Both need real people and real phones |
 | 8 | A thousand messages in six languages (HH-580) | **Not tested.** 20 were tried. The danger words were written in English and Spanish, and no translator has checked them |
+| 9 | The four offices with poor packets come out as the key has them | **Partly.** 3 of the 4 are found. One other office is called poor and the key says it isn't |
+| 9 | The three offices with sicker patients come out as the key has them | **No.** 1 of the 3 is found, and one other office is called sicker and isn't |
+| 9 | Neither gets blamed for the other | Passed. None of the three offices with sicker patients is called a poor sender |
+| 9 | No share under 20 finished episodes (HH-704) | Passed for all 12 offices that small |
+| 9 | An office reaches only its own patients (HH-705) | Passed through the pages and straight at the database |
+| 9 | Nobody is promised a start in a week with no openings without a warning (HH-707) | Passed. All 33 promises nobody could staff are found |
+| 9 | Fewer patients of one kind accepted is noticed, and a normal month isn't (HH-709) | Passed on a planted drop, and quiet on three days of the year |
+| 9 | Nothing about a patient leaves in a lesson (HH-712) | Passed. A name, a number or a date stops it before it's approved |
 
 `tests/test_every_button.py` signs in as each kind of job, opens every page they can reach and presses everything on it.
 
@@ -186,6 +212,10 @@ There are 733 tests. The last full run was on December 27, 2026, with 732 of the
 - Between the visits (step 6): the first run caught 676 of 776 planted mistakes of every kind. The other 100 belong to later steps. It raised 44 the key doesn't have: the 29 first visits and second recertifications above, 8 patients short of an ordered visit, and 7 with visits past an approval. As it ships, it catches the same 676 and raises 41, because 3 patients short of a visit went quiet. 1 of the 127 visits missed for a good reason is still flagged.
 - Claims and denials (step 7): the first run caught 742 of 776 planted mistakes of every kind. That adds the two kinds new in this step, all 33 notes never signed and all 33 diagnoses no provider wrote. Of the 34 missed, 33 are promises nobody could staff, which belong to step 9, and one is a pair of function scores that disagree. It raised the same 41 the key doesn't have as step 6 did. All 52 claims a payer denied by mistake were left alone.
 - Messages (step 8): the same 742 of 776 caught and the same 41 the key doesn't have, so nothing in this step changed what FAITH finds in a chart.
+- Business development (step 9): 775 of 776 planted mistakes caught, and the same 41 the key doesn't have. All 33 promises nobody could staff are caught, which was the last kind missing. The one still missed is a pair of function scores that disagree. The first time this was scored it said none of the 33 were caught. FAITH had them. The scorer only asked for the work done patient by patient, and this count is made across the whole agency. The scorer was fixed and both runs are on file.
+- Offices (step 9). The first way of counting found 2 of the 4 poor senders and called one other office poor. It found 1 of the 3 with sicker patients and called eight others sicker. The second way holds hospital packets against hospital packets, and home against home, and counts a patient as sicker when people with that reason usually lose ground or end up in the hospital. It finds 3 of 4 with one false, and 1 of 3 with one false. I stopped there, because changing the count until the score looks right would only teach it these offices.
+- Why the sicker ones are hard to see: half the offices sent 20 patients or fewer in the whole year. 23 of every 100 patients come for a reason that usually goes worse, so 20 patients bring 4 or 5 by chance alone. An office that size with twice the usual share would be noticed about one time in four. With 70 patients it's nine times in ten. FAITH says nothing when the count can't tell.
+- After the count for step 9 was final, I searched a list of field names and it showed one sample row from the office answers. That one office's answer has been in front of me since. Nothing was changed because of it.
 - Danger words in a text (step 8). I wrote 490 made-up texts in two sets, and kept the first score of each, before any word was changed because of it. On the first 320, the list alone sent 45 of 100 emergencies in English and 13 of 20 in Spanish straight to 911 words, and a person was told now for 98 and 20 of them. After the list was widened it was tried on 170 new ones: 33 of 65 in English and 10 of 15 in Spanish went straight to 911, and a person was told now for all 80. Six of the 90 that weren't emergencies got 911 words too. After widening again it catches 78 of those 80, but that's no longer a blind score. I wrote the texts and the list, so real patients will do worse than this.
 - Copied vital signs: all 33 are caught now. Step 2's code caught 21, because an oxygen reading taken after suction was read as the first one.
 
@@ -193,6 +223,8 @@ There are 733 tests. The last full run was on December 27, 2026, with 732 of the
 
 - No real text, call or email goes out. The line, the phone companies and the people who answer are stand-ins, and every page that sends says so.
 - Nobody has approved the words patients get, the danger words, the quiet way a patient can say they aren't safe at home, or what an oxygen, sugar or blood pressure number has to be before it counts as danger. The page for texting rules shows all eleven texting actions as not approved, and nothing in FAITH can approve them.
+- What an office may see on its own page, and how an agency may use a partner page, still needs a lawyer (O13).
+- These numbers from step 9 are mine and nobody has approved them: a gap is raised with an office after 3 times in 90 days, a request is judged after 30 days and 5 more packets, openings can be posted 4 weeks ahead, a note signed by the next day is on time, an office's page shows its last 30 days first, and its sign-in closes after 30 minutes with nobody using it.
 - These numbers from step 8 are mine and nobody has approved them: a reply within the hour when it's about how someone feels, by 5 PM otherwise, another way tried after four hours, a nurse has 60 seconds to pick up an emergency before it moves on, and a complaint shows beside a visit for 30 days.
 - With no signal, a phone can't tell a nurse that something they wrote may need a doctor. It shows after the next sync.
 - The pages for patients are in English. Someone who needs another language gets an interpreter's name and never a machine's translation.
@@ -226,7 +258,7 @@ There are 733 tests. The last full run was on December 27, 2026, with 732 of the
 - When a hospital wrote the order, a question goes to the doctor following the patient at home unless a person picks another office.
 - A decline can't be undone on a screen yet, and weekend openings aren't known.
 - Eight or more made-up discharge summaries give an age one year off from the birth date. That's a flaw in the made-up data.
-- An agency made before step 8 has to be made again, because who may see what changed.
+- An agency made before step 9 has to be made again, because who may see what changed.
 - No qualified person has approved any rule's reading yet. The screen says so on each one.
 - Business days skip weekends and not federal holidays, so a date can come out a day early and never late. State rules aren't in.
 - On June 16, 278 patients on service wait on one answer, how often someone must check on an assistant's work, because state law and the agency's policy set it and neither is on file.

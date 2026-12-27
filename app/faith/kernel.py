@@ -17,11 +17,11 @@ from datetime import datetime
 from urllib.parse import quote, unquote
 from flask import request, redirect, abort, g, make_response
 from . import db, access, words, store, engine
-from .screens import Live, ALL, CARE, CARE2, DESK, DESK2, FLOW, AREA_ICON, BRIDGE, flask_path, names, tabs, active
+from .screens import Live, ALL, CARE, CARE2, DESK, DESK2, FLOW, GROW, GROW2, AREA_ICON, BRIDGE, flask_path, names, tabs, active
 from .ui import desk, flow
 from .ui.html import j, el, Markup, post, hidden
 
-DOOR = {"AD01": "AD07", "AC01": "AC04"}      # where a menu item leads when its own screen isn't built, or is only for people who aren't in yet
+DOOR = {"AD01": "AD07", "AC01": "AC04", "EX01": "EX02"}      # where a menu item leads when its own screen isn't built, or is only for people who aren't in yet
 FIELD_ROLES = ("RN", "LPN", "PT", "PTA", "OT", "COTA", "ST", "MSW", "AIDE")
 SAFE = {"Cache-Control": "no-store", "X-Frame-Options": "DENY", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "same-origin",
         "Content-Security-Policy": "default-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; frame-ancestors 'none'; form-action 'self'"}
@@ -32,7 +32,7 @@ def zoom(html):
     return Markup(re.sub(r"font-size:\s*([\d.]+)px", big, str(html)))
 
 class Kernel:
-    def __init__(self, app, s): self.app, self.s, self.live = app, s, Live()
+    def __init__(self, app, s): self.app, self.s, self.live = app, s, Live(); self.first = {}          # a job's own first page, where one was built
 
     # who and when
     def seen(self):
@@ -148,7 +148,7 @@ class Kernel:
         tabrow = el("nav", (el("a", l, href=u_, cls="on" if k == sid else None, aria_current="page" if k == sid else None) for k, l, u_ in links), cls="routeTabs", aria_label="Related views") if len(links) > 1 else ""
         head = "" if custom else j(desk.wrap("screen-title", el("div", desk.wrap("typehead", area or meta.get("area", "")), el("h1", t)), desk.wrap("flex", *actions)), tabrow)
         first = me["role"] not in ("Founder",) and sid and active(sid)[:2] in ("RV", "QA", "EX", "AS", "AD", "ME", "IN", "WF")
-        one, two = (DESK, DESK2) if first or me["role"] in OFFICE_LEAD else (CARE, CARE2)
+        one, two = (GROW, GROW2) if me["role"] == "Business development" else (DESK, DESK2) if first or me["role"] in OFFICE_LEAD else (CARE, CARE2)
         link = lambda k, label, ico, u_, on: el("a", ic(ico, 23), el("span", label), href=u_, cls="navlink", title=label, aria_label=label, aria_current="page" if on else None)
         n1, n2 = self._nav(one, sid, link, ctx), self._nav(two, sid, link, ctx)
         shown = {k for k, _, _ in one + two}
@@ -186,7 +186,7 @@ class Kernel:
             el("button", ic("file", 23), cls="sq", type="button", title="Screen guide", aria_label="Screen guide", data_open="guide"), el("button", ic("menu", 25), cls="sq mobileNav", type="button", aria_label="Menu", data_open="places"),
             el("button", W("face", "".join(x[0] for x in me["name"].split()[:2]).upper()), flow.detail(me["name"], me["role"]), cls="ident", type="button", aria_label="Account and display", data_open="account"), cls="topline")
         items = self._nav(FLOW, sid, link, ctx)
-        full = [link("home", "Today", "home", "/", False)] + ([link("OP09", "Patients", "users", self.url("OP09"), False)] if self.may_open("OP09") else []) + [link("new", "New today", "activity", "/new", False)]
+        full = [link("home", "Today", "home", "/", False)] + ([link("OP09", "Patients", "users", self.url("OP09"), False)] if self.may_open("OP09") else []) + [link(x, label, ico, self.url(x), False) for x, label, ico in GROW[2:5] if me["role"] == "Business development" and self.may_open(x)] + [link("new", "New today", "activity", "/new", False)]
         side = el("aside", W("navHdr", "Workspaces"), items, W("sep"), W("navHdr", "Full views"), full, W("navEnd", plain("All screens", "menu", data_open="finder"), plain("Screen guide", "file", data_open="guide"), W("navFlag", ic("shield", 20), el("span", f"Made-up data, {now:%b %-d}"))), cls="workNav")
         places = flow.dialog("places", "Where to", flow.stack(items, full, plain("All screens", "menu", data_open="finder"), plain("Account and display", "user", data_open="account")))
         page = el("main", body, cls="workArea", aria_label=title or meta.get("title"), data_page=sid)

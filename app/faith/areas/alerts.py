@@ -43,6 +43,10 @@ def routes(app, k):
             for r in store.worked(c, "trouble"):
                 b = r["body"]
                 if b["staff"] == my: add("trouble:" + r["key"], "act", "activity", "You wrote this, and nobody's been told", f"“{b['words'][:80]}”", b["at"], pid=b["patient"], url="/workflows/runs", says="Open an item and FAITH gets the call ready. If it's nothing new, leave it.")
+        if k.may("acceptance"):
+            for r in store.worked(c, "acceptance"):          # a group that hears no more often than chance explains (HH-709)
+                b = r["body"]
+                if b["dropped"]: add("acceptance:" + r["key"], "act", "alert", f"{b['value']}: fewer are being accepted", b["words"][:120], b["ran_at"], url=k.url("ACC") or "/", owner="The administrator and compliance", says="Read the referrals that were declined, and ask why. Nobody's job is on this list. It's a question.")
         if k.may("visit-yes"):
             n = c.execute("select count(*) n, min(body->>'act_by') by, min(record_key) one, min(patient_id) pid from worked_out where source = 'visit-yes' and body->'who'->>'person' = %s", (my,)).fetchone()
             if n["n"]: add("yes", "act", "calendar", f"{many(n['n'], 'visit')} need{'s' if n['n'] == 1 else ''} your yes", "You haven't said these times work for you", now, by=n["by"], url=k.url("CM01", patientId=n["pid"]) or "/", says="The patient's yes, yours and the schedule's have to be to the same version.")

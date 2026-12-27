@@ -70,6 +70,7 @@ add('PREP', 'Visit details', (x) => {
   return stack(card(between(tag(s, c), muted(d.day(v.date))), lg(when(v)), lead(`${kindOf(v)} · ${me()}`), p.address ? flex(color(icon('pin'), 'cyan'), lead(p.address)) : '', btn([icon('phone', 21), ' Call through the agency'], () => calling(v, p)), s === 'To do' && v.date === d.today() ? btn([icon('clock', 21), ' I\'m running late'], () => lateBy(v, p)) : ''),
     before(v), v.type === 'AIDE' ? taskCard(v) : k ? section('Before you go', said('home', 'Why home health', k.why, to('CL14', v.patient)), k.changed.map((f) => said('activity', 'What changed', f, to('CL03', v.patient))), said('clip', 'What the order says today', k.order, to('CL06', v.patient)), said('note', 'What the last clinician planned', k.last_plan, to('CL09', v.patient)), k.questions.map((f) => said('message', 'Still open from intake', f))) : hint('No brief for this visit', 'This device doesn\'t have it. It comes with the next sync.', 'cyan'),
     k?.missing?.length ? hint('Something hasn\'t come in yet', k.missing.join(' ')) : '',
+    v.lesson ? hint('From the last patient like this one', v.lesson, 'cyan') : '',
     k?.plan ? hint('This plan', k.plan.words, 'cyan') : '',
     section('Visit agreement', row('Chart updated', d.Age(d.it.pack.now)), row('On the schedule since', w ? d.day(w.learned) : 'Not known'), row('Where their yes stands', v.agreed ? v.agreed.name : v.confirmed ? `Confirmed ${d.age(v.confirmed)}` : 'Not on record')),
     btn('This visit isn\'t happening', to('MISSED', x), 'plain'))

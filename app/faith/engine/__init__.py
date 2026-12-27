@@ -18,7 +18,7 @@ from collections import defaultdict, namedtuple
 from datetime import datetime, date, timedelta
 from .. import db
 
-MODULES = ["status", "needs", "windows", "payers", "referral", "visits", "lines", "between", "claims", "messages"]        # each step adds its own module here, in the order they run
+MODULES = ["status", "needs", "windows", "payers", "referral", "visits", "lines", "between", "claims", "messages", "partners", "paper", "loop"]        # each step adds its own module here, in the order they run
 ME = "FAITH-ENGINE"
 Row = namedtuple("Row", "key patient branch body")
 PATIENT, AGENCY, LOADED = [], [], []; TROUBLE = "not-worked-out"
@@ -170,6 +170,7 @@ def ensure(s, whole=False):
             if only is not None:
                 made = defaultdict(list); ag = build(itertools.chain(*keep.values()), st["now_at"], lib, stopped=st["stopped"])
                 for r in c.execute("select source, record_key, patient_id, branch, body from worked_out where source = any(%s)", (ours,)): made[r["source"]].append(Row(r["record_key"], r["patient_id"], r["branch"], r["body"]))
+            made = defaultdict(list, {k: sorted(l, key=lambda r: (r.patient or "", r.key)) for k, l in made.items()})          # always the same order, so a count after one change is the same as a count of everything
             c.execute("delete from worked_out where source = any(%s)", (counts,)); save([(kind, *r) for kind, f in AGENCY for r in f(ag, made) or ()])
         c.execute("update worked_state set at_clock=%s, upto_part=%s, version=%s, seconds=%s, counted=%s", (st["now_at"], top, v, round(time.time() - t, 2), whole))
         return dict(st, seconds=round(time.time() - t, 2), only=only)

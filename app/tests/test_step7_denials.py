@@ -23,6 +23,9 @@ def seen(p, u): return re.search(r'name="seen" value="([^"]+)"', p.text(u))[1]
 def steps(a, source, **same): return [r["b"] for r in rows(a, "select body b from part where source = %s" + "".join(f" and body->>'{k}' = '{v}'" for k, v in same.items()) + " order by known_at, part_id", source)]
 def as_(a, role, branch=None, n=0): x = rows(a, "select login, person_id, name from person where role = %s and active and (%s::text is null or branch = %s) order by person_id offset %s limit 1", role, branch, branch, n)[0]; p = Person(a, x["login"], a["staff_password"]); p.id, p.name = x["person_id"], x["name"]; return p
 def rec(a, source, key): return rows(a, "select max(patient_id) pid, max(branch) branch, merged(body order by known_at, part_id) b from part where source = %s and record_key = %s", source, key)[0]
+def today(a, source):
+    """The records as they stand on the agency's clock."""
+    with db.as_person(a, "FAITH-ENGINE") as c: return {r["key"]: r["body"] for r in store.find(c, source)}
 def write(a, source, key, body, pid):
     with db.as_person(a, "FAITH-ENGINE") as c: store.put(c, source, key, body, pid, why="A test")
 def box(t, id):
@@ -147,6 +150,13 @@ def test_an_appeal_is_filed_once_and_only_on_a_yes_for_this_packet(a, monday):
     assert len(sent) == 1 and sum("already went" in t for t in got) == 1 and any("nothing left FAITH" in t for t in got) and worked(a, "denial-line")[key]["state"] == "waiting for an answer"
     t = words(biller, u); assert sent[0]["receipt"] in t and "Say yes to this appeal" not in t and "Written down" in told(biller, u + "/answer", answer="Paid on appeal", seen="x") and worked(a, "denial-line")[key]["state"] == "won"
 
+def test_an_order_out_for_signature_leaves_the_denial_page_working_and_the_letter_says_only_what_the_payer_needs(a, monday):
+    """An order sent to the doctor writes a request about the order, in words. The denial page once took every request to be about a denial, and broke."""
+    biller = as_(a, "Biller"); said_no = {b["claim_id"] for b in today(a, "denials").values()}          # no payer in the made-up year is wrong about this visit, so three say so here
+    for k, b in [(k, b) for k, b in sorted(today(a, "claims").items()) if b["payer_id"] == "PAY-1" and b.get("sent") and b["status"] == "Sent" and k not in said_no and k.endswith("C01")][:3]: write(a, "denials", f"D-TEST-{k}", dict(claim_id=k, patient_id=b["patient_id"], payer_id="PAY-1", denied="2026-05-22", reason=FACE, appeal_due="2026-09-19", appealed=None, outcome="Open"), b["patient_id"])
+    l = {k: b for k, b in worked(a, "denial-line").items() if k.startswith("D-TEST-") and b["right"] == "no"}; key = min(l); b = l[key]; assert b["state"] == "appeal it"
+    write(a, "outside-request", "R-TEST-SIGN", dict(what="Signature", patient=b["patient"], about="Signature: plan of care", words="Please sign this order."), b["patient"]); t = words(biller, f"/revenue/appeals/{key}"); assert "The payer was wrong" in t
+    letter = t[t.index("We're appealing your denial"):t.index("Please review the claim again")]; assert "Our record shows this: - Care started" in letter and "separate check" not in letter and ".." not in letter
 def test_nobody_can_appeal_without_the_missing_piece_and_letting_it_stand_takes_a_reason(a, monday):
     biller = as_(a, "Biller"); key, b = next((k, b) for k, b in sorted(worked(a, "denial-line").items()) if b["reason"] == FACE and b["state"] == "decide"); u = f"/revenue/appeals/{key}"; t = words(biller, u)
     assert f"Missing: {b['piece']}" in t and b["holder"] in t and "nothing to say yes to" in told(biller, u + "/yes", looked="yes", seen=seen(biller, u)) and "Nobody has said yes" in told(biller, u + "/file", seen=seen(biller, u))
