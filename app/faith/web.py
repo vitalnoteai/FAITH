@@ -62,6 +62,9 @@ def make(slug=None):
 
     for a in AREAS: importlib.import_module(f"{__package__}.areas.{a}").routes(app, k)
 
+    from . import owner
+    owner.routes(app, k)
+
     @app.after_request
     def as_sent(r):
         """What stands between FAITH and the browser hands every answer on as it was written, and keeps no copy. Nobody finds this through a search page."""
