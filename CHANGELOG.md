@@ -8,6 +8,10 @@
 - Moving the day works out all 1,000 patients again, about half a minute. The page now says so while it's happening, and a copy that has just started does it before anybody is let in.
 - "New today" took four seconds because the database checked who may see every record before it looked at the date. It takes a twentieth of a second now.
 - The full run of every test caught two mistakes. The patient and family pages had stopped telling browsers to keep no copy, and "Who's watching" broke by day in a branch with nobody in it. That branch also said "Covered". It says "Not covered" now. All three are fixed, each with a test.
+- The hosted copy now works out a new day behind the page. For those seconds three pages showed the day before's results under the new date, so they wait now.
+- A change that's turned down after giving the password again goes back to its own page with what was typed. It was lost before.
+- A sign-in name nobody has locks after five wrong tries like a real one, so a stranger can't tell which names are real.
+- "Plan the visits" and "Write down an order" were an error when they were opened from search before any patient.
 
 ## Step 12 of 12, the exam and the first agency · 2026-12-27
 

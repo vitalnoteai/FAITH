@@ -121,11 +121,12 @@ def routes(app, k):
 
     @k.screen("ST03")
     def privacy():
+        if counts := k.may("measure") and k.may("report"): k.fresh()
         gone = request.args.get("cleared") == "yes"; ref = request.cookies.get("faith_ref", "") if not gone else ""; ref = ref if len(ref) == 7 and ref.replace("-", "").isdigit() else ""
         with k.seen() as c:
             now = k.now(c); boss = c.execute("select name from person where role = 'Administrator' and active and kind = 'person' order by person_id limit 1").fetchone()
             if gone: ref = f"{secrets.randbelow(900) + 100}-{secrets.randbelow(900) + 100}"; k.note(c, "refused", "A page that was open when access changed", None, ref=ref)
-            rows = [r["body"] for r in store.worked(c, "measure")] if k.may("measure") and k.may("report") else None
+            rows = [r["body"] for r in store.worked(c, "measure")] if counts else None
         home = k.home(); at = f"{now:%b %-d, %-I:%M %p}"; small = [r for r in rows or [] if 0 < r["of"] < FEW and r["measure"] in LIVE]
         card = k.closed(ref, at) if ref else st.shell(d.stack(st.badge("lock", "mint", 56), st.headline(f"You're in as {g.me['role']}."), el("p", "Nothing you asked for in the last hour was closed to you. When something is, this is the page you get, and it never says what's behind it.", cls="st-say"),
             st.inset(d.rows([("Agency", where()), ("Current role", g.me["role"]), ("Access checked", at)]))), d.btn("Who can help", open="closed-help"), d.btn("Switch role", "/more") if g.me["real_role"] == "Founder" else "", d.btn(home[0], home[1], "primary", data_first=True))

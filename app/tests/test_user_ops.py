@@ -7,6 +7,7 @@ import secrets
 import pytest
 from conftest import Person
 from faith import cli, db, host, hosted_access
+from faith.areas import base
 
 
 def hire(admin, branch="North"):
@@ -185,3 +186,32 @@ def test_verification_resumes_the_original_form_without_forwarding_password(a, s
     credential(admin.post(url, **data, once=once))
     assert admin.post(url, **data, once=once).status_code == 302
     assert admin.post("/verify", password=a["staff_password"], to="/\t/invalid.test").location == "/"
+
+
+def test_a_change_turned_down_after_the_password_goes_back_to_its_own_page(a, staff):
+    """It went to a second Verify it's you page, and what was typed was gone."""
+    admin = staff("Human resources lead")
+    with db.connect(a, "owner") as c:
+        c.execute("update session set verified_at = now() - interval '1 hour' where person_id = %s", (admin.row["person_id"],))
+    data = dict(first="Tess", last="Practice", role="RN")          # a nurse needs a branch
+    admin.post("/admin/people/start", **data, back="/admin/people")
+    asked = admin.post("/verify", password=a["staff_password"], to="/admin/people/start", back="/admin/people", held="yes",
+                       held_once=secrets.token_urlsafe(12), **data)
+    page = asked.get_data(as_text=True)
+    kept = dict(re.findall(r'<input type="hidden" name="(\w+)" value="([^"]*)"', page))
+    assert kept["back"] == "/admin/people" and kept["first"] == "Tess"
+    assert admin.post("/admin/people/start", **{x: v for x, v in kept.items() if x != "csrf"}).location == "/admin/people"
+
+
+def test_a_stranger_cant_tell_which_sign_in_names_are_real(a, staff):
+    """A name nobody has locks after five wrong tries, the way a real one does. A form that's far too big is turned down without an error."""
+    app = staff("Quality lead").c.application
+    real = staff("Finance lead").row["login"]
+    base.fails.clear()
+    said = []
+    for name in (real, "nobody-here"):
+        c = app.test_client()
+        said.append(["Too many tries" in c.post("/sign-in", data=dict(login=name, password="wrong")).get_data(as_text=True) for _ in range(6)])
+    base.fails.clear()
+    assert said[0] == said[1] == [False] * 5 + [True]
+    assert app.test_client().post("/sign-in", data=dict(login="x" * 40_000, password="x")).status_code == 413

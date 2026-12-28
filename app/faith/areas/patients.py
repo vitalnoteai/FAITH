@@ -6,7 +6,6 @@ import psycopg
 from flask import request, abort, g, redirect
 from .. import access, drafts, engine, people, store, words
 from ..kernel import OFFICE_LEAD
-from ..screens import ALL
 from ..ui import desk as d, care as v
 from ..ui.html import j, el
 from .visit_yes import span, stands_at
@@ -136,10 +135,10 @@ def routes(app, k):
             cl = sorted(clocks.get(x.pid, []), key=lambda b: WORRY.index(b["state"]))
             face = d.wrap("avatar", x.name.split()[0][0] + x.name.split()[-1][0]); said = d.note(cl[0]["name"], cl[0]["why"], CLOCK[cl[0]["state"]][0]) if cl else d.note("Nothing is late", "Every date for this patient is on time.", "mint") if x.status in people.HERE else ""
             facts = [("Born", f"{words.nice_day(x.head['birth_date'])}, age {x.head['age']}"), ("Branch", x.head["branch"]), ("Nurse", x.names.get(x.nurse["staff_id"], "")) if x.nurse else None, ("Insurance", x.names.get(x.head["payer_id"], "")), ("Phone", x.head["phone"])]
-            right = d.panel("Selected patient", d.stack(d.between(d.sub(x.name, f"{x.pid}{f' · day {x.day}' if x.day else ''}"), face), d.rows(f for f in facts if f), said, d.btn("Open the chart" if opens(x.pid).endswith(x.pid) else f"Open {ALL[then]['title'].lower()}", opens(x.pid), "primary")))
+            right = d.panel("Selected patient", d.stack(d.between(d.sub(x.name, f"{x.pid}{f' · day {x.day}' if x.day else ''}"), face), d.rows(f for f in facts if f), said, d.btn("Open the chart" if opens(x.pid).endswith(x.pid) else f"Open {k.live.made[then]['title'].lower()}", opens(x.pid), "primary")))
         else: right = d.panel("Selected patient", d.txt("Choose a patient on the left."))
         tools = [d.btn("Everyone" if mine else "My team", here(team="" if mine else "mine", p="", sel="")), d.btn("Everyone, past and present" if active else "Active only", here(active="" if active else "yes", p="", sel="")), d.btn("Open overview", f"/patients/{x.pid}", "primary") if x and x.head else ""]
-        asked = d.note(f"Choose a patient to open {ALL[then]['title'].lower()}", "It shows one patient at a time.") if k.may_open(then) else ""
+        asked = d.note(f"Choose a patient to open {k.live.made[then]['title'].lower()}", "It shows one patient at a time.") if k.may_open(then) else ""
         return k.desk("OP09", j(asked, top, d.cols(1.85, 1, left, j(right, d.txt("Check the birth date before you open a chart. Two people can share a name.")))), title="Patient roster", actions=tools, ctx={"patientId": x.pid} if x and x.head else None)
 
     # CL01, and the same address holds the timeline and each kind of record
