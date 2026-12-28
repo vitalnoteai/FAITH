@@ -663,3 +663,7 @@ at,after_commit,what,note,kind,planted,caught,missed,false
 2026-12-28 15:40,c1bb029,only looks wrong,Visit-evidence,wound_closed_teaching_goes_on,11,11,0,
 2026-12-28 15:40,c1bb029,record audit,Visit-evidence,first_visit_late,60,60,0,0
 2026-12-28 15:40,c1bb029,record audit,Visit-evidence,missed_with_a_reason,127,127,0,
+2026-12-28 15:51,1ce580c,offices,Branch-comparison,poor packets,4,4,0,0
+2026-12-28 15:51,1ce580c,offices,Branch-comparison,sicker patients,3,1,2,0
+2026-12-28 15:51,1ce580c,offices,Branch-comparison,sicker patients taken for poor packets,3,3,0,0
+2026-12-28 15:51,1ce580c,offices,Branch-comparison,a share shown under 20 episodes,12,12,0,0
