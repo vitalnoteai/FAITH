@@ -577,7 +577,7 @@ export async function settle(x, c, did) { const why = val('cmp:' + c.item).trim(
 const oneOr = (s, one, many) => `${NAMES()[s]} ${/s$/.test(NAMES()[s]) ? many : one}`          // "Skin is empty", and "Vital signs are empty"
 const leftSays = { unsorted: (y) => ['Choose a section for ' + countOf(y.n, 'detail'), 'CL08'], two: () => ['Confirm conflicting readings', null], empty: (y) => [oneOr(y.section, 'is empty', 'are empty'), null], need: () => ['Nothing shows what needed a skilled person', null], open: (y) => [oneOr(y.section, 'hasn\'t been opened', 'haven\'t been opened'), null] }
 /** Her words on this visit that are still in a box. A signature says the note is finished, and it can't be while some of it isn't in it. */
-const unsavedOn = (x) => leftovers().filter((l) => (l.id === x.v.id || l.keys.includes('found:' + x.v.id)) && l.name !== 'Visit not made').map((l) => [`Not saved yet, ${l.name[0].toLowerCase()}${l.name.slice(1)}: ${/^\d+ of/.test(l.words) ? l.words : `“${cut(l.words, 60)}”`}`, openLeft(l)])
+const unsavedOn = (x) => leftovers().filter((l) => (l.id === x.v.id || l.keys.includes('found:' + x.v.id)) && l.name !== 'Visit not made').map((l) => [`Not saved yet, ${l.name[0].toLowerCase()}${l.name.slice(1)}: ${/^\d+ of/.test(l.words) ? l.words : `“${cut(l.words, 60)}”`}`, openLeft(l), 'Resume entry'])
 // The signing checklist links to the first unopened section. Each one still has to be opened separately.
 function remainingSteps(x, compact) {
   const left = d.note(x.v.id).left, unopened = left.filter((y) => y.kind === 'open')

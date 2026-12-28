@@ -22,7 +22,7 @@ run({
   /** Her last words are still in the box when she goes to sign. */
   async unsaved(c, p) {
     const id = await begin(p); await write(p, id, HEEL); await ready(p, id); await sync(p); await open(p, id); await fill(p, { note: 'Called Dr. Tarrow about the black edge' }); await zz(500); out.typing = await p.evaluate(() => document.getElementById('noteState').textContent)
-    out.review = await page(p, 'REVIEW/' + id); out.sign = await page(p, 'SIGN/' + id); await foot(p); await zz(300); out.asked = [await sheet(p), (await mine(p, id)).signed.signed]; await tap(p, 'Open it'); await zz(400); out.there = [await hash(p), await p.inputValue('[data-key=note]')]; await foot(p); await zz(500); await ready(p, id); await sync(p); await sign(p, id); await twice(p); out.then = await mine(p, id); out.docs = (await cue('docs')).docs
+    out.review = await page(p, 'REVIEW/' + id); out.sign = await page(p, 'SIGN/' + id); await foot(p); await zz(300); out.asked = [await sheet(p), (await mine(p, id)).signed.signed]; await tap(p, 'Resume entry'); await zz(400); out.there = [await hash(p), await p.inputValue('[data-key=note]')]; await foot(p); await zz(500); await ready(p, id); await sync(p); await sign(p, id); await twice(p); out.then = await mine(p, id); out.docs = (await cue('docs')).docs
   },
   /** Her other device's words come down while the note is in front of her, before the question and behind it. She signs what she's read. */
   async readfirst(c, p) {
