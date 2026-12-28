@@ -4,8 +4,9 @@
 import re
 import secrets
 
+import pytest
 from conftest import Person
-from faith import db
+from faith import cli, db, host, hosted_access
 
 
 def hire(admin, branch="North"):
@@ -47,14 +48,30 @@ def test_repeat_reset_preserves_the_credential_already_handed_over(a, staff):
     assert Person(a, who, new).get("/more").location == "/first-password"
 
 
-def test_hosted_reactivation_cannot_restore_a_revoked_password(a, staff):
-    admin = staff("Human resources lead")
-    admin.c.application.k.s["shape"] = "hosted"
+@pytest.fixture(scope="module")
+def hosted():
+    s = cli.make("staff_" + secrets.token_hex(6), "Practice staff")
+    try:
+        password = secrets.token_hex(16)
+        with db.connect(s, "owner") as c:
+            cli.start(c, "2026-06-16", password)
+        s["shape"] = host.shape(s)
+        cli.finish(s, password)
+        hosted_access.install(s)
+        hosted_access.install(s)  # a restart is safe
+        yield s
+    finally:
+        cli.drop(s["slug"])
+
+
+def test_hosted_reactivation_cannot_restore_a_revoked_password(hosted):
+    a = hosted
+    admin = Person(a, "cody", a["founder_password"])
     who, first = new_staff(admin)
     url = "/admin/people/" + who
     worker = Person(a, who, first)
     worker.csrf = re.search(r'name="csrf" value="([^"]+)"', worker.text("/first-password"))[1]
-    own = secrets.token_urlsafe(20)
+    own = secrets.token_hex(16)
     assert worker.post("/first-password", password=own, again=own).status_code == 302
     assert worker.get("/more").status_code == 200
     assert admin.post(url + "/off").status_code == 302
@@ -66,6 +83,23 @@ def test_hosted_reactivation_cannot_restore_a_revoked_password(a, staff):
     assert Person(a, who, replacement).get("/more").location == "/first-password"
     assert admin.post(url + "/on").status_code == 302
     assert Person(a, who, replacement).r.status_code == 302
+
+
+def test_restoring_a_day_cannot_revive_a_disabled_login(hosted):
+    admin = Person(hosted, "cody", hosted["founder_password"])
+    who, first = new_staff(admin)
+    other, other_password = new_staff(admin)
+    url = "/admin/people/" + who
+    assert admin.post("/place", name="Before staff changes").status_code == 302
+    with db.connect(hosted) as c:
+        place = c.execute("select max(place_id) n from place").fetchone()["n"]
+    assert admin.post(url + "/off").status_code == 302
+    assert admin.post(f"/place/{place}/back").status_code == 302
+    assert Person(hosted, who, first).r.status_code == 401
+    assert "No password" in admin.text(url)
+    assert Person(hosted, other, other_password).r.status_code == 302
+    replacement = credential(admin.post(url + "/password"))
+    assert Person(hosted, who, replacement).r.status_code == 302
 
 
 def test_expired_credentials_are_visible_in_people(a, staff):
@@ -81,7 +115,7 @@ def established_staff(a, staff):
     who, first = new_staff(staff("Human resources lead"))
     worker = Person(a, who, first)
     worker.csrf = re.search(r'name="csrf" value="([^"]+)"', worker.text("/first-password"))[1]
-    own = secrets.token_urlsafe(20)
+    own = secrets.token_hex(16)
     assert worker.post("/first-password", password=own, again=own).status_code == 302
     return who, own
 
@@ -90,7 +124,7 @@ def test_password_change_requires_current_secret_and_ends_all_sessions(a, staff)
     who, old = established_staff(a, staff)
     worker, second = Person(a, who, old), Person(a, who, old)
     assert 'action="/account/password"' in worker.text("/account/preferences")
-    new = secrets.token_urlsafe(24)
+    new = secrets.token_hex(16)
     for current, proposed, repeat in (("wrong", new, new), (old, new, "other"), (old, old, old),
                                       (old, "short", "short"), (old, " " * 14, " " * 14)):
         r = worker.post("/account/password", password=current, new_password=proposed, again=repeat)
@@ -111,7 +145,7 @@ def test_a_session_closing_during_password_change_wins(a, staff, monkeypatch):
     from faith.areas import account
     who, old = established_staff(a, staff)
     worker = Person(a, who, old)
-    new = secrets.token_urlsafe(24)
+    new = secrets.token_hex(16)
     real_hash = account.generate_password_hash
 
     def revoke(value):

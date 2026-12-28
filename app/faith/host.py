@@ -7,7 +7,7 @@ A different FAITH_AGENCY builds a fresh copy next to the old one."""
 import hashlib, os, sys, time
 from datetime import timedelta
 from werkzeug.security import check_password_hash, generate_password_hash
-from . import cli, db, engine, owner, schema, settings
+from . import cli, db, engine, hosted_access, owner, schema, settings
 from .setup import DATA
 
 NAME = "Marlow Home Health (made up)"
@@ -24,11 +24,18 @@ def ready(slug, word):
     """The agency, built if it isn't there yet. A build that was cut off left settings with no founder in them, so it's taken away and started over."""
     mail = owner.configuration()
     if not mail and len(word or "") < 16: raise SystemExit("FAITH_FIRST_PASSWORD has to be at least 16 characters.")
-    if os.path.exists(settings.path(slug)) and not settings.load(slug).get("founder_password"): print("The last build was cut off. Starting it over.", flush=True); cli.drop(slug)
+    if os.path.exists(settings.path(slug)):
+        saved = settings.load(slug)
+        if not saved.get("founder_password"):
+            if saved.get("shape") or saved.get("setup") or saved.get("destroyed"):
+                raise SystemExit("Incomplete agency settings. Restore the saved settings before starting.")
+            print("The last build was cut off. Starting it over.", flush=True)
+            cli.drop(slug)
     if not os.path.exists(settings.path(slug)):
         t = time.time(); print("Building the made-up agency.", flush=True); s = cli.create(slug, os.environ.get("FAITH_NAME") or NAME, DATA); s["shape"] = shape(s); settings.save(s); print(f"Built in {time.time() - t:.0f} seconds.", flush=True)
     s = settings.load(slug)
     if s.get("shape") != shape(s): raise SystemExit("This version of FAITH keeps things in a different shape than the copy that's here, so it wasn't opened and nothing in it changed. Put the old version back, or set FAITH_AGENCY to a new short name to build a fresh one.")
+    hosted_access.install(s)
     if mail:
         owner.configure(s, mail[0])
     elif s.get("owner_email_enabled"):
