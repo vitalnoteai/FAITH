@@ -8,7 +8,8 @@ from datetime import date, timedelta
 from urllib.parse import urlencode
 import psycopg
 from flask import g, redirect, request
-from werkzeug.security import check_password_hash, generate_password_hash
+from werkzeug.security import generate_password_hash
+from ..passwords import why_not
 from .. import access, db, line, phones, schema, store
 from ..engine.lines import many
 from ..ui import desk as d
@@ -64,7 +65,12 @@ def routes(app, k):
     you = lambda who: who in (g.me["person_id"], g.me["signed_in"])
     where = lambda r, b: title(r) if b in (None, "", "All") else f"{title(r)}, {b}"
     def person(c, who):
-        p = c.execute("select person_id, name, role, branch, login, active, first_until, first_until < now() late from person where person_id = %s and kind = 'person' and person_id <> 'CODY' and on_file(person_id)", (who,)).fetchone(); return p if p and mine() in (None, p["branch"]) else None
+        p = c.execute("select person_id, name, role, branch, login, active, first_until, first_until <= now() late, password_hash is not null has_password from person where person_id = %s and kind = 'person' and person_id <> 'CODY' and on_file(person_id)", (who,)).fetchone(); return p if p and mine() in (None, p["branch"]) else None
+    def sign_in_state(p):
+        if not p["active"]: return d.tag("Off", "red")
+        if not p["login"] or not p["has_password"]: return d.tag("No password", "warn")
+        if p["late"]: return d.tag("Expired", "warn")
+        return d.tag("First password", "warn") if p["first_until"] else d.tag("On", "mint")
     def tell(who, kind, words, key):
         """One line inside FAITH to whoever has to do something next."""
         with line.as_line(k.s, g.me["signed_in"]) as f: line.tell(f, key, who, kind, words, None, "They hand it out")
@@ -72,7 +78,18 @@ def routes(app, k):
     def tried(f, what, who=None):
         """Runs one change. The database says no in plain words, and that's what the person reads."""
         try:
-            with k.seen() as c: return f(c)
+            with k.seen() as c:
+                if request.path.startswith("/admin/people/"):
+                    # A job change, a replacement password and a departure must see one
+                    # another's results, including a change to the administrator's own job.
+                    c.execute("select pg_advisory_xact_lock(hashtext('people'))")
+                    current = c.execute("""select 1 from session x join person p on p.person_id = coalesce(x.acts_as, x.person_id)
+                        join person r on r.person_id = x.person_id
+                        where x.token_hash = %s and x.ends > clock_timestamp() and not x.locked and r.active and r.first_until is null
+                        and p.active and p.person_id = %s and p.role = %s and p.branch is not distinct from %s""",
+                        (g.me["token_hash"], g.me["person_id"], g.me["role"], g.me["branch"])).fetchone()
+                    if not current: return k.refuse(what)
+                return f(c)
         except psycopg.errors.RaiseException as e: return k.back(str(e).splitlines()[0].rstrip(".") + ". Nothing was changed.", again=True)
         except psycopg.errors.InsufficientPrivilege: return k.back("Somebody else has to do that one. Nobody keeps their own record." if who and you(who) else "Your job doesn't include that. Nothing was changed.", again=True)
 
@@ -82,22 +99,25 @@ def routes(app, k):
     def people():
         q = request.args; b = mine() or (q.get("branch") if q.get("branch") in BRANCHES else ""); has = k.may("credentials"); shows = ("cards", "all", "off") if has else ("all", "off"); show = q.get("show") if q.get("show") in shows else shows[0]; only = q.get("only") if q.get("only") in ("work", "ended", "soon") else ""; find = " ".join(q.get("q", "").split())[:60]
         with k.seen() as c:
-            today = k.now(c).date(); folk = {r["person_id"]: r for r in c.execute("select person_id, name, role, branch, active, first_until from person where kind = 'person' and person_id <> 'CODY' and (%s = '' or branch = %s) and on_file(person_id) order by name", (b, b))}; held = cards(c) if has else {}; k.note(c, "read", "People", branch=b or None)
+            today = k.now(c).date(); folk = {r["person_id"]: r for r in c.execute("select person_id, name, role, branch, login, active, first_until, first_until <= now() late, password_hash is not null has_password from person where kind = 'person' and person_id <> 'CODY' and (%s = '' or branch = %s) and on_file(person_id) order by name", (b, b))}; held = cards(c) if has else {}; k.note(c, "read", "People", branch=b or None)
             jobs = c.execute("select role from access_rule group by 1 having may_give(role)").fetchall() if g.me["role"] in KEEPS else []
         here = [p for p in folk.values() if p["active"]]; left = [p for p in folk.values() if not p["active"]]; due = sorted(((x, folk[i]) for i, l in held.items() if i in folk and folk[i]["active"] for x in l.values() if ends(x, today)[0] != "Good"), key=lambda y: (y[0]["credential"] != LICENSE.get(y[1]["role"]), y[0]["expires"], y[1]["name"])); gone = [y for y in due if ends(y[0], today)[0] == "Ended"]
         work = [y for y in gone if y[0]["credential"] == LICENSE.get(y[1]["role"])]; Q = lambda **n: "/admin/people?" + urlencode({x: v for x, v in {"show": show, "only": only if show == "cards" else "", "branch": b if not mine() else "", "q": find, **n}.items() if v}); fits = lambda p: all(w in f"{p['name']} {title(p['role'])} {p['branch']}".lower() for w in find.lower().split())
         url = lambda p: f"/admin/people/{p['person_id']}"
         if show == "cards": l = [y for y in {"work": work, "ended": gone, "soon": [y for y in due if y not in gone]}.get(only, due) if fits(y[1])]; body = d.table(["Who", "What", "Ends", "Where it stands", ""], [d.R(d.sub(p["name"], where(p["role"], p["branch"])), d.sub(x["credential"], "Can't be sent on a visit" if ends(x, today)[0] == "Ended" and x["credential"] == LICENSE.get(p["role"]) else ""), nice_day(x["expires"]), d.tag(*ends(x, today)), d.btn("Write down a renewal" if k.may_write("credentials") else "Open", url(p) + f"#{x['key']}")) for x, p in l], empty="Nothing has ended, and nothing ends in the next 30 days.", stacks=True)
-        else: l = [p for p in (here if show == "all" else left) if fits(p)]; body = d.table(["Who", "Job", "Branch", "Sign-in", ""], [d.R(el("b", p["name"]), title(p["role"]), p["branch"] or "All", d.tag("Off", "red") if not p["active"] else d.tag("First password", "warn") if p["first_until"] else d.tag("On", "mint"), d.btn("Open", url(p))) for p in l], empty="Nobody here.", stacks=True)
+        else: l = [p for p in (here if show == "all" else left) if fits(p)]; body = d.table(["Who", "Job", "Branch", "Sign-in", ""], [d.R(el("b", p["name"]), title(p["role"]), p["branch"] or "All", sign_in_state(p), d.btn("Open", url(p))) for p in l], empty="Nobody here.", stacks=True)
         top = d.stats(("Work here", str(len(here)), b + " branch" if b else "Every branch", "cyan", Q(show="all", only="", q="")), *([("Can't be sent", str(len(work)), "Their license ended", "red" if work else "mint", Q(show="cards", only="work", q="")), ("Cards ended", str(len(gone)), "Every license, check and card", "warn" if gone else "mint", Q(show="cards", only="ended", q="")), (f"End in {SOON} days", str(len(due) - len(gone)), "The next ones to ask for", "", Q(show="cards", only="soon", q=""))] if has else []), ("Sign-ins off", str(len(left)), "They left, or somebody turned it off", "", Q(show="off", q="")))
         tabs = d.wrap("flex", *[d.btn(t, Q(show=s, only="", q=""), "primary" if show == s else "") for s, t in (("cards", "Licenses and cards"), ("all", "Everybody"), ("off", "Sign-in off")) if s in shows], *([d.btn(x or "All branches", Q(branch=x), "primary" if (b or "") == x else "") for x in ("", *BRANCHES)] if not mine() else []))
         look = el("form", d.hidden(show=show, only=only or None, branch=b if not mine() else None), d.wrap("flex", d.wrap("personSearch", d.icon("search", 22), el("input", type="search", name="q", value=find, placeholder="Name or job", aria_label="Name or job")), el("button", "Find", cls="btn", type="submit")), method="get", action="/admin/people")
         start = d.dialog("start", "Somebody new starts", d.form("/admin/people/start", d.grid(2, d.say("first", "First name", need=True), d.say("last", "Last name", need=True)), d.grid(2, d.say("role", "Their job", options=[("", "Choose")] + [(r, title(r)) for r in JOBS if r in {x["role"] for x in jobs}], need=True), d.say("branch", "Branch", options=[("", "Choose"), *BRANCHES], value=b, hint="Leave it for a job that covers the whole agency")), d.say("languages", "Languages they speak", value="English"),
-            d.note("Nurses, therapists, social workers and aides", "They can't be sent anywhere until their license or registry is on file, so it goes in now."), d.grid(2, d.say("number", "License or registry number"), d.say("expires", "The day it ends", "date")), d.say("looked", "What you looked at", options=[("", "Choose")] + LOOKED), save="Start them", once=secrets.token_hex(8))) if jobs else ""
+            d.note("Nurses, therapists, social workers and aides", "They can't be sent anywhere until their license or registry is on file, so it goes in now."), d.grid(2, d.say("number", "License or registry number"), d.say("expires", "The day it ends", "date")), d.say("looked", "What you looked at", options=[("", "Choose")] + LOOKED), save="Start them")) if jobs else ""
         return k.desk("PPL", d.wrap("stack", top, look, tabs, d.flush({"cards": {"work": "Licenses that ended, so nobody can send them", "ended": "Licenses, checks and cards that ended", "soon": "Licenses, checks and cards that end in 30 days"}.get(only, "Licenses, checks and cards that need somebody"), "all": "Everybody who works here", "off": "Sign-ins that are off"}[show], body, many(len(l), "row"))), actions=[d.btn("Somebody new starts", open="start", tone="primary")] if start else [], dialogs=[start])
 
     def once_only(who, name, pw, why):
         """The one time a first password shows. It isn't kept anywhere, so opening the page again can't bring it back."""
+        # The receipt can point back to the staff page but must not contain the password.
+        g.completed_at = f"/admin/people/{who}"
+        g.said = "If you missed the first password, make a new one."
         return k.desk("PSN", d.cols(1.52, 1, d.panel("Hand this over now", d.stack(d.txt(why, ""), d.well(d.grid(2, d.field("Sign-in name", el("b", who.lower())), d.field("First password", el("b", pw, cls="firstword")))), d.note("This shows once", "FAITH keeps no copy anybody can read. If it's lost, make another one.", "warn"), d.btn(f"Open {name.split()[0]}'s page", f"/admin/people/{who}", "primary"))),
             d.panel("What happens next", d.stack(d.txt("They sign in with it once and pick their own. Nothing else opens until they do."), d.txt("It stops working in 7 days.")))), title=name, tabset=False)
 
@@ -106,10 +126,10 @@ def routes(app, k):
         if r := k.sure("/admin/people"): return r
         f = request.form; first, last, role, b, once = one("first", 40), one("last", 40), f.get("role", ""), f.get("branch", ""), one("once", 20); day = a_day(f.get("expires")); need = LICENSE.get(role)
         if not first or not last or role not in JOBS: return k.back("Their name and their job both have to be there. Nothing was saved.", again=True)
-        b = "All" if wide(role) else b
-        if b != "All" and b not in BRANCHES: return k.back(f"{an(title(role)).capitalize()} works in one branch. Pick it.", again=True)
+        if wide(role): b = "All"
+        elif b not in BRANCHES: return k.back(f"{an(title(role)).capitalize()} works in one branch. Pick it.", again=True)
         def go(c):
-            c.execute("select pg_advisory_xact_lock(hashtext('people'))"); had = store.find(c, "staff", once=once) if once else []
+            had = store.find(c, "staff", once=once) if once else []
             if had: return k.back("They're already started. A first password shows only once, so make another one if you need it.", to=f"/admin/people/{had[0]['key']}")
             now = k.now(c); today = now.date()
             if need and (not one("number", 40) or not day or f.get("looked") not in LOOKED): return k.back(f"{an(title(role)).capitalize()} needs {an(low(need))} on file first: its number, the day it ends and what you looked at.", again=True)
@@ -148,7 +168,7 @@ def routes(app, k):
             dialogs.append(d.dialog("leave", f"{first} is leaving", d.form(url + "/leave", d.txt(f"Today is the last day. {first}'s sign-in stops the moment you save, on every phone and computer."), d.note(f"{many(len(still), 'thing')} would need somebody" if still else "Nothing is left open", "FAITH lists them and tells the people who hand them out. It moves none of them." if still else "", "warn" if still else "mint"), save=f"{first} has left", tone="danger", ask=f"{first}'s sign-in stops now. Go on?")))
         login = d.panel("Sign-in", d.stack(d.rows([("Sign-in name", el("b", p["login"] or "None until they get a first password")), ("Signed in now", many(len(on), "place") if on else "Nowhere")]), *[d.txt(f"{s['device'] or 'A computer'}, last used {s['last_used']:%b} {s['last_used'].day}") for s in on[:4]], d.note("Waiting on them", "The first password ran out. Make a new one." if p["late"] else "They have a first password and haven't picked their own yet.", "warn") if p["first_until"] and p["active"] else "",
             d.wrap("flex", (d.do("Turn it off", url + "/off", "danger", ask=f"{first} is signed out everywhere, now. Go on?") if p["active"] and (may or g.me["role"] == "Information systems lead" and p["role"] != "Administrator") and not own else ""), d.do("Turn it on", url + "/on") if may and not p["active"] and g.me["role"] in KEEPS else "", d.do("New first password", url + "/password", ask=f"{first}'s old password stops working, and they're signed out everywhere. Go on?") if may and p["active"] and g.me["role"] in KEEPS else ""),
-            d.txt("This is yours, so somebody else has to change it.") if own else "" if may or g.me["role"] == "Information systems lead" else d.txt(who_can(p["role"]))), d.tag("Off", "red") if not p["active"] else d.tag("On", "mint"))
+            d.txt("This is yours, so somebody else has to change it.") if own else "" if may or g.me["role"] == "Information systems lead" else d.txt(who_can(p["role"]))), sign_in_state(p))
         job = d.panel("Job", d.stack(d.rows([("Job", title(p["role"])), ("Branch", p["branch"] or "All"), ("Hired", (nice_day(b["hired"]) if b.get("hired") else "Not written down") if b else "Your job doesn't open this")] + ([("Left", nice_day(b["left_on"]))] if b and b.get("left_on") else [])), d.wrap("flex", d.btn("Change job or branch", open="job"), d.btn("They're leaving", open="leave", tone="danger")) if may and g.me["role"] in KEEPS and p["active"] else ""))
         return k.desk("PSN", d.cols(1.65, 1, j(warn, left if not p["active"] else "", shelf, left if p["active"] else "", sees), j(job, login, moves, said)), title=p["name"], actions=[d.btn("Everybody", "/admin/people")], dialogs=dialogs, tabset=False)
     def heads(c, pids): return {r["patient_id"]: r["n"] for r in c.execute("select patient_id, (body->>'first') || ' ' || (body->>'last') n from record where source = 'patients' and patient_id = any(%s)", (list(pids),))}
@@ -224,35 +244,55 @@ def routes(app, k):
             if not person(c, who): return k.refuse("A sign-in", code=404)
             n = c.execute("select sign_in_off(%s) n", (who,)).fetchone()["n"]; k.note(c, "changed", "Turned a sign-in off", who=who, signed_out=n); return k.back(f"Off. {'Nobody was signed in with it' if not n else 'Signed out of ' + many(n, 'place')}.", to=f"/admin/people/{who}")
         return tried(go, "A sign-in", who)
+    def issue_first(c, p):
+        who = p["person_id"]
+        pw = first_password()
+        c.execute("select first_password(%s, %s)", (who, generate_password_hash(pw)))
+        k.note(c, "changed", "A new first password", who=who)
+        tells = []
+        if p["has_password"] and not p["first_until"]:
+            # Whoever makes one could sign in first. Tell both people who look after privacy.
+            for role in ("Compliance lead", "Privacy officer"):
+                to = first_of(c, role, None, who)
+                if to and not you(to["id"]):
+                    tells.append((to["id"], "A password was replaced", f"{g.me['name']} made a new first password for {p['name']}, {title(p['role'])}. If {p['name'].split()[0]} didn't ask for it, call them and look at the log.", f"PASS-{who}-{k.now(c):%Y%m%dT%H%M}-{role[:3]}"))
+        return once_only(who, p["name"], pw, f"{p['name'].split()[0]}'s old password doesn't work now, and they're signed out everywhere."), tells
+
+    def change_access(go, who):
+        result = tried(go, "A sign-in", who)
+        if not isinstance(result, tuple): return result
+        page, tells = result
+        try:
+            for message in tells: tell(*message)
+        except psycopg.errors.InsufficientPrivilege: pass  # An export blocks messages. The log still records the reset.
+        return page
+
     @k.change("/admin/people/<who>/on", only=KEEPS, writes="staff")
     def turn_on(who):
         if r := k.sure(f"/admin/people/{who}"): return r
         def go(c):
-            p = person(c, who); s = p and store.get(c, "staff", who)
+            p = person(c, who)
             if not p: return k.refuse("A sign-in", code=404)
-            c.execute("select sign_in_on(%s)", (who,)); now = k.now(c)
+            if p["active"]: return k.back("That sign-in is already on.", to=f"/admin/people/{who}")
+            s = store.get(c, "staff", who)
+            c.execute("select sign_in_on(%s)", (who,))
+            now = k.now(c)
             if s and s.get("left_on"): store.put(c, "staff", who, dict(staff_id=who, left_on=None, moves=(s.get("moves") or []) + [dict(by=g.me["person_id"], by_name=g.me["name"], at=now.isoformat(timespec="minutes"), did="Came back")]), branch=p["branch"], why="Somebody came back")
-            k.note(c, "changed", "Turned a sign-in on", who=who); return k.back("On. Their old password works again, so make a new first one if you're not sure who has it.", to=f"/admin/people/{who}")
-        return tried(go, "A sign-in", who)
+            k.note(c, "changed", "Turned a sign-in on", who=who)
+            # Only an unhosted practice copy can reuse an established practice password.
+            if k.s.get("shape") or p["first_until"] or not p["has_password"]: return issue_first(c, p)
+            return k.back("On. Their old password works again, so make a new first one if you're not sure who has it.", to=f"/admin/people/{who}")
+        return change_access(go, who)
+
     @k.change("/admin/people/<who>/password", only=KEEPS)
     def new_first_password(who):
         if r := k.sure(f"/admin/people/{who}"): return r
         def go(c):
             p = person(c, who)
             if not p: return k.refuse("A sign-in", code=404)
-            own = c.execute("select password_hash is not null and first_until is null y from person where person_id = %s", (who,)).fetchone()["y"]; pw = first_password(); c.execute("select first_password(%s, %s)", (who, generate_password_hash(pw))); k.note(c, "changed", "A new first password", who=who)
-            for role in ("Compliance lead", "Privacy officer") if own else ():          # whoever makes one could sign in with it first, so the two people who look after privacy hear about it
-                to = first_of(c, role, None, who)
-                if to and not you(to["id"]): tells.append((to["id"], "A password was replaced", f"{g.me['name']} made a new first password for {p['name']}, {title(p['role'])}. If {p['name'].split()[0]} didn't ask for it, call them and look at the log.", f"PASS-{who}-{k.now(c):%Y%m%dT%H%M}-{role[:3]}"))
-            return once_only(who, p["name"], pw, f"{p['name'].split()[0]}'s old password doesn't work now, and they're signed out everywhere.")
-        tells = []; r = tried(go, "A sign-in", who)
-        try: [tell(*x) for x in tells]
-        except psycopg.errors.InsufficientPrivilege: pass          # an export waits, so no message can be written. The log has it, and the new password can't confirm that export
-        return r
+            return issue_first(c, p)
+        return change_access(go, who)
 
-    def why_not(p, pw, again):
-        """What's wrong with a password somebody picked, or nothing."""
-        return "The two don't match." if pw != again else "Use at least 12 characters. A few words in a row work well." if len(pw) < 12 else "Pick one that isn't your name or your sign-in name." if p["login"] in pw.lower() or any(w in pw.lower() for w in p["name"].lower().split() if len(w) > 3) else "That's the first password. Pick one nobody else has seen." if check_password_hash(p["password_hash"], pw) else None
     def pick(to, why, wrong, **kept):
         return k.cover("AC01", "Pick your own password", "FAITH Home Health", d.stack(d.txt(why, "muted"), d.note(wrong, "", "warn") if wrong else "", el("form", d.hidden(**kept), d.stack(d.say("password", "New password", "password", autocomplete="new-password", need=True, minlength=12, hint="At least 12 characters"), d.say("again", "The same one again", "password", autocomplete="new-password", need=True), el("button", "Use this one", cls="btn primary")), method="post", action=to)), code=400 if wrong else 200)
 

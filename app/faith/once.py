@@ -35,8 +35,11 @@ def routes(app, k):
         key = g.pop("once", None)
         if not key: return r
         if g.get("me"):
-            state = "broke" if r.status_code >= 500 else "done" if r.status_code in (301, 302, 303) and not g.get("again") else "no"          # a page that comes straight back changed nothing for good, so it may be asked for again
-            with eyes(k) as c: c.execute("update did_once set state = %s, code = %s, said = %s, went_to = %s, ended_at = clock_timestamp() where key = %s", (state, r.status_code, (g.get("said") or "")[:300], (r.location or "")[:300] or None, key))
+            # A one-time password is shown in a 200 response. Replaying the form must
+            # return to the account page, never generate a second password.
+            completed = g.get("completed_at") if r.status_code == 200 else None
+            state = "broke" if r.status_code >= 500 else "done" if completed or r.status_code in (301, 302, 303) and not g.get("again") else "no"          # a page that comes straight back changed nothing for good, so it may be asked for again
+            with eyes(k) as c: c.execute("update did_once set state = %s, code = %s, said = %s, went_to = %s, ended_at = clock_timestamp() where key = %s", (state, r.status_code, (g.get("said") or "")[:300], (completed or r.location or "")[:300] or None, key))
         r.set_cookie("faith_did", ".".join([key, *(request.cookies.get("faith_did") or "").split(".")[:4]]), max_age=600, samesite="Strict"); return r
 
     @app.get("/receipt/<key>")
