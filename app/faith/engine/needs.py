@@ -47,10 +47,19 @@ def matches(look, who, line):
         else: found.append((need, means, m.start(), m.end()))
     return [f for f in found if f[0] not in no]
 
-def lines(text):
+def _lines(text):
     for s in re.split(r"(?<=[.!?;])\s+|\n", text or ""):
         s = s[m.end():] if (m := LABEL.match(s)) else s
         if s.strip() and not s.startswith("Next"): yield s          # what's planned next hasn't been shown yet
+
+@functools.lru_cache(maxsize=512)
+def _sentences(text):
+    return tuple(_lines(text))
+
+def lines(text):
+    # A single visit is read for all ten scores and several other checks.
+    # Keep only short passages, and give each reader a fresh iterator.
+    return iter(_sentences(text)) if len(text or "") <= 4096 else _lines(text)
 
 def passage(s, a, b):
     """The line itself, or the part around the words when it runs long. Always exactly as it's written."""

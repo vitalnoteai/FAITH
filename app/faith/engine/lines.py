@@ -54,7 +54,15 @@ def person(ag, pid):
     s = pid and ag.get("staff", pid); return dict(person=pid, name=f"{s['first']} {s['last']}", role=s["role"]) if s else None
 def desk(ag, role, branch):
     """Whoever does that job in this branch, or for the whole agency when no branch has its own."""
-    l = sorted((s for s in working(ag) if s["role"] == role), key=lambda s: (s["branch"] != branch, s.key)); return dict(person=l[0].key, name=f"{l[0]['first']} {l[0]['last']}", role=role) if l else dict(person=None, name=role, role=role)
+    # A snapshot has one roster. Build the branch and agency choices once, in
+    # staff number order, instead of sorting the roster for every claim check.
+    if not hasattr(ag, "desks"):
+        ag.desks = {}
+        for s in sorted(working(ag), key=lambda r: r.key):
+            ag.desks.setdefault((s["role"], s["branch"]), s)
+            ag.desks.setdefault(s["role"], s)
+    s = ag.desks.get((role, branch)) or ag.desks.get(role)
+    return dict(person=s.key, name=f"{s['first']} {s['last']}", role=role) if s else dict(person=None, name=role, role=role)
 def clinician(p, ag, disc, may_assess=True):
     """The nurse or therapist who has this patient: the last one who may assess, and not an assistant."""
     l = made(p, disc); full = [v for v in l if v["role"] not in ("LPN", "PTA", "COTA")] if may_assess else l

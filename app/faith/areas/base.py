@@ -5,6 +5,7 @@ from urllib.parse import urlencode
 from flask import request, redirect, abort, g, jsonify
 from werkzeug.security import check_password_hash
 from .. import db, access, outage, people, store, words
+from ..day_refresh import DayRefresh
 from ..kernel import SAFE
 from ..ui import desk as d
 from ..ui.html import j, el, post, hidden
@@ -18,6 +19,7 @@ def help_sheet():
 
 def routes(app, k):
     s = k.s; NONE = "scrypt:32768:8:1$x$" + "0" * 128
+    refresh = DayRefresh(s) if s.get("shape") else None
 
     def matches(c, who_, password):
         """The person, if the name and password go together. Five wrong tries lock that name for five minutes."""
@@ -92,7 +94,11 @@ def routes(app, k):
             post("/sign-out", el("button", d.icon("lock", 22), "Sign out", cls="sheetButton"))))
         if not boss: return k.desk(None, d.cols(1, 1, who, ""), title="More", area="FAITH")
         jump = lambda label, add, tone="": d.do(label, "/clock", tone, day=now.date().isoformat(), time=f"{now:%H:%M}", add=add)
-        day = d.panel("What day it is", d.stack(el("div", f"{now:%A, %B %-d, %Y}", cls="big"), el("div", f"{now:%-I:%M %p}", cls="cyan strong"), d.flex(jump("Next day", 1, "primary"), jump("Next week", 7), jump("Day before", -1), style="flex-wrap:wrap"),
+        progress = ""
+        if refresh and request.args.get("day") == "changed":
+            progress = d.stack(el("div", "Updating the lists. You can pick another day while you wait.",
+                                  role="status", data_clock=now.isoformat()), d.btn("Open My day", "/"))
+        day = d.panel("What day it is", d.stack(el("div", f"{now:%A, %B %-d, %Y}", cls="big"), el("div", f"{now:%-I:%M %p}", cls="cyan strong"), progress, d.flex(jump("Next day", 1, "primary"), jump("Next week", 7), jump("Day before", -1), style="flex-wrap:wrap"),
             d.form("/clock", d.wrap("pair", d.say("day", "Go to a day", "date", now.date().isoformat(), min="2026-01-01", max="2027-12-31", need=True), d.say("time", "Time", "time", f"{now:%H:%M}")), save="Go", tone=""), d.txt("FAITH only knows what the agency knew by then.")))
         with k.seen() as c: off = stopped(c); spots = c.execute("select place_id, name, clock_at, saved_by from place where name not like 'Before the scene: %%' order by place_id desc limit 12").fetchall()
         saved = d.panel("Your place", d.stack(d.txt("Save where you are, try something, and come back. Going back sets aside everything written since. Nothing is deleted, and the log keeps all of it."),
@@ -112,8 +118,22 @@ def routes(app, k):
         if g.me["real_role"] != "Founder": return k.refuse("Move the clock")
         if t.tzinfo is not None or not 2026 <= t.year <= 2027: abort(400)
         with db.as_person(s, g.me["signed_in"]) as c:
+            c.execute("select pg_advisory_xact_lock(72701)")
             old = k.now(c); c.execute("select set_clock(%s)", (t,)); k.note(c, "changed", "The clock", was=old.isoformat(), now=t.isoformat())
-        return k.back(f"It's now {t:%A, %B %-d, %Y, %-I:%M %p}", to="/")
+        if refresh: refresh.request()
+        return k.back(f"It's now {t:%A, %B %-d, %Y, %-I:%M %p}", to="/more?day=changed" if refresh else "/")
+
+    @app.get("/clock/status")
+    def clock_status():
+        if g.me["real_role"] != "Founder" or not refresh: abort(403)
+        with db.as_person(s, g.me["signed_in"]) as c:
+            row = c.execute("select now_at, at_clock from agency_clock cross join worked_state").fetchone()
+        state = refresh.state()
+        if state == "idle":
+            state = "ready" if row["at_clock"] == row["now_at"] else "unavailable"
+        r = jsonify(day=row["now_at"].isoformat(), state=state)
+        r.headers["Cache-Control"] = "no-store"
+        return r
 
     @app.post("/place")
     def save_a_place():

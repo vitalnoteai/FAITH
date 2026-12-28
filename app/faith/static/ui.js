@@ -22,6 +22,25 @@
   // Access can end while a page is open (ST03). The page is wiped first and asked about after, so nothing stays on the screen, in a box, in a list or in what a screen reader would say
   const mark = document.body.dataset.mark, shutAll = () => { document.body.replaceChildren(); document.title = 'FAITH'; try { Object.keys(sessionStorage).forEach(k => /^(typed|sent|place) /.test(k) && sessionStorage.removeItem(k)) } catch { } }
   const wipe = to => { shutAll(); location.replace(to) }
+  const progress = $('[data-clock]')
+  if (progress) {
+    const checkDay = async () => {
+      try {
+        const response = await fetch('/clock/status', { cache: 'no-store' })
+        if (response.redirected || response.status === 403) return wipe('/')
+        if (!response.ok) throw new Error()
+        const status = await response.json()
+        if (status.day !== progress.dataset.clock) return location.replace('/more?day=changed')
+        if (status.state === 'working') return setTimeout(checkDay, 2000)
+        progress.textContent = status.state === 'ready'
+          ? 'The lists for this day are ready.'
+          : 'The update stopped. Open My day to try again.'
+      } catch {
+        progress.textContent = 'Could not check the update. Open My day to check again.'
+      }
+    }
+    checkDay()
+  }
   if (mark) {
     let asking; const still = async () => {
       if (asking || document.hidden) return; asking = true

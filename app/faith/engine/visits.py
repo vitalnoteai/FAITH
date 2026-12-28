@@ -29,23 +29,29 @@ def helped(line):
     items, levels = _words(); t = adapt.plain(line); level = next(((n, lo, hi) for n, p, lo, hi in levels if p.search(t)), None)
     return [(i, *level) for i in dict.fromkeys(i for i, p in items if p.search(t))] if level else []
 
+@functools.lru_cache(maxsize=32768)
+def _numbers(text, which):
+    t = adapt.plain(text)
+    return tuple((name, m[which]) for name, _, p, _ in MEASURES if (m := adapt.rx(p).findall(t)))
+
 def numbers(text, which=-1):
     """The measurements in some words, by plain code: {name: value}. The last one said counts, because people correct themselves. which=0 gives
     the first, the set taken at the start of the visit and not the oxygen after a treatment."""
-    t = adapt.plain(text); out = {}
-    for name, _, p, _ in MEASURES:
-        if m := adapt.rx(p).findall(t): out[name] = m[which]
-    return out
+    # Only the words and which reading was requested affect these values.
+    # Never share a mutable result, or keep arbitrarily large documents.
+    return dict((_numbers if len(text or "") <= 4096 else _numbers.__wrapped__)(text, which))
 
 def made(p, discipline=None):
     """Visits that were done, oldest first."""
     return sorted((v for v in p.all("visits") if v["status"] == "done" and (discipline is None or v["discipline"] == discipline)), key=lambda v: (v["date"], v["start"] or "", v.key))
 def papers(p):
     """Each visit's note, or its entries when the note isn't in yet: {visit: (words, record, how the record is known)}."""
+    if hasattr(p, "_papers"): return p._papers
     out = {}
     for e in p.all("visit-entries"): out[e["visit_id"]] = ("\n".join(x["text"] for x in e["entries"] or ()), e, "What was entered")
     for d in sorted(p.all("documents"), key=lambda d: d["known_at"] or ""):
         if d["visit_id"] and (d["kind"] or "").startswith("Visit note"): out[d["visit_id"]] = (d["text"] or "", d, d["kind"])
+    p._papers = out
     return out
 def fact(words, frm, at, rec=None): return dict(words=words, at=str(at or "")[:16], record=[rec.source, rec.key] if rec else None, **{"from": frm})
 def unknown(why): return dict(words=None, why=why)

@@ -76,6 +76,7 @@ class Patient:
         self.id, self.now, self.today, self.branch = pid, now, now.date(), None
         self._by = defaultdict(dict); self.bad = []
     def add(self, source, key, branch, known_at, body):
+        if source in ("documents", "visit-entries") and hasattr(self, "_papers"): del self._papers
         r = self._by[source].get(key)
         if r is None: r = self._by[source][key] = Rec(source, key, self.id, branch)
         r.parts.append((known_at, body)); self.branch = self.branch or branch
@@ -129,10 +130,15 @@ def build(parts, now, library, only=None, stopped=None):
             p.add(source, key, branch, known_at, body)
     return ag
 
-def work(ag):
+class _ClockMoved(Exception):
+    """Roll back this calculation. The new date needs a different one."""
+
+
+def work(ag, cancelled=None):
     """Runs every worker over these patients. Returns {kind: [Row]}."""
     load(); made = defaultdict(list)
     for p in ag.patients.values():
+        if cancelled and cancelled(): raise _ClockMoved
         p.made, p.bad = defaultdict(list), []          # what earlier workers found about this patient, for later ones
         for kind, f in PATIENT:
             try: got = [Row(key, p.id, p.branch, body) for key, body in f(p, ag) or ()]
@@ -141,52 +147,121 @@ def work(ag):
             made[kind] += got; p.made[kind] += got
     return made
 
+# A fresh calculation still checks every rule. When this process published the
+# previous full result, send Postgres only the rows whose contents changed.
+# The row version on worked_state changes at every publication, including
+# another process's work. A cache miss always falls back to a complete write.
+_written = {}
+
+def _replace(c, rows, previous, now, cancelled):
+    fingerprints = {}
+    changed = []
+    for kind, key, pid, branch, body in rows:
+        if cancelled and cancelled(): raise _ClockMoved
+        encoded = json.dumps(body, default=str)
+        pair = (kind, key)
+        stamp = (pid, branch, hashlib.sha256(encoded.encode()).digest())
+        if pair in fingerprints: raise ValueError("Duplicate result from a worker")
+        fingerprints[pair] = stamp
+        if previous.get(pair) != stamp:
+            changed.append((kind, key, pid, branch, encoded))
+    if previous:
+        gone = [pair for pair, old in previous.items() if fingerprints.get(pair) != old]
+        if gone:
+            kinds, keys = zip(*gone)
+            c.execute("""delete from worked_out w using unnest(%s::text[], %s::text[]) x(kind, key)
+                         where w.source=x.kind and w.record_key=x.key""", (list(kinds), list(keys)))
+        # The old result must never appear to come from another date, even
+        # if all of its facts still agree. This also applies on rewind.
+        c.execute("update worked_out set at_clock=%s", (now,))
+    else:
+        c.execute("delete from worked_out")
+    return changed, fingerprints
+
 QUIET = ["scenario", "measure-idea"]          # what people save for themselves and no worker reads, so saving one doesn't work anything out again
-def ensure(s, whole=False):
+def ensure(s, whole=False, *, cancelled=None):
     """Brings worked_out up to date with the clock and the records. Quick when nothing changed. whole=True does the whole-agency counts too. whole="along" does them only when everybody is being worked out anyway,
     which takes a tenth longer, so somebody hears about a pattern in their work without a leader opening a page first."""
+    while not cancelled or not cancelled():
+        try:
+            return _ensure(s, whole, cancelled)
+        except _ClockMoved:
+            continue
+
+def _ensure(s, whole, cancelled):
     from ..rules import library
     load(); ours, counts = [k for k, _ in PATIENT] + [TROUBLE], [k for k, _ in AGENCY]
     with db.as_person(s, ME) as c:
-        ask = "select (select oid from pg_database where datname = current_database()) made, (select now_at from agency_clock) now_at, (select chart_stopped from agency_clock) stopped, (select count(*) from set_aside) aside, (select coalesce(max(part_id), 0) from part) top, (select max(library_id) from library) rule, w.* from worked_state w"
+        ask = "select (select oid from pg_database where datname = current_database()) made, (select xmin::text from agency_clock) revision, (select now_at from agency_clock) now_at, (select chart_stopped from agency_clock) stopped, (select count(*) from set_aside) aside, (select coalesce(max(part_id), 0) from part) top, (select max(library_id) from library) rule, w.xmin::text publication, w.* from worked_state w"
         st = c.execute(ask).fetchone(); v = f"{version()} {st['rule']}"      # a new version of a rule means working it all out again
         same = lambda st: st["at_clock"] == st["now_at"] and st["upto_part"] == st["top"] and st["version"] == v and (st["counted"] or whole is not True or not AGENCY)
         if same(st): return st
-        c.execute("select pg_advisory_xact_lock(727)"); st = c.execute(ask).fetchone()
+        c.execute("select pg_advisory_xact_lock(727)"); st = c.execute(ask).fetchone(); v = f"{version()} {st['rule']}"
         if same(st): return st
+        if cancelled and cancelled(): raise _ClockMoved
+        before = st
         from . import flags; flags.settle(c, st["now_at"]); st = c.execute(ask).fetchone()          # before the records are read, because it may add one
-        t = time.time(); at = (s["db"], st["made"], st["epoch"], st["stopped"])          # made: an agency that was taken down and made again under the same name is another one, and nothing read from the first one counts
-        keep = _parts(c, at, st["now_at"], st["aside"]); top = st["top"]; lib = library.read(c); only = None; read = _kept[at][3]
+        if before["revision"] != st["revision"]: raise _ClockMoved
+        t = time.time(); at = (s["db"], st["made"], st["epoch"], st["stopped"], s.get("copy"))          # made: an agency that was taken down and made again under the same name is another one, and nothing read from the first one counts
+        keep = _parts(c, at, st["now_at"], st["aside"])
+        top = st["top"]
+        cacheable = before["top"] == top
+        # A flag added by settle() is still uncommitted. Keep it only in
+        # this calculation, even if a worker or the final commit fails.
+        cached = _kept[at] if cacheable else _kept.pop(at)
+        lib = library.read(c); only = None; read = cached[3]
+        # A clock change during a database read can hide records from that read.
+        # Never keep that partial snapshot or a flag written by a cancelled job.
+        def check_clock():
+            if c.execute("select xmin::text revision from agency_clock").fetchone()["revision"] != st["revision"]:
+                _kept.pop(at, None)
+                raise _ClockMoved
+        check_clock()
         if st["at_clock"] == st["now_at"] and st["version"] == v:
             if (st["counted"] or not whole) and not c.execute("select 1 from part where part_id > %s and source <> all(%s) limit 1", (st["upto_part"], QUIET)).fetchone(): c.execute("update worked_state set upto_part = %s", (top,)); return dict(st, upto_part=top)
             fresh = c.execute("select part_id, patient_id, source from part where part_id > %s and source <> 'chart-activity'", (st["upto_part"],)).fetchall()
             loose = {r["source"] for r in fresh if not r["patient_id"]}          # a change to the agency itself only matters when some worker reads it
             if len(fresh) < 400 and (not loose or read is not None and not loose & read): only = {r["patient_id"] for r in fresh if r["patient_id"]}
         whole = whole is True or whole == "along" and only is None
-        if only is None: c.execute("delete from worked_out")
+        full = only is None and bool(s.get("shape") and s.get("copy"))
+        if not full: _written.pop(s.get("copy"), None)
+        if only is None and not full: c.execute("delete from worked_out")
         elif only: c.execute("delete from worked_out where patient_id = any(%s) and source = any(%s)", (list(only), ours))
         gc.disable()          # all of it is kept until it's saved, so looking for what to clear away only takes time, about a quarter of it
-        try: ag = build(itertools.chain(keep.get(None, ()), *(l for p, l in keep.items() if p and (only is None or p in only))), st["now_at"], lib, stopped=st["stopped"]); made = work(ag)
+        try: ag = build(itertools.chain(keep.get(None, ()), *(l for p, l in keep.items() if p and (only is None or p in only))), st["now_at"], lib, stopped=st["stopped"]); made = work(ag, cancelled)
         finally: gc.enable()
-        _kept[at] = (*_kept[at][:3], (read or set()) | ag.read if only is not None else set(ag.read), st["aside"])          # a copy, so what only the whole-agency counts read never makes every patient worked out again
+        if cacheable:
+            _kept[at] = (*cached[:3], (read or set()) | ag.read if only is not None else set(ag.read), st["aside"])          # a copy, so what only the whole-agency counts read never makes every patient worked out again
         rows = [(k, r.key, r.patient, r.branch, r.body) for k, l in made.items() for r in l]
-        def save(rows):
+        def save(rows, encoded=False):
             for i in range(0, len(rows), 5000):
-                a = list(zip(*[(r[0], r[1], r[2], r[3], json.dumps(r[4], default=str)) for r in rows[i:i + 5000]]))
+                if cancelled and cancelled(): raise _ClockMoved
+                a = list(zip(*[(r[0], r[1], r[2], r[3], r[4] if encoded else json.dumps(r[4], default=str)) for r in rows[i:i + 5000]]))
                 c.execute("insert into worked_out (source, record_key, patient_id, branch, body, at_clock) select s, k, p, b, j::jsonb, %s from unnest(%s::text[], %s::text[], %s::text[], %s::text[], %s::text[]) x(s, k, p, b, j)", (st["now_at"], *map(list, a)))
-        save(rows)
+        if not full: save(rows)
         if whole and AGENCY:
             if only is not None:
                 made = defaultdict(list); ag = build(itertools.chain(*keep.values()), st["now_at"], lib, stopped=st["stopped"])
                 for r in c.execute("select source, record_key, patient_id, branch, body from worked_out where source = any(%s)", (ours,)): made[r["source"]].append(Row(r["record_key"], r["patient_id"], r["branch"], r["body"]))
             made = defaultdict(list, {k: sorted(l, key=lambda r: (r.patient or "", r.key)) for k, l in made.items()})          # always the same order, so a count after one change is the same as a count of everything
-            c.execute("delete from worked_out where source = any(%s) or source = %s and patient_id is null", (counts, TROUBLE)); counted = []
+            if not full: c.execute("delete from worked_out where source = any(%s) or source = %s and patient_id is null", (counts, TROUBLE))
+            counted = []
             for kind, f in AGENCY:          # one count that can't be made says so, and the others still are
+                if cancelled and cancelled(): raise _ClockMoved
                 try: got = [(kind, *r) for r in f(ag, made) or ()]
                 except Exception as e: got = [(TROUBLE, f"agency:{kind}", None, None, dict(kind=kind, what=f"{type(e).__name__}: {e}"[:300]))]
                 counted += got
-            save(counted)
-        c.execute("update worked_state set at_clock=%s, upto_part=%s, version=%s, seconds=%s, counted=%s", (st["now_at"], top, v, round(time.time() - t, 2), whole))
+            if full: rows.extend(counted)
+            else: save(counted)
+        if full:
+            publication, previous = _written.get(s["copy"], (None, {}))
+            changes, fingerprints = _replace(c, rows, previous if publication == (at, st["publication"]) else {}, st["now_at"], cancelled)
+            save(changes, encoded=True)
+        # Serialize publication with the short clock edit, not the full calculation.
+        c.execute("select pg_advisory_xact_lock(72701)")
+        check_clock()
+        published = c.execute("update worked_state set at_clock=%s, upto_part=%s, version=%s, seconds=%s, counted=%s returning xmin::text id", (st["now_at"], top, v, round(time.time() - t, 2), whole)).fetchone()
+        if full: _written[s["copy"]] = ((at, published["id"]), fingerprints)
         return dict(st, seconds=round(time.time() - t, 2), only=only)
 
 def chart(s, pid):
