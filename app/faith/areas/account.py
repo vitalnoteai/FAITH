@@ -106,8 +106,21 @@ def routes(app, k):
         name = lambda x: "This computer" if x["here"] and x["device"] == "Computer" else "This phone or tablet" if x["here"] else x["device"] or "A device"
         said = lambda x: d.tag("Current", "mint") if x["here"] else f"{'Locked, last' if x['locked'] else 'Last'} used {ago(x['mins']).lower()}"
         big = p.get("text", request.cookies.get("faith_text", "normal")); pick = lambda n, options, v: el("select", (el("option", t, value=o, selected=o == v) for o, t in options), name=n, cls="say", id=n)
-        account = d.panel("Account", d.stack(d.between(d.sub(g.me["name"], f"{g.me['role']} · {branch()}"), d.wrap("avatar", "".join(x[0] for x in g.me["name"].split()[:2]).upper())), d.row("Sign-in name", login), d.row("Local time", f"{now:%-I:%M %p, %b %-d}"), d.row("Delegated roles", "None"), d.btn("Switch workspace", k.url("AC03")), d.btn("Your work, and what FAITH holds about it", k.url("MYW"))))
         mine = g.me["person_id"] == g.me["signed_in"]
+        mailbox = ""
+        if mine and g.me["signed_in"] == "CODY" and s.get("owner_email_enabled"):
+            from .. import owner
+            contact = owner.profile(s, g.me)
+            if contact:
+                status = d.tag("Confirmed", "mint") if contact["confirmed_at"] else d.tag("Awaiting confirmation", "warn")
+                mailbox = d.stack(d.row("Owner email", status),
+                                  el("span", contact["address"], style="overflow-wrap:anywhere"))
+        account = d.panel("Account", d.stack(
+            d.between(d.sub(g.me["name"], f"{g.me['role']} · {branch()}"),
+                      d.wrap("avatar", "".join(x[0] for x in g.me["name"].split()[:2]).upper())),
+            d.row("Sign-in name", login), mailbox, d.row("Local time", f"{now:%-I:%M %p, %b %-d}"),
+            d.row("Delegated roles", "None"), d.btn("Switch workspace", k.url("AC03")),
+            d.btn("Your work, and what FAITH holds about it", k.url("MYW"))))
         password = d.dialog("password", "Change your password", d.form("/account/password",
             d.say("password", "Current password", "password", need=True, autocomplete="current-password"),
             d.say("new_password", "New password", "password", need=True, autocomplete="new-password", minlength=12, hint="At least 12 characters"),
