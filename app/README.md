@@ -277,10 +277,10 @@ A full run takes over an hour with three groups at a time when the computer has 
 | 8 | A patient or helper can reach only their own record | Passed through the pages and straight at the database, for every table |
 | 8 | Twenty people over 75 sign up without help (HH-543), and ten kinds of real phones show the name (HH-544) | **Not tested.** Both need real people and real phones |
 | 8 | A thousand messages in six languages (HH-580) | **Not tested.** 20 were tried. The danger words were written in English and Spanish, and no translator has checked them |
-| 9 | The four offices with poor packets come out as the key has them | Passed. All four were identified from unresolved gaps with no false labels. |
-| 9 | The three offices with sicker patients come out as the key has them | **Still open.** One of three matched, with no false labels. The original generator never uses this label to assign patients. A [separate controlled trial](scorer/README.md) caught 30 of 30 patterns across ten runs. |
-| 9 | Neither gets blamed for the other | Passed. None of the three offices with sicker patients is called a poor sender |
-| 9 | No share under 20 finished episodes (HH-704) | Passed for all 12 offices that small |
+| 9 | The four offices with poor packets come out as the key has them | Passed on both fictional years. All four were identified from unresolved gaps with no extra labels. |
+| 9 | The three offices with sicker patients come out as the key has them | Passed on the [corrected referral benchmark](scorer/README.md#corrected-referral-benchmark). Three of three matched with no extra labels. The original year still matches one of three because it never assigned patients by the intended mix. |
+| 9 | Neither gets blamed for the other | Passed in both directions on the corrected year. |
+| 9 | No share under 20 finished episodes (HH-704) | Passed for all 10 small offices on the corrected year and all 12 on the original. |
 | 9 | An office reaches only its own patients (HH-705) | Passed through the pages and straight at the database |
 | 9 | Nobody is promised a start in a week with no openings without a warning (HH-707) | Passed. All 33 promises nobody could staff are found |
 | 9 | Fewer patients of one kind accepted is noticed, and a normal month isn't (HH-709) | Passed on a planted drop, and quiet on three days of the year |

@@ -667,3 +667,18 @@ at,after_commit,what,note,kind,planted,caught,missed,false
 2026-12-28 15:51,1ce580c,offices,Branch-comparison,sicker patients,3,1,2,0
 2026-12-28 15:51,1ce580c,offices,Branch-comparison,sicker patients taken for poor packets,3,3,0,0
 2026-12-28 15:51,1ce580c,offices,Branch-comparison,a share shown under 20 episodes,12,12,0,0
+2026-12-28 16:09,fb296fb,offices-v2,referrals-v2 seed 20261228 Prespecified,poor packets,4,4,0,0
+2026-12-28 16:09,fb296fb,offices-v2,referrals-v2 seed 20261228 Prespecified,sicker patients,3,3,0,0
+2026-12-28 16:09,fb296fb,offices-v2,referrals-v2 seed 20261228 Prespecified,sicker patients taken for poor packets,3,3,0,0
+2026-12-28 16:09,fb296fb,offices-v2,referrals-v2 seed 20261228 Prespecified,a share shown under 20 episodes,10,10,0,0
+2026-12-28 16:09,fb296fb,offices-v2,referrals-v2 seed 20261228 Prespecified,poor senders not labeled higher acuity,4,4,0,0
+2026-12-28 16:10,fb296fb,offices-v2,referrals-v2 seed 0 Sensitivity,poor packets,4,4,0,0
+2026-12-28 16:10,fb296fb,offices-v2,referrals-v2 seed 0 Sensitivity,sicker patients,3,3,0,0
+2026-12-28 16:10,fb296fb,offices-v2,referrals-v2 seed 0 Sensitivity,sicker patients taken for poor packets,3,3,0,0
+2026-12-28 16:10,fb296fb,offices-v2,referrals-v2 seed 0 Sensitivity,a share shown under 20 episodes,10,10,0,0
+2026-12-28 16:10,fb296fb,offices-v2,referrals-v2 seed 0 Sensitivity,poor senders not labeled higher acuity,4,4,0,0
+2026-12-28 16:11,fb296fb,offices-v2,referrals-v2 seed 1 Sensitivity,poor packets,4,4,0,0
+2026-12-28 16:11,fb296fb,offices-v2,referrals-v2 seed 1 Sensitivity,sicker patients,3,3,0,0
+2026-12-28 16:11,fb296fb,offices-v2,referrals-v2 seed 1 Sensitivity,sicker patients taken for poor packets,3,3,0,0
+2026-12-28 16:11,fb296fb,offices-v2,referrals-v2 seed 1 Sensitivity,a share shown under 20 episodes,10,10,0,0
+2026-12-28 16:11,fb296fb,offices-v2,referrals-v2 seed 1 Sensitivity,poor senders not labeled higher acuity,4,4,0,0

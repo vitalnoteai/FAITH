@@ -30,9 +30,39 @@ With the original key, 23 of 24 kinds reached 80% precision. With the timestamp 
 
 ## Referring offices
 
+### Corrected referral benchmark
+
+Step 9 uses a separate fictional year for the office comparison. The original builder gives three offices a higher-acuity label, but [its patient assignment](../../data/made-up-agency/build/agency.py#L89-L91) does not use it. The [corrected builder](referral_benchmark.py) uses the published profiles to assign patients before generating charts. The production code and original data are unchanged.
+
+Run from `app` with a new directory and an unused test agency name. Keep this agency separate from the one used to score visit and alert counts. The office command restores the clock after scoring.
+
+```sh
+python3 -I scorer/referral_benchmark.py /tmp/faith-referrals-v2
+python3 -m faith.cli create referrals_v2 "Referral benchmark" /tmp/faith-referrals-v2
+python3 scorer/score.py offices-v2 referrals_v2 /tmp/faith-referrals-v2
+python3 -m pytest --noconftest -q tests/test_referral_benchmark.py
+```
+
+The default seed is 20261228. The generator keeps all 1,000 patients, each patient's branch and template, the walkthrough patient and all referrals to the four poor senders. It reroutes 139 referrals. Each of the three higher-acuity offices receives 17 declining cases in 25 referrals. The other offices receive 53 in 925 combined. These are the simulator's three declining trajectories. This deliberately large difference tests whether FAITH can distinguish case mix from paperwork. Actual office prevalence and performance on subtle differences remain unknown.
+
+The original chart builder regenerates the year, so derived dates, visits and documents may differ. The benchmark checks office, representative, practitioner and incoming fax links before publishing the manifest. Only the scorer opens the keys. It requires the same 25 office identities and the same two sets of expected offices in both years. It checks the entire loaded referral file, the 932 admissions, 34 declines and 34 assessments without admission, office volumes and missing computations. It returns a failure if any office is missed, added, confused with the other group or shown an outcome rate below 20 finished episodes.
+
+| Office test | Original year | Corrected year, default seed |
+|---|---:|---:|
+| Poor senders identified | 4/4 | 4/4 |
+| Higher-acuity offices identified | 1/3 | 3/3 |
+| Extra labels in either group | 0 | 0 |
+| Offices below 20 finished episodes with rates withheld | 12/12 | 10/10 |
+
+The default run passed on the first attempt. Rebuilding it produced identical agency, patient and operations files. Two additional runs with `--seed 0` and `--seed 1` each gave the same counts. They vary referral assignments within the same design. Each needs its own destination and agency. The scorer rejected the original agency when paired with the corrected files.
+
+The scorer records corrected runs as `offices-v2` in [results.csv](results.csv) when invoked with `--keep`. For the two safeguards against confusing groups and the small-office rule, the caught column counts offices that passed the safeguard. Use `offices` on the original agency to reproduce the earlier comparison. All of these are internal fictional tests. The outside exam is separate.
+
+### Original year and controlled trials
+
 The original comparison found all four poor-packet offices and one of three offices marked as having higher-acuity patients, with no false labels on either measure. All twelve offices below 20 finished episodes withheld outcome rates. Packet completeness still counts every arrival. A pattern must stand out among packets from a similar setting across the agency and within the branch. This second comparison uses the same data to screen out branch effects. The case mix check learns which referral reasons are associated with worse outcomes from other offices' patients.
 
-The [patient assignment](../../data/made-up-agency/build/agency.py#L89-L91) uses branch, setting and sampling weight. It never uses the office's acuity label. The [packet assignment](../../data/made-up-agency/build/agency.py#L142-L147) does use the packet label. Inferring the three intended case mixes from the original records is therefore unreliable.
+The original [packet assignment](../../data/made-up-agency/build/agency.py#L142-L147) uses the packet label. Its patient assignment uses only branch, setting and sampling weight.
 
 The separate trial starts at the inputs to the office analysis, after packet reading. Each run creates 25 randomly named offices with 40 referrals each. Four send packets with 60% gaps against 10% among controls. Three others send 80% higher-risk referral reasons against 20% among controls. The ten trials identified all 40 packet patterns and all 30 case mix patterns, with no false labels or confusion between the groups. Ten matched control trials identified none. These strong, balanced simulations do not establish sensitivity on small or irregular samples. The original office comparison and the outside release exam remain separate.
 

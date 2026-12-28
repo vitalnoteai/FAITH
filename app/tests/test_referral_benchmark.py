@@ -9,6 +9,7 @@ from types import SimpleNamespace
 import pytest
 
 from scorer import referral_benchmark as bench
+from scorer import score
 
 
 @pytest.fixture
@@ -59,6 +60,36 @@ def test_insufficient_exposure_fails_instead_of_changing_the_design(plan):
     no_decline = {k: dict(v, traj="stable") for k, v in templates.items()}
     with pytest.raises(ValueError, match="Insufficient eligible"):
         bench.routes(patients, offices, no_decline)
+
+
+def test_scoring_rechecks_the_loaded_mix_even_when_global_counts_match(plan):
+    patients, offices, templates = plan
+    route, _ = bench.routes(*plan)
+    high = {k for k, o in offices.items() if o["patients"] == "Sicker than most"}
+    referrals = [dict(patient_id=p["id"], referral_id=f"r{p['id']}", office_id=route[p["id"]],
+                      reason=templates[p["tpl"]]["label"]) for p in patients]
+    assert score.validate_mix(referrals, set(offices), high) == Counter(route.values())
+    with pytest.raises(ValueError, match="distinct"):
+        score.validate_mix(referrals[:-1] + [referrals[0]], set(offices), high)
+    falling = next(r for r in referrals if r["office_id"] in high and r["reason"] in
+                   ("airway tube needing suction", "several unstable conditions", "advanced dementia with weight loss"))
+    other = next(r for r in referrals if r["office_id"] not in high and r["reason"] == "hip fracture repair")
+    falling["reason"], other["reason"] = other["reason"], falling["reason"]
+    with pytest.raises(ValueError, match="17 declining"):
+        score.validate_mix(referrals, set(offices), high)
+
+
+def test_matching_totals_cannot_hide_a_swap_between_the_two_groups():
+    packet, acuity = {"a", "b", "c", "d"}, {"e", "f", "g"}
+    got = {k: dict(packet=dict(stands_out=k in packet), episodes=dict(
+        finished=8, shown=False, sicker=k in acuity)) for k in "abcdefgh"}
+    assert all(not row["missed"] and not row["false"] for row in score.count_offices(got, packet, acuity))
+    got["a"], got["e"] = got["e"], got["a"]
+    rows = score.count_offices(got, packet, acuity)
+    assert [(r["missed"], r["false"]) for r in rows[:2]] == [(1, 1), (1, 1)]
+    assert rows[2]["missed"] == 1
+    got["h"]["episodes"]["shown"] = True
+    assert score.count_offices(got, packet, acuity)[3]["missed"] == 1
 
 
 def test_output_never_overwrites_or_extends_the_original(tmp_path):
