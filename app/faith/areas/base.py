@@ -38,7 +38,9 @@ def routes(app, k):
                 if p["first_until"] and c.execute("select %s <= clock_timestamp() late", (p["first_until"],)).fetchone()["late"]:
                     return None, "That first password ran out. Ask whoever gave it to you for a new one."
                 return p, None
-            if p: fails[key] = recent + [now]
+            if len(fails) > 5000:          # names nobody has can be tried without end, so the old ones go
+                for x in [x for x, l in list(fails.items()) if now - l[-1] >= 300]: fails.pop(x, None)
+            fails[key] = recent + [now]          # a name nobody has locks the same way, or the answer would say which names are real
             db.log(c, p["person_id"] if p else "nobody", "refused", "Sign-in")
             return None, "That didn't match. Check the name and password."
     k.matches = matches
@@ -126,9 +128,9 @@ def routes(app, k):
     @app.get("/clock/status")
     def clock_status():
         if g.me["real_role"] != "Founder" or not refresh: abort(403)
+        state = refresh.state()          # asked before the row, or work that ends in between looks like work that stopped
         with db.as_person(s, g.me["signed_in"]) as c:
             row = c.execute("select now_at, at_clock from agency_clock cross join worked_state").fetchone()
-        state = refresh.state()
         if state == "idle":
             state = "ready" if row["at_clock"] == row["now_at"] else "unavailable"
         r = jsonify(day=row["now_at"].isoformat(), state=state)
@@ -235,6 +237,7 @@ def routes(app, k):
         if not k.may_open(sid): return k.refuse(m.get("title", sid))
         ctx = {x: v for x, v in request.args.items()}
         if m.get("find"):
+            k.fresh()          # the record is picked from what was worked out, so it has to be for the day it says
             with k.seen() as c: more = m["find"](c, ctx)
             if more: ctx.update(more)
         u = k.live.url(sid, **ctx)

@@ -81,7 +81,7 @@ def routes(app, k):
         key = held.pop("held_once", "") or secrets.token_urlsafe(12)
         return k.cover("AC02", "Identity verified", "Secure access", d.stack(
             d.txt("Your changes haven't been saved yet. Continue to submit them.", "muted"),
-            el("form", hidden(csrf=g.me["csrf"], once=key, **held),
+            el("form", hidden(csrf=g.me["csrf"], once=key, back=here(f.get("back")), **held),          # so a change that's turned down goes back to its own page, with what was typed
                el("button", "Submit changes", cls="btn primary"), method="post", action=to),
             d.btn("Go back without saving", here(f.get("back")))))
 

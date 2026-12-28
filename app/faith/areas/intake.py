@@ -207,7 +207,9 @@ def routes(app, k):
     def packet_address(): return k.back(to="/operations/referrals")          # a refused file leaves this address in the bar
 
     @app.errorhandler(413)
-    def too_big(e): return turned_back(f"That file is too big. A packet can be up to {intake.BYTES >> 20} MB. Nothing was kept.") if g.get("me") and g.me["role"] in DESK else k.refuse("A file that's too big", code=404)
+    def too_big(e):
+        if not g.get("me"): return "That's too much to send here.", 413
+        return turned_back(f"That file is too big. A packet can be up to {intake.BYTES >> 20} MB. Nothing was kept.") if g.get("me") and g.me["role"] in DESK else k.refuse("A file that's too big", code=404)
 
     # OP03
     @k.screen("OP03", needs=["referrals"], only=DESK, path=P, find=who)

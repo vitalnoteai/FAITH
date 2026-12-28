@@ -89,3 +89,9 @@ def test_new_today_opens_without_reading_the_whole_agency(cody, staff):
         began = time.monotonic()
         assert who.get("/new").status_code == 200
         assert time.monotonic() - began < 2
+
+
+def test_the_roster_opens_for_every_page_that_needs_a_patient(cody):
+    """Two pages of FAITH's own aren't on the design's list, and asking for a patient for one of them was an error."""
+    for page in ("WKS", "WOR"):
+        assert cody.get(f"/patients?for={page}").status_code == 200, page

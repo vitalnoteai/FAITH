@@ -147,6 +147,7 @@ def routes(app, k):
 
     @k.screen("WCH", path="/communications/coverage")
     def watching():
+        k.fresh()
         with k.seen() as c:
             now = k.now(c); l = [(b, line.covered(c, b, now)) for b in branches(c)]; N = k.names(c); k.note(c, "read", "Who's watching the line", None)
             wait = {r["branch"]: r["n"] for r in c.execute("select branch, count(*) n from worked_out where source = 'follow-line' and body->>'state' in ('open', 'open again') and body->>'due' is not null and record_key not like 'ITEM-%%' group by 1").fetchall()} if k.may("follow-line") else {}

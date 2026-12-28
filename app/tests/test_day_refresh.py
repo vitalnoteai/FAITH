@@ -155,3 +155,33 @@ def test_failed_refresh_cannot_leave_an_uncommitted_flag_in_memory(hosted, monke
     with db.connect(s, "owner") as c:
         assert not c.execute("select 1 from part where record_key='refresh-rollback'").fetchone()
     assert all(k[-1] != s["copy"] for k in engine._kept)
+
+
+def test_no_page_shows_the_day_before_under_the_new_date(hosted, monkeypatch):
+    """The lists are worked out behind the page after a move. A page that reads them waits for its own day, and never shows the last one's."""
+    load = settings.load
+    monkeypatch.setattr(settings, "load", lambda slug: hosted if slug == hosted["slug"] else load(slug))
+    monkeypatch.setattr(DayRefresh, "request", lambda self: None)          # as if it hadn't got there yet
+    owner = Person(hosted, "cody", hosted["founder_password"])
+    for n, page in enumerate(("/go/RF01", "/communications/coverage", "/patterns/permissions")):
+        day = f"2026-02-{10 + n % 2}"
+        assert owner.post("/clock", day=day).status_code == 302
+        found = owner.get(page)
+        assert found.status_code in (200, 302), page
+        if found.location: assert owner.get(found.location).status_code == 200, found.location
+        assert {str(r["at_clock"].date()) for r in results(hosted)} == {day}, page
+
+
+def test_work_that_ends_while_its_asked_about_isnt_called_stopped(hosted, monkeypatch):
+    load = settings.load
+    monkeypatch.setattr(settings, "load", lambda slug: hosted if slug == hosted["slug"] else load(slug))
+    monkeypatch.setattr(DayRefresh, "request", lambda self: None)
+    owner = Person(hosted, "cody", hosted["founder_password"])
+    owner.post("/clock", day="2026-02-12")
+    assert owner.get("/clock/status").get_json()["state"] == "unavailable"
+
+    def ends_now(self):
+        engine.ensure(hosted, whole=True)
+        return "idle"
+    monkeypatch.setattr(DayRefresh, "state", ends_now)
+    assert owner.get("/clock/status").get_json()["state"] == "ready"
