@@ -53,10 +53,10 @@ def adding_flags(s):
 
 def test_one_bad_line_in_fifty_and_none_go_in_and_it_says_which(a, cody):
     n = rows(a, "select count(*) n from part")[0]["n"]; r = send(cody, "patients", patients(50, "Brindle", birth_date=(7, "last Tuesday"), payer=(31, "Nobody"))); t = r.get_data(as_text=True)
-    assert r.status_code == 400 and "50 lines and 2 have something wrong" in t and rows(a, "select count(*) n from part")[0]["n"] == n
+    assert r.status_code == 400 and "50 rows and 2 have something wrong" in t and rows(a, "select count(*) n from part")[0]["n"] == n
     cells = re.findall(r"<tr><td[^>]*>(\d+)</td><td[^>]*>(\w+)</td>", t); assert ("8", "birth_date") in cells and ("32", "payer") in cells          # the line a spreadsheet shows, with the names on line 1
 
-@pytest.mark.parametrize("data, says", [(b"first,last\nA,B\n", "first line has no"), (b"\xff\xfe\x00", "can&#39;t read that file"), (b"", "first line has no"), (patients(1).replace(b"made_up", b"made_up,favorite color", 1), "doesn&#39;t know the column"), (patients(3, "Twinly") + patients(1, "Twinly").split(b"\r\n", 1)[1], "same as line 2"), (adding.template("patients").encode(), "still the example"), (patients(501), "501 lines")])
+@pytest.mark.parametrize("data, says", [(b"first,last\nA,B\n", "first row has no"), (b"\xff\xfe\x00", "can&#39;t read that file"), (b"", "first row has no"), (patients(1).replace(b"made_up", b"made_up,favorite color", 1), "doesn&#39;t know the column"), (patients(3, "Twinly") + patients(1, "Twinly").split(b"\r\n", 1)[1], "same as row 2"), (adding.template("patients").encode(), "still the example"), (patients(501), "501 rows")])
 def test_a_file_it_cant_take_is_turned_back_in_words(a, cody, data, says):
     n = rows(a, "select count(*) n from part")[0]["n"]; r = send(cody, "patients", data); t = r.get_data(as_text=True); assert r.status_code == 400 and says in t, re.sub("<[^>]+>", " ", t)[:3000]
     assert rows(a, "select count(*) n from part")[0]["n"] == n

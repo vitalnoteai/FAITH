@@ -407,3 +407,14 @@ a.well.finding{display:grid;gap:8px;color:inherit;text-decoration:none;backgroun
   #OP02 .stat .small{font-size:.86rem;line-height:1.3}
   #OP02 .stat .label .ico{flex:none}
 }
+
+.metric-select {display:flex;gap:12px;flex-wrap:wrap}
+.metric-select label {display:grid;gap:6px;color:var(--muted);min-width:0;font-size:.9rem}
+.metric-select select {min-height:44px;width:100%;max-width:100%;color:var(--ink);font-size:1rem}
+@media(max-width:720px){.metric-select label{flex:1 1 144px}.metric-select select{padding-left:8px}}
+
+@media(max-width:1050px){
+  .fh-clinical .fh-progress{min-width:0;max-width:100%;width:100%;box-sizing:border-box;flex-wrap:wrap;row-gap:8px}
+  .fh-clinical .fh-route{flex-wrap:wrap}
+  .fh-clinical .fh-stops{min-width:0;flex-basis:100%;grid-template-columns:repeat(auto-fit,minmax(min(128px,100%),1fr))}
+}

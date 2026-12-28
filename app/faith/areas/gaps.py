@@ -90,7 +90,7 @@ def routes(app, k):
         plans = sorted({(b["payer_id"], b["payer"]) for b in every}); blind = [b for b in l if not b["priced"]]; paid = [b for b in l if b["down_cents"] and b["paid_cents"]]
         head = [pick("Branch", [("", "All branches", Q(branch=None))] + [(x, f"{x} branch", Q(branch=x)) for x in sorted({b["branch"] for b in every})], keep.get("branch")), pick("Plan", [("", "All plans", Q(plan=None))] + [(x, t, Q(plan=x)) for x, t in plans], keep.get("plan")),
             d.btn("Compare evidence", tone="primary", open="compare") if sel else d.btn("Compare evidence", tone="primary", off="Nothing in this list")]
-        top = d.stats(("Claims to look at", str(len(l)), "One line for each claim", "cyan"), ("Could still come in", plus(total(l, "up_cents")), many(sum(b["up_cents"] is not None for b in l), "claim") + ", before any plan decides", "mint"),
+        top = d.stats(("Claims to look at", str(len(l)), "One record per claim", "cyan"), ("Could still come in", plus(total(l, "up_cents")), many(sum(b["up_cents"] is not None for b in l), "claim") + ", before any plan decides", "mint"),
             ("Could go back", minus(total(l, "down_cents")), f"{dollars(total(paid, 'down_cents'))} of it is already paid", "warn"), ("No price", str(len(blind)), "Outside both totals", "violet"))
         tools = d.flex(pick("Stage", [("", "Every stage", Q(stage=None))] + [(x, WHERE[x][0], Q(stage=x)) for x in WHERE], keep.get("stage")), d.btn("Show each claim", Q(group=None)) if keep.get("group") else d.btn("Group by plan", Q(group="plan")))
         if keep.get("group"):
@@ -226,7 +226,7 @@ def routes(app, k):
         return k.desk("RV10", j(top, d.cols(1.65, 1, left, side)), actions=[d.btn("Search history", open="history"), d.btn("Hand it over" if last else "Assign investigation", tone="primary", open="assign") if may else ""], dialogs=sheets)
 
     def keep_a_look(case, make):
-        """One saved look at every claim that went out. Each one is a new line, and none of them changes an earlier one."""
+        """One saved look at every claim that went out. Each adds a record, and none of them changes an earlier one."""
         if case not in CHECK: return k.refuse("A correction", None, 404)
         with k.seen() as c:
             lock(c, "look-back " + case); k.fresh(); hist = looks(c, case); now = k.now(c)

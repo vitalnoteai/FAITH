@@ -67,6 +67,41 @@ def test_a_locked_device_shows_and_keeps_nothing_readable(a, morning):
         assert not [n for n in r["names"] if n in text] and "Zebra words" not in text and "/field/api" not in text
     assert not r["disk"], r["disk"]; assert "didn't match" in r["wrong"]
 
+def test_desk_documentation_names_the_next_step_for_each_state():
+    from faith.areas.visit import note_step
+    visit = dict(visit_type="SOC", arrived="2026-06-15T08:00:00")
+    note = dict(unsorted=[], questions=[], left=[])
+    def step(heads=(), doc=None, started=True, scores=None):
+        return note_step(visit, dict(heads=heads), note, doc, started, scores)
+    assert step(started=False)[-1] == "ADP1"
+    assert step([{}, {}])[0] == "Multiple versions"
+    assert step(doc={"text": "Visit"})[0] == "Unsigned chart note"
+    assert step(doc={"text": "Visit", "attested": {"name": "Author"}})[0] == "Author attestation"
+    note["unsorted"] = [{"text": "Unplaced"}]
+    assert step()[-1] == "ADP3"
+    note["unsorted"] = []
+    note["questions"] = [dict(kind="rule", question="Optional detail"), dict(kind="need", question="Required detail")]
+    assert step()[1] == "Required detail"
+    note["questions"].pop()
+    assert step()[-1] == "EV03"
+    assert step(scores={"ten_items": {}})[-1] == "ADP4"
+    signed = dict(signed_by={"name": "Author"}, route="side by side")
+    assert step([{**signed, "chart_state": "waiting"}])[2] == "Transfer sections"
+    assert step([{**signed, "chart_state": "stuck"}])[2] == "Review delivery"
+    assert step([{**signed, "chart_state": "arrived"}])[-1] == "CL09"
+
+def test_desk_follow_up_distinguishes_acknowledgement_decline_and_reply():
+    from faith.areas.visit import sent_questions
+    mine = dict(message_id="ask", about=dict(sent_by="a"))
+    other = dict(message_id="another", about=dict(sent_by="b"))
+    answer = dict(message_id="reply", about=dict(sent_by="b", answers="ask", kind="An answer"))
+    assert list(sent_questions([mine, other], "a")) == [(mine, "Waiting for acknowledgement", None)]
+    mine["acknowledged_at"] = "2026-06-15T08:03:00"
+    assert list(sent_questions([mine, other], "a")) == [(mine, "Acknowledged", None)]
+    assert list(sent_questions([mine, other, answer], "a")) == [(mine, "Replied", answer)]
+    answer["about"]["kind"] = "Can't take it"
+    assert list(sent_questions([mine, other, answer], "a")) == [(mine, "Declined", answer)]
+
 def test_a_whole_visit_from_a_desk_and_every_button_there(a, morning):
     """EV01-05, ADP1-4, CL05, CL08, CL09 and CL10 in a real browser."""
     login = who(a, "p.branch = 'North' and p.role = 'RN' and r.body->>'visit_type' = 'NURSE'"); v = rows(a, "select r.record_key v, r.patient_id p from record r join person p on p.person_id = r.body->>'staff_id' where r.source = 'visits' and r.body->>'date' = %s and p.login = %s and r.body->>'visit_type' = 'NURSE' and coalesce(r.body->>'arrived', '') = '' order by 1 limit 1", DAY, login[0])[0]
@@ -74,6 +109,7 @@ def test_a_whole_visit_from_a_desk_and_every_button_there(a, morning):
     pages = [V + x for x in ("/overview", "/vitals", "/assessment", "/note", "/closeout", "/adapt/dictate", "/adapt/sections", "/adapt/questions", "/adapt/review")] + [f"/visits/{v['v']}/draft", f"/embed/encounters/{v['v']}"] + [f"/notes/{x['k']}/amendments/new" for x in old] + [f"/assessments/{x['k']}/review" for x in oasis]
     r = run(a, "desk", people=login[:1], visit=v["v"], pages=pages, whole=True, arrived="08:05", left="08:52", signs=dict(measured="08:12", sys="122", dia="76", pulse="74", spo="97", temp="98.1", rr="16", pain="2"), report="I made it to the porch. I want to walk to the garden again.", observed="Walked from the chair to the doorway with a walker. Lungs clear, no swelling in the feet",
             narrative="Taught the water pill and when to call. She could say back two of three points. Skilled nurse needed to judge the response to the new dose. Next visit check the weight log", said="Blood pressure 122/76", answer="Nothing new today")
+    assert "Resume unsaved entry" in r["did"]["unsaved"] and "Sign this note" not in r["did"]["unsaved"] and r["did"]["resumed"] == "Blood pressure 122/76"
     assert "Signed 8:52 AM" in r["did"]["after"] and "Unsigned" in r["did"]["before"], r["did"]; assert r["did"]["stored"] == dict(local=r["did"]["stored"]["local"], bases=[], caches=[]) and not [x for x in r["did"]["stored"]["local"] if "MU-" in x], r["did"]["stored"]          # a desk keeps nothing on the computer
     assert not r["dead"], r["dead"]; assert r["pressed"] > 100 and all(r["ids"].values()), r["ids"]; e = kept(a, "visit-entries")[v["v"]]["entries"]; note = max((x for x in kept(a, "note-version").values() if x["visit"] == v["v"] and x.get("signed_by")), key=lambda x: x["signed_at"]); lines = kept(a, "note-line")
     assert '"I made it to the porch. I want to walk to the garden again."' in " ".join(lines[i]["sentence"] for i in note["lines"]["ids"]) and any("122/76" in x["text"] for x in e)

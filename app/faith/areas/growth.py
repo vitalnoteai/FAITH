@@ -23,8 +23,8 @@ SALES, CARE = ("Business development",), ("Patient care manager", "Branch manage
 def a_day(t):
     try: return date.fromisoformat(t or "")
     except ValueError: return None
-def new(k, app, sid, path, needs, title, purpose, rule, area="Growth & operations", role="Business development"):
-    k.live.add(sid, path="", needs=needs, only=None, find=None); k.live.made[sid].update(title=title, area=area, edition="desktop", role=role, purpose=purpose, rule=rule); return k.screen(sid, path=path)
+def new(k, app, sid, path, needs, title, purpose, rule, area="Growth & operations", role="Business development", only=None):
+    k.live.add(sid, path="", needs=needs, only=only, find=None); k.live.made[sid].update(title=title, area=area, edition="desktop", role=role, purpose=purpose, rule=rule); return k.screen(sid, path=path)
 def bars(rows, of): return j(el("div", el("span", t), el("div", el("i", cls=tone, style=f"width:{100 * n / of if of else 0:.2f}%"), cls="trackline", style="height:9px"), el("b", f"{n} / {pct(n, of)}" if of else n, cls=tone), cls="barrow") for t, n, tone in rows)
 
 def kept_start(x):

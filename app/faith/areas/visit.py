@@ -54,15 +54,61 @@ def voices(b):
     """The two sides of something that doesn't agree, in the chart's own words."""
     return [v for v in b["four_voices"].values() if v.get("says")]
 
+def note_receipt(versions, doc):
+    """Use the same version and signature evidence on the note and its work list."""
+    heads = versions["heads"]
+    if len(heads) > 1:
+        return "Multiple versions", "Compare the versions from each device. Choose which to use before editing or signing.", "Compare versions", "ADP4"
+    ver = heads[0] if heads else {}
+    if ver.get("signed_by"):
+        state = ver.get("chart_state")
+        if state == "arrived": return "In the chart", "The chart received the signed note. Any correction needs a new signature.", "View chart note", "CL09"
+        if state == "stuck": return "Delivery failed", (ver.get("proof_of_arrival") or {}).get("why") or "Open the signed note and retry delivery.", "Review delivery", "ADP4"
+        if state == "sent": return "Sent to chart", "The chart has not confirmed receipt yet.", "Check receipt", "ADP4"
+        if ver.get("route") == "side by side": return "Chart transfer pending", "Copy each section into the chart and confirm each one after placing it.", "Transfer sections", "ADP4"
+        return "Delivery pending", "The note is signed. Check for confirmation from the chart.", "Check receipt", "ADP4"
+    if doc:
+        if doc.get("attested"): return "Author attestation", "The author signed a statement for this unsigned entry.", "View chart note", "CL09"
+        if doc.get("signed_time") or doc.get("signed_at"): return "Signed chart note", "Review the original and any corrections in the chart.", "View chart note", "CL09"
+        return "Unsigned chart note", "Only the author can attest to this entry.", "Review unsigned note", "CL09"
+
+
+def note_step(visit, versions, note, doc, started, scores):
+    """The first action for this visit. Only the signing workflow can approve a signature."""
+    if result := note_receipt(versions, doc): return result
+    if not visit.get("arrived"): return "Arrival missing", "Record the actual arrival time before signing.", "Review arrival", "EV01"
+    if not started: return "No draft yet", "Type or dictate what happened during this visit.", "Start note", "ADP1"
+    if note["unsorted"]: return "Choose a section", "Review each unplaced entry. Choose its section or leave it out of the draft.", "Place entries", "ADP3"
+    if q := next((q for q in note["questions"] if q["kind"] in field.adapt.MUST), None):
+        return "Answer required", q["question"], "Answer questions", "ADP3"
+    if visit["visit_type"] in field.SCORED and not scores: return "Assessment incomplete", "Enter the function scores before signing.", "Enter scores", "EV03"
+    if any(item["kind"] == "open" for item in note["left"]): return "Review sections", "Open every unread or changed section and check it against your entries.", "Review sections", "ADP4"
+    return "Unsigned draft", "Check the complete note and any remaining prompts before you sign.", "Review and sign", "ADP4"
+
+def sent_questions(messages, sender):
+    """A reply, acknowledgement and refusal mean different things. None closes the clinical work."""
+    answers = {}
+    for message in sorted(messages, key=lambda m: m.get("made_at") or ""):
+        about = message.get("about") or {}
+        if about.get("answers"): answers[about["answers"]] = message
+    for message in sorted(messages, key=lambda m: m.get("made_at") or "", reverse=True):
+        about = message.get("about") or {}
+        if about.get("sent_by") != sender or about.get("answers"): continue
+        reply = answers.get(message.get("message_id"))
+        status = ("Declined" if reply["about"].get("kind") == "Can't take it" else "Replied") if reply else "Acknowledged" if message.get("acknowledged_at") else "Waiting for acknowledgement"
+        yield message, status, reply
+
 def ask_form(pid, mates, kind, visit="", question="", save="Send the question", pick=None, hint=None):
     """A question to one person on this care. It stays with whoever asked until they take it."""
-    return d.form(f"/patients/{pid}/ask", d.say("to", "Who", options=[(m["id"] or "", f"{m['name']}, {m['role']}" if m["id"] else m["name"]) for m in mates], value=pick or ""), d.say("words", "Your question", rows=3, value=question, need=True, hint=hint), d.say("due", "Answer by", kind="time"), save=save, kind=kind, visit=visit)
+    return d.form(f"/patients/{pid}/ask", d.say("to", "Send to", options=[(m["id"] or "", f"{m['name']}, {m['role']}" if m["id"] else m["name"]) for m in mates], value=pick or ""), d.say("words", "Your question", rows=3, value=question, need=True, hint=hint), d.say("due", "Reply by (optional)", kind="time"), save=save, kind=kind, visit=visit)
 
 def routes(app, k):
     def urls(vid, pid):
         out = {s: k.url(s, id=vid, patientId=pid) for s in EV + list(ADP)}; doc = None
-        with k.seen() as c: doc = next((r["key"] for r in reversed(store.find(c, "documents", pid)) if r["body"].get("visit_id") == vid and not r["body"].get("replaces")), None)
-        out.update(CL01=k.url("CL01", patientId=pid), PLAN=k.url("CL04", patientId=pid) or k.url("CL01", patientId=pid), HOME="/", CL10=k.url("CL10", noteId=doc, patientId=pid) if doc else None); return {s: u for s, u in out.items() if u}
+        with k.seen() as c:
+            documents = field.in_order([r for r in store.find(c, "documents", pid) if r["body"].get("visit_id") == vid])
+            if documents: doc = documents[-1]["key"]
+        out.update(CL09=k.url("CL09", encounterId=vid), CL01=k.url("CL01", patientId=pid), PLAN=k.url("CL04", patientId=pid) or k.url("CL01", patientId=pid), HOME="/", CL10=k.url("CL10", noteId=doc, patientId=pid) if doc else None); return {s: u for s, u in out.items() if u}
 
     def frame(sid, vid):
         """The empty frame. The browser asks for this one visit and draws it."""
@@ -87,7 +133,7 @@ def routes(app, k):
         try:
             with k.seen() as c: x = field.Folder(k, c, pid, field.k_me()); got = field.ask_someone(x, dict(to=f.get("to") or None, words=f.get("words"), kind=f.get("kind"), visit=f.get("visit") or None, due=clock("2000-01-01T" + f["due"]) if f.get("due") else None), k.now(c).isoformat()[:19], "D" + uuid.uuid4().hex)
         except field.No as n: return k.back(str(n))
-        return k.back(f"Sent to {got['to']}. It's yours until they take it.")
+        return k.back(f"Sent to {got['to']}. You remain responsible until they accept.")
 
     # CL05
     def assessment(c, ctx):
@@ -131,24 +177,59 @@ def routes(app, k):
                 return k.refuse("A visit's draft", code=404)
             pid = x.pid; head, names, odd = folder(k, c, pid); ver = x.vs["heads"][0] if x.vs["heads"] else None; ents = field.words_of(ver, x.rows) if ver else [dict(n=i + 1, text=y["body"]["words"], how=y["body"]["how"], at=y["body"]["entered_at"]) for i, y in enumerate(r for r in x.rows if r["source"] == "visit-entry")]
             note = x.note(ver) if ver else field.adapt.draft(ents, {}, x.ask()); k.note(c, "read", "A visit's draft", pid); mates = [m for m in field.team(c, people.record_rows(c, pid), names) if m["id"] != g.me["person_id"]]; sent = [r["body"] for r in store.find(c, "message", pid) if (r["body"].get("about") or {}).get("visit") == visitId]
-            doc = next(iter(field.in_order([r for r in store.find(c, "documents", pid) if r["body"].get("visit_id") == visitId])[::-1]), None) if not ents else None
-            if doc: ents = [dict(n=e["n"], text=e["text"], how=e["how"], at=e["at"]) for e in (store.get(c, "visit-entries", visitId) or {}).get("entries") or ()]          # charted before FAITH was here. The signed note is the record, and nothing is asked about it
-        v, me = x.v, f"{g.me['name']}, {g.me['role']}"; signed = (ver or {}).get("signed_by"); at = {e["n"]: e for e in ents}; how = dict(type="Typed", tap="Tapped", dictate="Dictated"); two = note["two"]; old = [l for l in note["lines"] if l["origin"] == "carried"]; here = [r["body"] for r in odd if r["body"]["visit"] == visitId and r["body"]["state"] == "open"]
-        if doc: note = dict(note, questions=[], left=[]); signed = True
-        q = next((y for y in note["questions"] if y["kind"] == "two"), None) or next(iter(note["questions"]), None); unsettled = len(two) + len(old) + len(here); sec = field.NAMES[(two[0]["lines"][0]["section"] if two else old[0]["section"] if old else q["section"] if q and q.get("section") else "assessment") or "assessment"]
-        step = 4 if signed else 3 if ents and not note["left"] else 2 if any(l["section"] == "interventions" for l in note["lines"]) else 1 if ents else 0
-        pairs = [(f"{how.get(at[l['n'][0]]['how'], 'Entered')} {clock(at[l['n'][0]]['at'])} · {me}", l["text"]) for t in two for l in t["lines"]] + [(f"{how.get(at[l['n'][0]]['how'], 'Entered')} {clock(at[l['n'][0]]['at'])} · Carried forward from {dated(l.get('first_dated'))}" if l.get("first_dated") else f"Entered {clock(at[l['n'][0]]['at'])} · Carried forward", l["text"]) for l in old] + [(f"{y['from']} · {stamp(y['at'])}", y["says"]) for b in here[:1] for y in voices(b)]
-        parts = chunks(doc["body"].get("text")) if doc else [(field.NAMES[s["section"]], ". ".join(l["text"] for l in note["lines"] if l["section"] == s["section"])) for s in note["sections"] if s["n"]]
-        left = d.panel(f"{ {'SN': 'Skilled nursing', 'PT': 'Physical therapy', 'OT': 'Occupational therapy', 'ST': 'Speech therapy', 'MSW': 'Social work'}.get(v['discipline'], 'Visit')} note", d.stack(path(["Visit details", "Assessment", "Interventions", "Review", "Sign"], step), label(f"{sec} / {words.VISIT.get(v['visit_type'], 'Visit')}"), *([box(d.stack(d.txt(a), d.txt(t, "strong")), tone="warn" if i else "cyan") for i, (a, t) in enumerate(pairs)] or [box(d.stack(d.txt(n), d.txt(t, "strong"))) for n, t in parts[:3]] or [box(d.txt("Nothing has been entered yet."))]),
-            d.field("Follow-up", next((l["text"] for l in note["lines"] if l["section"] == "narrative" and re.match(r"next|plan", l["text"], re.I)), "Nothing is written about what comes next")), d.txt("What was entered stays as it was, whatever the note ends up saying.")), d.tag(f"{unsettled} conflict{'s' * (unsettled > 1)}", "warn") if unsettled else d.tag("Nothing conflicts", "mint"))
-        fix, rev = (k.url("CL10", noteId=doc["key"], patientId=pid), k.url("CL09", encounterId=visitId)) if doc else (k.url("ADP3" if q else "ADP2", id=visitId), k.url("ADP4", id=visitId)); waiting = [m for m in sent if not m.get("acknowledged_at")]
-        right = d.panel("Clarification", d.stack(big(q["question"] if q else here[0]["sentence"] if here else "Everything has an answer"), d.txt(q["why"] if q else "Say what you found, in your own words. If both are right, say why." if here else "It's signed, so a change goes in as a correction." if doc else f"It was signed at {clock(ver['signed_at'])}. A change after that is a new version." if signed else "Read the whole note, then sign it."), d.btn("Inspect the order", open="order"), d.btn("Ask another clinician", open="ask"), d.note("Follow-up remains open", f"{waiting[0]['to'].get('name')} hasn't taken it yet: {waiting[0]['words']}", "warn") if waiting else d.note("Fixing the words doesn't finish the care", "Anything you promised the patient stays open until it's done.", "warn"), d.row("Conflicts", str(unsettled)), d.row("Questions in the note", str(len(note["questions"])))), "Unsigned" if not signed else "Signed")
-        with k.seen() as c: orders = sorted((r["body"] for r in store.find(c, "orders", pid)), key=lambda o: o.get("taken") or "", reverse=True)
-        dialogs = [d.dialog("originals", "Everything you entered", d.stack(*[box(d.stack(d.txt(f"{how.get(e['how'], 'Entered')} {stamp(e['at'])}"), e["text"])) for e in ents] or [d.txt("Nothing yet.")])), d.dialog("order", "Orders in this chart", d.stack(*[d.row(d.sub(o["kind"], o.get("text") or ""), dated(o.get("taken"))) for o in orders[:5]] or [d.txt("No orders are in this chart.")])), d.dialog("ask", "Ask another clinician", ask_form(pid, mates, "A question about a visit", visitId, q["question"] if q else "")),
-                   d.dialog("unsure", "It can't be confirmed", d.stack(d.txt("The note keeps both, and the person you pick helps settle it. Nothing is guessed."), ask_form(pid, mates, "Can't be confirmed", visitId, f"This can't be confirmed: {q['question'] if q else here[0]['sentence'] if here else ''}", "Record it as uncertain")))]
-        foot = box(bar(d.sub("Waiting on an answer" if waiting else "No question has gone out", "If it can't be confirmed, someone is named to look at it and the note keeps saying it's unsettled."), d.btn("Record as uncertain", open="unsure")))
-        body = j(band(head, pid, f"{pid} · {dated(v['date'])}", f"{me} · {words.VISIT.get(v['visit_type'], 'Visit')}", *([d.tag(clock(v.get("arrived") or v.get("start")), "cyan")] if v.get("arrived") or v.get("start") else []), d.tag(f"Signed {stamp(doc['body'].get('signed_time') or doc['body'].get('signed_at')) if doc else clock(ver['signed_at'])}", "mint") if signed else d.tag(f"Unsigned · {len(x.vs['all'])} version{'s' * (len(x.vs['all']) != 1)}", "warn")), d.cols(1.55, 1, left, right), foot)
-        return k.desk("CL08", body, actions=[d.btn("Compare originals", open="originals"), d.btn("Review", rev), d.btn("Correct the note" if doc else "Clarify in draft", fix, "primary")] if fix else [d.btn("Compare originals", open="originals")], ctx=dict(patientId=pid, visitId=visitId, id=visitId), dialogs=dialogs)
+            docs = field.in_order([r for r in store.find(c, "documents", pid) if r["body"].get("visit_id") == visitId]) if (not ver and not ents) or (ver or {}).get("signed_by") else []
+            doc = docs[-1]["body"] if docs else None
+            if doc and not ver and k.may("visit-entries"): ents = (store.get(c, "visit-entries", visitId) or {}).get("entries") or []
+            orders = sorted((r["body"] for r in store.find(c, "orders", pid)), key=lambda o: o.get("taken") or "", reverse=True) if k.may("orders") else []
+        v, me = x.v, f"{g.me['name']}, {g.me['role']}"
+        multiple = len(x.vs["heads"]) > 1
+        signed = (ver or {}).get("signed_at") or (doc or {}).get("signed_time") or (doc or {}).get("signed_at")
+        started = bool(ents or any(s["answer"] for s in note["sections"]))
+        title, why, action, dest = note_step(v, x.vs, note, doc, started, x.scores())
+        url = k.url("CL09", encounterId=visitId) if dest == "CL09" else k.url(dest, id=visitId)
+        review = k.url("ADP4", id=visitId) if ver and dest not in ("ADP4", "CL09") else None
+        draft = not (multiple or signed or doc)
+        here = [r["body"] for r in odd if r["body"].get("visit") == visitId and r["body"]["state"] == "open"]
+        how = dict(type="Typed", tap="Selected", dictate="Dictated")
+        parts = chunks(doc.get("text")) if doc else [(field.NAMES[s], t) for s, t in field.written(note, x.ask())]
+        if multiple:
+            left = d.panel("Visit note", d.note("Versions need review", "The versions stay separate until you choose one.", "warn"))
+        else:
+            left = d.panel(f"{words.DISCIPLINE.get(v['discipline'], 'Visit')} note", d.stack(
+                *[box(d.stack(label(n or "Note"), d.txt(t, ""))) for n, t in parts],
+                *[box(d.sub("Needs a section", u["text"]), tone="warn") for u in note["unsorted"] if draft],
+                *[box(d.sub("Conflicting readings", " / ".join(l["text"] for l in t["lines"])), tone="warn") for t in note["two"] if draft],
+                *[box(d.sub(f"Carried forward from {dated(l.get('first_dated'))}" if l.get("first_dated") else "Carried forward", l["text"]), tone="warn") for l in note["lines"] if draft and l["origin"] == "carried"],
+                d.txt("No visit note entered yet." if not started else "No text is included in the note yet.") if not parts and not note["unsorted"] and not note["two"] else ""),
+                d.tag("Corrected" if (doc or {}).get("correction_reason") else "Signed" if signed else "Unsigned", "mint" if signed else "warn"))
+        can_ask = k.may_write("message") and bool(mates)
+        primary = d.btn(action, url, "primary") if url else d.txt("You do not have access to this note.")
+        required = sum(item["n"] for item in note["left"] if item["kind"] != "open")
+        right = d.panel("Next step", d.stack(big(title), d.txt(why), primary,
+            d.rows([("Required answers or placements", str(required)), ("Sections opened", f"{sum(bool(s['opened']) for s in note['sections'])} of {len(note['sections'])}")]) if draft and started else "",
+            *[d.note("Chart discrepancy", issue["sentence"], "warn") for issue in here],
+            d.btn("View orders", open="order") if orders else "", d.btn("Ask the care team", open="ask") if can_ask else ""))
+        dialogs = []
+        actions = []
+        if ents and not multiple:
+            dialogs.append(d.dialog("originals", "Original entries", d.stack(*[box(d.stack(d.txt(f"{how.get(e['how'], 'Entered')} {stamp(e['at'])}"), e["text"])) for e in ents])))
+            actions.append(d.btn("Original entries", open="originals"))
+        if review: actions.append(d.btn("Review draft", review))
+        if orders: dialogs.append(d.dialog("order", "Orders in this chart", d.stack(*[d.row(d.sub(o["kind"], o.get("text") or ""), dated(o.get("taken"))) for o in orders])))
+        if can_ask:
+            question = here[0]["sentence"] if here else why if title == "Answer required" else ""
+            dialogs.append(d.dialog("ask", "Ask the care team", ask_form(pid, mates, "A question about a visit", visitId, question, hint="You remain responsible until someone accepts. Sending a question does not change the note.")))
+        follow = []
+        for m, status, reply in sent_questions(sent, g.me["person_id"]):
+            to = m["to"].get("name") or m["to"].get("seat") or "Care team"
+            due = (m.get("about") or {}).get("due")
+            follow.append(box(d.stack(bar(d.sub(to, stamp(m.get("made_at")) + (f" · Due {due}" if due else "")), d.tag(status, "warn" if status in ("Declined", "Waiting for acknowledgement") else "cyan")),
+                m["words"], d.sub(f"Reply · {stamp(reply.get('made_at'))}", reply["words"]) if reply else "",
+                d.txt("Ask another team member. This still needs your follow-up.") if status == "Declined" else "")))
+        state = "Multiple versions" if multiple else f"Signed {stamp(signed)}" if signed else "Attested" if (doc or {}).get("attested") else "Unsigned"
+        body = j(band(head, pid, f"{pid} · {dated(v['date'])}", f"{me} · {words.VISIT.get(v['visit_type'], 'Visit')}", d.tag(state, "mint" if signed and not multiple else "warn")),
+            d.cols(1, 1.55, right, left), d.panel("Your messages about this visit", d.stack(*follow)) if follow else "")
+        return k.desk("CL08", body, actions=actions, ctx=dict(patientId=pid, visitId=visitId, id=visitId), dialogs=dialogs)
 
     # CL09
     def noted(c, ctx, own=False):
@@ -170,16 +251,18 @@ def routes(app, k):
         doc = docs[-1] if docs else None; b = doc["body"] if doc else {}; here = [r["body"] for r in odd if r["body"].get("visit") == encounterId or encounterId in (r["body"].get("visits") or ())]; open_ = [x for x in here if x["state"] == "open"]; own = b and (b.get("author") or "").startswith(g.me["name"] + ","); first = docs[0]["key"] if docs else None
         lines = [y["says"].strip("“”") for x in open_ for y in voices(x)]; hot = lambda t: any(l and (l in t or t in l) for l in lines); entered = (ents or {}).get("entries") or []; fig = lambda t: set(re.findall(r"\d+(?:/\d+)?(?:\.\d+)?", t)); loose = [e for e in entered if fig(e["text"]) - fig(b.get("text") or "")] if doc else []
         bare = bool(doc) and not (b.get("signed_time") or b.get("signed_at")); late = b.get("attested"); mine = bare and not late and g.me["person_id"] == v["staff_id"] and k.may_write("documents")
-        cut = chunks(b.get("text")); name = words.VISIT.get(v["visit_type"], "Visit"); left = d.panel(f"{name} / {dated(v['date'])}", d.stack(label("The chart · Not signed" if bare else "The chart · Signed record" if doc else "The chart"), d.grid(2, d.sub("Author", b.get("author") or said(names, v["staff_id"], v["role"])), d.sub("Visit", f"{pid} · {clock(v.get('start')) or 'Time not set'}")), *[box(d.stack(d.txt(n or "Note", "strong"), d.txt(t, ""), d.txt("Different from another part of the chart") if hot(t) else ""), tone="warn" if hot(t) else "") for n, t in cut] or [box(d.txt("No note for this visit is in the chart yet."))],
+        cut = chunks(b.get("text")); name = words.VISIT.get(v["visit_type"], "Visit"); left = d.panel(f"{name} / {dated(v['date'])}", d.stack(label("Unsigned note with attestation" if late else "Unsigned note" if bare else "Signed chart note" if doc else "Visit information"), d.grid(2, d.sub("Author", b.get("author") or said(names, v["staff_id"], v["role"])), d.sub("Visit", f"{pid} · {clock(v.get('start')) or 'Time not set'}")), *[box(d.stack(d.txt(n or "Note", "strong"), d.txt(t, ""), d.txt("Different from another part of the chart") if hot(t) else ""), tone="warn" if hot(t) else "") for n, t in cut] or [box(d.txt("No note for this visit is in the chart yet."))],
             bar(d.txt((f"Nobody signed it. {late['name']} signed a statement {stamp(late['at'])} that it's theirs" if late else "Nobody signed this note" if bare else f"Signed {stamp(b.get('signed_time') or b.get('signed_at'))}") + f" · In the chart {stamp(doc['first_known'])}"), d.tag("Not signed", "red") if bare and not late else d.tag("Locked")) if doc else ""), f"{len(docs)} version{'s' * (len(docs) != 1)}" if docs else "")
         fix = k.url("CL10", noteId=doc["key"], patientId=pid) if doc else None
+        author = next((m for m in mates if m["id"] == v["staff_id"] and (b.get("author") or "").startswith(m["name"] + ",")), None)
+        progress = k.url("CL08", visitId=encounterId) if v["staff_id"] == g.me["person_id"] else None
         attest = statement(encounterId, doc["key"], v, head) if mine else ""
-        right = d.panel("FAITH / evidence review", d.stack(d.tag("Not signed" if bare else "After signature" if doc else "No note yet", "warn"), d.txt(f"FAITH read this note on {stamp(doc['first_known'])}. It can point at something, and only the author can change it." if doc else "There's nothing to compare until the note is in the chart.", ""), *[d.note(field.HEADS.get(x["flag"], "Two parts of the chart differ"), x["sentence"], "warn") for x in open_] or [d.note("Nothing here disagrees", "FAITH compared this note with what was entered at the visit and with the other notes that week.", "mint")] if doc else [],
+        right = d.panel("Chart review", d.stack(d.tag("Attested" if late else "Not signed" if bare else "Signed" if doc else "No note yet", "warn" if bare and not late or not doc else "cyan"), d.txt(f"Last received {stamp(doc['first_known'])}. Only the author can sign a correction." if doc else "There's nothing to compare until the note is in the chart.", ""), *[d.note(field.HEADS.get(x["flag"], "Two parts of the chart differ"), x["sentence"], "warn") for x in open_] or ([] if loose else [d.note("No open discrepancies", "No unresolved chart conflicts are linked to this visit.", "mint")]) if doc else [],
             d.note("Nobody signed this note", (f"{late['name']} signed a statement that it's theirs." if late else "A claim can't use it until the person who wrote it signs a statement that it's theirs. Nobody else can do it for them."), "mint" if late else "red") if bare else "",
-            d.btn("Say this note is yours", tone="primary", open="attest") if mine else "", d.note("A number was entered that the note doesn't have", "; ".join(e["text"] for e in loose[:2]), "warn") if loose else "", d.row("Patient and visit", d.tag("Matched", "mint") if not doc or b.get("visit_id") == encounterId else d.tag("Check", "warn")), d.row("Who can change it", d.tag("You, as a correction" if own else "The author only")), d.btn("Open amendment path", fix) if fix and own else d.btn("Ask the author", open="ask") if doc and k.may_write("message") else "", d.txt("If the note is corrected, this page shows the correction and keeps the first one.")), f"{len(open_)} open" if open_ else "")
-        past = d.dialog("past", "Versions of this note", d.stack(*[d.row(d.sub(("Correction" if r["body"].get("replaces") else "First signed") + f", {r['body'].get('author')}", r["body"].get("correction_reason") or r["body"].get("text", "")[:160]), stamp(r["body"].get("signed_time") or r["body"].get("signed_at"))) for r in docs] or [d.txt("No note yet.")])); author = next((m for m in mates if m["id"] == v["staff_id"]), None)
+            d.btn("Say this note is yours", tone="primary", open="attest") if mine else "", d.note("A number was entered that the note doesn't have", "; ".join(e["text"] for e in loose[:2]), "warn") if loose else "", d.row("Author", b.get("author") or said(names, v["staff_id"], v["role"])), d.btn("Correct this note", fix) if fix and own and k.may_write("documents") and not bare else d.btn("Ask the author" if author else "Ask the care team", open="ask") if doc and not own and k.may_write("message") else d.btn("Review visit progress", progress) if progress and not doc else "", d.txt("If the note is corrected, this page shows the correction and keeps the first one.")), f"{len(open_)} open" if open_ else "")
+        past = d.dialog("past", "Versions of this note", d.stack(*[d.row(d.sub(("Correction" if r["body"].get("correction_reason") else "Signed version" if r["body"].get("signed_at") or r["body"].get("signed_time") else "Unsigned version") + f", {r['body'].get('author')}", r["body"].get("correction_reason") or r["body"].get("text", "")[:160]), stamp(r["body"].get("signed_time") or r["body"].get("signed_at"))) for r in docs] or [d.txt("No note yet.")]))
         body = j(d.wrap("visitband plain", d.flex(d.icon("file"), el("b", "The chart"), el("span", "/"), f"{head['first']} {head['last']}", el("span", "·"), name), d.tag("Made-up chart · Read only", "violet")), d.cols(1.55, 1, left, right), box(bar(d.sub("Chart link · Read only", "The chart keeps its own notes. A new signed version shows here when it arrives."), d.tag("Read " + stamp(doc["first_known"]), "mint") if doc else d.tag("Waiting", "warn"))))
-        return k.desk("CL09", body, actions=[d.btn("Review history", open="past"), d.btn("Return to source", f"/patients/{pid}?tab=records&show=documents", "primary")], ctx=dict(patientId=pid, visitId=encounterId, id=encounterId), dialogs=[past, attest, d.dialog("ask", "Ask the author", ask_form(pid, [author] if author else mates, "A question about a signed note", encounterId, open_[0]["sentence"] if open_ else ""))])
+        return k.desk("CL09", body, actions=[d.btn("Note history", open="past"), d.btn("Patient documents", f"/patients/{pid}?tab=records&show=documents", "primary")], ctx=dict(patientId=pid, visitId=encounterId, id=encounterId), dialogs=[past, attest, d.dialog("ask", "Ask the author" if author else "Ask the care team", ask_form(pid, [author] if author else mates, "A question about a signed note", encounterId, open_[0]["sentence"] if open_ else "")) if doc and not own and k.may_write("message") else ""])
 
     @app.get("/my/notes/<encounterId>")
     def my_own_note(encounterId):
@@ -215,12 +298,12 @@ def routes(app, k):
             pid = b["patient_id"]; head, names, odd = folder(k, c, pid); root = noteId.split("-C")[0]; chain = field.in_order([r for r in store.find(c, "documents", pid) if r["key"].split("-C")[0] == root]); k.note(c, "read", "A signed note, to correct", pid, note=noteId); mates = [m for m in field.team(c, people.record_rows(c, pid), names) if m["id"] != g.me["person_id"]]; v = store.get(c, "visits", b["visit_id"]) or {}
         now, made = chain[-1], [r for r in chain if r["body"].get("replaces")]; here = [r["body"] for r in odd if r["body"].get("visit") == b["visit_id"] and r["body"]["state"] == "open"]; own = (b.get("author") or "").startswith(g.me["name"] + ",") and k.may_write("documents"); x = now["body"]
         old = box(d.sub(f"{'Now in the chart' if made else 'Original'} · Signed by {x.get('author')}", x.get("text") or ""), tone="warn"); cells = d.grid(2, d.field("Source record", f"{words.VISIT.get(v.get('visit_type'), 'Visit')}, {dated(b['dated'])}"), d.field("Author", x.get("author") or "Not recorded"))
-        form = d.form(f"/notes/{noteId}/amendments", old, d.say("why", "Reason", need=True, id="amend", value=here[0]["sentence"] if here else "", hint="What was wrong, and how you know"), d.say("text", "What it should read", rows=9, need=True, value=x.get("text") or ""), cells, d.txt("This doesn't erase anything. The first note stays, both say so, and today's date goes on the correction."), save="Sign the correction", document=now["key"], ask="Sign this correction? It goes in beside the first note, with your name and today's date.")
-        left = d.panel("Amendment proposal", form if own else d.stack(old, cells, d.note("Only the author can correct this note", f"{x.get('author')} signed it. Ask them, and it stays on your list until they answer."), d.btn("Ask the author", open="ask") if k.may_write("message") else ""), d.tag("Not signed yet" if own else "Read only", "cyan" if own else "mute"))
-        right = j(d.panel("Affected work", d.stack(d.rows([("Original note", el("span", "Kept", cls="mint")), ("Clinical question", el("span", "Open", cls="warn") if here else el("span", "None", cls="mint")), ("Corrections so far", str(len(made))), ("Team review", "Patient care manager")]), d.note("Correcting the words doesn't finish the care", "The first signature and what the patient decided stay visible. Check what happened afterward too.")), f"{len(here)} open"), box(d.sub("Next step · Author review" if own else "Next step · Ask the author", "Read it once more before you sign. It goes in beside the first one." if own else "They get your question with this visit attached.")))
-        past = d.dialog("past", "Record history", d.stack(*[d.row(d.sub(("Correction" if r["body"].get("replaces") else "First signed") + f", {r['body'].get('author')}", (r["body"].get("correction_reason") or "") + (" · " if r["body"].get("correction_reason") else "") + (r["body"].get("text") or "")), stamp(r["body"].get("signed_time") or r["body"].get("signed_at"))) for r in chain])); author = next((m for m in mates if m["id"] == v.get("staff_id")), None)
+        form = d.form(f"/notes/{noteId}/amendments", old, d.say("why", "Reason for correction", need=True, id="amend", hint="Describe the error and how you verified the correction."), d.say("text", "Complete corrected note", rows=9, need=True, value=x.get("text") or ""), cells, d.txt("Keep all unchanged sections. Signing adds this version with your name and today’s date. Earlier versions remain available."), save="Sign the correction", document=now["key"], ask="Sign this correction? It goes in beside the first note, with your name and today's date.")
+        left = d.panel("Correct the visit note", form if own else d.stack(old, cells, d.note("Only the author can correct this note", f"{x.get('author')} signed it. Ask them, and it stays on your list until they answer."), d.btn("Ask the author", open="ask") if k.may_write("message") else ""), d.tag("Not signed yet" if own else "Read only", "cyan" if own else "mute"))
+        right = j(d.panel("Correction history and follow-up", d.stack(d.rows([("Original note", el("span", "Kept", cls="mint")), ("Clinical question", el("span", "Open", cls="warn") if here else el("span", "None", cls="mint")), ("Signed corrections", str(len(made)))]), *[d.note("Open chart discrepancy", issue["sentence"], "warn") for issue in here], d.txt("Signing a correction does not close follow-up tasks.")), f"{len(here)} open"), box(d.sub("Next step · Author review" if own else "Next step · Ask the author", "Read it once more before you sign. It goes in beside the first one." if own else "They get your question with this visit attached.")))
+        past = d.dialog("past", "Record history", d.stack(*[d.row(d.sub(("Correction" if r["body"].get("correction_reason") else "Signed version" if r["body"].get("signed_at") or r["body"].get("signed_time") else "Unsigned version") + f", {r['body'].get('author')}", (r["body"].get("correction_reason") or "") + (" · " if r["body"].get("correction_reason") else "") + (r["body"].get("text") or "")), stamp(r["body"].get("signed_time") or r["body"].get("signed_at"))) for r in chain])); author = next((m for m in mates if m["id"] == v.get("staff_id")), None)
         body = j(band(head, pid, f"{pid} · {dated(b['dated'])}", f"{b.get('author')} · {words.VISIT.get(v.get('visit_type'), 'Visit')}", d.tag(f"Signed {stamp(b.get('signed_time') or b.get('signed_at'))}", "violet"), d.tag("Corrected", "mint") if made else d.tag("Revision pending", "warn") if here else ""), d.cols(1.7, 1, left, right), box(bar(d.sub(f"Corrected {stamp(now['body'].get('signed_time'))}" if made else "No correction yet", now["body"].get("correction_reason") if made else "The first note, each correction and who signed it are all kept."), d.btn("View record history", open="past"))))
-        return k.desk("CL10", body, actions=[d.btn("Original note", k.url("CL09", encounterId=b["visit_id"]) or f"/patients/{pid}?tab=records&show=documents", "" if own else "primary")] + ([d.btn("Review amendment", "#amend", "primary")] if own else []), ctx=dict(patientId=pid, visitId=b["visit_id"], id=b["visit_id"]), dialogs=[past, d.dialog("ask", "Ask the author", ask_form(pid, [author] if author else mates, "A question about a signed note", b["visit_id"], here[0]["sentence"] if here else ""))])
+        return k.desk("CL10", body, actions=[d.btn("View chart note", k.url("CL09", encounterId=b["visit_id"]) or f"/patients/{pid}?tab=records&show=documents", "" if own else "primary")] + ([d.btn("Edit correction", "#amend", "primary")] if own else []), ctx=dict(patientId=pid, visitId=b["visit_id"], id=b["visit_id"]), dialogs=[past, d.dialog("ask", "Ask the author", ask_form(pid, [author] if author else mates, "A question about a signed note", b["visit_id"], here[0]["sentence"] if here else ""))])
 
     @k.change("/notes/<noteId>/amendments", writes="documents")
     def correct(noteId):

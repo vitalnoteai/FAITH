@@ -165,7 +165,7 @@ def routes(app, k):
         C = r["clocks"]; one = lambda what, under, t: d.row(d.sub(what, under), d.tag(*t)); of = lambda n: (who(person(x, C[n]["owner"])) + ". " + C[n]["why"], TAG[C[n]["state"]]) if n in C else None
         l = [("Transfer record", of("transfer")), ("Summary to the hospital", of("transfer-summary")), ("Visits held or closed", (f"{len(r['held'])} on hold, {len(r['visits'])} still set", ("Open", "warn") if r["visits"] else ("On hold", "cyan") if r["held"] else ("Settled", "mint"))), ("Home", (f"{when(r['back'])}" if r["back"] else "Someone writes the day when they hear", ("On file", "mint") if r["back"] else ("Waiting", "cyan"))),
             ("Return visit", of("resumption") or of("first-visit")), ("New orders", (f"Taken {short_day(new['taken'])}" if new else f"Asked {when(r['asked']['at'])}" if r["asked"] else "Nobody has asked", ("Signed", "mint") if r["after"]["signed"] else ("Not signed yet", "warn") if new else ("Open", "warn")) if r["counts"] and r["back"] else None), ("Medicine lists", (f"{many(len(apart), 'medicine')} still to settle" if apart else "Nothing disagrees", ("Open", "warn") if apart else ("Agree", "mint")))]
-        return d.dialog("plan", "Review return plan", d.stack(*[one(n, *t) for n, t in l if t], d.txt("Each line closes when the record shows it's done.")))
+        return d.dialog("plan", "Review return plan", d.stack(*[one(n, *t) for n, t in l if t], d.txt("A task closes when the required action is recorded.")))
 
     @k.change("/patients/<pid>/hospital", writes="hospital-stays")
     def went_to_hospital(pid):
@@ -307,8 +307,8 @@ def routes(app, k):
     def next_weeks(r): a, z = next_span(r); return -(-((z - a).days + 1) // 7)
     def order_sheet(x, r, a, z, url):
         """What the doctor said, written down by the clinician who heard it. Every box starts empty: FAITH never fills in how often."""
-        old = next((y["body"] for y in x.by.get("orders", []) if y["body"].get("diagnoses")), {}); line = lambda i: d.wrap("often", el("select", el("option", "Discipline", value=""), *[el("option", t, value=n) for n, t in words.DISCIPLINE.items()], name="disc", cls="say", aria_label=f"Discipline, line {i}"), el("input", type="number", name="times", cls="say", min=1, max=21, aria_label=f"Visits a week, line {i}", placeholder="Visits a week"), el("input", type="number", name="weeks", cls="say", min=1, max=next_weeks(r), aria_label=f"For how many weeks, line {i}", placeholder="Weeks"))
-        return d.dialog("order", f"The order for {short_day(a)} to {short_day(z)}", d.form(f"{url}/order", d.field("Doctor", x.names.get(old.get("prescriber"), "Nobody is named")), d.say("taken", "Day the doctor gave it", "date", x.now.date().isoformat(), min=r["first"], max=x.now.date().isoformat(), need=True), v.label("How often each one comes"), *[line(i) for i in range(1, 6)], d.txt("Two lines for the same discipline run one after the other."),
+        old = next((y["body"] for y in x.by.get("orders", []) if y["body"].get("diagnoses")), {}); line = lambda i: d.wrap("often", el("select", el("option", "Discipline", value=""), *[el("option", t, value=n) for n, t in words.DISCIPLINE.items()], name="disc", cls="say", aria_label=f"Discipline, row {i}"), el("input", type="number", name="times", cls="say", min=1, max=21, aria_label=f"Visits per week, row {i}", placeholder="Visits a week"), el("input", type="number", name="weeks", cls="say", min=1, max=next_weeks(r), aria_label=f"Number of weeks, row {i}", placeholder="Weeks"))
+        return d.dialog("order", f"The order for {short_day(a)} to {short_day(z)}", d.form(f"{url}/order", d.field("Doctor", x.names.get(old.get("prescriber"), "Nobody is named")), d.say("taken", "Day the doctor gave it", "date", x.now.date().isoformat(), min=r["first"], max=x.now.date().isoformat(), need=True), v.label("How often each one comes"), *[line(i) for i in range(1, 6)], d.txt("For a change in frequency, repeat the discipline in the next row. Its visits begin when the previous schedule ends."),
             d.say("purpose", "What it's for", rows=3, need=True, hint="In your words. The skilled need it answers"), d.say("more", "How many more weeks the doctor expects", "number", min=1, need=True, hint="Medicare asks the doctor for this at every renewal"), d.field("Diagnoses", "; ".join(y["words"] for y in old.get("diagnoses") or []) or "None on file"), d.note("It isn't signed yet", "It lands with the other unsigned orders and goes to the doctor's office from there.", "cyan"), save="Write the order"))
 
     def packet(x, r, rows, clocks, gaps, order, a, z, state):
@@ -339,7 +339,7 @@ def routes(app, k):
             if r["opens_in"]: return k.back(f"The window opens {short_day(r['first'])}. An order before then doesn't count.", to=to)
             day = a_day(t.get("taken")); lines = [y for y in zip(t.getlist("disc"), t.getlist("times"), t.getlist("weeks")) if any(y)]; most = next_weeks(r)
             if not day or not r["first"] <= day.isoformat() <= now.date().isoformat(): return k.back(f"The day has to fall between {short_day(r['first'])} and today.", to=to, again=True)
-            if not lines or any(n not in words.DISCIPLINE or not i.isdigit() or not w.isdigit() or int(i) < 1 or int(w) < 1 or int(i) > 21 for n, i, w in lines): return k.back("Fill in each line: who comes, how many visits a week and for how many weeks.", to=to, again=True)
+            if not lines or any(n not in words.DISCIPLINE or not i.isdigit() or not w.isdigit() or int(i) < 1 or int(w) < 1 or int(i) > 21 for n, i, w in lines): return k.back("For each schedule, select a discipline and enter visits per week and number of weeks.", to=to, again=True)
             over = next((n for n in {y[0] for y in lines} if sum(int(w) for m, _, w in lines if m == n) > most), None)
             if over: return k.back(f"{words.DISCIPLINE[over]} runs past the end of the period. It holds {most} weeks.", to=to, again=True)
             if not t.get("purpose", "").strip() or not t.get("more", "").isdigit() or not int(t["more"]): return k.back("Write what it's for and how many more weeks the doctor expects.", to=to, again=True)
@@ -424,7 +424,7 @@ def routes(app, k):
 
     def review_sheet(b, need, done, first):
         left = [d.row(d.sub(i["name"], i["words"]), d.tag("Open", "warn")) for i in need if i not in done]; more = [d.row(d.sub(o["what"], f"{ends(o['words'])} Closes when: {lower(o['closes'])}"), o["who"]) for o in b["open"] if o["what"] not in {i["name"] for i in need}]
-        return d.dialog("review", "Review transition", d.stack(v.label("Before care ends") if left else "", *left, v.label("After care ends") if more else "", *more, d.txt("Nothing is open.", "") if not left and not more else "", d.txt(f"Whoever is named does it. {first}'s page stays open until every line is settled.")))
+        return d.dialog("review", "Review transition", d.stack(v.label("Before care ends") if left else "", *left, v.label("After care ends") if more else "", *more, d.txt("Nothing is open.", "") if not left and not more else "", d.txt(f"Whoever is named does it. {first}'s page stays open until all tasks are complete.")))
 
     def past_sheet(x, b, A, lessons, paper):
         """Everything that was decided or sent on the way out, in the order it happened."""

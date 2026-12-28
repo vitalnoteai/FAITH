@@ -19,6 +19,14 @@ HEEL, SMELL, PAIN = "Left heel wound is 3 cm", "Called Dr. Tarrow about the smel
 def between(t, a, b): return t[t.index(a):t.index(b, t.index(a))]
 
 # ---- A button does what it says
+def test_adapt_offline_entry_conflict_and_section_correction(office, tmp_path):
+    x = go(office, tmp_path, "adapt")
+    assert "Sync pending" in x["draft"] and "sections opened" in x["draft"] and "1 question" in x["count"]
+    assert x["opened"] == "#" + x["first"] and "The note has 128/72" in x["vitals"] and "128/72" not in x["skin"]
+    a = x["after"]
+    assert not a["two"] and not a["signed"] and "No drainage today." in a["entries"]
+    assert "No drainage observed" in a["skin"] and "No drainage today" not in a["skin"]
+
 def test_a_question_thats_open_when_the_signal_goes_still_works(office, tmp_path):
     x = go(office, tmp_path, "dropped"); assert "Why weren't they taken" in x["open"] and x["reason"] == {"vital_signs": "She pulled her arm away"}
     assert x["left"] == [] and x["signed"][0] == [] and "Signed 7:30 AM" in x["signed"][1] and x["toast"] == "Sent to Patient care manager." and [r["n"] for r in owner("select count(*) n from device_sent where kind = 'ask'")] == [1]
@@ -30,8 +38,8 @@ def test_nothing_says_sent_until_it_is(office, tmp_path):
     assert x["no"].startswith("The office said no.") and "The office said no to this" in x["report3"] and "The office said no: a change for the nurse" in x["visit3"] and no in x["sheet"] and x["box"] == no and x["again"] == "It's on this patient's list." and x["left"] == [] and "The office said no" not in x["report4"]
 
 def test_a_line_or_a_signature_the_office_refused_cant_be_missed(office, tmp_path):
-    x = go(office, tmp_path, "refused"); assert f"The office doesn't have “{SMELL}.”" in between(x["can"], "Before you can sign", "This is how it reads") and x["sheet"] == "" and "The office doesn't have this line" in x["visit"] and "1 thing before you can sign" in x["review"]
-    assert x["fixed"] == [] and x["sign"].startswith("The office said no.") and "Your signature didn't go through" in x["done"] and "Ready to sign" in x["done"] and "A note isn't signed" in x["inbox"] and "A note isn't signed" in x["day"] and "Open the note" in x["day"] and "Your signature didn't go through" in x["opens"] and "Your signature didn't go through" in x["note"]
+    x = go(office, tmp_path, "refused"); assert f"The office doesn't have “{SMELL}.”" in between(x["can"], "Before you can sign", "This is how it reads") and x["sheet"] == "" and "The office didn't receive this entry" in x["visit"] and "1 step before you can sign" in x["review"]
+    assert x["fixed"] == [] and x["sign"].startswith("The office said no.") and "Your signature didn't go through" in x["done"] and "Ready to sign" in x["done"] and "A note isn't signed" in x["inbox"] and "A note isn't signed" in x["day"] and x["opened"].startswith("#REVIEW/") and "Your signature didn't go through" in x["opens"] and "Your signature didn't go through" in x["note"]
 
 # ---- Her boxes
 def test_an_emptied_box_comes_out_of_the_note_and_a_slip_is_said(office, tmp_path):

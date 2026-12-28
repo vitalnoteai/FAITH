@@ -51,3 +51,27 @@
   .sc-title > .flex { display: grid; width: 100%; grid-template-columns: repeat(2,minmax(0,1fr)) }
   .sc-title > .flex > .btn:not(.sc-step) { grid-column: 1/-1 }
 }
+
+/* Both chart and task views link each status count to its own list. */
+.care-counts {display:flex;flex-wrap:wrap;gap:8px;min-width:0}
+.care-counts a {display:flex;gap:10px;align-items:center;justify-content:space-between;min-height:44px;padding:7px 12px;line-height:1.35;font-size:.93rem;font-weight:600;color:var(--ink);background:#112a3e;border:1px solid #385268;border-radius:10px;text-decoration:none}
+.care-counts b,.care-open {color:var(--cyan);font-variant-numeric:tabular-nums}
+.care-counts a:hover,.care-counts a[aria-current],.care-next:hover {color:var(--cyan);background:#103947;border-color:#4daabe}
+.care-counts [data-group=overdue] b {color:#ffb49a}
+.care-next {display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;background:#10293a;padding:14px;border:1px solid #35556b;border-radius:12px;overflow-wrap:anywhere;text-decoration:none}
+.care-open {display:flex;gap:4px;align-items:center;font-weight:700}
+@media(max-width:720px){
+  .care-next {grid-template-columns:1fr auto;padding:10px;gap:8px}
+  .care-next .chip {justify-self:start}
+  .care-next .sub {grid-column:1/-1;grid-row:2}
+  .care-open {grid-column:2;grid-row:1}
+  .care-counts {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .care-counts a {padding:7px 9px;gap:5px;overflow-wrap:anywhere;min-width:0}
+  .care-counts a:last-child:nth-child(odd) {grid-column:1/-1}
+}
+.care-heading {display:grid;gap:6px;min-width:0;overflow-wrap:anywhere}
+.care-heading h1 {margin:0;font-size:clamp(1.35rem,3vw,1.85rem);letter-spacing:-.02em;line-height:1.2}
+.care-heading .flex {flex-wrap:wrap;margin-top:4px}
+.care-heading .between {flex-wrap:wrap;gap:6px}
+.care-heading .btn {min-height:44px}
+@media(max-width:450px){.care-heading .btn{padding:7px 10px}.care-next .sub b{font-size:1rem}}

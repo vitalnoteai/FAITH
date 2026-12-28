@@ -219,7 +219,7 @@ class Kernel:
                 el("a" if me["real_role"] == "Founder" else "div", ic("shield", 20), el("span", "Practice data", el("br"), f"{now:%b %-d, %-I:%M %p}"),
                    cls="zoneMark", href="/more" if me["real_role"] == "Founder" else None)))
         rail = el("aside", workspaces, cls="workRail", aria_label="Workspaces")
-        b = None if sid in {"OP01", "OP09", "OP02", "CL02"} else BRIDGE.get(sid); jump = self.url(b[0], **self.its(sid, b[0], ctx)) if b else None
+        b = None if sid in {"OP01", "OP09", "OP02", "CL02", "CL01"} else BRIDGE.get(sid); jump = self.url(b[0], **self.its(sid, b[0], ctx)) if b else None
         where = f"{me['branch']} branch" if me["branch"] and me["branch"] != "All" else "All branches"
         menu = desk.dialog("desk-menu", "Menu", el("nav",
             workspaces, el("button", ic("layers", 22), el("span", where), type="button", cls="navlink", data_open="where"), aria_label="Workspaces"))

@@ -9,6 +9,30 @@ const refuse = (c, fits) => c.route('**/field/api/sync', async r => { const b = 
 const inject = (c, f) => c.route('**/field/api/pack*', async r => { const x = await r.fetch(); let j; try { j = await x.json() } catch { return r.fulfill({ response: x }) } if (j.visits) f(j); await r.fulfill({ response: x, json: j }) })
 
 run({
+  /** One offline entry, one conflicting value, a correction and the section review. */
+  async adapt(c, p) {
+    const id = await begin(p), section = s => 'SECT/' + id + '/' + s
+    await c.setOffline(true)
+    await write(p, id, 'Blood pressure 128/72. Blood pressure 138/72. Left heel wound is 3 cm.')
+    out.draft = await text(p)
+    out.count = await p.locator('.content .item', { hasText: 'Vital signs' }).first().innerText()
+    out.first = section((await asks(p, id))[0][0])
+    await foot(p); out.opened = await p.evaluate(() => location.hash)
+    await go_(p, section('vital_signs')); await tap(p, '128/72')
+    await p.waitForFunction(() => !document.querySelector('.content .hint .choice'))
+    out.vitals = await text(p)
+    await go_(p, section('skin')); out.skin = await text(p)
+    await p.click('.addDetail summary'); await fill(p, { 'detail:skin': 'No drainage today.' })
+    await tap(p, 'Save in this section')
+    await p.locator('.content .item', { hasText: 'No drainage today' }).click()
+    await inSheet(p, 'Change what I said')
+    await fill(p, { note: 'No drainage observed.' }); await foot(p)
+    await p.waitForFunction(() => document.querySelector('[data-key=note]').value === '')
+    out.after = await p.evaluate(async id => {
+      const d = await import('/static/field/data.js')
+      return { entries: d.work(id).entries.map(e => e.text), skin: d.note(id).lines.filter(l => l.section === 'skin').map(l => l.text), two: d.note(id).two.length, signed: d.standing(d.visit(id)).signed }
+    }, id)
+  },
   /** The signal goes while a question is open, and comes back while the next one is. Its buttons still work. */
   async dropped(c, p) {
     const id = await begin(p); await go_(p, 'VITALS/' + id); await tap(p, "weren't taken"); await p.fill('#sheet textarea', 'She pulled her arm away'); await c.setOffline(true); await zz(400); out.open = await sheet(p); await inSheet(p, 'Save the reason'); await zz(500); out.reason = await p.evaluate(async id => (await import('/static/field/data.js')).work(id).say.not_done, id)
@@ -29,7 +53,7 @@ run({
   async refused(c, p) {
     const id = await begin(p); await write(p, id, 'Left heel wound is 3 cm.'); await ready(p, id); await sync(p); await refuse(c, x => /smell/.test(x.body?.text || '')); await write(p, id, 'Called Dr. Tarrow about the smell.'); await ready(p, id); await sync(p); await sync(p); out.can = await page(p, 'SIGN/' + id); await foot(p); await zz(300); out.sheet = await sheet(p); out.visit = await page(p, 'VISIT/' + id); out.review = await page(p, 'REVIEW/' + id); await calm(c)
     await go_(p, 'SIGN/' + id); await tap(p, 'The office doesn'); await zz(200); await inSheet(p, 'Send it again'); await zz(900); await sync(p); await sync(p); out.fixed = await outbox(p); await ready(p, id); await refuse(c, x => x.kind === 'sign'); await go_(p, 'SIGN/' + id); await foot(p); await zz(200); await p.click('#sheet .primary'); out.sign = await settled(p); await calm(c); await zz(300); out.done = await page(p, 'REVIEW/' + id)
-    await p.evaluate(async id => { const d = await import('/static/field/data.js'), v = d.visit(id); d.work(id).left = d.at(v, '08:10'); await d.post('leave', id, {}, d.at(v, '08:10')) }, id); await sync(p); out.inbox = await page(p, 'INBOX'); out.day = await page(p, 'FD01'); await tap(p, 'Open the note'); await zz(400); out.opens = await text(p); out.note = await page(p, 'CL08/' + id)
+    await p.evaluate(async id => { const d = await import('/static/field/data.js'), v = d.visit(id); d.work(id).left = d.at(v, '08:10'); await d.post('leave', id, {}, d.at(v, '08:10')) }, id); await sync(p); out.inbox = await page(p, 'INBOX'); out.day = await page(p, 'FD01'); await tap(p, "A note isn't signed"); await zz(400); out.opened = await p.evaluate(() => location.hash); out.opens = await text(p); out.note = await page(p, 'CL08/' + id)
   },
   /** An emptied box takes out what was in it, and a mistyped number is said, not dropped. */
   async boxes(c, p) {

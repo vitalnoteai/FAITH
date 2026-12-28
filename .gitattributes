@@ -1,0 +1,2 @@
+# Preserve the exact bytes of the published reference tables on Windows.
+app/faith/rules/medicare/published/*.csv text eol=lf

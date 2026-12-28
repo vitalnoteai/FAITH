@@ -54,7 +54,7 @@ def test_work_moves_only_when_the_next_person_takes_it(a, morning):
     t = words(q, "/operations/tasks"); assert b["what"] in t and "The daughter is home after two" in t
     assert "It stays with" in told(q, q.post(f"/handoffs/{m['k']}/no")); assert worked(a, "need-line", pid)[b["line_id"]]["from_whom"]["person"] == held
     send(to=to, words="The daughter is home after two, and she has the key"); m = rows(a, "select record_key k from part where source = 'message' and patient_id = %s and body->'about'->>'line' = %s and body->'about'->>'kind' = 'Handoff' order by part_id desc", pid, b["line_id"])[0]; r = told(q, q.post(f"/handoffs/{m['k']}/taken"))
-    now = worked(a, "need-line", pid)[b["line_id"]]["from_whom"]["person"]; assert ("yours now" in r and now == to) or ("can't hold this line" in r and now == held), r; assert "yours now" in r
+    now = worked(a, "need-line", pid)[b["line_id"]]["from_whom"]["person"]; assert ("yours now" in r and now == to) or ("cannot accept this task" in r and now == held), r; assert "yours now" in r
 
 def test_a_cut_chart_never_looks_like_an_empty_list(a, morning):
     """HH-663: a day without the chart. Every list on service has a line, names the chart, and shows when it last answered."""
@@ -115,7 +115,13 @@ def test_a_what_if_changes_nothing(a, morning, staff):
 
 def test_the_twin_and_its_evidence_name_their_sources(a, morning, staff):
     b = line_of(a, ("therapy-reassessment",), "PT"); p = staff("Patient care manager", rows(a, "select branch from part where patient_id = %s and branch is not null limit 1", b["patient"])[0]["branch"])
-    for u in ("twin", "evidence"): t = words(p, f"/intelligence/{b['patient']}/{u}"); assert "Necessary state vs. current evidence" in t and "Compare pathways" in t if u == "twin" else "what happened, and when it was known" in t and "Source inspector" in t, u
+    chart = words(p, f"/patients/{b['patient']}")
+    assert "Current care and tasks" in chart and "Review chart history" in chart
+    view = words(p, f"/intelligence/{b['patient']}/twin")
+    assert "Compare visit coverage" in view and "Back to patient chart" in view and "Digital Twin" not in view
+    assert "Staff comparison" in view or "No upcoming visit is scheduled" in view
+    t = words(p, f"/intelligence/{b['patient']}/evidence")
+    assert "what happened, and when it was known" in t and "Source inspector" in t
     other = next(x for x in rows(a, "select person_id from person where role = 'AIDE' order by person_id")); r = as_(a, other["person_id"]).get(f"/intelligence/{b['patient']}/twin"); assert r.status_code in (302, 403, 404)
 
 # ---- A change to the plan, a corrected result and a wound

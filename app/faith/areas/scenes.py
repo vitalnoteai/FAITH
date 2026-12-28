@@ -20,7 +20,7 @@ ALL = [
         ["A file for every kind of record, each with a count and a checksum.", "Nobody can change a record while the export waits.", "The copy can't be destroyed before somebody at the agency says the export opens."],
         ["test_step11_leaving.py: test_it_loads_into_an_empty_database_with_one_command_and_everything_matches", "test_step11_leaving.py: test_then_its_gone_nothing_opens_and_theres_a_dated_proof"]),
     ("drafter", "HH-650", "The drafter stops in the middle of a visit", f"FAITH has no AI drafter yet, so a stand-in plays it: plain code that drops a few small words. {scenes.VISITS} made-up visits get under way with it on, and it stops before any of them is finished.",
-        ["All of them finish and get signed.", "A line it shortened before it stopped stays the way it was.", "Every part of a note that's still missing is asked for, the same as before.", "The phones say drafting is off."],
+        ["All of them finish and get signed.", "Previously shortened entries stay in the draft.", "Every part of a note that's still missing is asked for, the same as before.", "The phones say drafting is off."],
         ["test_step11_scenes.py: test_HH_650_the_drafter_stops_in_the_middle_of_twenty_visits", "test_step4_field.py: test_a_model_can_shorten_and_never_add"]),
     ("two", "HH-643", "One visit, written on two devices with no signal", "A nurse writes the same visit on a phone and on a tablet. Then both get a signal.",
         ["Both are kept, side by side, and neither is on top.", "The visit is held off the claim, and it can't be signed.", "Their manager can't pick. Only the nurse can."],
@@ -55,7 +55,7 @@ def routes(app, k):
         name = k.names(c).get(x["nurse"], "a nurse"); more = d.txt("Two of the eight were written seven minutes later than the chart says, on purpose. Those are the ones to settle.") if x.get("visits") else ""; return stats, "", more, [d.btn("When the chart is down", k.url("DWN")), d.btn("Schedule", k.url("OP05")), be(x["nurse"], name, "phone", f"Open {name}'s phone") if x.get("nurse") and off else ""]
     def drafter(c, x):
         got = notes(c, [v["version"] for v in x["visits"]]); vs = visit_of(c, [v["visit"] for v in x["visits"]]); names, folk = k.names(c), who(c, [r["pid"] for r in vs.values()]); signed = [v for v in x["visits"] if (got.get(v["version"]) or {}).get("signed_by")]; asked = [v for v in x["visits"] if v["asked"] and v["same"]]
-        stats = [("Visits under way when it stopped", len(x["visits"]), "Each had its first two entries"), ("Finished and signed", len(signed), "After it stopped", "mint" if len(signed) == len(x["visits"]) else "red"), ("Lines it had shortened", sum(v["short"] for v in x["visits"]), f"{sum(v['stays'] for v in x['visits'])} still that way in the signed note"), ("Still asked for what was missing", len(asked), f"Of {len(x['visits'])}, after it stopped", "mint" if len(asked) == len(x["visits"]) else "red")]
+        stats = [("Visits under way when it stopped", len(x["visits"]), "Each had its first two entries"), ("Finished and signed", len(signed), "After it stopped", "mint" if len(signed) == len(x["visits"]) else "red"), ("Shortened note entries", sum(v["short"] for v in x["visits"]), f"{sum(v['stays'] for v in x['visits'])} still that way in the signed note"), ("Still asked for what was missing", len(asked), f"Of {len(x['visits'])}, after it stopped", "mint" if len(asked) == len(x["visits"]) else "red")]
         rows = [[d.sub(folk.get(vs[v["visit"]]["pid"], v["visit"]) if v["visit"] in vs else v["visit"], names.get(v["staff"], v["staff"])), v["short"], v["stays"], many(v["asked"], "thing"), d.tag("Signed", "mint") if (got.get(v["version"]) or {}).get("signed_by") else d.tag(v["refused"] or "Not signed", "red")] for v in x["visits"]]
         a = x["visits"][0]; return stats, d.flush("The visits", d.table(["Visit", "Shortened before it stopped", "Still shortened", "Asked for after it stopped", "Where it stands"], rows, stacks=True)), d.rows([("What the phones said before", x["before"]), ("What they say now", x["after"])]), [be(a["staff"], names.get(a["staff"], "the clinician"), "phone", f"Open {names.get(a['staff'], 'their')}'s phone")]
     def two(c, x):
@@ -92,7 +92,7 @@ def routes(app, k):
     def look(l): return el("ul", *[el("li", d.icon("check", 18, "ico cyan"), el("span", x)) for x in l], cls="scene-look")
     def proof(l): return el("details", el("summary", "What proves it"), el("ul", *[el("li", el("code", x)) for x in l]))
 
-    @new(k, app, "SCN", HERE, [], "Staged scenes", "Eight things that go wrong in real life and can't sit in a file. Start one, watch what FAITH does, and end it.", "Ending a scene goes back to the place saved before it. What it wrote is set aside and never deleted.", area="FAITH", role="Founder")
+    @new(k, app, "SCN", HERE, [], "Staged scenes", "Eight things that go wrong in real life and can't sit in a file. Start one, watch what FAITH does, and end it.", "Ending a scene goes back to the place saved before it. What it wrote is set aside and never deleted.", area="FAITH", role="Founder", only={"Founder"})
     def scenes_page():
         if g.me["role"] != "Founder": return k.refuse("The staged scenes")
         with k.seen() as c:

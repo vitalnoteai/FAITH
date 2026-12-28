@@ -5,6 +5,7 @@ formula needs and the locked goal weren't drawn (gaps DSG-09 to DSG-11), so they
 The engine works out every line. A person can say who has one and what's in the way. A line closes when the record shows it's done, so
 there's no button here that closes one."""
 import re, uuid
+from urllib.parse import urlencode
 from datetime import datetime
 import psycopg
 from flask import g, request
@@ -17,7 +18,7 @@ from ..ui.html import Markup, el, j
 from .patients import DECIDES
 from .visit import ask_form
 
-PILL = {"overdue": ("Late", "red"), "due soon": ("Due soon", "warn"), "open": ("Open", "cyan"), "can't tell": ("Can't tell", "violet"), "done": ("Done", "mint")}
+PILL = {"overdue": ("Overdue", "red"), "due soon": ("Due soon", "warn"), "open": ("Open", "cyan"), "can't tell": ("Needs review", "violet"), "done": ("Done", "mint")}
 ICON = {"usual": "users", "still": "heart", "fits": "search", "plan": "shield", "referral": "file", "feed": "alert", "mismatch": "alert", "missed": "calendar", "week": "calendar", "recertification": "refresh", "therapy-reassessment": "activity", "order-late": "clipboard", "order-sent": "clipboard"}
 STANDS = {"True": ("Still true", "mint"), "Ending": ("Ending", "warn"), "Ended": ("Ended", "muted"), "Fits nothing": ("Needs a reviewer", "violet"), "Not confirmed": ("Not confirmed", "warn")}
 REVIEWS = {"Director of nursing", "Patient care manager"}          # the named reviewer for care that matches no known need (HH-661)
@@ -45,6 +46,21 @@ def lines(k, c, pid):
     return got if kind == "need-line" else [b for b in got if g.me["role"] in b["jobs"]]
 ORDER = {"feed": 0, "overdue": 1, "due soon": 2, "can't tell": 3, "open": 3, "done": 9}
 def ranked(l): return sorted(l, key=lambda b: (0 if b["kind"] == "feed" else ORDER[b["state"]], b["sort"] if b["state"] != "done" else "", "" if b["state"] != "done" else [-ord(x) for x in b["sort"]], b["line_id"]))
+
+TASK_STATES = (("open", "All open"), ("overdue", "Overdue"), ("due soon", "Due soon"),
+               ("can't tell", "Needs review"), ("other", "Other open"), ("done", "Done · 2 weeks"))
+
+def task_groups(tasks):
+    """One definition for a chart count, the records it opens and the assigned-work list."""
+    return {key: [b for b in tasks if (b["state"] != "done" if key == "open" else b["state"] == ("open" if key == "other" else key))]
+            for key, _ in TASK_STATES}
+
+def task_filter(groups, url, selected="", include_all=False):
+    items = list(TASK_STATES)
+    if include_all: items.insert(0, ("", "All tasks"))
+    return el("nav", *[el("a", label, " ", el("b", len(groups[key])), href=url(key),
+                         data_group=key, aria_current="page" if selected == key else None)
+                       for key, label in items if key in groups], cls="care-counts", aria_label="Filter tasks by status")
 
 def silent(top):
     """HH-663: when a source has stopped answering, the page says so before anything else. A list that can't be whole never looks empty."""
@@ -86,7 +102,7 @@ class Look:
         return next((f"{y['patient']}:{y['visit'] or y['discipline'] + ':' + y['week'][0]}" for y in self.gaps if fits(y)), None)
     def under(self): return " · ".join(x for x in (self.pid, f"Day {self.day}" if self.day else self.status, f"{self.lead['name']}, {self.lead['role']}" if self.lead else self.head["branch"] + " branch") if x)
     def heading(self, sid, act=""):
-        tabs = [(s, t, u) for s, t in (("CN01", "Needs list"), ("CN02", "Skilled need"), ("CN03", "Function vs. plan")) if (u := self.k.url(s, patientId=self.pid))]
+        tabs = [(s, t, u) for s, t in (("CN01", "Patient tasks"), ("CN02", "Skilled care"), ("CN03", "Progress toward goals")) if (u := self.k.url(s, patientId=self.pid))]
         return j(f.heading(self.name, self.under(), act), f.tabs(tabs, sid) if len(tabs) > 1 else "", silent(self.top))
 
 def goal_words(b): return " · ".join(b["words"]) if b["words"] else b["goal"]
@@ -158,16 +174,31 @@ def routes(app, k):
     def needs_list(patientId):
         x = look(patientId, "The needs list")
         if not x.head: return k.refuse("A needs list", patientId, 404)
-        x.sees_ask = k.may_write("message"); only = request.args.get("open") == "1"; done = [b for b in x.lines if b["state"] == "done"]; live = [b for b in x.lines if b["state"] != "done"]; shown = live if only else live + done
-        want = request.args.get("line"); sel = next((b for b in shown if want in (short(b["line_id"]), b["line_id"], whole_id(b))), shown[0] if shown and not want else None); late = sum(b["state"] == "overdue" for b in live)
+        x.sees_ask = k.may_write("message")
+        groups = task_groups(x.lines)
+        live, done = groups["open"], groups["done"]
+        groups[""] = live + done
+        status = "open" if request.args.get("open") == "1" else request.args.get("status", "")
+        if status not in groups: status = ""
+        shown = groups[status]
+        want = request.args.get("line"); sel = next((b for b in shown if want in (short(b["line_id"]), b["line_id"], whole_id(b))), shown[0] if shown and not want else None)
         say = "" if not k.may("episode-goal") or not x.goal else f.wrap("cnBanner", f.icon("heart", 26), el("div", el("b", f"“{x.goal['said']['words']}”" if x.goal.get("said") else goal_words(x.goal)),
             f.wrap("small muted", " · ".join(t for t in ((f"{x.goal['said']['who']} wrote this down · {stamp(x.goal['said']['at'])}" if x.goal.get("said") else f"The goals in the plan · {stamp(x.goal['set_at'])}" if x.goal["set_at"] else "No plan of care gives a goal yet"), *(x.goal.get("so_far") or [])) if t))))
-        q = lambda **a: "?" + "&".join(f"{n}={v}" for n, v in a.items() if v)
-        rows = [el("a", el("span", f.icon(ICON.get(b["kind"], "clock"), 22), cls="cnTile"), f.detail(b["what"], f"{who(b['from_whom'])} · {b['by_when']['words']}"), f.pill(*PILL[b["state"]]), f.icon("chevron", 19), cls="cnItem", href=q(line=short(b["line_id"]), open=only and "1"), aria_current="true" if b is sel else None) for b in shown]
-        whole = k.may("need-line"); sure = x.top and x.top["can_tell"]; hushed = x.hushed
-        empty = f.stack(f.note("Nothing is open", f"FAITH checked the chart, the plan, the schedule and the referral {stamp(x.now)}." if whole else "Nothing on this patient's list is for your desk today.", "mint") if sure else f.note("FAITH can't tell", "A source isn't answering, so an empty list here doesn't mean nothing's needed.", "violet"))
-        foot = j(el("span", f"{len(live)} open" + (f" · {late} late" if late else "") + (f" · {len(done)} done in the last two weeks" if done else ""), cls="muted"), f.button(f"{len(hushed)} kept quiet", f"/quiet?patient={x.pid}", "ghost", "layers") if hushed else "", f.button("Source history", tone="ghost", ico="clock", open="sources"))
-        left = f.card("Patient needs", f.wrap("cnList", rows) if rows else empty, f.button("Show all tasks" if only else "Show open tasks", q(open=not only and "1"), ico="filter") if done or only else "", foot)
+        def q(**args): return "?" + urlencode({n: v for n, v in args.items() if v})
+        rows = [el("a", el("span", f.icon(ICON.get(b["kind"], "clock"), 22), cls="cnTile"),
+                   f.detail(b["what"], f"{who(b['from_whom'])} · {b['by_when']['words']}"), f.pill(*PILL[b["state"]]),
+                   f.icon("chevron", 19), cls="cnItem", href=q(line=short(b["line_id"]), status=status),
+                   aria_current="true" if b is sel else None) for b in shown]
+        sure = x.top and x.top["can_tell"]
+        hushed = x.hushed
+        filters = task_filter(groups, lambda key: q(status=key) if key else f"/patients/{x.pid}/needs", status, True)
+        empty = f.note("No tasks match this filter", "Choose another status to see other tasks for this patient.") if status else (
+            f.note("No tasks listed", "No tasks are visible for your role on this patient.", "mint") if sure or not k.may("need-line") else
+            f.note("Task list unavailable", "Check the chart before assuming all work is complete.", "violet"))
+        foot = j(el("span", "Recent completions show recorded deadlines met or finished late in the last two weeks.", cls="muted small") if done else "",
+                 f.button(f"Hidden alerts ({len(hushed)})", f"/quiet?patient={x.pid}", "ghost", "layers") if hushed else "",
+                 f.button("Source history", tone="ghost", ico="clock", open="sources"))
+        left = f.card("Patient tasks", f.stack(filters, f.wrap("cnList", rows) if rows else empty), foot=foot)
         dialogs = [sources(x, sel)]; right = ""
         if sel:
             acts = closing(x, sel); dialogs += [a[2] for a in acts if a[2]]; tone = PILL[sel["state"]]
@@ -202,7 +233,7 @@ def routes(app, k):
         if b:
             with k.seen() as c: past = store.history(c, "need-line", b["line_id"]) if k.may("need-line") else []
             more = [f.detail(f"{h['name'] or 'Someone'} · {stamp(h['known_at'])}", " ".join(t for t in ((f"It went to {who(h['body']['from_whom'])}." if h["body"].get("from_whom") else ""), (f"In the way: {sentence(h['body']['whats_in_the_way'])}" if h["body"].get("whats_in_the_way") else "")) if t)) for h in past]
-        return f.dialog("sources", "Source history", f.stack(*rows, *([f.detail(b["what"], f"Started at the {b['started_at']['step']} step" + (f", with {b['started_at']['who']}" if b["started_at"].get("who") else "") + ".")] if b and b.get("started_at") else []), *more, el("p", "A line closes when the record shows it's done. Nobody ticks it off.", cls="muted small")))
+        return f.dialog("sources", "Source history", f.stack(*rows, *([f.detail(b["what"], f"Started at the {b['started_at']['step']} step" + (f", with {b['started_at']['who']}" if b["started_at"].get("who") else "") + ".")] if b and b.get("started_at") else []), *more, el("p", "A task closes when the chart records the required action. Reassigning a task or recording a delay leaves it open.", cls="muted small")))
 
 
     def give(x, b):
@@ -221,9 +252,9 @@ def routes(app, k):
         k.fresh(); way = request.form.get("way", "").strip()[:300]
         with k.seen() as c:
             b = the_line(c, pid)
-            if not b or b["state"] == "done": return k.refuse("A line on a needs list", pid, 404)
+            if not b or b["state"] == "done": return k.refuse("A patient task", pid, 404)
             if not way: return k.back("Say what's in the way first.", box="way")
-            store.put(c, "need-line", whole_id(b), dict(line_id=whole_id(b), patient=pid, whats_in_the_way=way), pid, why=f"What's in the way: {b['what']}"); k.note(c, "changed", "What's in the way of a line", pid, was=b["whats_in_the_way"], now=way)
+            store.put(c, "need-line", whole_id(b), dict(line_id=whole_id(b), patient=pid, whats_in_the_way=way), pid, why=f"What's in the way: {b['what']}"); k.note(c, "changed", "Recorded a task delay", pid, was=b["whats_in_the_way"], now=way)
         return k.back("Saved. Everyone on this list sees it.")
 
     @k.change("/patients/<pid>/hand-over", writes="need-line")
@@ -232,13 +263,13 @@ def routes(app, k):
         k.fresh(); t = request.form
         with k.seen() as c:
             x = Look(k, c, pid); b = x.head and the_line(c, pid)
-            if not b or b["state"] == "done": return k.refuse("A line on a needs list", pid, 404)
+            if not b or b["state"] == "done": return k.refuse("A patient task", pid, 404)
             to = next((m for m in takers(c, x, b) if m["id"] == t.get("to")), None); say = t.get("words", "").strip()
             if not to: return k.back("Pick who should have it.", box="to")
             if not say: return k.back("Say what they need to know.", box="words")
             c.execute("select pg_advisory_xact_lock(hashtext(%s))", ("hand over " + whole_id(b),)); l = [r["body"] | {"key": r["key"]} for r in store.find(c, "message", pid)]; no = {(m.get("about") or {}).get("answers") for m in l if (m.get("about") or {}).get("kind") == "Can't take it"}
             if any((m.get("about") or {}).get("line") == whole_id(b) and (m.get("to") or {}).get("person") == to["id"] and not m.get("acknowledged_at") and m["key"] not in no for m in l): return k.back(f"{to['name']} already has this one and hasn't answered yet, so nothing was sent twice.")          # one handoff, however many people ask (ST08)
-            offer(c, x, b, to, say, t.get("due")); k.note(c, "changed", "Offered a line to someone else", pid, line=b["line_id"], to=to["id"])
+            offer(c, x, b, to, say, t.get("due")); k.note(c, "changed", "Requested task reassignment", pid, line=b["line_id"], to=to["id"])
         return k.back(f"Sent to {to['name']}. It stays with {who(b['from_whom'])} until they take it.")
 
     def offer(c, x, b, to, say, due):
@@ -413,7 +444,7 @@ def routes(app, k):
     def answers_dialog(x, fn):
         """Every number behind the expected score, or every answer it still needs, with a way to give them."""
         e = fn["expected"]
-        if e["source"] == "formula": body = f.stack(el("p", "Expected at discharge is every line below added together. The numbers are Medicare's, and a calculator gets the same answer."), f.wrap("tableHold", el("table", el("thead", el("tr", el("th", "What"), el("th", "Medicare's number"), el("th", "Times"), el("th", "Adds"))), el("tbody", [el("tr", el("td", t["name"]), el("td", t["number"]), el("td", t["times"]), el("td", t["adds"])) for t in e["terms"]], el("tr", el("th", "Expected"), el("th"), el("th"), el("th", f"{e['score']:g}"))), cls="fnTable")), el("p", e["version"], cls="muted small"))
+        if e["source"] == "formula": body = f.stack(el("p", "The expected discharge score is the sum of the items below. The numbers are Medicare's, and a calculator gets the same answer."), f.wrap("tableHold", el("table", el("thead", el("tr", el("th", "What"), el("th", "Medicare's number"), el("th", "Times"), el("th", "Adds"))), el("tbody", [el("tr", el("td", t["name"]), el("td", t["number"]), el("td", t["times"]), el("td", t["adds"])) for t in e["terms"]], el("tr", el("th", "Expected"), el("th"), el("th"), el("th", f"{e['score']:g}"))), cls="fnTable")), el("p", e["version"], cls="muted small"))
         else: body = f.stack(f.note(f"{many(len(e['missing']), 'answer')} missing", "Medicare's formula uses each of these. FAITH leaves the score out until a clinician gives them.", "violet"), el("ul", (el("li", t) for t in e["missing"]), cls="plainlist"))
         return j(f.dialog("answers", "How the expected score adds up" if e["source"] == "formula" else "What the formula still needs", body, f.wrap("actions", f.button("Give the answers", open="give-answers", tone="primary", ico="edit")) if g.me["role"] in SETS and k.may_write("function-answers") and not fn["ended"] else ""), give_answers(x, fn) if g.me["role"] in SETS and k.may_write("function-answers") and not fn["ended"] else "")
 

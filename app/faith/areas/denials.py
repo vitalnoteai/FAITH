@@ -164,7 +164,7 @@ def routes(app, k):
             if b["person"] != g.me["person_id"]: return k.refuse("Someone else's handoff", r["pid"])
             if b.get("accepted_at") or b.get("said_no"): return k.back("You already answered this one.")
             at = k.now(c).isoformat()[:19]; store.put(c, "authorizations", auth, dict(backup=b | {"accepted_at" if did == "taken" else "said_no": at}), r["pid"], why="Answered a handoff"); line = f"{r['pid']}:need:plan:{r['body']['payer_id']}"
-            if did == "taken" and k.may_write("need-line") and store.worked(c, "work-line", r["pid"], line.replace(":need:", ":work:")): store.put(c, "need-line", line, dict(line_id=line, patient=r["pid"], from_whom=dict(person=b["person"], name=b["name"], role=b["role"])), r["pid"], why="Took a line on the needs list")
+            if did == "taken" and k.may_write("need-line") and store.worked(c, "work-line", r["pid"], line.replace(":need:", ":work:")): store.put(c, "need-line", line, dict(line_id=line, patient=r["pid"], from_whom=dict(person=b["person"], name=b["name"], role=b["role"])), r["pid"], why="Accepted a patient task")
             k.note(c, "changed", "Took a request to a plan" if did == "taken" else "Turned down a request to a plan", r["pid"], request=auth)
         return k.back("It's yours now." if did == "taken" else f"Told {b['asked_by_name']}. It stays with {(b.get('held_by') or {}).get('name', 'them')}.")
 

@@ -18,7 +18,7 @@ import psycopg
 from flask import g, make_response, request
 from .. import access, store
 from ..engine.lines import many
-from ..engine.measures import BACK, LIVE
+from ..engine.measures import BACK, LIVE, WHOLE
 from ..engine.partners import LUCK, luck
 from ..kernel import SAFE
 from ..rules import library
@@ -27,7 +27,7 @@ from ..ui import desk as d
 from ..ui.html import el, j
 from ..words import nice_day, short_day
 from .growth import new
-from .measures import add, counts, gauge, goes, things
+from .measures import REVIEW, add, counts, direction, gauge, goes, records as rows_of, things
 from .partners import clock, plain, said
 from .stuck import BRANCHES, FEW, who
 
@@ -35,7 +35,6 @@ LOOK = 30          # days before a project is counted again, unless its owner pi
 SIZE = 10
 OURS = {"M03.10": "Discharge function met", "OM-DTC": "Discharged to the community", "M03.02": "Hospital stay in the first 60 days"}          # the made-up Medicare report that's about the same thing as one of our counts
 ABOUT = [("fall", "M03.06"), ("first visit", "OM-01T"), ("unsigned order", "M04.04")]          # what the board looked at, and the count that says whether it got better
-WHOLE = ("M03.02",)          # counted over the whole 90 days at once. Somebody with no hospital stay has no day in the list, so a shorter stretch or a before and after can't be cut out of it
 SAID = {"accepted": ("Accepted", "mint"), "rejected": ("Turned down", "red"), "waiting": ("No answer yet", "warn"), "unclear": ("Can't tell", "violet"), "send": ("Not sent yet", "cyan"), "late": ("Not sent, and late", "red")}
 WORRY = ("rejected", "waiting", "unclear")
 NEXT = {"go": "Keep going, and look again", "keep": "Make it the way we work", "stop": "Stop it"}
@@ -97,8 +96,20 @@ def receipts(c, today, branch=""):
 
 # ---- One change, counted before and after
 
-def rows_of(c, id, branches):
-    return [(r["branch"], *y) for r in c.execute("select branch, body from worked_out where source = 'measure-rows' and record_key = any(%s) order by record_key", ([f"{id}:{b}" for b in branches],)) for y in r["body"]["rows"]]
+def project_months(rows):
+    """Monthly counts after a change. Never replace the saved baseline with a later rolling window."""
+    by_month = defaultdict(lambda: [0, 0])
+    for r in rows:
+        bucket = by_month[r[6][:7]]
+        bucket[0] += int(r[2])
+        bucket[1] += 1
+    return [[key, *pair] for key, pair in sorted(by_month.items())]
+
+def project_delta(pts):
+    if pts == 0: return "No change"
+    size = "Less than 0.1" if abs(pts) < .05 else f"{abs(pts):.1f}".removesuffix(".0")
+    return f"{size} percentage point{'' if size == '1' else 's'} {'higher' if pts > 0 else 'lower'}"
+
 def judge(id, then, since, days):
     """What went wrong before and since, and whether luck could give the same. then and since: [went wrong, out of]. days: how many each covers, for a plain count with nothing to be a share of."""
     (x, n), (y, q) = then, since
@@ -137,7 +148,7 @@ def routes(app, k):
         qs = sorted({x["quarter"] for x in l}, reverse=True); q = request.args.get("quarter") if request.args.get("quarter") in qs else quarter(today.isoformat()); Q = lambda **z: "/quality/programs?" + urlencode({x: y for x, y in {"quarter": q, "branch": b, **z}.items() if y}); at = lambda batch, show: f"/quality/submissions/{batch}?" + urlencode({x: y for x, y in {"show": show, "branch": b}.items() if y})
         n = Counter(x["state"] for x in l if x["quarter"] == q); gone = sum(n[s] for s in ("accepted", *WORRY)); left = sorted((x for x in l if x["state"] in ("send", "late")), key=lambda x: x["due"] or "9"); late = sum(x["late"] for x in left); no = [x for x in l if x["state"] == "rejected"]; ask = [x for x in l if x["state"] in ("waiting", "unclear")]; soonest = left[0]["due"] if left else None
         look = min((x["again_on"] for x in going), default=None); star = published()["about"]["files"][0]
-        tiles = d.stats(("Medicare accepted", f"{n['accepted']:,} / {gone:,}", f"{n['rejected']} turned down • {n['waiting'] + n['unclear']} with no answer", "mint" if not n["rejected"] else "warn", at(q, "all")), ("Still to send", f"{len(left):,}", f"{late} past the 30 days" if late else f"The first is due {short_day(soonest)}" if soonest else "Everything finished has gone", "red" if late else "cyan", at("all", "send")),
+        tiles = d.stats(("Medicare accepted", f"{n['accepted']:,} / {gone:,}", f"{n['rejected']} turned down • {n['waiting'] + n['unclear']} with no answer · {in_words(q)}", "warn" if any(n[t] for t in WORRY) else "mint" if gone else "cyan", at(q, "all")), ("Still to send", f"{len(left):,}", (f"{late} past the 30 days" if late else f"The first is due {short_day(soonest)}" if soonest else "Dates unavailable" if left else "All submitted") + " · All quarters", "red" if late else "cyan", at("all", "send")),
             *([("Patient survey", f"{wave['answered']} / {wave['sent']}", f"Answered • {month(wave['month'])}", "violet", k.url("QA04", wave=wave["month"]))] if wave else []), ("Improvement projects", len(going), f"Next look {short_day(look)}" if look else "None open", "cyan", "/quality/projects/all"))
         line = lambda name, window, tag, act, owner, href: d.R(name, window, tag, act, owner, href=href)
         table = d.flush("What's due and who has it", d.table(["Program", "When", "Where it stands", "What's next", "Who has it"], [
@@ -162,9 +173,9 @@ def routes(app, k):
         hold = {s: el("a", d.tag(f"{n[s]:,}", SAID[s][1]), href=at(q, s), aria_label=f"{n[s]} {SAID[s][0].lower()}") for s in ("accepted", *WORRY)}
         right = d.panel("What Medicare said", d.stack(fail, ring, d.rows([(SAID[s][0], hold[s]) for s in ("accepted", "rejected", "waiting")] + ([(SAID["unclear"][0], hold["unclear"])] if n["unclear"] else [])), gauge("M16.10", sent, b), d.note("Find out before sending again", f"{many(len(ask), 'record')} went and {'has' if len(ask) == 1 else 'have'} no yes or no yet. Ask what happened to the first one before anybody sends a second.", "warn") if ask else d.note("Only Medicare's answer counts", "A record is accepted when the answer is in the chart. Sending it isn't enough.")), in_words(q))
         more = [(t, k.url(s)) for s, t in (("DOQ", "The record, beside the care"), ("LOP", "What each episode taught"), ("ACC", "Who we say yes to"), ("QA07", "Build a report"), ("SHP", "What SHP does, and where it is here"))]
-        due = Counter(x["due"] for x in left if x["due"]); deadlines = d.dialog("deadlines", "Deadlines", d.stack(el("p", "Each finished assessment goes to Medicare within 30 days. These are the next days when that runs out."), d.rows([(nice_day(x), el("a", many(m, "assessment"), href=at("all", "send"), cls="red" if day(x) < today else "cyan")) for x, m in sorted(due.items())[:12]]) if due else "Nothing is waiting to go.", d.rows([("Improvement projects to look at", short_day(look))]) if look else ""))
+        due = Counter(x["due"] for x in left if x["due"]); deadlines = d.dialog("deadlines", "Deadlines", d.stack(el("p", "Each finished assessment goes to Medicare within 30 days. These are the next days when that runs out."), d.rows([(nice_day(x), el("a", many(m, "assessment"), href=at("all", "send") + "&due=" + x, cls="red" if day(x) < today else "cyan")) for x, m in sorted(due.items())[:12]]) if due else "Nothing is waiting to go.", d.rows([("Improvement projects to look at", short_day(look))]) if look else ""))
         quarters = d.dialog("quarters", "Pick a quarter", d.stack(el("p", "An assessment counts in the quarter it was finished."), *[d.sheet_link(in_words(x) + (" so far" if x == quarter(today.isoformat()) else ""), Q(quarter=x), "calendar") for x in qs]))
-        return k.desk("QA01", j(pick(b, Q), tiles, d.cols(1.8, 1, d.stack(table, below, d.panel("Also about quality", d.wrap("flex", *[d.btn(t, u) for t, u in more if u]))), right)), actions=[d.btn(in_words(q), open="quarters"), d.btn("Review exceptions", at("all", "needs"), "primary") if no or ask else d.btn("See what's still to send", at("all", "send"), "primary")], dialogs=[deadlines, quarters])
+        return k.desk("QA01", j(pick(b, Q), tiles, d.cols(1.8, 1, d.stack(table, below, d.panel("Also about quality", d.wrap("flex", *[d.btn(t, u) for t, u in more if u]))), right)), actions=[d.btn(in_words(q), open="quarters"), d.btn("Review exceptions", at("all", "needs"), "primary") if no or ask else d.btn("Review unsent assessments", at("all", "send"), "primary")], dialogs=[deadlines, quarters])
 
     # ---- QA02, one receipt at a time
 
@@ -173,17 +184,24 @@ def routes(app, k):
         k.fresh(whole=True); a = request.args; b = where()
         if batch != "all" and not re.fullmatch(r"\d{4}-Q[1-4]|\d{4}-\d\d-\d\d", batch): return k.refuse("A group of assessments that isn't there", None, 404)
         with k.seen() as c:
-            today = k.now(c).date(); every = receipts(c, today, b); cut = stopped(c); whole = [x for x in every if batch == "all" or x["quarter"] == batch or any(s["on"] == batch for s in x["sent"])]; groups = {"needs": WORRY, "send": ("send", "late"), "all": tuple(SAID), **{s: (s,) for s in SAID}}
-            show = a.get("show") if a.get("show") in groups else next((s for s in ("needs", "send") if any(x["state"] in groups[s] for x in whole)), "all"); l = [x for x in whole if x["state"] in groups[show] and (show != "all" or x["last"])]
+            today = k.now(c).date(); every = receipts(c, today, b); cut = stopped(c); whole = [x for x in every if batch == "all" or x["quarter"] == batch or any(s["on"] == batch for s in x["sent"])]; groups = {**{s: (s,) for s in SAID}, "needs": WORRY, "send": ("send", "late"), "all": tuple(SAID)}
+            show = a.get("show") if a.get("show") in groups else next((s for s in ("needs", "send") if any(x["state"] in groups[s] for x in whole)), "all")
+            due = a.get("due", "") if show == "send" else ""
+            if due:
+                try: due = day(due).isoformat()
+                except ValueError: return k.refuse("An assessment deadline", None, 404)
+            l = [x for x in whole if (not due or x["due"] == due) and x["state"] in groups[show] and (show != "all" or x["last"])]
             l.sort(key=lambda x: (x["due"] or "9", x["key"]) if show == "send" else (WORRY.index(x["state"]), x["last"]["on"], x["key"]) if show == "needs" else (x["state"] not in WORRY, x["last"] and [-int(n) for n in x["last"]["on"].split("-")] or [], x["key"]))
             n = max(1, -(-len(l) // SIZE)); p = min(max(1, int(a["p"]) if a.get("p", "").isdecimal() else 1), n); part = l[(p - 1) * SIZE:p * SIZE]; sel = next((x for x in l if x["key"] == a.get("for")), part[0] if part else None); names = who(c, {x["patient"] for x in part + [sel]} if sel else ()); past = store.history(c, "assessments", sel["key"]) if sel else []; k.note(c, "read", "What Medicare said about an assessment", sel and sel["patient"], showing=show, count=len(l))
-        Q = lambda **z: f"/quality/submissions/{batch}?" + urlencode({x: y for x, y in {"show": show, "branch": b, **z}.items() if y}); kinds = Counter(x["state"] for x in whole); size = {"needs": sum(kinds[s] for s in WORRY), "send": kinds["send"] + kinds["late"], "accepted": kinds["accepted"], "all": sum(bool(x["last"]) for x in whole)}
+        Q = lambda **z: f"/quality/submissions/{batch}?" + urlencode({x: y for x, y in {"show": show, "branch": b, "due": due if "show" not in z else "", **z}.items() if y}); kinds = Counter(x["state"] for x in whole); size = {"needs": sum(kinds[s] for s in WORRY), "send": kinds["send"] + kinds["late"], "accepted": kinds["accepted"], "all": sum(bool(x["last"]) for x in whole)}
         tabs = d.wrap("flex q-pick", *[d.btn(f"{t} ({size[s]:,})", Q(show=s), "primary" if show == s else "", aria_current="true" if show == s else None) for s, t in (("needs", "Needs a look"), ("send", "Still to send"), ("accepted", "Accepted"), ("all", "Everything sent"))])
-        bar_ = d.wrap("between q-bars", tabs, pick(b, Q)); reasons = any(x["state"] in WORRY for x in part)
+        bar_ = d.wrap("between q-bars", tabs, pick(b, Q))
+        if due: bar_ = d.stack(bar_, d.flex(el("b", f"Due {nice_day(due)}"), d.link("Show all deadlines", Q(due=""))))
+        reasons = any(x["state"] in WORRY for x in part)
         def one(x): word, tone = SAID[x["state"]]; return d.R(d.sub(names.get(x["patient"], x["patient"]), f"{x['kind']} · {x['branch']}"), short_day(x["last"]["on"]) if x["last"] else f"Due {short_day(x['due'])}" if x["due"] else "Not yet", d.tag(word, tone), *([(x["why"] or "")[:1].upper() + (x["why"] or "")[1:] or {"rejected": "The record doesn't say why", "waiting": "Nothing came back"}.get(x["state"], "")] if reasons else []), x["job"] if x["state"] != "accepted" else "Done", href=Q(**{"for": x["key"], "p": p if p > 1 else ""}), on=x is sel)
-        empty = {"needs": "Nothing was turned down, and every sending has its answer.", "send": "Everything finished has been sent."}.get(show, "Nothing was sent here.")
-        table = d.flush(f"{in_words(batch)}, {'still to send' if show == 'send' else 'sent to Medicare'}", j(d.table(["Assessment", "Sent" if show != "send" else "When", "Medicare said" if show != "send" else "Where it stands", *(["Why"] if reasons else []), "Who has it"], [one(x) for x in part], empty=empty, stacks=True), d.wrap("pad flex", d.btn("Newer" if show != "send" else "Sooner", Q(p=p - 1), off=None if p > 1 else "This is the first page"), d.btn("Older" if show != "send" else "Later", Q(p=p + 1), off=None if p < n else "This is the last page"), d.txt(f"Page {p} of {n}")) if n > 1 else ""), d.tag("Exceptions only" if show == "needs" else f"{len(l):,}", "warn" if show == "needs" and l else "mute"), id="receipts", data_total=len(l))
-        if not sel: return k.desk("QA02", j(bar_, table), actions=[d.btn("Every day it went", open="days")], dialogs=[days_dialog(every, batch, b)])
+        empty = "No assessments are waiting for this deadline." if due else {"needs": "No submissions need a response.", "send": "All completed assessments have been submitted."}.get(show, "No submissions match this filter.")
+        table = d.flush(f"{in_words(batch)}, {'still to send' if show == 'send' else 'sent to Medicare'}", j(d.table(["Assessment", "Sent" if show != "send" else "When", "Medicare said" if show != "send" else "Where it stands", *(["Why"] if reasons else []), "Who has it"], [one(x) for x in part], empty=empty, stacks=True), d.wrap("pad flex", d.btn("Previous page", Q(p=p - 1), off=None if p > 1 else "This is the first page"), d.btn("Next page", Q(p=p + 1), off=None if p < n else "This is the last page"), d.txt(f"Page {p} of {n}")) if n > 1 else ""), d.tag("Exceptions only" if show == "needs" else f"{len(l):,}", "warn" if show == "needs" and l else "mute"), id="receipts", data_total=len(l))
+        if not sel: return k.desk("QA02", j(bar_, table), actions=[d.btn("Submission dates", open="days")], dialogs=[days_dialog(every, batch, b)])
         last = sel["last"]; chart = k.url("CL05", assessmentId=sel["key"]); pt = k.url("CL01", patientId=sel["patient"]); word, tone = SAID[sel["state"]]; name = names.get(sel["patient"], sel["patient"])
         dates = d.panel(f"{name}, {sel['kind'].lower()}", d.stack(d.wrap("q-two", d.field("Finished", nice_day(sel["completed"])), d.field("Sent to Medicare", nice_day(last["on"]) if last else "Not yet")),
             d.note(f"Medicare turned it down" + (f": {sel['why']}" if sel["why"] else ""), f"The {sel['job'].lower()} asks whoever did the assessment to correct it. What was sent stays as it was." + ("" if sel["why"] else " The record doesn't say why, so ask Medicare for the reason first."), "red") if sel["state"] == "rejected" else d.note("Nothing came back", "Find out what happened to this one before anybody sends another.", "warn") if sel["state"] == "waiting" else d.note(f"Medicare's answer was “{sel['why']}”", "That isn't a yes or a no FAITH knows. Read the answer before anybody sends it again.", "violet") if sel["state"] == "unclear"
@@ -193,10 +211,10 @@ def routes(app, k):
         check = d.panel("Before it goes again" if sel["state"] == "rejected" else "Where it stands", d.stack(d.rows([("Medicare's answer", d.tag(word, tone)), *([("The reason", sel["why"] or "Not in the record"), ("Who fixes it", sel["job"]), ("What was sent", "Kept as it was")] if sel["state"] == "rejected" else [("Who has it", sel["job"])] if sel["state"] != "accepted" else []), ("Last changed", clock(past[-1]["known_at"]) if past else "Not known")]), d.note("It isn't done until Medicare says yes", "A corrected one that was sent still counts as open here.", "warn") if sel["state"] in WORRY else "", d.txt("FAITH doesn't send anything to Medicare. It reads what the chart says was sent and what came back.")))
         fail = d.note("The chart isn't answering", f"Nothing sent or answered after {clock(cut)} is here.", "warn") if cut else ""
         act = d.btn("Prepare correction", chart, "primary") if sel["state"] == "rejected" and chart else d.btn("Prepare correction", off="Medicare hasn't turned this one down", tone="primary")
-        return k.desk("QA02", j(bar_, fail, d.cols(1.5, 1, d.stack(table, dates), d.stack(history, check))), actions=[d.btn("View source", chart) if chart else "", d.btn("Every day it went", open="days"), act], dialogs=[days_dialog(every, batch, b)])
+        return k.desk("QA02", j(bar_, fail, d.cols(1.5, 1, d.stack(table, dates), d.stack(history, check))), actions=[d.btn("View source", chart) if chart else "", d.btn("Submission dates", open="days"), act], dialogs=[days_dialog(every, batch, b)])
     def days_dialog(l, batch, b):
         n, ok = Counter(s["on"] for x in l for s in x["sent"]), Counter(s["on"] for x in l for s in x["sent"] if (s["reply"] or "").lower() == "accepted"); tail = f"?show=all&branch={b}" if b else "?show=all"
-        return d.dialog("days", "Every day something went", d.stack(d.rows([(el("a", nice_day(t), href=f"/quality/submissions/{t}{tail}"), f"{ok[t]} of {n[t]} accepted") for t in sorted(n, reverse=True)[:20]]) if n else "Nothing has gone yet.", d.txt("The last 20 days that had any.") if len(n) > 20 else "", d.sheet_link("Every month", "/quality/submissions/all" + tail, "calendar")))
+        return d.dialog("days", "Submission dates", d.stack(d.rows([(el("a", nice_day(t), href=f"/quality/submissions/{t}{tail}"), f"{ok[t]} of {n[t]} accepted") for t in sorted(n, reverse=True)[:20]]) if n else "Nothing has gone yet.", d.txt("The last 20 days that had any.") if len(n) > 20 else "", d.sheet_link("Every month", "/quality/submissions/all" + tail, "calendar")))
 
     # ---- QA03, what would make a star or a score, and what's missing
 
@@ -280,7 +298,8 @@ def routes(app, k):
         return max(day(x["started_at"]), today - timedelta(BACK))
     def days_of(x, today): return (day(x["started_at"]) - day(x["start"]["since"])).days + 1, (today - from_day(x, today)).days
     def since(c, x, today):
-        """The same count since the day it began, from the lists that are live now."""
+        """Live work while active. A closed project keeps its own result and review list."""
+        if x["state"] != "open" and x["looks"]: return x["looks"][-1].get("rows", [])
         on = from_day(x, today).isoformat(); return [r for r in rows_of(c, x["measure"], BRANCHES if x["branch"] == "All" else (x["branch"],)) if r[6] and r[6][:10] > on]
     def words_of(id, t): bad, of = t; m = LIVE[id]; return f"{bad} {'fall' if bad == 1 else 'falls'}" if id == "M03.06" else f"{bad:,}" if m["way"] == "count" else f"{bad:,} of {of:,}"
     def points(id, then, now_):
@@ -298,31 +317,70 @@ def routes(app, k):
         with k.seen() as c:
             now = k.now(c); today = now.date(); l = projects(c); x = next((y for y in l if y["key"] == project), None)
             if project != "all" and not x: return k.refuse("An improvement project", None, 404)
-            board = decided(c, today); people = crew(c); can = k.may_write("improvement"); live = counts(c, [x["measure"]])[x["measure"]] if x else {}; after = since(c, x, today) if x else []; past = store.history(c, "improvement", project) if x else []; k.note(c, "read", "An improvement project", project=x["change"] if x else "All")
+            board = decided(c, today); people = crew(c); can = k.may_write("improvement"); after = since(c, x, today) if x else []; past = store.history(c, "improvement", project) if x else []; k.note(c, "read", "An improvement project", project=x["change"] if x else "All")
         starts = lambda y: next((z for z in l if z.get("from_meeting") == y["key"]), None); prefill = next((y for y in board if y["key"] == a.get("from")), None); m0, b0 = topic(prefill) if prefill else (a.get("measure") if a.get("measure") in DATED else "", where() or "All")
-        said_so = d.flush("What the board decided", d.table(["Date", "What it looked at", "What it decided", "Who has it", ""], [[nice_day(y["date"]), y["looked_at"], y["decided"], y["owner"], (lambda z: d.btn("Open the project", f"/quality/projects/{z['key']}") if z else d.btn("Start a project", f"/quality/projects/{project}?from={y['key']}#begin") if can else "")(starts(y))] for y in board], empty="No decision is on record yet.", stacks=True), d.txt("From the meeting record")) if k.may("quality-and-board-meetings") else ""
+        said_so = d.flush("What the board decided", d.table(["Date", "Topic", "What it decided", "Who has it", ""], [[nice_day(y["date"]), y["looked_at"], y["decided"], y["owner"], (lambda z: d.btn("Open the project", f"/quality/projects/{z['key']}") if z else d.btn("Start a project", f"/quality/projects/{project}?from={y['key']}#begin") if can else "")(starts(y))] for y in board], empty="No decision is on record yet.", stacks=True), d.txt("From the meeting record")) if k.may("quality-and-board-meetings") else ""
         begin = d.panel("Start a project", d.form("/quality/projects", d.note("From the board", f"{nice_day(prefill['date'])}: {prefill['decided']}.") if prefill else "", d.say("measure", "What should get better", options=[("", "Pick a count"), *[(i, m["name"]) for i, m in DATED.items()]], value=m0, need=True, hint="Hospital stays aren't here. FAITH counts them over 90 days at once, so it can't say what came before a change and what came after."), d.say("branch", "Where", options=[*([("All", "All branches")] if len(mine()) > 1 else []), *mine()], value=b0 if b0 in (*mine(), "All") else ""), d.say("change", "The one change", rows=2, need=True, hint="One thing, said so anybody could tell whether it's being done."), d.say("why", "Why you think it'll help", rows=2, need=True), d.say("owner", "Who has it", options=[("", "Pick one"), *[(i, f"{n}, {r}" + (f", {y}" if y != "All" else "")) for i, n, r, y in people if len(mine()) == 1 or b0 == "All" or y in ("All", b0) or not prefill]], value=next((i for i, _, r, _ in people if prefill and r == prefill["owner"]), ""), need=True, hint="Somebody who sees every branch, or the one it's about"),
-            d.wrap("q-two", d.say("who1", "Whose time does it touch?", hint="A job, not a person"), d.say("min1", "Minutes a week now", "number", min=0, max=10000)), d.wrap("q-two", d.say("who2", "Anybody else's?"), d.say("min2", "Minutes a week now", "number", min=0, max=10000)), d.say("again", "Look at it again on", "date", (today + timedelta(LOOK)).isoformat(), need=True, min=(today + timedelta(1)).isoformat(), max=(today + timedelta(120)).isoformat()), save="Start it", meeting=prefill["key"] if prefill else ""), id="begin") if can else ""
+            d.wrap("q-two", d.say("who1", "Whose time does it touch?", hint="Enter a role, such as Scheduler"), d.say("min1", "Minutes a week now", "number", min=0, max=10000)), d.wrap("q-two", d.say("who2", "Anybody else's?"), d.say("min2", "Minutes a week now", "number", min=0, max=10000)), d.say("again", "Look at it again on", "date", (today + timedelta(LOOK)).isoformat(), need=True, min=(today + timedelta(1)).isoformat(), max=(today + timedelta(120)).isoformat()), save="Start it", meeting=prefill["key"] if prefill else ""), id="begin") if can else ""
         rest = [y for y in l if y is not x]; others = d.panel("Every project" if not x else "Other projects", d.stack(*[el("a", d.sub(y["change"], f"{LIVE[y['measure']]['name']} · {label('' if y['branch'] == 'All' else y['branch'])} · {'look again ' + short_day(y['again_on']) if y['state'] == 'open' else 'finished'}"), href=f"/quality/projects/{y['key']}", cls="well", style="padding:14px;text-decoration:none;color:inherit") for y in rest]) if rest else "None yet.") if rest or not x else ""
         if not x: return k.desk("QA06", d.cols(1.5, 1, d.stack(said_so, others), d.stack(begin, d.note("How a project works", "The count is saved the day it starts. When it's time to look, the same count runs again and FAITH says whether luck could explain the difference. It also asks what extra work the change made."))), actions=[d.btn("Start a project", "#begin", "primary")] if can else [])
-        id, m = x["measure"], LIVE[x["measure"]]; then, now_ = [x["start"]["bad"], x["start"]["of"]], tally(id, after); on = x["started_at"][:10]; span = days_of(x, today); old = from_day(x, today) > day(on); state, line = judge(id, then, now_, span); word, tone = TONES[state]; pts = points(id, then, now_); months = {**{r[0]: r[1:] for r in x["start"]["months"]}}
-        for r in add([v for b, v in live.items() if x["branch"] in ("All", b)])["months"]:
-            if r[2] >= months.get(r[0], [0, 0])[1]: months[r[0]] = r[1:]
-        shown = sorted(months.items())[-6:]; top = max((v[0] for _, v in shown), default=1) or 1; first = x["start"]["since"]
-        mixed = today > day(on) and on[8:] != "01"          # the month it began holds days from before and after
-        def column(t, v):
-            hit, of = v; ok = m["way"] == "count" or of >= FEW; high = 100 * hit / top if m["way"] == "count" else 100 * hit / of if ok else 0; return el("div", el("b", f"{hit:,}" if m["way"] == "count" else f"{100 * hit / of:.0f}%" if ok else f"{hit} of {of}"), el("i", style=f"height:{round(1.29 * high)}px", aria_hidden="true") if ok else el("em", "Too few for a share", cls="small muted"), el("span", f"{moment(t + '-01'):%b}" + (f" {int(first[8:])} on" if t == first[:7] and first[8:] != "01" else "")), cls="mint" if t > on[:7] else "violet" if mixed and t == on[:7] else "cyan")
-        graph = d.panel(m["name"], d.stack(d.txt(m["counts"] + ". " + label("" if x["branch"] == "All" else x["branch"]) + "."), d.wrap("q-cols", *[column(*t) for t in shown]) if shown else d.txt("Nothing has come up to count."), d.wrap("between", d.dot("Before", "cyan"), d.dot("Some of each", "violet") if mixed else "", d.dot(f"The change began {short_day(on)}", "mint"))), d.tag("Each month" + ("" if m["way"] == "count" else ", out of all"), "cyan"))
+        id, m = x["measure"], LIVE[x["measure"]]
+        open_ = x["state"] == "open"
+        look = x["looks"][-1] if x["looks"] else None
+        saved = look if not open_ else None
+        end = day(saved["at"]) if saved else today
+        then, now_ = [x["start"]["bad"], x["start"]["of"]], [saved["bad"], saved["of"]] if saved else tally(id, after)
+        on, span = x["started_at"][:10], days_of(x, end)
+        state, line = (saved["state"], saved["words"]) if saved else judge(id, then, now_, span)
+        word, tone = TONES[state]
+        pts = points(id, then, now_)
+        before_months = {r[0]: r[1:] for r in x["start"]["months"]}
+        after_months = {r[0]: r[1:] for r in (saved.get("months", []) if saved else project_months(after))}
+        shown = []
+        for key in sorted(before_months.keys() | after_months.keys())[-6:]:
+            # The start day belongs to the baseline. Keep results on either side separate.
+            if key in before_months: shown.append((key, before_months[key], False))
+            if key in after_months: shown.append((key, after_months[key], True))
+        top = max((pair[0] for _, pair, _ in shown), default=1) or 1
+        mixed = on[:7] in before_months and on[:7] in after_months
+        def column(t, v, after_change):
+            hit, of = v
+            count = m["way"] == "count"
+            ok = count or of >= FEW
+            high = 100 * hit / (top if count else of) if ok else 0
+            text = f"{hit:,}" if count else share(hit, of)
+            start = max(day(t + "-01"), from_day(x, end) + timedelta(1) if after_change else day(x["start"]["since"]))
+            finish = min((day(t + "-01") + timedelta(31)).replace(day=1) - timedelta(1), end if after_change else day(on))
+            days = f"{start:%b} {start.day}–{finish.day}"
+            return el("div", el("b", text), el("i", style=f"height:{round(1.29 * high)}px", aria_hidden="true") if ok else el("em", "Too few", cls="small muted"),
+                      el("span", days), el("span", "After" if after_change else "Before"), cls="mint" if after_change else "cyan", style="min-width:76px")
+        graph = d.panel(m["name"], d.stack(d.txt(m["counts"] + ". " + label("" if x["branch"] == "All" else x["branch"]) + "."),
+            d.wrap("q-cols", *[column(*t) for t in shown], style="overflow-x:auto") if shown else d.txt("No monthly records available."),
+            d.txt(f"Change began {nice_day(on)}. " + ("Some of each period falls in the same month. The bars split at the start date." if mixed else "The start day belongs to the baseline.")),
+            d.txt("The final result was saved on " + nice_day(end) + ".") if saved else ""),
+            d.tag("Monthly count" if m["way"] == "count" else direction(m), "cyan"))
         a_, b_, both, not_ = worked(x["work"]); net = b_ - a_; work = d.flush("The work it takes each week", d.table(["Whose time", "When it began", "Last look", "Change"], [[w[0], minutes(w[1]), minutes(w[2]), signed(w[2] - w[1]) if None not in w[1:] else ""] for w in x["work"]] + ([[el("b", "Altogether"), minutes(a_), minutes(b_), el("b", signed(net), cls="warn" if net > 0 else "mint" if net < 0 else "")]] if both else []), empty="Nobody has said what it takes.", stacks=True), d.txt("In minutes, as the owner timed it"))
-        burden = d.note("Time it again when you look", "Then FAITH can say what the change costs in minutes each week.") if not x["looks"] else d.note("Nobody has timed it at both ends", f"So nobody can say what it costs. Ask for one week's time from {' and '.join(w[0] for w in x['work'] if None in w[1:]) or 'everybody it touches'}.", "warn") if not both else d.note(f"It takes {net:,} more minutes a week overall", f"It went up for {' and '.join(w[0] for w in x['work'] if None not in w[1:] and w[2] > w[1])}. Look at that before giving the change the credit.", "warn") if net > 0 else d.note(f"It saves {-net:,} minutes a week overall" if net < 0 else "It takes the same time as before", "Counting only the time somebody measured." + (f" {many(not_, 'line')} wasn't timed at both ends." if not_ else ""), "mint")
+        if not x["looks"]:
+            burden = d.note("Record time at the next review", "Compare minutes per week for each role before and after the change.")
+        elif not both:
+            burden = d.note("Time comparison unavailable", "Record weekly minutes for the same roles before and after the change.", "warn")
+        elif not_:
+            burden = d.note(f"Measured change · {signed(net)} per week", f"{many(not_, 'role')} missing a before or after measurement. The total covers only the roles measured twice.", "warn")
+        elif net > 0:
+            burden = d.note(f"It takes {net:,} more minutes a week overall", f"It went up for {', '.join(w[0] for w in x['work'] if w[2] > w[1])}. Review the extra work before keeping the change.", "warn")
+        else:
+            burden = d.note(f"It saves {-net:,} minutes a week overall" if net < 0 else "It takes the same time as before", "All listed roles were timed before and after the change.", "mint")
         link = lambda t, side, n: el("a", t, href=f"/quality/behind?project={quote(x['key'])}&side={side}", cls="cyan") if n else t
-        again = Counter(r[1] for r in after if wrong(id, r[1:]) and r[1]); twice = sum(n > 1 for n in again.values()); big = (f"{abs(pts):.1f}".removesuffix(".0") + f" point{'' if abs(pts) == 1 else 's'} {'higher' if pts > 0 else 'lower'}" if pts else "No change") if pts is not None else "Nothing yet" if state == "waiting" else words_of(id, now_)
-        under = f"{words_of(id, then)} went wrong in the {BACK} days before" if state == "waiting" else f"{level(id, then)} of {then[1]:,} then, {level(id, now_)} of {now_[1]:,} since" if pts is not None else f"{words_of(id, then)} in the {BACK} days before" if m["way"] == "count" else f"{words_of(id, now_)} went wrong since, against {words_of(id, then)} before. Too few for a share"
-        open_ = x["state"] == "open"; look = x["looks"][-1] if x["looks"] else None
-        side = d.panel(f"Look {len(x['looks']) + 1}" if open_ else "Finished", d.stack(banner(f"The last {BACK} days" if old else f"Since {short_day(on)}", big, under, {"better": "mint", "worse": "red", "maybe worse": "warn"}.get(state, "cyan")), d.note(word, line, {"better": "mint", "worse": "red", "maybe worse": "warn"}.get(state, "cyan")), d.rows([("Went wrong before", link(words_of(id, then), "start", then[0])), ("Went wrong since", link(words_of(id, now_), "since", now_[0]) if state != "waiting" else "Nothing yet"), ("More than once for the same patient", str(twice)), ("Who has it", f"{x['owner_name']}, {x['owner_role']}"), ("Look again" if open_ else "Decided", short_day(x["again_on"]) if open_ else short_day(look["at"]) if look else ""), ("What was decided", d.tag(NEXT[look["decided"]], "mint" if look["decided"] == "keep" else "warn" if look["decided"] == "stop" else "cyan") if look else "Nothing yet")]), burden, d.field("Next step", (look or {}).get("step") or "Nothing written yet")), d.tag(word, tone))
+        again = Counter(r[1] for r in after if wrong(id, r[1:]) and r[1])
+        twice = sum(n > 1 for n in again.values())
+        details = not saved or "rows" in saved
+        big = project_delta(pts) if pts is not None else "Nothing yet" if state == "waiting" else words_of(id, now_)
+        under = f"{words_of(id, then)} went wrong in the baseline period" if state == "waiting" else f"{level(id, then)} before · {level(id, now_)} after" if pts is not None else f"{words_of(id, then)} in {span[0]} days before · {words_of(id, now_)} in {span[1]} days after" if m["way"] == "count" else f"{words_of(id, now_)} since, against {words_of(id, then)} before. Too few for a rate."
+        comparison = f"{short_day(from_day(x, end) + timedelta(1))} – {nice_day(end)}" if span[1] else "Awaiting follow-up"
+        side = d.panel(f"Look {len(x['looks']) + 1}" if open_ else "Finished", d.stack(banner(comparison, big, under, {"better": "mint", "worse": "red", "maybe worse": "warn"}.get(state, "cyan")), d.note(word, line, {"better": "mint", "worse": "red", "maybe worse": "warn"}.get(state, "cyan")), d.rows([("Tracking", REVIEW.get(id, m["name"]).capitalize()), ("Baseline", f"{short_day(x['start']['since'])} – {nice_day(on)}"), ("Before", link(words_of(id, then), "start", then[0])), ("After", link(words_of(id, now_), "since", now_[0] if details else 0) if state != "waiting" else "Nothing yet"), ("Patients with repeat issues", str(twice) if details else "Unavailable"), ("Owner", f"{x['owner_name']}, {x['owner_role']}"), ("Look again" if open_ else "Decided", short_day(x["again_on"]) if open_ else short_day(look["at"]) if look else ""), ("What was decided", d.tag(NEXT[look["decided"]], "mint" if look["decided"] == "keep" else "warn" if look["decided"] == "stop" else "cyan") if look else "Nothing yet")]), burden, d.field("Next step", (look or {}).get("step") or "Nothing written yet")), d.tag(word, tone))
         idea = d.panel("The one change", d.stack(d.sub(x["change"], f"Began {clock(x['started_at'])}"), d.sub("What we thought would happen", x["why"]), d.txt("What was thought at the start stays as it was written.")))
-        box = d.dialog("again", "Count it again", d.stack(d.note(word, line + (f" {words_of(id, now_)} went wrong since {short_day(on)}, against" if state != "waiting" else " It was") + f" {words_of(id, then)} in the {BACK} days before."), d.form(f"/quality/projects/{quote(x['key'])}/look", *[d.say(f"now{i}", f"{w[0]}: minutes a week now", "number", w[2] if w[2] is not None else "", min=0, max=10000, hint=f"It was {minutes(w[1]).lower()} when it began") for i, w in enumerate(x["work"])], d.wrap("q-two", d.say("who", "Is anybody else doing more?", hint="A job, not a person"), d.say("was", "Their minutes a week before", "number", min=0, max=10000)), d.say("is", "Their minutes a week now", "number", min=0, max=10000), d.say("step", "What happens next", rows=2, need=True), d.say("decided", "What did you decide?", options=[("", "Pick one"), *NEXT.items()], need=True), d.say("again", "Look at it again on", "date", (today + timedelta(LOOK)).isoformat(), min=(today + timedelta(1)).isoformat(), max=(today + timedelta(120)).isoformat(), hint="Only if you keep going"), save="Save it"))) if can and open_ else ""
-        log = d.dialog("log", "Everything that happened", d.stack(d.rows([(clock(x["started_at"]), f"Started. {words_of(id, then)} went wrong in the {BACK} days before."), *[(clock(y["at"]), f"{TONES[y['state']][0]}. {words_of(id, [y['bad'], y['of']])} went wrong since it began. {NEXT[y['decided']]}.") for y in x["looks"]]]), d.txt(f"Written {many(len(past), 'time')}. Nothing in it can be changed or taken out.")))
+        box = d.dialog("again", "Count it again", d.stack(d.note(word, line + (f" {words_of(id, now_)} went wrong since {short_day(on)}, against" if state != "waiting" else " It was") + f" {words_of(id, then)} in the baseline period."), d.form(f"/quality/projects/{quote(x['key'])}/look", *[d.say(f"now{i}", f"{w[0]}: minutes a week now", "number", w[2] if w[2] is not None else "", min=0, max=10000, hint=f"It was {minutes(w[1]).lower()} when it began") for i, w in enumerate(x["work"])], d.wrap("q-two", d.say("who", "Is anybody else doing more?", hint="Enter a role, such as Scheduler"), d.say("was", "Their minutes a week before", "number", min=0, max=10000)), d.say("is", "Their minutes a week now", "number", min=0, max=10000), d.say("step", "What happens next", rows=2, need=True), d.say("decided", "What did you decide?", options=[("", "Pick one"), *NEXT.items()], need=True), d.say("again", "Look at it again on", "date", (today + timedelta(LOOK)).isoformat(), min=(today + timedelta(1)).isoformat(), max=(today + timedelta(120)).isoformat(), hint="Only if you keep going"), save="Save it"))) if can and open_ else ""
+        log = d.dialog("log", "Everything that happened", d.stack(d.rows([(clock(x["started_at"]), f"Started. {words_of(id, then)} went wrong in the baseline period."), *[(clock(y["at"]), f"{TONES[y['state']][0]}. {words_of(id, [y['bad'], y['of']])} went wrong since it began. {NEXT[y['decided']]}.") for y in x["looks"]]]), d.txt(f"Written {many(len(past), 'time')}. Nothing in it can be changed or taken out.")))
         return k.desk("QA06", d.cols(1.5, 1, d.stack(graph, work, idea, said_so), d.stack(side, others)), actions=[d.btn("Project log", open="log"), d.btn("Every project", "/quality/projects/all"), d.btn("Record reassessment", open="again", tone="primary") if box else ""], dialogs=[log, *([box] if box else [])])
 
     def number(name):
@@ -366,8 +424,11 @@ def routes(app, k):
             if not again: return no("Pick a day in the next four months to look again.")
             new_ = [[w[0], w[1], (lambda n: w[2] if n is None else n)(number(f"now{i}"))] for i, w in enumerate(x["work"])] + ([[said("who", 60), number("was"), number("is")]] if said("who") else [])
             if any(False in [n is not False for n in w[1:]] for w in new_): return no("Minutes have to be a number.")
-            after = tally(x["measure"], since(c, x, now.date())); state, line = judge(x["measure"], [x["start"]["bad"], x["start"]["of"]], after, days_of(x, now.date()))
-            store.put(c, "improvement", key, dict(work=new_, looks=[*x["looks"], dict(at=now.isoformat(timespec="minutes"), bad=after[0], of=after[1], state=state, words=line, work=new_, decided=what, step=step, by=g.me["person_id"])], again_on=again, state="open" if what == "go" else "done"), None, None if x["branch"] == "All" else x["branch"], why="Looked at an improvement project again"); k.note(c, "changed", "Looked at an improvement project again", about=x["change"], decided=NEXT[what])
+            rows = since(c, x, now.date())
+            after = tally(x["measure"], rows)
+            snapshot = dict(rows=[list(r) for r in rows if wrong(x["measure"], r[1:])], months=project_months(rows)) if what != "go" else {}
+            state, line = judge(x["measure"], [x["start"]["bad"], x["start"]["of"]], after, days_of(x, now.date()))
+            store.put(c, "improvement", key, dict(work=new_, looks=[*x["looks"], dict(at=now.isoformat(timespec="minutes"), bad=after[0], of=after[1], state=state, words=line, work=new_, decided=what, step=step, by=g.me["person_id"], **snapshot)], again_on=again, state="open" if what == "go" else "done"), None, None if x["branch"] == "All" else x["branch"], why="Looked at an improvement project again"); k.note(c, "changed", "Looked at an improvement project again", about=x["change"], decided=NEXT[what])
         return k.back(f"Saved. We look again {short_day(again)}." if what == "go" else "Saved. This project is finished.", to=to)
 
     # ---- The patients behind a count that isn't the usual 90 days
@@ -378,11 +439,29 @@ def routes(app, k):
         with k.seen() as c:
             x = next((y for y in projects(c) if y["key"] == a.get("project")), None) if a.get("project") else None; id = x["measure"] if x else a.get("measure")
             if id not in PICKS or a.get("project") and not x: return k.refuse("A count that isn't here", None, 404)
-            if x: l = [tuple(r) for r in x["start"]["rows"]] if a.get("side") == "start" else [r for r in since(c, x, k.now(c).date()) if wrong(id, r[1:])]; over = f"The {BACK} days before {nice_day(x['started_at'])}, as it stood that day" if a.get("side") == "start" else f"Since {nice_day(x['started_at'])}"; b = "" if x["branch"] == "All" else x["branch"]
-            else: l = [r for r in rows_of(c, id, (b,) if b else mine()) if r[6] and (not lo or lo <= r[6][:10]) and (not hi or r[6][:10] <= hi) and (a.get("only") != "in" or r[2])]; over = f"{nice_day(lo)} to {nice_day(hi)}" if re.fullmatch(r"\d{4}-\d\d-\d\d", lo) and re.fullmatch(r"\d{4}-\d\d-\d\d", hi) else f"The last {BACK} days"
+            if x:
+                baseline = a.get("side") == "start"
+                end = day(x["looks"][-1]["at"]) if x["state"] == "done" and x["looks"] else k.now(c).date()
+                if not baseline and x["state"] == "done" and "rows" not in x["looks"][-1]:
+                    return k.refuse("A saved list that isn't available", None, 404)
+                l = [tuple(r) for r in x["start"]["rows"]] if baseline else [r for r in since(c, x, end) if wrong(id, r[1:])]
+                over = f"{nice_day(x['start']['since'])} to {nice_day(x['started_at'])}" if baseline else f"{nice_day(from_day(x, end) + timedelta(1))} to {nice_day(end)}"
+                b = "" if x["branch"] == "All" else x["branch"]
+            else:
+                data = rows_of(c, id, (b,) if b else mine())
+                if id in WHOLE:
+                    # No-stay patients have no event date and still belong to the denominator.
+                    if lo or hi:
+                        period = add([z for branch, z in counts(c, [id])[id].items() if not b or branch == b])
+                        if (lo, hi) != (period["since"], str(period["at"])[:10]):
+                            return k.refuse("Hospital stays require the full period", None, 404)
+                else:
+                    data = [r for r in data if r[6] and (not lo or lo <= r[6][:10]) and (not hi or r[6][:10] <= hi)]
+                l = [r for r in data if a.get("only") != "in" or r[2]]
+                over = f"{nice_day(lo)} to {nice_day(hi)}" if lo and hi else "Full reporting period"
             n = max(1, -(-len(l) // 50)); p = min(max(1, int(a["p"]) if a.get("p", "").isdecimal() else 1), n); part = l[(p - 1) * 50:p * 50]; names = who(c, {r[1] for r in part}); m = LIVE[id]; k.note(c, "read", "The patients behind a number", measure=m["name"], branch=b or "All", count=len(l))
         Q = lambda **z: "/quality/behind?" + urlencode({**{y: v for y, v in a.items() if y != "p"}, **z}); ok = m["better"] == "higher"
-        top = d.wrap("flex", el("b", f"{len(l):,}", cls="big cyan", data_total=len(l)), d.sub(("Went wrong. " if x else "In the count. " if a.get("only") == "in" else "") + m["counts"], f"{many(len({r[1] for r in l if r[1]}), 'patient')}, {things(m, len(l))}. {over}. {label(b)}."), style="gap:18px;align-items:center")
+        top = d.wrap("flex", el("b", f"{len(l):,}", cls="big cyan", data_total=len(l)), d.sub(REVIEW.get(id, m["name"]).capitalize() if x else m["counts"] if a.get("only") == "in" else m["among"] or m["counts"], f"{many(len({r[1] for r in l if r[1]}), 'patient')}, {things(m, len(l))}. {over}. {label(b)}."), style="gap:18px;align-items:center")
         table = d.flush(m["name"], d.table(["Patient", "What the record says", "When", "In the count"], [d.R(d.sub(names.get(r[1], r[1]) if r[1] else r[0], r[0] if r[1] else "This one isn't about a patient"), r[3], short_day(r[6]) if r[6] else "", d.tag("Yes" if r[2] else "No", "mint" if r[2] == ok else "warn"), href=k.url("CL01", patientId=r[1]) if r[1] else None) for r in part], empty="Nobody is in this count.", stacks=True), d.txt(f"Page {p} of {n}" if n > 1 else ""))
         return k.desk("QBH", d.stack(top, table, d.wrap("flex", d.btn("Back", Q(p=p - 1)) if p > 1 else "", d.btn("More", Q(p=p + 1)) if p < n else "")), title=m["name"], actions=[d.btn("Back to the project", f"/quality/projects/{x['key']}") if x else d.btn("What it counts", f"/measures/{id}" + (f"?branch={b}" if b else ""))])
 
@@ -427,9 +506,20 @@ def routes(app, k):
         what = urlencode([*[("m", i) for i in q["m"]], ("period", q["period"]), ("branch", q["branch"])]); period = s[q["period"]][0] if live else kept["period_words"]; family = dict.fromkeys(m["family"] for m in PICKS.values()); at = clock(now) if live else clock(kept["saved_at"])
         define = d.panel("What's in it", d.stack(d.field("Saved as", name or "Not saved yet"), ask(f"/quality/reports/{report}", "Preview report", d.say("period", "Which days", options=[(x, y[0]) for x, y in s.items()], value=q["period"], hint=f"FAITH keeps the patients behind each count for {BACK} days, so a report can't go back further."), d.say("branch", "Rows for", options=[*([("", "Every branch, and together")] if len(mine()) > 1 else []), *[(b, f"{b} only") for b in mine()]], value=q["branch"]),
             el("fieldset", el("legend", "Counts"), *[d.wrap("q-family", d.wrap("muted small strong", t), *[el("label", el("input", type="checkbox", name="m", value=i, checked=i in q["m"]), el("span", m["name"])) for i, m in PICKS.items() if m["family"] == t]) for t in family], cls="asks q-checks")), d.rows([("Small groups", d.tag(f"Under {FEW}, no share", "mint")), ("Patients and staff by name", d.tag("Left out", "mute")), ("Comes as", "A spreadsheet file (CSV)")])))
-        tables = [d.flush(LIVE[i]["name"], d.table(["Branch", "Total eligible" if LIVE[i]["way"] == "gauge" else "", LIVE[i]["name"], "Rate" if LIVE[i]["way"] == "gauge" else ""], [d.R(el("b", b), "", "", cell(i, hit, of), data_row=f"{i}:{b}") if hit is None else d.R(el("b", b), f"{of:,}" if LIVE[i]["way"] == "gauge" else "", el("a", f"{hit:,}", href="/quality/behind?" + urlencode({"measure": i, "branch": b if b in BRANCHES else q["branch"], "from": over[0], "to": over[1], "only": "in"}), cls="cyan") if live and hit else f"{hit:,}", cell(i, hit, of), data_row=f"{i}:{b}") for x, b, hit, of in table if x == i], stacks=True), d.txt(LIVE[i]["counts"])) for i in q["m"]] if table else [d.panel("Nothing to show yet", "Pick at least one count, then preview it.")]
+        def report_row(i, branch, hit, of):
+            key = f"{i}:{branch}"
+            if hit is None: return d.R(el("b", branch), "", "", cell(i, hit, of), data_row=key)
+            def number_link(n, only=False):
+                if not live or not n or not k.may_open("QBH"): return f"{n:,}"
+                query = {"measure": i, "branch": branch if branch in BRANCHES else q["branch"], "from": over[0], "to": over[1]}
+                if only: query["only"] = "in"
+                return el("a", f"{n:,}", href="/quality/behind?" + urlencode(query), cls="cyan")
+            return d.R(el("b", branch), number_link(of) if LIVE[i]["way"] == "gauge" else "",
+                       number_link(hit, True), cell(i, hit, of), data_row=key)
+        tables = [d.flush(LIVE[i]["name"], d.table(["Branch", "Total eligible" if LIVE[i]["way"] == "gauge" else "", LIVE[i]["name"], "Rate" if LIVE[i]["way"] == "gauge" else ""],
+                  [report_row(i, b, hit, of) for x, b, hit, of in table if x == i], stacks=True), d.txt(LIVE[i]["counts"])) for i in q["m"]] if table else [d.panel("Nothing to show yet", "Pick at least one count, then preview it.")]
         head = d.note(f"{name}, as it was saved" if not live else "A preview" if not kept else "A preview of a change to a saved report", f"{period}, {nice_day(over[0])} to {nice_day(over[1])}. Counted {at}." + ("" if live else " These numbers don't move. Preview it to count again."), "cyan")
-        out = d.panel("Who gets it", d.stack(d.rows([*([(f"{x['to_name']}, version {x['version']}", d.tag("Opened " + clock(x["opened_at"]), "mint") if x.get("opened_at") else d.tag("Not opened yet", "warn")) for x in sorted(given, key=lambda x: x["at"], reverse=True)[:6]] or [("Shared with", d.tag("Nobody yet", "mute"))]), ("Sent on a schedule", d.tag("No", "mute")), ("Who can open a saved one", "Leaders who see " + (f"the {q['branch']} branch" if q["branch"] else "every branch")), ("Each download", "Written in the log")]), d.btn("Share it with somebody", f"{k.url('ST05')}?report={report}") if kept and not live and k.url("ST05") else "", d.note("It never leaves FAITH by itself", "Sharing puts a line on the list of one person whose job already opens reports. For anybody else, download it and hand it over yourself.")))
+        out = d.panel("Who gets it", d.stack(d.rows([*([(f"{x['to_name']}, version {x['version']}", d.tag("Opened " + clock(x["opened_at"]), "mint") if x.get("opened_at") else d.tag("Not opened yet", "warn")) for x in sorted(given, key=lambda x: x["at"], reverse=True)[:6]] or [("Shared with", d.tag("Nobody yet", "mute"))]), ("Sent on a schedule", d.tag("No", "mute")), ("Who can open a saved one", "Leaders who see " + (f"the {q['branch']} branch" if q["branch"] else "every branch")), ("Each download", "Written in the log")]), d.btn("Share it with somebody", f"{k.url('ST05')}?report={report}") if kept and not live and k.url("ST05") else "", d.note("It never leaves FAITH by itself", "Sharing gives the selected person a link to this version inside FAITH. Their role must already allow access to the report.")))
         keep = d.dialog("save", "Save a draft", d.form(f"/quality/reports/{report}/save", d.say("name", "What to call it", value=name, need=True, maxlength=80, hint="Don't put a patient's or anybody else's name in it."), el("p", f"It keeps the numbers as they stand at {clock(now)}. It isn't sent to anybody.", cls="muted"), save="Save draft", m=",".join(q["m"]), period=q["period"], branch=q["branch"], n=len(versions))) if k.may_write("report") and live and q["m"] else ""
         olds = d.dialog("versions", "Saved reports", d.stack(*[el("a", d.sub(f"{name}, {'the latest' if i == len(versions) else f'number {i}'}", f"Saved {clock(r['body']['saved_at'])}"), href=f"/quality/reports/{report}?v={i}", cls="sheetButton") for i, r in reversed([*enumerate(versions, 1)])], el("h3", "Every saved report", style="margin:8px 0 0") if versions else "", *[el("a", d.sub(r["body"]["name"], f"{r['body']['period_words']} · saved {clock(r['body']['saved_at'])}"), href=f"/quality/reports/{r['key']}", cls="sheetButton") for r in saved[:30]] or ["Nobody has saved one yet."], d.sheet_link("Start a new one", "/quality/reports/new", "plus") if report != "new" else ""))
         get = f"/quality/reports/{report}/download?" + (what if live else f"v={kept['n']}")

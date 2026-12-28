@@ -99,7 +99,18 @@ function render() {
   $('app').innerHTML = t([header(), h('<div class="workspace"><aside class="side">'), side(), h('</aside><main class="pane">'), bare ? '' : subject(), h('<div class="content" tabindex="-1">'), stack(page === 'FD01' ? '' : div('between', [h(`<h1>${t(name)}</h1>`), ['INBOX', 'PATIENTS'].includes(page) && d.person().branch !== 'All' ? tag(d.person().branch) : '']), body), h('</div>'), label ? div('barfoot', btn(label, typeof to_ === 'function' ? () => to_(x) : to_, 'primary')) : '', h('</main><aside class="aside">'), aside(), h('</aside></div>'), navigation()])
   if (page === 'PATIENTS' || page === 'INDEX') filterResults()
 }
-onChange((k) => { if (!d.it.here) return; const w = d.work(d.it.here); if (k === 'note' && w.box.fix && !val('note').trim()) { delete w.box.fix; refresh() } w.about ||= d.about(d.it.here); d.typed(); const n = k === 'note' && page === 'CL08' && $('noteState'); if (n) n.textContent = noteState(x) })          // an empty box isn't a correction any more
+onChange((k) => {
+  if (!d.it.here) return
+  const w = d.work(d.it.here)
+  if (k === 'note' && w.box.fix && !val('note').trim()) { delete w.box.fix; refresh() }
+  w.about ||= d.about(d.it.here)
+  d.typed()
+  if (k === 'note' && page === 'CL08' && $('noteState')) {
+    $('noteState').textContent = noteState(x)
+    if ($('noteSync')) $('noteSync').hidden = !!val('note').trim()
+    D.querySelector('.pane .barfoot button').textContent = views.CL08.label(x)
+  }
+})
 
 // ---- The lock. Nothing about a patient is on the screen until the code is in
 let who = null, wrong = 0, busy = false, whole = true, cleared = null, elsewhere = false, unsent = [], reads = null, before = null, foreign = '', agency = ''

@@ -49,6 +49,20 @@ def test_the_list_behind_a_count_holds_every_assessment_once(a, lead):
     for p in range(1, -(-n // q.SIZE) + 1): seen += re.findall(r"for=(MU-\d+-A\d+)", " ".join(re.findall(r'<a href="([^"]+)"><div', main_(lead, f"/quality/submissions/2026-Q2?show=send&p={p}"))))
     if not seen: pytest.fail("no rows were found")
     last = (TODAY - timedelta(1)).isoformat(); want = {x["assessment_id"] for x in every("assessments") if x["completed"] and "2026-04-01" <= x["completed"] <= last and not (x["sent_to_medicare"] and x["sent_to_medicare"] <= last)}; assert set(seen) == want and len(seen) == n
+
+def test_upcoming_and_overdue_submissions_open_the_exact_deadline(lead, monkeypatch):
+    original = q.receipts
+    def overdue(c, today, branch=""):
+        values = original(c, today, branch)
+        next(x for x in values if x["state"] == "send").update(due="2026-06-12", state="late", late=True)
+        return values
+    monkeypatch.setattr(q, "receipts", overdue)
+    all_pending = "/quality/submissions/all?show=send"
+    deadline = all_pending + "&due=2026-06-12"
+    assert deadline in hidden(page(lead, PAGES["QA01"]))
+    assert total(main_(lead, all_pending)) == by_hand()["left"]
+    view = main_(lead, deadline)
+    assert total(view) == 1 and "Show all deadlines" in view and "Due Jun 12, 2026" in view
 def test_one_that_isnt_finished_yet_isnt_waiting_to_go(a, lead):
     with db.as_person(a, lead.id) as c: was = len(q.receipts(c, TODAY))
     add_part(a, "assessments", "MU-0001-A99", dict(started="2026-06-15", reason_name="Recertification"), "MU-0001")
@@ -192,6 +206,13 @@ def test_the_look_after_says_what_changed_and_what_it_cost(a, lead, going):
         assert "We look again Aug 20" in told(lead, f"/quality/projects/{going}/look", step="Sample 10 records", decided="go", again="2026-08-20", now0="95", now1="81"); s = text(main_(lead, f"/quality/projects/{going}"))
         assert all(x in s for x in ("−25 min", "+35 min", "+10 min", "It takes 10 more minutes a week overall", "It went up for Scheduler", "Sample 10 records", "Look 2")); b = body(a, going); assert b["why"] == MADE["why"] and b["start"] == was and b["looks"][0]["bad"] == bad
         assert "This project is finished" in told(lead, f"/quality/projects/{going}/look", step="Teach the other branches", decided="keep") and "This one is finished" in told(lead, f"/quality/projects/{going}/look", step="Again", decided="go", again="2026-08-20"); s = text(main_(lead, f"/quality/projects/{going}")); assert "Make it the way we work" in s and "Record reassessment" not in s and len(body(a, going)["looks"]) == 2
+        # Moving the practice clock cannot change the result behind a finished decision.
+        saved = body(a, going)["looks"][-1]
+        assert len(saved["rows"]) == bad and sum(r[2] for r in saved["months"]) == of
+        at(a, datetime(2026, 8, 3, 10, 30))
+        finished = text(main_(lead, f"/quality/projects/{going}"))
+        assert f"{bad} of {of}" in finished and "The final result was saved on Jul 20, 2026" in finished
+        assert total(main_(lead, f"/quality/behind?project={going}&side=since")) == bad
     finally: at(a, DAY)
 def test_a_count_with_no_day_on_its_rows_cant_be_a_before_and_after(a, lead):
     none = {r["m"] for r in rows(a, "select distinct split_part(record_key, ':', 1) m from worked_out, jsonb_array_elements(body->'rows') r where source = 'measure-rows' and r->>5 is null")}; assert {i for i in none if not LIVE[i]["today"]} == set(q.WHOLE)
@@ -220,6 +241,15 @@ def test_a_month_in_a_report_is_that_month_and_no_more(a, lead):
 def test_every_number_in_a_report_opens_to_that_many(lead):
     t = hidden(main_(lead, "/quality/reports/new?m=M04.04&m=M03.06&m=M03.02&period=90")); links = re.findall(r'<a href="(/quality/behind\?[^"]+)"[^>]*>([\d,]+)</a>', t); assert len(links) > 10
     for u, n in links: assert total(main_(lead, u)) == int(n.replace(",", "")), u
+
+def test_hospital_stay_denominator_keeps_people_who_did_not_go_to_the_hospital(a, lead):
+    b = rows(a, "select body b from worked_out where source = 'measure' and record_key = 'M03.02:North'")[0]["b"]
+    assert b["of"] > b["hits"] and b["months"] == []
+    url = "/quality/behind?measure=M03.02&branch=North"
+    assert total(main_(lead, url)) == b["of"]
+    assert total(main_(lead, url + "&only=in")) == b["hits"]
+    assert lead.get(url + "&from=2026-05-01&to=2026-05-31").status_code == 404
+
 def sheet(p, u): r = p.get(u); assert r.status_code == 200 and r.headers["Content-Type"].startswith("text/csv") and "attachment" in r.headers["Content-Disposition"] and r.headers["Cache-Control"], u; return list(csv.DictReader(io.StringIO(r.get_data().decode("utf-8-sig"))))
 def test_the_file_holds_the_pages_numbers_and_nobodys_name(a, lead):
     ids = [i for i, m in LIVE.items() if not m["today"]]; ask = "&".join(f"m={i}" for i in ids); got = the_rows(main_(lead, "/quality/reports/new?" + ask)); l = sheet(lead, "/quality/reports/new/download?" + ask); assert len(l) == len(got) == 5 * len(ids)

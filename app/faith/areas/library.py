@@ -14,7 +14,7 @@ from ..engine.measures import LIVE
 from ..ui import desk as d
 from ..ui.html import el, hidden, j, post
 from ..words import short_day
-from .measures import REVIEW, add, counts, gauge, goes, pct, period, value
+from .measures import REVIEW, add, change as monthly_change, counts, direction, gauge, goes, pct, period, value
 from .partners import clock, said
 from .stuck import BRANCHES
 
@@ -64,33 +64,55 @@ def routes(app, k):
     def library():
         k.fresh(whole=True); a = request.args; b = where(); l = proposed(); sets = roles(); show = a.get("show") if a.get("show") in ("now", "proposed", "all", *sets) else "now"; q = " ".join(a.get("q", "").split())[:80]; idea = next((r for r in l if r["id"] == a.get("pick") and r["id"] not in LIVE), None)
         with k.seen() as c: by = counts(c); k.note(c, "read", "Measure library", branch=b or "All", show=show, asked=q or None)
-        x = {m: add([v for y, v in by.get(m, {}).items() if not b or y == b]) for m in LIVE}; waiting = [r for r in l if r["id"] not in LIVE]; Q = lambda **n: "/measures?" + urlencode({y: z for y, z in {"show": show, "branch": b, "q": q, **n}.items() if z})
+        x = {m: add([v for y, v in by.get(m, {}).items() if not b or y == b]) for m in LIVE}; waiting = [r for r in l if r["id"] not in LIVE]
+        topics = list(dict.fromkeys(m["family"] for m in LIVE.values()))
+        topic = a.get("topic") if show == "now" and a.get("topic") in topics else ""
+        Q = lambda **n: "/measures?" + urlencode({y: z for y, z in {"show": show, "branch": b, "q": q, "topic": topic if n.get("show", show) == "now" else "", **n}.items() if z})
         live = lambda m: dict(id=m, name=LIVE[m]["name"], family=LIVE[m]["family"], counts=LIVE[m]["counts"], among=LIVE[m]["among"], needs="", roles=[], live=True)
-        some = [live(m) for m in LIVE] if show == "now" else waiting if show == "proposed" else [live(m) for m in LIVE] + waiting if show == "all" else [live(r["id"]) if r["id"] in LIVE else r for r in l if show in r["roles"]]
+        some = [live(m) for m in LIVE if not topic or LIVE[m]["family"] == topic] if show == "now" else waiting if show == "proposed" else [live(m) for m in LIVE] + waiting if show == "all" else [live(r["id"]) if r["id"] in LIVE else r for r in l if show in r["roles"]]
         found = [r for r in some if all(w in f"{r['id']} {r['name']} {r['family']} {r['counts']} {r['among']} {r['needs']}".lower() for w in q.lower().split())]; last = max(1, -(-len(found) // PAGE)); at = max(1, min(int(a["page"]) if a.get("page", "").isdigit() else 1, last)); part = found[(at - 1) * PAGE:at * PAGE]
         def one(r):
-            m = LIVE.get(r["id"]); v = m and x[r["id"]]; name = j(el("b", r["name"]), d.wrap("muted small", f"{r['id']} · {r['family']}")); what = el("div", r["counts"], d.wrap("muted small", "Out of: " + r["among"][:1].lower() + r["among"][1:]) if r["among"] else "")
+            m = LIVE.get(r["id"]); v = m and x[r["id"]]; name = j(el("b", r["name"]), d.wrap("muted small", r["family"].replace("Digital Twin evidence quality", "Chart data quality"))); what = el("div", r["counts"], d.wrap("muted small", "Out of: " + r["among"][:1].lower() + r["among"][1:]) if r["among"] else "")
             if m:
                 rate = m["way"] == "gauge"
                 issues = v["of"] - v["hits"] if m["better"] == "higher" else v["hits"]
                 count = f"{v['hits']:,} of {v['of']:,}" if rate else many(v["hits"], m["unit"] or "record")
-                result = el("a", el("b", value(m, v), cls="cyan"), d.wrap("muted small", count),
-                    d.wrap("small", f"{issues:,} {REVIEW[r['id']]}") if rate and not d.cant_say() else "",
-                    d.wrap("muted small", period(m, v)), href=goes(r["id"], b), title="See who's in it",
-                    data_library=r["id"], data_hits=v["hits"], data_of=v["of"]) if v["of"] else d.txt("No records in this period" if v["at"] else "Not counted yet")
-                return d.R(name, what, result, href=f"/measures/{r['id']}" + (f"?branch={b}" if b else ""), data_live=r["id"])
+                url = f"/measures/{r['id']}" + (f"?branch={b}" if b else "")
+                name = el("b", r["name"], cls="cyan")
+                if d.cant_say() or not v["at"]:
+                    result = d.txt("Result unavailable")
+                elif not v["of"] and rate:
+                    result = d.txt("No eligible records")
+                else:
+                    result = el("a", el("b", value(m, v) if rate else count, cls="cyan"),
+                        d.txt(count) if rate and value(m, v) != count else "", d.txt(period(m, v)),
+                        d.txt(f"{trend} · {direction(m)}") if (trend := monthly_change(m, v)) else "",
+                        href=goes(r["id"], b), title="View all records", data_library=r["id"], data_hits=v["hits"], data_of=v["of"])
+                    if rate and issues:
+                        result = d.stack(result, d.link(f"{issues:,} {REVIEW[r['id']]}", goes(r["id"], b, only="wrong")))
+                return d.R(name, what, result, href=url, data_live=r["id"])
             return d.R(name, what, d.tag("Not counted here yet", "mute"), href=Q(pick=r["id"], page=at if at > 1 else ""), on=bool(idea) and idea["id"] == r["id"], data_proposed=r["id"])
-        title = {"now": "What FAITH counts now", "proposed": "Proposed, and not counted yet", "all": "Every measure"}.get(show, show); pick = el("a", d.row(el("b", "What FAITH counts now"), d.tag(len(LIVE), "mint")), href=Q(show="now", page="", pick=""), cls="tline", aria_current="true" if show == "now" else None)
+        title = {"now": topic or "Current results", "proposed": "Proposals awaiting data", "all": "Results and proposals"}.get(show, show)
         def side(key, name, n, tone="mute"): return el("a", d.row(el("b", name), d.tag(n, tone)), href=Q(show=key, page="", pick=""), cls="tline", aria_current="true" if show == key else None)
-        browse = d.panel("Browse", d.stack(d.wrap("", side("now", "What FAITH counts now", len(LIVE), "mint"), side("proposed", "Proposed", len(waiting)), side("all", "Everything", len(LIVE) + len(waiting))), d.wrap("cap", "By job"), d.wrap("", *[side(r, r, many(len(v), "measure")) for r, v in sets.items()]),
-            d.note("A proposed one is only an idea", "It has no number until FAITH counts it from the records, so none is shown. A list for a job doesn't open anything that job can't already see.", "cyan")))
-        look = el("form", el("input", type="hidden", name="show", value=show), el("input", type="hidden", name="branch", value=b) if b else "", d.wrap("personSearch", d.icon("search", 22), el("input", type="search", name="q", value=q, placeholder="Find a measure by a word or its number", aria_label="Find a measure by a word or its number")), el("button", "Find", cls="btn"), d.btn("Clear", Q(q="", page="")) if q else "", action="/measures", cls="flex libfind", role="search")
+        browse = d.panel("Other views", d.stack(d.wrap("", side("now", "Current results", len(LIVE), "mint"), side("proposed", "Proposed", len(waiting)), side("all", "Results and proposals", len(LIVE) + len(waiting))), d.wrap("cap", "Measures by role"), d.wrap("", *[side(r, r, many(len(v), "measure")) for r, v in sets.items()]),
+            d.txt("Proposals do not have results. Choose Current results for measures calculated from agency records.")))
+        look = el("form", el("input", type="hidden", name="show", value=show), el("input", type="hidden", name="branch", value=b) if b else "", el("input", type="hidden", name="topic", value=topic) if topic else "", d.wrap("personSearch", d.icon("search", 22), el("input", type="search", name="q", value=q, placeholder="Search measures", aria_label="Search measures")), el("button", "Find", cls="btn"), d.btn("Clear", Q(q="", page="")) if q else "", action="/measures", cls="flex libfind", role="search")
         about = d.flush(idea["name"], d.wrap("pbody", d.stack(d.note("Not counted here yet", f"The proposal says it would need: {idea['needs'][:1].lower() + idea['needs'][1:]}.", "warn"), d.rows([("It would count", idea["counts"]), *([("Out of", idea["among"])] if idea["among"] else []), ("How it would show", KIND.get(idea["kind"], "A number")), ("Group", idea["family"]), ("On the list for", ", ".join(idea["roles"]) or "No job in particular"), ("Its number on the list", idea["id"])]), d.flex(d.btn("Ask for this one", k.url("ME04") + "?" + urlencode({"from": idea["id"]}), "primary") if k.url("ME04") else "", d.btn("Close", Q(pick="", page=at if at > 1 else ""))))), d.tag("Proposed", "mute"), id="picked") if idea else ""
         pages = d.wrap("flex", d.btn("Back", Q(page=at - 1, pick="")) if at > 1 else "", d.btn("More", Q(page=at + 1, pick="")) if at < last else "") if last > 1 else ""
         list_ = d.flush(title, j(d.wrap("pad", look), d.table(["Measure", "What it counts", "Result and period"], [one(r) for r in part], empty="No measure matches that. Try a shorter word.", stacks=True, id="library")), d.txt((f"{(at - 1) * PAGE + 1} to {min(at * PAGE, len(found))} of {len(found)}" if found else "None") + (f", {b}" if b else "")))
-        seat = d.wrap("flex", *[d.btn(y or "All branches", Q(branch=y), "primary" if b == y else "") for y in ("", *mine())]) if len(mine()) > 1 else ""
+        def menu(label, options, current, key):
+            return el("label", label, el("select", *[el("option", name, value=Q(**{key: code}), selected=code == current)
+                        for code, name in options], data_go=True, aria_label=label, cls="say"))
+        filters = d.wrap("metric-select",
+                  menu("Branch", [("", "All branches")] + [(y, y) for y in mine()], b, "branch") if len(mine()) > 1 else "",
+                  menu("Topic", [("", "All topics")] + [(t, t) for t in topics], topic, "topic") if show == "now" else "")
+        actions = [d.btn("My dashboard", k.url("ME03")) if k.url("ME03") else "",
+                   d.btn("Other views", open="metric-views")]
+        other = d.dialog("metric-views", "Browse measures", d.stack(
+            d.btn("Propose a measure", k.url("ME04") + "?new=1") if k.url("ME04") else "", browse))
         fresh_ = max((v["at"] for v in x.values() if v["at"]), default=None)
-        return k.desk("ME01", j(seat, d.cols(1, 2.25, browse, d.stack(about, list_, pages, d.txt(f"{len(LIVE)} are counted from the records, last at {clock(fresh_)}. The list of ideas has {len(l)}. {len(l) - len(waiting)} of those are counted now, and the other {len(waiting)} have no number." if fresh_ else "")))), actions=[d.btn("My page", k.url("ME03")) if k.url("ME03") else "", d.btn("Propose a measure", k.url("ME04") + "?new=1" if k.url("ME04") else None, "primary") if k.url("ME04") else ""])
+        return k.desk("ME01", d.stack(filters, about, list_, pages, d.txt(f"Last calculated {clock(fresh_)}") if fresh_ else ""),
+                      title="Performance measures", actions=actions, dialogs=[other], tabset=False)
 
     # ---- ME03, what's on my own page
 
@@ -106,8 +128,8 @@ def routes(app, k):
             d.do("Go back to the starting set", "/measures/layouts/reset", ask="This takes off what you added and puts back the starting set for your job. Go ahead?", off="You already have the starting set" if same else None)))
         size = {"tablet": "max-width:640px", "phone": "max-width:350px"}.get(wide); Q = lambda **q: "/measures/layouts" + ("?" + urlencode({y: z for y, z in q.items() if z}) if any(q.values()) else "")
         shape = d.wrap("stack", d.wrap("libtwo", *[d.wrap("well", gauge(m, x[m], b), d.tag("Always here", "warn")) for m in LOCKED]), d.wrap("libpins", *[card(i, m) for i, m in enumerate(free)]) if free else d.note("Only the two safety numbers are on your page", "Add the ones you look at most."), d.txt("Use Move up and Move down to change the order. They work from the keyboard too, and each press is saved."), style=size)
-        view = d.panel("How it looks", shape, d.wrap("flex", *[d.btn(t, Q(**{"as": w}), "primary" if wide == w else "") for w, t in (("", "Desktop"), ("tablet", "Tablet"), ("phone", "Phone"))]))
-        return k.desk("ME03", d.cols(1, 2.25, info, view), title="My page of measures", dialogs=[adding] if adding else [], actions=[d.btn("Every measure", k.url("ME01")), d.btn("See my overview", k.url("EX01")) if k.url("EX01") else "", d.btn("Add a measure", open="adding", tone="primary", off=None if adding else "Every measure is already on your page")])
+        view = d.panel("Dashboard preview", shape, d.wrap("flex", *[d.btn(t, Q(**{"as": w}), "primary" if wide == w else "") for w, t in (("", "Desktop"), ("tablet", "Tablet"), ("phone", "Phone"))]))
+        return k.desk("ME03", d.cols(1, 2.25, info, view), title="My dashboard", dialogs=[adding] if adding else [], actions=[d.btn("Every measure", k.url("ME01")), d.btn("See my overview", k.url("EX01")) if k.url("EX01") else "", d.btn("Add a measure", open="adding", tone="primary", off=None if adding else "Every measure is already on your page")])
 
     def change(f, word):
         """One change to the order, kept with a lock so two quick presses can't undo each other."""

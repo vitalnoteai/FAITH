@@ -1,17 +1,30 @@
 """One number, what it counts and the patients who make it up (ME02, HH-724). gauge() draws a number on any leader's page, and it always opens to its own rows."""
-from collections import Counter, defaultdict
+from collections import defaultdict
+from datetime import timedelta
 from urllib.parse import urlencode
 from flask import g, request
 from .. import store
 from ..engine.lines import many
-from ..engine.measures import BACK, LIVE
-from ..rules.dates import moment
+from ..engine.measures import LIVE, WHOLE
+from ..rules.dates import day, moment
 from ..ui import desk as d
-from ..ui.html import el, j
-from ..words import short_day
+from ..ui.html import el
+from ..words import clock_time, short_day
 from .growth import new
-from .partners import clock
 from .stuck import BRANCHES, FEW, who
+
+def clock(at):
+    t = moment(at)
+    return f"{short_day(t)} · {clock_time(t)}"
+
+def hours(m):
+    h, minutes = divmod(int(m), 60)
+    return f"{h:,} h {minutes} min" if h and minutes else f"{h:,} h" if h or not minutes else f"{minutes} min"
+
+def records(c, metric, branches):
+    """Only fetch rows in the requested measure and the operator's permitted branches."""
+    keys = [f"{metric}:{b}" for b in branches]
+    return [(r["branch"], *y) for r in c.execute("select branch, body from worked_out where source = 'measure-rows' and record_key = any(%s) order by record_key", (keys,)) for y in r["body"]["rows"]]
 
 def pct(n, of):
     """A share, and never one that rounds a few misses away: 12,073 of 12,096 isn't 100%, and 3 of 900 isn't none."""
@@ -29,11 +42,68 @@ def counts(c, ids=None):
     out = defaultdict(dict); [out[r["body"]["measure"]].__setitem__(r["body"]["branch"], r["body"]) for r in store.worked(c, "measure") if ids is None or r["body"]["measure"] in ids]; return out
 def value(m, x): return f"{x['hits']:,}" if m["way"] == "count" else pct(x["hits"], x["of"])
 def goes(id, branch="", **q): return f"/measures/{id}/patients?" + urlencode({k: v for k, v in {"branch": branch, **q}.items() if v})
-def good(m, x):
-    """The color says which way the number leans against its own past, so a branch is never colored for being small."""
-    l = [r for r in x["months"] if r[2] >= FEW][-2:]
-    if m["way"] == "count" or len(l) < 2: return "cyan"
-    was, now = l[0][1] / l[0][2], l[1][1] / l[1][2]; return "cyan" if abs(now - was) < .03 else "mint" if (now > was) == (m["better"] == "higher") else "warn"
+def monthly(m, x):
+    """One row per calendar month, including empty months and clipped endpoints."""
+    if m["today"] or m["id"] in WHOLE or not x.get("since") or not x.get("at"): return []
+    totals = {key: (hits, of) for key, hits, of in x["months"]}
+    if sum(of for _, of in totals.values()) != x["of"]: return []
+    start, end = day(x["since"]), day(x["at"])
+    cursor, result = start.replace(day=1), []
+    while cursor <= end:
+        following = (cursor + timedelta(days=31)).replace(day=1)
+        key = cursor.isoformat()[:7]
+        hits, of = totals.get(key, (0, 0))
+        result.append(dict(key=key, begin=max(start, cursor), end=min(end, following - timedelta(days=1)),
+                           full=cursor >= start and following <= end, hits=hits, of=of))
+        cursor = following
+    return result
+
+def change(m, x):
+    """Compare the last two completed months. Never hop over an empty or small month."""
+    if m["way"] != "gauge" or d.cant_say(): return ""
+    finished = [p for p in monthly(m, x) if p["full"]]
+    if len(finished) < 2: return ""
+    previous, current = finished[-2:]
+    if min(previous["of"], current["of"]) < FEW: return ""
+    diff = 100 * (current["hits"] * previous["of"] - previous["hits"] * current["of"]) / (previous["of"] * current["of"])
+    points = "less than 0.1" if abs(diff) < .05 else f"{abs(diff):.1f}".removesuffix(".0")
+    delta = (("up " if diff > 0 else "down ") + points + (" percentage point" if points == "1" else " percentage points")) if diff else "unchanged"
+    return f"{previous['begin']:%b} to {current['begin']:%b} · {delta}"
+
+def direction(m):
+    if m.get("id") == "M07.04": return "Review reasons for declining referrals"
+    return "Higher is better" if m["better"] == "higher" else "Lower is better"
+
+def monthly_rate(hits, total):
+    if not total: return "No records"
+    if total < FEW: return "Too few"
+    # Keep tenths visible when comparing small percentage-point changes.
+    p = 100 * hits / total
+    if 0 < p < 0.05: return "Under 0.1%"
+    if 99.95 <= p < 100: return "Over 99.9%"
+    return f"{p:.1f}%"
+
+
+def history(m, x, branch):
+    if m["today"]: return ""
+    if m["id"] in WHOLE:
+        return d.note("Why there’s no monthly rate", "Each patient counts once across the full period. Grouping patients by admission date would leave out everyone who had no hospital stay.")
+    periods = monthly(m, x)
+    if not periods or d.cant_say(): return ""
+    rate = m["way"] == "gauge"
+    def one(p):
+        days = f"{p['begin']:%b} {p['begin'].day}–{p['end'].day}, {p['end']:%Y}" if not p["full"] else f"{p['begin']:%B %Y}"
+        title = d.sub(days, "Partial month" if not p["full"] else "Full month")
+        hits, of = p["hits"], p["of"]
+        total = f"{hits:,} of {of:,}" if rate and of else f"{hits:,}" if not rate else "No eligible records"
+        cells = [title, total]
+        if rate: cells.append(monthly_rate(hits, of))
+        cells.append(d.link("View records", goes(m["id"], branch, month=p["key"])) if of else "")
+        return cells
+    summary = change(m, x)
+    note = f"Changes compare the last two full months. Each needs at least {FEW} records." if rate else "Compare full months only. Partial months cover fewer days."
+    return d.panel("Monthly results", d.stack(el("b", summary) if summary else "", d.txt(note),
+                   d.table(["Period", "Count"] + (["Rate"] if rate else []) + [""], [one(p) for p in reversed(periods)], stacks=True)))
 # Plain labels for the rows on the other side of a rate. Some are past events,
 # not outstanding jobs. For lower-is-better measures it is the hits we examine.
 REVIEW = {
@@ -74,7 +144,9 @@ def period(m, x):
     at = x.get("at")
     if not at: return "No count available"
     if m["today"]: return f"As of {clock(at)}"
-    return f"{short_day(x['since'])} – {short_day(at[:10])} · {moment(at):%Y}" if x.get("since") else f"Through {clock(at)}"
+    if not x.get("since"): return f"Through {clock(at)}"
+    start = short_day(x["since"]) + (f", {x['since'][:4]}" if x["since"][:4] != at[:4] else "")
+    return f"{start} – {short_day(at[:10])}, {moment(at):%Y}"
 
 def gauge(id, x, branch="", size=86):
     """Keep the rate, its denominator and the records to review together."""
@@ -105,7 +177,7 @@ def gauge(id, x, branch="", size=86):
         main, note, action = f"{hits:,} {unit}", m["counts"], OPEN[id]
     return el("a", el("span", shape, el("span", el("b", desc), el("span", note, cls="gauge-note"), cls="gauge-label"), cls="gauge-head"),
               el("b", main, cls="gauge-result" + (" warn" if limited else "")),
-              el("span", period(m, x), cls="gauge-date"),
+              el("span", period(m, x), el("br"), trend, " · ", direction(m), cls="gauge-date") if (trend := change(m, x)) else el("span", period(m, x), cls="gauge-date"),
               el("span", action, d.icon("chevron", 17), cls="fh-go"), href=link, cls="gauge",
               data_measure=id, data_hits=hits, data_of=total, title=m["counts"])
 
@@ -114,35 +186,112 @@ def routes(app, k):
     def where(): b = request.args.get("branch"); return b if b in mine() else (mine()[0] if len(mine()) == 1 else "")
     def pick(b, Q): return d.wrap("flex", *[d.btn(x or "All branches", Q(branch=x), "primary" if (b or "") == x else "") for x in ("", *mine())]) if len(mine()) > 1 else ""
 
-    @k.screen("ME02", needs=["measure"], path="/measures/<metric>", find=lambda c, ctx: dict(metric="M02.02"))
+    @k.screen("ME02", needs=["measure"], path="/measures/<metric>")
     def definition(metric):
         if metric not in LIVE: return k.refuse("A measure FAITH doesn't count yet", None, 404)
         k.fresh(whole=True); m = LIVE[metric]; b = where()
-        with k.seen() as c: by = counts(c, [metric])[metric]; x = add([v for y, v in by.items() if not b or y == b]); rows = [r for r in store.worked(c, "measure-rows") if r["body"]["measure"] == metric and (not b or r["body"]["branch"] == b)]; l = [y for r in rows for y in r["body"]["rows"]]; k.note(c, "read", "What a number counts", measure=m["name"], branch=b or "All")
-        ok = m["better"] == "higher"; gone = [y for y in l if y[1] != ok]; hits, of = x["hits"], x["of"]; months = [r for r in x["months"] if r[2]]; prior = months[-2] if len(months) > 1 else None
-        head = d.wrap("flex", d.ring(100 * hits / of, value(m, x), good(m, x), 104) if m["way"] == "gauge" and of >= FEW and not d.cant_say() else el("b", value(m, x), cls="big cyan"), d.wrap("stack", el("h3", f"{hits:,} of {of:,}" if m["way"] == "gauge" and of >= FEW else m["name"], style="margin:0"), d.txt(m["counts"]), el("b", f"{len(gone):,} {REVIEW[metric]}", cls="cyan") if m["way"] == "gauge" and not d.cant_say() else ""), style="gap:20px;align-items:center") if of else d.note("Nothing to count", "Nothing like this came up " + ("today." if m["today"] else f"in the last {BACK} days."))
-        now_ = d.panel(("Now" if m["today"] else f"The last {BACK} days") + f" · {b + ' branch' if b else 'all branches'}", d.stack(head, d.rows([*([(f"{moment(r[0] + '-01'):%B}", f"{r[1]:,} of {r[2]:,}" + (f", {pct(r[1], r[2])}" if r[2] >= FEW else "")) for r in months[-4:]] if m["way"] == "gauge" and not m["today"] else [])])), d.tag("Today", "cyan") if m["today"] else "")
-        branches = d.flush("Each branch", d.table(["Branch", "In the count", "Out of" if m["way"] == "gauge" else "", ""], [d.R(el("b", y), f"{by[y]['hits']:,}", f"{by[y]['of']:,}" if m["way"] == "gauge" else "", d.tag("Stands out", "warn") if by[y]["stands_out"] else pct(by[y]["hits"], by[y]["of"]) if m["way"] == "gauge" and by[y]["of"] else "", href=goes(metric, y)) for y in mine() if y in by], stacks=True), d.txt(f"Under {FEW} there's a count and no share"))
-        parts = Counter((y[2].split(". ")[-1] if ". " in y[2] else y[2].split(":")[0]).rstrip(".")[:70] for y in gone).most_common(6)
-        why = d.flush("Records to review" if m["better"] == "higher" else "What's in it", d.table(["", "How many"], [[t, n] for t, n in parts], empty="Nothing went wrong."), d.txt(things(m, len(gone)))) if gone else ""
-        says = d.panel("What it counts", d.stack(d.sub(m["family"], "Plain code counts it from the chart" ), d.rows([("Counted", m["counts"]), *([("Out of", m["among"])] if m["among"] else []), *([("Left out", m["out"])] if m["out"] else []), ("Over", "Today" if m["today"] else f"{BACK} days, since {short_day(x['since'])}" if x["since"] else f"{BACK} days"), ("Last counted", clock(x["at"]) if x["at"] else "Not yet"), ("Whose it is", m["seat"])]),
-            d.note(m["cms"][0] + " isn't the same number", m["cms"][1], "cyan") if m["cms"] else "", d.btn("See the records", goes(metric, b), style="width:100%;justify-content:center")))
-        do = d.note("What to do about it", m["act"] + ".", "mint")
-        return k.desk("ME02", j(pick(b, lambda branch: f"/measures/{metric}" + (f"?branch={branch}" if branch else "")), d.cols(2, 1, d.stack(now_, branches, why), d.stack(says, do))), title=m["name"], ctx=dict(metric=metric), actions=[d.btn(f"Open {things(m, len(gone))}" if gone else "Open the records", goes(metric, b, only="wrong" if gone and len(gone) < of else ""), "primary")])
+        with k.seen() as c:
+            by = counts(c, [metric])[metric]
+            x = add([v for y, v in by.items() if not b or y == b])
+            k.note(c, "read", "What a number counts", measure=m["name"], branch=b or "All")
+        hits, of = x["hits"], x["of"]
+        rate, limited = m["way"] == "gauge", d.cant_say()
+        issues = of - hits if m["better"] == "higher" else hits
+        scope = (b + " branch" if b else "All branches") + " · " + period(m, x)
+        if not x["at"] or limited:
+            head = d.note("Result unavailable", "The count is incomplete. Review the available records before drawing conclusions.", "warn")
+        elif rate and not of:
+            head = d.note("No eligible records", m["among"])
+        else:
+            number = d.ring(100 * hits / of, d.rate_label(100 * hits / of), "cyan", 104) if rate and of >= FEW else ""
+            value_ = f"{hits:,} of {things(m, of)}" if rate else things(m, hits)
+            head = d.flex(number, d.stack(el("b", value_, cls="big cyan"), d.txt(m["counts"]),
+                          el("b", f"{issues:,} {REVIEW[metric]}") if rate else "",
+                          d.txt(direction(m) + (f" · Rates need at least {FEW} records." if of < FEW else "")) if rate else ""))
+        now_ = d.panel(scope, d.stack(head, d.sub(m["seat"], m["act"])))
+        def branch_row(branch):
+            z = by[branch]
+            if not z["at"]: return [branch, "Unavailable"]
+            cells = [el("b", branch), f"{z['hits']:,}"]
+            if rate:
+                n = z["of"]
+                cells.extend([f"{n:,}", pct(z["hits"], n) if n >= FEW else "Too few" if n else "—"])
+            cells.append(d.link("View records", goes(metric, branch)))
+            return cells
+        labels = ["Branch", "Count"] + (["Eligible", "Rate"] if rate else []) + [""]
+        branches = d.flush("Each branch", d.table(labels, [branch_row(y) for y in mine() if y in by], stacks=True),
+                           d.txt(f"Rates require {FEW} records") if rate else "") if len(mine()) > 1 and by else ""
+        says = d.panel("What it counts", d.stack(d.rows([("Counted", m["counts"]), *([("Eligible", m["among"])] if m["among"] else []),
+            *([("Excluded", m["out"])] if m["out"] else []), ("Last counted", clock(x["at"]) if x["at"] else "Unavailable"), ("Responsible team", m["seat"])]),
+            d.note("How Medicare differs", m["cms"][1]) if m["cms"] else "", d.btn("View all records", goes(metric, b))))
+        projects = ""
+        if not limited and of and not m["today"] and metric not in WHOLE and k.may_open("QA06") and k.may_write("improvement"):
+            path = "/quality/projects/all?" + urlencode(dict(measure=metric, branch=b))
+            projects = d.panel("Track a change", d.stack(d.txt("Save this result as a baseline, choose a change and set a review date."),
+                               d.btn("Start an improvement project", path + "#begin")))
+        focus = rate and issues and not limited
+        action = OPEN[metric] if focus or not rate and not limited else "View records"
+        return k.desk("ME02", d.stack(pick(b, lambda branch: f"/measures/{metric}" + (f"?branch={branch}" if branch else "")),
+                      d.cols(1.6, 1, d.stack(now_, history(m, x, b), branches), d.stack(says, projects))),
+                      title=m["name"], ctx=dict(metric=metric), actions=[d.btn("All measures", "/measures" + (f"?branch={b}" if b else "")), d.btn(action, goes(metric, b, only="wrong" if focus else ""), "primary")])
 
-    @new(k, app, "MEP", "/measures/<metric>/patients", ["measure-rows", "patients"], "The patients behind a number", "Everyone who makes up the number you clicked, and each one opens.", "The number and the list come from the same rows, so they always match. Each opening is written down.", area="Measures", role="Leaders")
+    @new(k, app, "MEP", "/measures/<metric>/patients", ["measure-rows", "patients"], "Records behind this measure", "Review the records included in this result.", "The number and the list come from the same records. Each opening is logged.", area="Measures", role="Leaders")
     def patients(metric):
         if metric not in LIVE: return k.refuse("A measure FAITH doesn't count yet", None, 404)
-        k.fresh(whole=True); m = LIVE[metric]; b = where(); a = request.args; ok = m["better"] == "higher"; only = a.get("only") if a.get("only") in ("wrong", "right") else ""; size = 50
+        k.fresh(whole=True)
+        m, b, a = LIVE[metric], where(), request.args
+        rate, ok = m["way"] == "gauge", m["better"] == "higher"
+        only = a.get("only") if rate and a.get("only") in ("wrong", "right") else ""
+        selected, size = a.get("month", ""), 50
         with k.seen() as c:
-            rows = [(r["body"]["branch"], *y) for r in store.worked(c, "measure-rows") if r["body"]["measure"] == metric and (not b or r["body"]["branch"] == b) for y in r["body"]["rows"]]
-            hits = sum(y[2] for y in rows); wrong = [y for y in rows if y[2] != ok]; l = wrong if only == "wrong" else [y for y in rows if y[2] == ok] if only == "right" else rows; at = max(1, min(int(a["page"]) if a.get("page", "").isdigit() else 1, (len(l) + size - 1) // size or 1)); names = who(c, {y[1] for y in l[(at - 1) * size:at * size]}); k.note(c, "read", "The patients behind a number", measure=m["name"], branch=b or "All", count=len(l))
-        Q = lambda **q: goes(metric, **{"branch": b, "only": only, **q}); n = len({y[1] for y in rows if y[1]}); same = len(rows) == len(wrong) or not wrong
-        top = d.wrap("flex", el("b", f"{hits:,}" + (f" of {len(rows):,}" if m["way"] == "gauge" else ""), cls="big cyan", data_total=len(rows), data_hits=hits), d.sub(m["counts"], f"{many(n, 'patient')}" + ("" if m["unit"] == "patient" else f", {things(m, len(rows))}") + (". Out of: " + m["among"][:1].lower() + m["among"][1:] if m["among"] else "")), style="gap:18px;align-items:center")
+            by = counts(c, [metric])[metric]
+            x = add([v for y, v in by.items() if not b or y == b])
+            rows = records(c, metric, (b,) if b else mine())
+            scope = period(m, x)
+            if selected:
+                target = next((p for p in monthly(m, x) if p["key"] == selected), None)
+                if not target: return k.refuse("A month outside this measure", None, 404)
+                rows = [y for y in rows if y[6] and y[6][:7] == selected]
+                scope = f"{short_day(target['begin'])} – {short_day(target['end'])}, {target['end']:%Y}"
+            # A branch must not push a more urgent or earlier visit onto a later page.
+            rows.sort(key=lambda y: (y[2] == ok, y[6] or "9", y[0], y[1] or ""))
+            hits = sum(y[2] for y in rows)
+            wrong = [y for y in rows if y[2] != ok]
+            shown = wrong if only == "wrong" else [y for y in rows if y[2] == ok] if only == "right" else rows
+            at = max(1, min(a.get("page", 1, type=int), (len(shown) + size - 1) // size or 1))
+            part = shown[(at - 1) * size:at * size]
+            names = who(c, {y[1] for y in part if y[1]})
+            k.note(c, "read", "The patients behind a number", measure=m["name"], branch=b or "All", count=len(shown), month=selected)
+        Q = lambda **q: goes(metric, **{"branch": b, "only": only, "month": selected, **q})
         focus = REVIEW.get(metric, "in the count")
-        tabs = "" if same and not only else d.flex(*[d.btn(t, Q(only=o, page=""), "primary" if only == o else "") for o, t in (
-            ("", f"All {len(rows):,}"), ("wrong", f"{len(wrong):,} {focus}"), ("right", f"Other records {len(rows) - len(wrong):,}"))])
-        def one(y): pid = y[1]; return d.R(d.sub(names.get(pid, pid), y[0]) if pid else d.sub(y[0], "This one isn't about a patient"), y[3], short_day(y[6]) if y[6] else "", d.tag(("Yes" if y[2] else "No") if y[2] == ok else focus.capitalize(), "cyan" if y[2] == ok else "warn") if m["way"] == "gauge" else "", href=k.url("CL01", patientId=pid) if pid else k.url("OPN") if metric == "WM-OPEN" else None)
-        list_ = d.flush(m["name"], d.table(["Patient" if n else "Branch", "What the record says", "When", m["name"] if m["way"] == "gauge" else ""], [one(y) for y in l[(at - 1) * size:at * size]], empty="Nobody is in this count.", stacks=True), d.txt(f"{(at - 1) * size + 1:,} to {min(at * size, len(l)):,} of {len(l):,}" if l else ""))
-        pages = d.wrap("flex", d.btn("Back", Q(page=at - 1)) if at > 1 else "", d.btn("More", Q(page=at + 1)) if at * size < len(l) else "")
-        return k.desk("MEP", d.stack(pick(b, lambda branch: Q(branch=branch, page="")), top, d.sub(m["seat"], m["act"]), tabs, list_, pages), title=m["name"], actions=[d.btn("What it counts", f"/measures/{metric}" + (f"?branch={b}" if b else ""))])
+        complete = x["at"] and not d.cant_say() and (len(rows), hits) == ((target["of"], target["hits"]) if selected else (x["of"], x["hits"]))
+        total = f"{hits:,} of {len(rows):,}" if rate and rows else "No eligible records" if rate else f"{hits:,}"
+        top = d.panel((b + " branch" if b else "All branches") + " · " + scope,
+            d.stack(d.flex(el("b", total if complete else "Incomplete records", cls="big cyan", data_total=len(rows), data_hits=hits),
+                           d.sub(m["counts"], m["among"] if rate else "")), d.sub(m["seat"], m["act"])))
+        tabs = d.flex(*[d.btn(t, Q(only=o), "primary" if only == o else "", aria_current="page" if only == o else None) for o, t in (
+            ("", f"All {len(rows):,}"), ("wrong", f"{len(wrong):,} {focus}"), ("right", f"Other records {len(rows) - len(wrong):,}"))]) if rate and (rows or only) else ""
+        def one(y):
+            branch, pid, hit, words, source, key, counted, extra = y
+            label = d.sub(names.get(pid, pid), f"{branch} · {pid}") if pid else d.sub(branch, "Therapist availability")
+            action = ""
+            if metric in ("WM-NEXT", "M02.02") and counted and k.may_open("OP05"):
+                action = d.link("Open schedule", "/operations/schedule?" + urlencode(dict(branch=branch, day=counted[:10])))
+            elif metric == "CM-YES" and k.may_open("CM01"):
+                action = d.link("Review confirmation", "/communications/visits?" + urlencode(dict(pick=key, day="all")))
+            elif metric == "M25.01" and pid and k.may_open("CN01"):
+                action = d.link("Review needs", k.url("CN01", patientId=pid))
+            if metric == "WM-NEXT" and extra: words = d.sub(words, f"Estimated time · {hours(extra)}")
+            if rate and hit != ok: words = d.stack(el("b", focus.capitalize(), cls="warn"), words)
+            return d.R(label, words, short_day(counted) if counted else "—", action, href=k.url("CL01", patientId=pid) if pid else k.url("OPN") if metric == "WM-OPEN" else None)
+        n = len({y[1] for y in shown if y[1]})
+        title = things(m, len(shown)) + (" · " + many(n, "patient") if n and m["unit"] != "patient" else "")
+        if metric == "WM-NEXT" and shown and complete: title += " · estimated " + hours(sum(y[7] or 0 for y in shown))
+        meta = f"{(at - 1) * size + 1:,}–{min(at * size, len(shown)):,} of {len(shown):,}" if shown else ""
+        table = d.flush(title, d.table(["Patient" if n else "Branch", "Record", "Date", ""], [one(y) for y in part],
+                        empty="No records match this filter." if only else "No records in this period.", stacks=True), d.txt(meta))
+        pages = d.flex(d.btn("Previous page", Q(page=at - 1)) if at > 1 else "", d.btn("Next page", Q(page=at + 1)) if at * size < len(shown) else "")
+        actions = [d.btn("What it counts" if m["today"] or metric in WHOLE else "Monthly results and definition",
+                         f"/measures/{metric}" + (f"?branch={b}" if b else ""))]
+        if selected: actions.append(d.btn("View full period", Q(month="")))
+        return k.desk("MEP", d.stack(pick(b, lambda branch: Q(branch=branch)), top, tabs, table, pages), title=m["name"], actions=actions)

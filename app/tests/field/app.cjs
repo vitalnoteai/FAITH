@@ -102,7 +102,10 @@ const SCENARIOS = {
       await go(V + '/overview'); await press('Record arrival'); await fill('when', S.arrived); await p.locator('#who').check(); await press('Record arrival', '#sheet')
       await go(V + '/vitals'); for (const [k, v] of Object.entries(S.signs)) await fill(k, v); await press('Save readings'); await go(V + '/assessment'); await press('Improved'); await fill('report', S.report); await fill('observed', S.observed); await press('Save assessment')
       await go(V + '/note'); await fill('narrative', S.narrative); await press('Save draft'); await go(V + '/closeout'); await press('Patient signed'); await press('Save', '.ev-panel'); await fill('departure', S.left); await press('Review departure'); await press('Record departure', '#sheet')
-      await go(V + '/adapt/dictate'); await fill('say', S.said); await press('Add to the note')
+      await go(V + '/adapt/dictate'); await fill('say', S.said); await press('Review & sign', '#work nav')
+      did.unsaved = await p.locator('#work').innerText()
+      await press('Resume unsaved entry'); did.resumed = await p.locator('[data-key=say]').inputValue()
+      await press('Add to the note')
       for (let i = 0; i < 12; i++) { await go(V + '/adapt/questions'); const a = p.locator('main textarea:visible'); if (!await a.count()) { const two = p.locator('main .adp-split button:visible').filter({ hasText: /^\s*\d/ }); if (!await two.count()) break; await two.first().click(); await quiet(); continue } await a.fill(S.answer); await press('Add to draft') }
       await go(V + '/adapt/review'); did.before = await p.locator('main').innerText(); for (let i = 0; i < 12 && !await p.locator('main button:visible', { hasText: 'Sign this note' }).count(); i++) { await press(/^\s*Open /); await wait(900); await go(V + '/adapt/review') }
       await press('Sign this note'); await press(/^\s*Sign\s*$/, '#sheet'); did.after = await p.locator('main').innerText(); await c.request.get(at + '/'); did.stored = await p.evaluate(async () => ({ local: Object.keys(localStorage), bases: (await indexedDB.databases()).map((x) => x.name), caches: await caches.keys() }))

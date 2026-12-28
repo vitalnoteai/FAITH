@@ -185,7 +185,7 @@ def routes(app, k):
         def what(r):
             m = r["detail"] or {}; return d.sub(r["what"] + (f", {r['patient_id']}" if r["patient_id"] else ""), f"{m['was']} to {m['now']}" if "was" in m and "now" in m else "")
         t = d.table(["When", "Who", "What", "Did"], [[f"{r['at']:%b %-d, %-I:%M:%S %p}", (r["name"] or r["person_id"]) + (f" as {r['acting']}" if r["acting"] else ""), what(r), d.tag(r["did"].capitalize(), tone.get(r["did"], "mint"))] for r in rows], id="log")
-        return k.desk(None, d.flush("The last 200", j(d.wrap("between", d.search_box("#log", "A name, a patient or a page"), style="padding:13px 16px"), t), "Nobody can edit or remove a line"), title="The log", area="FAITH")
+        return k.desk(None, d.flush("The last 200", j(d.wrap("between", d.search_box("#log", "A name, a patient or a page"), style="padding:13px 16px"), t), "Saved activity cannot be edited or deleted"), title="The log", area="FAITH")
 
     @app.get("/ai")
     def ai_page():
@@ -240,6 +240,8 @@ def routes(app, k):
                     out.append(dict(group="Screens", kind="Page", name=label, under=group, href=url))
                     listed.add(url)
         for m in k.everything():
+            # A staffing comparison only makes sense from a selected chart.
+            if m["id"] == "IN01": continue
             if all(t in " ".join([m["id"], m.get("title", ""), m.get("area", ""), m.get("purpose", "")]).lower() for t in terms):
                 url = navigation.destination(k, m["id"])
                 if url and url not in listed:
@@ -264,6 +266,11 @@ def routes(app, k):
         if not k.may_open(sid): return k.refuse(m.get("title", sid))
         ctx = {x: v for x, v in request.args.items()}
         if sid == "CM02" and not ctx.get("patientId"): return redirect(navigation.destination(k, "CM02"))
+        if sid == "ME02": return redirect("/measures")
+        if sid in navigation.NOTE_SCREENS and not ctx.get("visitId"):
+            return redirect("/my/visit-notes" + ("?" + urlencode({"patient": ctx["patientId"]}) if ctx.get("patientId") else ""))
+        if sid in ("IN01", "IN02") and not ctx.get("patientId") and k.may_open("OP09"):
+            return redirect(navigation.destination(k, sid))
         if m.get("find"):
             k.fresh()          # the record is picked from what was worked out, so it has to be for the day it says
             with k.seen() as c: more = m["find"](c, ctx)

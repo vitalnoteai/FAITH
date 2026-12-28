@@ -161,7 +161,7 @@ def test_WF01_filters_and_a_draft_from_the_library(a, staff):
 # ---- WF02. What a source says
 
 def test_WF02_a_policy_is_read_by_plain_code_and_a_person_says_what_each_line_is(a, staff):
-    q = staff("Quality lead"); r, key = source(q); assert "4 lines that read like steps" in said(r); t = text(q.text(f"{D}/sources?source={key}")); assert "no recording, no video and no AI" in t
+    q = staff("Quality lead"); r, key = source(q); assert "4 possible steps" in said(r); t = text(q.text(f"{D}/sources?source={key}")); assert "no recording, no video and no AI" in t
     for w in ("within 3 days of the referral", "Page 1, line 5", "The rule is stricter", "48 hours", "way around a step", "4 to look at"): assert w in t, w
     drafted(q); assert "isn't here, or nobody has said" in said(q.post(f"{D}/line/{key}:001")) and "isn't here" in said(q.post(f"{D}/line/{key}:099")); assert "Choose what it is" in is_(q, f"{key}:001", "whatever")
     assert "way around a step" in is_(q, f"{key}:004", "required") and "more time can't be" in is_(q, f"{key}:003", "required"); is_(q, f"{key}:004", "observed"); is_(q, f"{key}:003", "observed"); assert "way around a step" in said(q.post(f"{D}/line/{key}:004")) and "more time than the rule" in said(q.post(f"{D}/line/{key}:003"))

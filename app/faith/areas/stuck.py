@@ -130,7 +130,7 @@ def routes(app, k):
             at = page_number(a.get("page"), len(tasks))
             shown = tasks[(at - 1) * PAGE:at * PAGE]
             names = who(c, {x["patient"] for x in shown})
-            k.note(c, "read", "The patients behind a count", branch=b or "All", counted=" ".join(x for x in (by, pick, "late" if late else "") if x) or "Every line", count=len(tasks))
+            k.note(c, "read", "The patients behind a count", branch=b or "All", counted=" ".join(x for x in (by, pick, "late" if late else "") if x) or "All tasks", count=len(tasks))
         filters = dict(by=by, pick=pick if by else "")
         back = "/flow/bottlenecks?" + urlencode({key: value for key, value in dict(branch=b, **filters).items() if value}) if by in WAYS or not by else "/flow/causes?" + urlencode(dict(branch=b))
         toggle = f.wrap("actions", *[f.button(title, tasks_url(b, late=1 if selected else "", **filters), "primary" if selected == late else "secondary",

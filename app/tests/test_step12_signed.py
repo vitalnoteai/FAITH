@@ -47,7 +47,7 @@ HEEL, WEAK, FELL, LUNGS = "Left heel wound is 3 cm", "She was too weak to stand 
 
 # ---- She signs everything she wrote, and only what she's read
 def test_she_cant_sign_while_her_words_are_still_in_a_box(office, tmp_path):
-    x = go(office, tmp_path, "unsaved"); why = "Not saved yet, visit note: “Called Dr. Tarrow about the black edge”"; assert x["typing"] == "Not saved yet" and "1 thing before you can sign" in x["review"] and why in x["sign"] and x["asked"] == ["", None] and x["there"][0].startswith("#CL08/") and "black edge" in x["there"][1]
+    x = go(office, tmp_path, "unsaved"); why = "Not saved yet, visit note: “Called Dr. Tarrow about the black edge”"; assert x["typing"] == "Not saved yet" and "1 step before you can sign" in x["review"] and why in x["sign"] and x["asked"] == ["", None] and x["there"][0].startswith("#CL08/") and "black edge" in x["there"][1]
     assert x["then"]["signed"]["signed"] and x["then"]["box"].get("note", "") == "" and len(x["docs"]) == 1 and "Called Dr. Tarrow about the black edge" in x["docs"][0][2]
 
 def test_words_that_came_down_while_she_was_reading_are_read_before_theyre_signed(office, tmp_path):
@@ -242,7 +242,7 @@ def test_the_scores_she_picks_are_the_ones_on_the_assessment(office, tmp_path):
 def test_with_a_drafter_on_she_signs_the_words_on_the_page(office, tmp_path):
     x = go(office, tmp_path, "drafter"); body = x["docs"][-1][2]; assert x["then"]["signed"]["signed"] and x["then"]["out"] == []; assert all(t in x["read"] and t in x["note"] for t in parts_of(body).values() if len(t) < 200), body
 def test_words_typed_on_a_page_thats_gone_can_still_be_used(office, tmp_path):
-    x = go(office, tmp_path, "nowhere"); assert all(w in x["sync"] for w in ("The cuff is broken", "It smells like it did in March", "The calf is 4 cm bigger", "She used the walker")) and "things before you can sign" in x["review"] and x["cuff"][0].startswith("#SECT/") and "isn't here any more" in x["smell"] and x["there"][0].startswith("#CL08/") and "It smells like it did in March" in x["there"][1] and "isn't here any more" in x["calf"] and sorted(x["then"]) == ["cmp:gait", "note", "skip:vital_signs"]
+    x = go(office, tmp_path, "nowhere"); assert all(w in x["sync"] for w in ("The cuff is broken", "It smells like it did in March", "The calf is 4 cm bigger", "She used the walker")) and "steps before you can sign" in x["review"] and x["cuff"][0].startswith("#SECT/") and "isn't here any more" in x["smell"] and x["there"][0].startswith("#CL08/") and "It smells like it did in March" in x["there"][1] and "isn't here any more" in x["calf"] and sorted(x["then"]) == ["cmp:gait", "note", "skip:vital_signs"]
 def test_an_agency_made_again_under_the_same_name_doesnt_show_the_first_ones_work():
     """The office stays open while the trial is taken down and made again."""
     line = lambda: one("select body from worked_out where source = 'medicine-line' and record_key = 'medicines-01788'")["body"]["home"]

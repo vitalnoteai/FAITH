@@ -3,7 +3,7 @@ from datetime import timedelta
 from urllib.parse import urlencode
 from .. import navigation
 from flask import g, redirect, request
-from .. import access, lists, people, words
+from .. import access, field, lists, people, store, words
 from ..engine.windows import ASKS
 from ..kernel import FIELD_ROLES
 from ..ui import desk as d
@@ -187,6 +187,62 @@ def routes(app, k):
     @k.screen("CL02", needs=["visits"], only=set(FIELD_ROLES) | {"Founder"})
     def clinical_day(): return my_day()
 
+    @app.get("/my/visit-notes")
+    def my_visit_notes():
+        """Starting from a menu must never select a visit or a patient for the clinician."""
+        if not k.may_open("CL08"): return k.refuse("My visit notes")
+        if k.touch(): return redirect("/field")
+        patient = request.args.get("patient", "")
+        with k.current() as (c, now):
+            me = g.me["person_id"]
+            visits = {r["record_key"]: r["body"] for r in lists.days(c, now.date(), me)}
+            unsigned = {r["visit"] for r in c.execute("select visit from my_unsigned()")}
+            recent = {r["visit"] for r in c.execute("select visit from my_notes()")}
+            for vid in (recent | unsigned) - visits.keys():
+                if v := store.get(c, "visits", vid): visits[vid] = v
+            from .visit import note_receipt
+            eligible = [(vid, v) for vid, v in visits.items() if v.get("staff_id") == me and v["status"] != "missed"
+                        and (not patient or v["patient_id"] == patient) and v["date"] <= now.date().isoformat()]
+            eligible.sort(key=lambda item: (item[1]["date"], item[1].get("start") or item[1].get("planned_start") or "", item[0]), reverse=True)
+            eligible.sort(key=lambda item: item[0] not in unsigned)
+            size = 15
+            pages = max(1, (len(eligible) + size - 1) // size)
+            page = min(pages, max(1, request.args.get("page", 1, type=int)))
+            rows = []
+            for vid, v in eligible[(page - 1) * size:page * size]:
+                pid = v["patient_id"]
+                h = store.get(c, "patients", pid)
+                if not h: continue
+                name = f"{h['first']} {h['last']}"
+                label = words.visit(v)[0]
+                at = when(v.get("start") or v.get("planned_start") or v["date"])
+                link = k.url("CL08", visitId=vid)
+                visit = k.url("EV01", id=vid) if v["date"] == now.date().isoformat() and v["status"] == "scheduled" else None
+                versions = c.execute("select * from my_visit(%s) where source in ('note-version','visit-entry')", (vid,)).fetchall()
+                doc = c.execute("select note from my_note(%s)", (vid,)).fetchone() if not versions else None
+                result = note_receipt(field.versions(versions), doc and doc["note"])
+                if result:
+                    status, action = result[0], result[2]
+                elif versions:
+                    status, action = "Unsigned draft", "Continue note"
+                elif vid in unsigned:
+                    status, action = "Signature needed", "Review note"
+                else:
+                    status, action = "No draft received", "Check note"
+                tone = "mint" if status in ("In the chart", "Signed chart note") else "red" if status == "Delivery failed" else "warn"
+                rows.append(d.R(d.sub(name, pid), d.sub(label, f"{at} · {vid}"), d.tag(status, tone),
+                                d.flex(d.btn("Open visit", visit) if visit else "", d.btn(action, link, "primary"))))
+            k.note(c, "read", "My visit notes", count=len(rows))
+        def turn(number):
+            return "/my/visit-notes?" + urlencode(dict(page=number, **({"patient": patient} if patient else {})))
+        pager = d.flex(d.btn("Previous visits", turn(page - 1)) if page > 1 else "", d.txt(f"Page {page} of {pages}"),
+                       d.btn("More visits", turn(page + 1)) if page < pages else "") if pages > 1 else ""
+        scope = "Today’s visits and notes you worked on in the past 45 days, plus unsigned notes you can still open."
+        body = d.panel("Choose a visit", d.stack(d.txt(scope), d.txt("Check the patient and visit date. ADAPT organizes your entries into sections and flags missing or conflicting details. You review and sign. Check for a receipt after sending."),
+                    d.table(["Patient", "Visit", "Note status", "Open"], rows, empty="No eligible visits to document here.", stacks=True), pager), f"{len(eligible)} visits")
+        actions = [d.btn("All my visits", "/my/visit-notes")] if patient else [d.btn("Today’s visits", "/")]
+        return k.desk("CL08", body, title="My visit notes", area="Documentation", actions=actions, tabset=False)
+
     def my_day():
         if k.touch(): return redirect("/field")
         with k.current() as (c, now):
@@ -199,7 +255,7 @@ def routes(app, k):
             team = {r["patient_id"] for r in c.execute("select patient_id from care_team where staff_id = %s", (who,))}
             live = {r["id"]: r for r in people.roster(c) if r["status"] in people.HERE}
             duties, _ = cases(c, team.intersection(live) if k.may("orders") else (), names)
-            duties.sort(key=lambda x: (x["state"] == "due soon", x["due"] if x["state"] == "due soon" else ""))
+            duties.sort(key=lambda x: (WORRY.index(x["state"]), x["due"] or "9999", x["pid"]))
             other = {r["patient_id"]: r["body"] for r in c.execute("""
                 select patient_id, body from record where source='visits' and record_key = any(array(
                     select body->>'last_done' from worked_out
@@ -222,20 +278,18 @@ def routes(app, k):
             info = f"Last seen {words.nice_day(last['date'])} by {names.get(last['staff_id'], 'the team')} for {words.a(words.visit(last)[0].lower())}." if last else "This is the first visit."
             if b["status"] == "missed": info = f"Missed: {b.get('missed_reason') or 'no reason written yet'}."
             return fpanel("Current visit" if i == nxt else "Visit details", person(name, f"{r['patient_id']} · {t}", [("Arrived", when(b["start"]) if b.get("start") else ""), ("Address", (r.get("address") or "").replace(" (made up)", "")), ("Confirmed", (d.link(y["name"], f"/communications/visits?pick={r['record_key']}") if k.may_open("CM01") else y["name"]) if (y := yes.get(r["record_key"])) else "")], "mint" if tag == "Done" else "cyan", "activity", t, info, j(fbtn("Start the visit", start, "arrow", True) if start and b["status"] == "scheduled" else "", fbtn("Open the chart", f"/patients/{r['patient_id']}", "arrow", not start or b["status"] != "scheduled"))), pill("Next" if i == nxt else tag, "cyan" if i == nxt else tone), id=f"day-{i}", hidden=i != (nxt if nxt is not None else 0))
-        shown, once = [], set()
-        for x in duties:
-            if x["pid"] not in once: once.add(x["pid"]); shown.append(x)
-            if len(shown) == 4: break
+        shown = duties
         def duty(i, x):
             r = live[x["pid"]]; tone, ico, lead = LEAD[x["state"]]
             return el("button", el("span", d.icon(ico, 23), cls="fh-symbol", style=f"--tone:var(--{tone})"), el("span", el("strong", x["what"]), el("span", f"{r['first']} {r['last']}", cls="fh-patient")), pill(lead, tone), d.icon("chevron", 21), cls="fh-row fh-duty", type="button", aria_pressed="false", data_toggle="pick", data_show=f"#task-{i}")
         def duty_info(i, x):
             r = live[x["pid"]]; tone, ico, lead = LEAD[x["state"]]
             return fpanel("Work details", person(f"{r['first']} {r['last']}", x["what"], [("Assigned to", x["owner"]), ("Was due" if x["state"] == "overdue" else "Due", when(x["due"]) if x["due"] else "")], tone, ico, x["what"], x["why"], fbtn("Open the chart", x["href"], "arrow", True)), pill(lead, tone), id=f"task-{i}", hidden=True)
-        work = fpanel("Assigned work", j(*[duty(i, x) for i, x in enumerate(shown)] or [d.wrap("pbody", d.none("Nothing is late or due soon for your patients."))], d.wrap("fh-foot", d.icon("check", 19), "Dates worked out from each chart, soonest first")))
+        work = fpanel(f"Patient deadlines ({len(shown)})", j(*[duty(i, x) for i, x in enumerate(shown)] or [d.wrap("pbody", d.none("Nothing is late or due soon for your patients."))], d.wrap("fh-foot", d.icon("check", 19), "Active patients on your team · Overdue first")))
         if bare: work = d.wrap("fh-pile", fpanel("Notes awaiting your signature", j(*[el("a", el("span", d.icon("alert", 23), cls="fh-symbol", style="--tone:var(--warn)"), el("span", el("strong", x["line"]["what"]), el("span", "Signature required before billing", cls="fh-patient")), pill("Not signed", "warn"), d.icon("chevron", 21), cls="fh-row fh-duty", href=f"/my/notes/{x['visit']}") for x in bare]), pill(str(len(bare)), "warn")), work)
         details = el("div", *[visit_info(i, r) for i, r in enumerate(mine)], *[duty_info(i, x) for i, x in enumerate(shown)]) if mine or shown else fpanel("Chart updates", news)
         going = mine[nxt] if nxt is not None else None; jump = [fbtn("Patient chart", f"/patients/{(going or mine[0])['patient_id']}", "file")] if mine else [fbtn("My patients", k.url("OP09"), "users", True)]
+        if k.may_open("CL08"): jump.append(fbtn("My visit notes", "/my/visit-notes", "file"))
         if going: jump.append(fbtn(f"Open {going['first']}’s visit", k.url("EV01", patientId=going["patient_id"], id=going["record_key"]) if k.may_open("EV01") else f"/patients/{going['patient_id']}", "arrow", True))
         line = names.get(who, g.me["name"]); page = d.wrap("fh-page fh-clinical", heading("My clinical day", f"{day_line(now)} · {line}", *jump), route, d.wrap("fh-grid", work, details))
         return k.desk("CL02", page, custom=True, ctx={"patientId": going["patient_id"]} if going else None)

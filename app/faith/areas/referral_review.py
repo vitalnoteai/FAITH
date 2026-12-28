@@ -202,7 +202,7 @@ def routes(app, k):
         family = f.note("The patient and family", j(*[el("span", h, style="display:block") for h in heard]) if heard else "Nothing from them is in the record yet, so FAITH doesn't say what they think.", "cyan")
         extra = [p for b in v.values() if isinstance(b, dict) and b.get("doc_id") in x.docs for p in [dict(doc_id=b["doc_id"], words=b.get("says"))]]
         ask = ask_link(x, slug); say_so = k.may_write("referrals"); go = f.wrap("actions", f.button("See the question" if x.request(slug) else "Ask the office", ask, "secondary", "send") if ask and (x.request(slug) or x.can_ask(slug)) else "", f.button("Write down what they said", tone="ghost", ico="edit", open="family") if say_so else "")
-        tell = f.dialog("family", "What the patient or family said", f.form(f"/referrals/{x.id}/family", f.say("who", "Who said it", need=True, hint="A name, and who they are to the patient."), f.say("words", "Their own words", rows=4, need=True, hint=f"It shows as its own line beside {x.title(slug)}. It never changes what a page or a clinician says."), save="Save their words", check=slug))
+        tell = f.dialog("family", "What the patient or family said", f.form(f"/referrals/{x.id}/family", f.say("who", "Who said it", need=True, hint="A name, and who they are to the patient."), f.say("words", "Their own words", rows=4, need=True, hint=f"It appears separately beside {x.title(slug)}. It never changes what a page or a clinician says."), save="Save their words", check=slug))
         return showing("RF02", j(top(x, "Four voices", "RF02", f.button("View clock", here(x, "clock"), "primary", "arrow")), broken(x), chips, f.wrap("halves", *[voice(*n) for n in VOICES]), say, family, go), x, sheets(x, pages + extra) + ([tell] if say_so else []))
     def closed_words(i): b = i.get("closed_by"); b = settled(b.get("what") or "a new page") if isinstance(b, dict) else b or "a new page"; return words.a(lower(b)) if not re.match(r"(a|an|the) ", b, re.I) else lower(b)
 
@@ -215,7 +215,7 @@ def routes(app, k):
             if not b or slug not in SLUGS + [LATE]: return k.refuse("Referral", None, 404)
             if not who or not said: return k.back("Say who it was and what they said.", to=to)
             store.put(c, "referrals", rid, dict(family_said=(b.get("family_said") or []) + [dict(check=slug, who=who, words=said, at=k.now(c).isoformat(), by=g.me["person_id"])]), b["patient_id"], why="Wrote down what the patient or family said"); k.note(c, "changed", "Wrote down what the patient or family said", b["patient_id"], check=slug)
-        return k.back("Saved in their own words, on its own line.", to=to)
+        return k.back("Saved as a separate entry in their own words.", to=to)
 
     # RF03
     @k.screen("RF03", needs=["referrals"], path="/referrals/<referralId>/clock", find=find)

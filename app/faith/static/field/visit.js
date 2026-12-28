@@ -2,7 +2,8 @@
 import { add, ask, area, av, b, between, btn, card, caption, choice, col, color, cut, D, div, esc, field, flex, grid, h, hint, icon, item, lead, lg, muted, refresh, row, section, set, sheet, closeSheet, show, stack, state, tag, tap, tick, toast, told, square, track, val } from './kit.js'
 import * as d from './data.js'
 import * as store from './store.js'
-import { listen, canListen } from './mic.js'
+import { listen, canListen, finishDictation } from './mic.js'
+import { readings } from './adapt.js'
 
 export const to = (p, x) => `${p}/${typeof x === 'string' ? x : x.v.id}`
 export const NAMES = () => d.it.pack.sections, ICON = { vital_signs: 'activity', assessment: 'clip', skin: 'user', diagnoses: 'file', medicines: 'meds', interventions: 'check', plan_of_care: 'home', orders: 'file', narrative: 'note', signatures: 'edit', aide_plan: 'users', coordination: 'message', supplies: 'layers', incidents: 'alert' }
@@ -189,14 +190,14 @@ const nurse = (v) => v.tells && !v.tells.nurse ? 'the care manager' : 'the nurse
 const done = (v, s) => has(v, s) || !!no(v, s)
 const marked = (v) => (v.tasks?.tasks || []).filter((t) => d.work(v.id).form['task:' + t]).length
 export function steps(v) {
-  const w = d.work(v.id), n = d.note(v.id), st = d.standing(v), S = v.ask.sections, asks = n.questions.length + n.two.length, loose = n.unsorted.length
-  const note = st.signed ? 'Signed' : !d.any(w) ? 'Nothing entered yet' : loose ? `${loose} not sorted yet` : asks ? `${asks} question${asks > 1 ? 's' : ''} to answer` : 'Draft · not signed', sign = ['SIGNED', 'edit', 'Patient\'s signature', done(v, 'signatures') ? words(v, 'signatures')[0]?.text || 'Couldn\'t sign' : 'Not recorded', done(v, 'signatures')]
+  const w = d.work(v.id), n = d.note(v.id), st = d.standing(v), S = v.ask.sections, asks = n.questions.length, loose = n.unsorted.length
+  const note = st.signed ? 'Signed' : !d.any(w) ? 'Nothing entered yet' : loose ? countOf(loose, 'detail') + ' to place' : asks ? `${asks} question${asks > 1 ? 's' : ''} to answer` : 'Draft · not signed', sign = ['SIGNED', 'edit', 'Patient\'s signature', done(v, 'signatures') ? words(v, 'signatures')[0]?.text || 'Couldn\'t sign' : 'Not recorded', done(v, 'signatures')]
   if (aide(v)) return [['TASKS', 'clip', 'Today\'s tasks', `${marked(v)} of ${v.tasks?.tasks.length || 0} marked`, marked(v) > 0 && marked(v) === (v.tasks?.tasks.length || 0)], ['REPORT', 'alert', 'Something changed?', { sent: `${whoHas(v, reports(v.id))} has it`, waiting: 'Waiting to go. If it can\'t wait, call', no: 'The office said no to it' }[reported(v.id)] || `Tell ${nurse(v)} the same day`, reported(v.id) === 'sent'], sign, ['REVIEW', 'check', 'Visit closeout', st.signed ? 'Signed' : 'Review and sign', !!st.signed]]
   const meds = d.chart(v.patient)?.medicines?.filter(differs).length || 0
   return [S.includes('vital_signs') && ['VITALS', 'activity', 'Vital signs', has(v, 'vital_signs') ? 'Saved' : no(v, 'vital_signs') ? 'Not taken' : 'Enter readings', done(v, 'vital_signs')],
     ['ASSESS', 'clip', ['PT', 'OT', 'ST'].includes(v.discipline) ? 'Tests and function' : v.discipline === 'MSW' ? 'What you talked about' : 'Assessment', has(v, 'assessment') ? 'Saved' : 'What you saw and heard', done(v, 'assessment')],
     v.scored && ['SCORES', 'chart', 'Function scores', w.scores || v.scores ? w.settled || Object.keys(v.scores?.settled || {}).length ? 'Scored and compared' : 'Scored' : '10 things to score', !!w.scores || !!v.scores], (S.includes('medicines') || v.discipline === 'SN') && ['CL07', 'meds', 'Medications', meds ? `${meds} to look at` : 'The three lists agree', !meds],
-    ['CL08', 'note', 'Visit note', note, !!w.entries.length && !asks && !loose], sign, ['CL12', 'users', 'Follow-up', ...handed(v, 'Hand something over')], ['REVIEW', 'check', 'Visit closeout', st.signed ? 'Signed' : d.leftAt(v) ? 'Departure recorded' : 'Review and sign', !!st.signed]].filter(Boolean)
+    ['CL08', 'note', 'ADAPT visit note', note, !!w.entries.length && !asks && !loose], sign, ['CL12', 'users', 'Follow-up', ...handed(v, 'Hand something over')], ['REVIEW', 'check', 'Visit closeout', st.signed ? 'Signed' : d.leftAt(v) ? 'Departure recorded' : 'Review and sign', !!st.signed]].filter(Boolean)
 }
 /** A bottle that was found after somebody had settled this medicine, or stopped it, and doesn't say the same. */
 export const again = (m) => m.in_the_home === true && !!m.home_after && m.home_after === (m.settled?.at || m.stopped) && !!(m.home_apart || m.stopped)
@@ -347,8 +348,20 @@ export const everything = (x) => { const w = d.work(x.v.id), off = w.say.struck 
 /** What's in a version of this note she didn't pick, and not in this one. It's hers too, so she can read it and add any line of it. */
 export const elsewhere = (x) => { const has = new Set(d.work(x.v.id).entries.map((e) => e.uid)); return x.v.entries.filter((e) => !has.has(e.uid) && x.v.versions.some((y) => y.entries.some((z) => z.uid === e.uid && !(y.decided?.struck || []).includes(z.n)))) }
 const others = (x) => { const L = d.twoOf(x.v) ? [] : elsewhere(x); return L.length ? section('In the version you didn\'t pick', L.map((e) => card(muted(`${d.day(e.at)}, ${d.hm(e.at)} · ${HOW[e.how]}`), lead(e.text), shut(x) ? '' : btn('Add it to this note', async () => { await d.bring(x.v.id, e.uid); refresh(); everything(x); toast('It\'s in this note now. Check where it went.') })))) : '' }
-const sum = (n, s) => { const l = n.lines.filter((y) => y.section === s.section), q = n.questions.filter((y) => y.section === s.section).length + n.two.filter((y) => y.lines.some((z) => z.section === s.section)).length; return [l.length ? cut(l.map((y) => y.text).join('. ')) : s.answer ? `Not done: ${s.answer}` : 'Nothing yet', q ? `${q} question${q > 1 ? 's' : ''}` : ''].filter(Boolean).join(' · ') }
-export const parts = (x, n, asOpened) => n.sections.map((s) => { const q = sum(n, s), asks = / question/.test(q); return item(ICON[s.section], NAMES()[s.section], asOpened ? `${s.opened ? 'Opened' : 'Not opened yet'}${asks ? ' · ' + q.split(' · ').at(-1) : ''}` : q, `SECT/${x.v.id}/${s.section}`, asOpened ? s.opened && !asks ? 'mint' : 'amber' : asks ? 'amber' : s.n || s.answer ? 'mint' : 'cyan') })
+// The draft already includes conflicting readings in its questions.
+const countOf = (n, word) => n + ' ' + word + (n === 1 ? '' : 's')
+const questionTitle = (q) => q.kind === 'two' ? 'Conflicting ' + q.what + ' readings. Which one is right?' : q.question
+const sectionPath = (x, s) => 'SECT/' + x.v.id + '/' + s
+const openedCount = (n) => n.sections.filter((s) => s.opened).length + ' of ' + n.sections.length + ' sections opened'
+export const parts = (x, n, asOpened) => n.sections.map((s) => {
+  const text = n.lines.filter((y) => y.section === s.section).map((y) => y.text).join('. ')
+  const reason = s.answer && ((s.no_need ? 'No skilled need today · ' : 'Not done · ') + s.answer)
+  const conflict = n.questions.find((q) => q.section === s.section && q.kind === 'two')
+  const status = asOpened ? (s.opened ? 'Opened' : 'Open to review') : conflict ? conflict.values.join(' or ') : cut(text) || reason || 'No details yet'
+  const detail = s.asks ? countOf(s.asks, 'question') + ' · ' + status : status
+  const tone = s.asks ? 'amber' : (asOpened ? s.opened : s.n || s.answer) ? 'mint' : 'cyan'
+  return item(ICON[s.section], NAMES()[s.section], detail, sectionPath(x, s.section), tone)
+})
 /** A signed note is for reading. Changing it takes a tap, and then it isn't signed any more. */
 /** What the signed note says now: her own wording, or the correction that stands on it. */
 /** A tap that would undo a signature stops here. Until the chart has the note it can go back to a draft. After that it's corrected, and both are kept. */
@@ -365,44 +378,105 @@ export const loose = (x) => leftovers().filter((l) => l.id === x.v.id && !/^(PRE
 export const throwAway = (l) => empty(l.id, ...l.keys)
 const typedAfter = (x, l, link) => { const { inChart } = d.standing(x.v); sheet(l.name, lead(`“${l.words}”`), muted(inChart ? 'The note was signed without this, and it\'s in the chart. If it belongs there, correct the note.' : 'The note was signed without this.'), btn('Copy', () => copy(l.words)), inChart ? btn('Correct this note', link, 'primary') : btn('Change the note', () => { const { box } = d.work(x.v.id); if (!l.go) { empty(x.v.id, ...l.keys); box.note = [box.note?.trim(), l.words].filter(Boolean).join(' ') } box.open = true; d.typed(); show(l.go || to('CL08', x)) }, 'primary'), btn('Throw it away', () => ask('Throw these words away?', 'Nobody can get them back.', 'Throw them away', () => { empty(x.v.id, ...l.keys); refresh() }), 'plain')) }
 /** What the office wouldn't take isn't in the note, so the note says so, and what to do about it is one tap away. */
-const notTaken = (x, ...kinds) => { const L = d.it.out.filter((r) => r.why && (r.visit === x.v.id || r.body?.visit === x.v.id) && (r.kind !== 'report' || !aide(x.v))); return L.filter((r) => (r.kind !== 'version' || L.length === 1) && (!kinds.length || kinds.includes(r.kind))).map((r) => hint({ entry: 'The office doesn\'t have this line', sign: 'Your signature didn\'t go through' }[r.kind] || `The office said no: ${SAYS[r.kind].toLowerCase()}`, `${r.body?.text || r.body?.words ? `“${cut(r.body.text || r.body.words, 140)}” ` : ''}${r.why}`, 'amber', btn('See what to do', () => refusal(r)))) }
+const notTaken = (x, ...kinds) => { const L = d.it.out.filter((r) => r.why && (r.visit === x.v.id || r.body?.visit === x.v.id) && (r.kind !== 'report' || !aide(x.v))); return L.filter((r) => (r.kind !== 'version' || L.length === 1) && (!kinds.length || kinds.includes(r.kind))).map((r) => hint({ entry: 'The office didn\'t receive this entry', sign: 'Your signature didn\'t go through' }[r.kind] || `The office said no: ${SAYS[r.kind].toLowerCase()}`, `${r.body?.text || r.body?.words ? `“${cut(r.body.text || r.body.words, 140)}” ` : ''}${r.why}`, 'amber', btn('See what to do', () => refusal(r)))) }
 /** The entry somebody is saying again, when that's what the box is for. */
 export const fixing = (w) => w.box.fix && w.entries.find((e) => e.uid === w.box.fix || e.n === w.box.fix)
 export const noteState = (x) => { const st = d.standing(x.v); return val('note').trim() ? 'Not saved yet' : st.signed ? 'Signed ' + d.hm(st.signed) : d.any(d.work(x.v.id)) ? 'Unsigned draft' : 'Nothing saved yet' }
-add('CL08', 'Visit note', (x) => {
-  const { v } = x, n = d.note(v.id), w = d.work(v.id), saved = d.any(w)
-  return stack(between(flex(color(icon('edit', 21), 'cyan'), b(me())), h(`<span class="mint strong small" id="noteState">${noteState(x)}</span>`)), notTaken(x),
-    fixing(w) ? hint('This takes the place of what you said before', `“${cut(fixing(w).text, 160)}”`, 'cyan', btn('Keep that one too', () => { empty(v.id, 'fix'); refresh() })) : '',
-    area(aide(v) ? 'Anything else about the visit' : `${kindOf(v)} narrative`, 'note', '', 8, 'class="noteEdit" placeholder="Say it the way you\'d tell the next clinician. FAITH sorts it and never adds a word."'), micRow('note'),
-    div('minis', [tag(v.name), d.arrived(v) ? tag(d.hm(d.arrived(v)) + ' arrival', 'mint') : tag('No arrival', 'amber')]), saved ? btn('Review what you entered', () => everything(x)) : '',
-    n.unsorted.length ? section('Not sorted yet', n.unsorted.map((u) => item('alert', u.text, 'Tap to say where it goes', () => moving(x, w.entries.find((e) => e.n === u.n)?.uid, u.from, u.text), 'amber'))) : '',
-    saved ? section('In the note', parts(x, n)) : '', d.it.pack.drafting ? muted(d.it.pack.drafting.says) : '', muted('Saving leaves the note unsigned.'))
-}, 'Save draft', async (x) => { const t = val('note').trim(); if (!t) return toast('Add something before saving.'); await d.enterAll(x.v.id, [{ text: t, how: spoken(x.v.id, 'note'), instead: d.work(x.v.id).box.fix }], ['note', 'spoke', 'fix']); refresh(); toast(d.it.link === 'online' ? 'Saved. It\'s in the note below.' : store.safe ? 'Saved on this device. It goes when there\'s signal.' : ONLY) })
+function noteSync(v) {
+  const out = d.waitingFor(v.id).filter((r) => ['entry', 'version', 'sign'].includes(r.kind))
+  if (out.some((r) => r.why)) return color('Sync needs review', 'amber')
+  if (d.twoOf(v)) return color('Two versions to compare', 'amber')
+  if (out.length || d.unsaid(true).includes(v.id)) return store.safe ? 'Saved on device · Sync pending' : color('Keep this page open · Sync pending', 'amber')
+  return d.work(v.id).base ? 'Draft synced with office' : ''
+}
+function noteNext(x) {
+  const w = d.work(x.v.id)
+  if (state.listening === 'note') return ['Stop dictation to review', finishDictation]
+  if (val('note').trim() || !d.any(w)) return [fixing(w) ? 'Save correction' : 'Save and organize note']
+  const n = d.note(x.v.id), u = n.unsorted[0], q = n.questions[0]
+  if (d.twoOf(x.v)) return ['Compare note versions', to('RECONNECT', x)]
+  if (u && q?.kind !== 'two') return ['Choose a section', () => locateDetail(x, u)]
+  if (q) return ['Check ' + NAMES()[q.section].toLowerCase(), sectionPath(x, q.section)]
+  const s = n.sections.find((y) => !y.opened)
+  return s ? ['Review ' + NAMES()[s.section].toLowerCase(), sectionPath(x, s.section)] : ['Review before signing', to('SIGN', x)]
+}
+const locateDetail = (x, u) => moving(x, d.work(x.v.id).entries.find((e) => e.n === u.n)?.uid, u.from, u.text)
+add('CL08', 'ADAPT visit note', (x) => {
+  const { v } = x, n = d.note(v.id), w = d.work(v.id), saved = d.any(w), fix = fixing(w)
+  const heading = fix ? 'Correct this entry' : saved ? 'Add to the note' : aide(v) ? 'Visit details' : 'Assessment and visit summary'
+  const prompt = aide(v) ? 'Describe the care provided and the patient’s response.' : canListen() ? 'Type or dictate your findings, care and the patient’s response.' : 'Describe your findings, care and the patient’s response.'
+  const q = n.questions[0]
+  return stack(div('noteStatus', [h('<span class="strong" id="noteState" role="status">' + esc(noteState(x)) + '</span>'), saved ? h('<span id="noteSync"' + (val('note').trim() ? ' hidden' : '') + '>' + noteSync(v) + '</span>') : '']),
+    notTaken(x),
+    fix ? hint('Editing an earlier entry', 'This takes the place of the earlier entry when you save. The original stays in your history.', 'cyan', btn('Keep both entries', () => { empty(v.id, 'fix'); refresh() })) : '',
+    !saved ? muted('ADAPT organizes your entries by section and flags missing or conflicting details. You review the draft before signing.') : '',
+    area(heading, 'note', '', saved && !fix ? 3 : 5, 'class="noteEdit" placeholder="' + esc(prompt) + '"'), micRow('note'),
+    saved ? div('noteProgress', [b(openedCount(n)), meter(n.sections.filter((s) => s.opened).length, n.sections.length),
+      n.questions.length ? color(countOf(n.questions.length, 'question') + ' · ' + questionTitle(q), 'amber') : '']) : '',
+    n.unsorted.length ? section('Choose a section for each detail', n.unsorted.map((u) => item('alert', u.text, 'Choose section or exclude', () => locateDetail(x, u), 'amber'))) : '',
+    saved ? section('Review draft sections', parts(x, n)) : '',
+    saved ? btn('Review what you entered', () => everything(x)) : '',
+    d.it.pack.drafting ? muted(d.it.pack.drafting.says) : '', muted(me()))
+}, (x) => noteNext(x)[0], async (x) => {
+  const [, next] = noteNext(x)
+  if (next) return typeof next === 'function' ? next() : show(next)
+  const text = val('note').trim()
+  if (!text) { D.querySelector('[data-key="note"]')?.focus(); return toast('Enter your visit details first.') }
+  const id = x.v.id
+  await d.enterAll(id, [{ text, how: spoken(id, 'note'), instead: d.work(id).box.fix }], ['note', 'spoke', 'fix'])
+  refresh()
+  if (d.it.here === id && !store.safe) toast(ONLY)
+})
 const moving = (x, uid, from, text) => sheet('Where does this go?', lead(`“${text}”`), div('choice wrap', x.v.ask.sections.concat(['coordination', 'supplies', 'incidents'].filter((s) => !x.v.ask.sections.includes(s) && !aide(x.v))).map((s) => tap(NAMES()[s], () => still(x.v.id, uid, async (n) => { await d.decide(x.v.id, 'placed', `${n}:${from}`, s); toast(`In ${NAMES()[s].toLowerCase()} now.`) }), ''))), btn('Leave it out of the note', () => still(x.v.id, uid, (n) => d.decide(x.v.id, 'placed', `${n}:${from}`, 'out')), 'plain'))
 /** Says one thing again. Words already in the box and not saved don't get lost for it. */
 /** What she said, without a number she's already said wasn't the right one. */
 const asLeft = (x, e) => d.note(x.v.id).dropped.filter((y) => y.n === e.n && y.kept && y.words.length < e.text.length).flatMap((y) => y.cut || [y.words]).reduce((t, w) => t.replace(w, '').replace(/([,;.])\s*[,;.](?=\s)/, '$1').replace(/^[\s,;]+/, ''), e.text)
 function sayAgain(x, e) {
-  const y = d.work(x.v.id), had = (y.box.note || '').trim(), go = () => { y.box.note = asLeft(x, e); y.box.fix = e.uid; delete y.box.spoke; d.typed(); show(to('CL08', x)); toast('Fix it here and save. The first one stays in what you entered.') }
+  const y = d.work(x.v.id), had = (y.box.note || '').trim(), go = () => { y.box.note = asLeft(x, e); y.box.fix = e.uid; delete y.box.spoke; d.typed(); show(to('CL08', x)); toast('Edit the original entry below. Saving keeps the first version in your history.') }
   if (!had || had === e.text.trim() || fixing(y) === e) return had && had !== e.text.trim() ? show(to('CL08', x)) : go()
   sheet('You have words that aren\'t saved', lead(`“${cut(had, 240)}”`), btn('Save those first', async () => { await d.enterAll(x.v.id, [{ text: had, how: spoken(x.v.id, 'note'), instead: y.box.fix }], ['note', 'spoke', 'fix']); go() }, 'primary'), btn('Throw those away', go), btn('Cancel', closeSheet, 'plain'))
 }
 function lineSheet(x, l) {
   const w = d.work(x.v.id), e = w.entries.find((y) => y.n === l.n[0]), put = (...to_) => still(x.v.id, e.uid, (n) => d.decide(x.v.id, 'placed', `${n}:${l.from}`, ...to_))
-  sheet('Where this came from', card(muted(`${d.hm(e.at)} · ${HOW[e.how]}`), lead(h(`“${lead(e.text.slice(0, l.from)).s.replace(/<\/?p[^>]*>/g, '')}<mark>${lead(e.text.slice(l.from, l.to)).s.replace(/<\/?p[^>]*>/g, '')}</mark>${lead(e.text.slice(l.to)).s.replace(/<\/?p[^>]*>/g, '')}”`))), row('How it\'s known', origin(l)), btn('Move it', () => moving(x, e.uid, l.from, l.text)), btn('Change what I said', () => sayAgain(x, e)), l.moved ? btn('Put it back where it was', () => put()) : '', btn('Leave it out of the note', () => put('out'), 'plain'))
+  sheet('Where this came from', card(muted(`${d.hm(e.at)} · ${HOW[e.how]}`), lead(h(`“${lead(e.text.slice(0, l.from)).s.replace(/<\/?p[^>]*>/g, '')}<mark>${lead(e.text.slice(l.from, l.to)).s.replace(/<\/?p[^>]*>/g, '')}</mark>${lead(e.text.slice(l.to)).s.replace(/<\/?p[^>]*>/g, '')}”`))), row('How it\'s known', origin(l)), btn('Move to another section', () => moving(x, e.uid, l.from, l.text)), btn('Change what I said', () => sayAgain(x, e)), l.moved ? btn('Put it back where it was', () => put()) : '', btn('Leave it out of the note', () => put('out'), 'plain'))
 }
 /** Each question has its own box. Two about one part don't share. */
 const boxOf = (q) => `answer:${q.section}:${q.kind}${q.rule ? ':' + q.rule.id : ''}`
 function question(x, q) {
-  const s = q.section, k = boxOf(q), box = d.work(x.v.id).box, old = 'answer:' + s; if (box[old] !== undefined && q.kind !== 'two') { box[k] ??= box[old]; delete box[old] } if (q.kind === 'two') return hint(q.question, q.why, 'amber', div('choice', q.values.map((y) => tap(y, async () => { await d.choose(x.v.id, q, y); refresh() }, ''))), btn(q.values.length > 2 ? 'They\'re all right' : 'Both are right', async () => { await d.choose(x.v.id, q, q.values); refresh() }, 'plain'), muted('Pick both when you took it more than once.'))
+  const s = q.section, k = boxOf(q), box = d.work(x.v.id).box, old = 'answer:' + s; if (box[old] !== undefined && q.kind !== 'two') { box[k] ??= box[old]; delete box[old] } if (q.kind === 'two') return hint(questionTitle(q), q.why, 'amber', div('choice', q.values.map((y) => tap(y, async () => { await d.choose(x.v.id, q, y); refresh() }, ''))), btn(q.values.length > 2 ? 'They\'re all right' : 'Both are right', async () => { await d.choose(x.v.id, q, q.values); refresh() }, 'plain'), muted('Pick both when you took it more than once.'))
   return hint(q.question, q.why, 'amber', area('Your answer', k, '', 2), micRow(k), btn('Add it to the note', async () => { const t = val(k).trim(); if (!t) return toast('Nothing is written yet.'); await d.enterAll(x.v.id, [{ text: t, how: spoken(x.v.id, k) }], [k, 'spoke']); refresh() }), q.kind === 'need' ? btn('There was no skilled need today', () => skip(x, 'need', 'No skilled need today'), 'plain') : ['empty', 'rule'].includes(q.kind) ? btn('It wasn\'t done', () => skip(x, s), 'plain') : '', q.rule ? btn('Which rule asks for this', () => sheet(q.rule.name, lead(q.why), row('Version', q.rule.version), row('In force from', q.rule.starts_on ? d.day(q.rule.starts_on) + ', ' + q.rule.starts_on.slice(0, 4) : 'Before FAITH\'s records'), row('Source', q.rule.source), q.rule.where ? muted(q.rule.where) : ''), 'plain') : '')
+}
+// One entry can cover several sections. Show a correction beside the retained reading.
+function correctionIn(y, facts) {
+  if (!y.cut) return facts.some((z) => z.n.includes(y.n) && z.text.includes(y.kept))
+  const source = readings(y.words), retained = y.kept.split(' and ')
+  return facts.some((z) => readings(z.own || z.text).some(([name, , value]) =>
+    retained.includes(value) && source.some(([what, , old]) => name === what && y.said.split(', ').includes(old))))
+}
+// An explicit section entry uses the same durable local queue as the general note.
+function sectionEditor(x, section) {
+  if (!section) return ''
+  const s = section.section, k = 'detail:' + s, name = NAMES()[s]
+  return h('<details class="addDetail"' + (val(k).trim() ? ' open' : '') + '><summary>Add to ' + esc(name) + '</summary>' +
+    stack(area('New detail', k), micRow(k), btn('Save in this section', async () => {
+      const id = x.v.id, text = val(k).trim()
+      if (!text) return toast('Enter a detail first.')
+      await d.enterAll(id, [{ text, how: spoken(id, k), into: s }], [k, 'spoke'])
+      refresh()
+      if (d.it.here === id) toast(keptHere('Entry'))
+    })) + '</details>')
+}
+function nextSection(x) {
+  const list = d.note(x.v.id).sections, at = list.findIndex((s) => s.section === x.sub)
+  const next = [...list.slice(at + 1), ...list.slice(0, at)].find((s) => !s.opened)
+  return next ? ['Review ' + NAMES()[next.section].toLowerCase(), sectionPath(x, next.section)] : ['Review before signing', to('SIGN', x)]
 }
 add('SECT', (x) => NAMES()[x.sub], (x) => {
   const n = d.note(x.v.id), s = x.sub, l = n.lines.filter((y) => y.section === s), q = n.questions.filter((y) => y.section === s), gone = n.dropped.filter((y) => y.kept && y.said), part = n.sections.find((y) => y.section === s), why = part?.no_need ? 'need' : s, not = no(x.v, why), was = !not && d.work(x.v.id).over?.[s]
   if (d.standing(x.v).signed == null && d.any(d.work(x.v.id))) d.opened(x.v.id, s)
-  return stack(l.length ? section('', l.map((y) => tap([div('round ' + (y.origin === 'unknown' && !y.moved ? 'amber' : 'cyan'), icon({ seen: 'search', measured: 'activity', done: 'check', told: 'message', carried: 'clock' }[y.origin] || 'edit', 23)), col(b(y.text), muted(origin(y))), color(icon('chevron', 20), 'chev')], () => lineSheet(x, y), 'item'))) : not || q.some((y) => y.kind === 'two') ? '' : card(muted('Nothing is in this part yet.')),
-    not ? hint(why === 'need' ? 'No skilled need today' : 'Not done', not, 'cyan', btn('Take that back', async () => { await d.decide(x.v.id, 'not_done', why); refresh() }, 'plain')) : was ? hint('You\'d said this wasn\'t done', `“${was}” That's out of the note now, because something is written here.`, 'cyan', btn('It still wasn\'t done', async () => { await d.decide(x.v.id, 'not_done', s, was); refresh() }, 'plain')) : '', q.map((y) => question(x, y)), gone.filter((y) => l.some((z) => z.n.includes(y.n))).map((y) => muted(`You said ${y.said} and you said ${y.kept}. The note has ${y.kept}. The other one stays in what you entered.`)), btn('Add something here', to('CL08', x)))
-}, (x) => { const o = d.note(x.v.id).sections, i = o.findIndex((s) => s.section === x.sub); return o[i + 1] ? `Next: ${NAMES()[o[i + 1].section]}` : 'On to closeout' }, (x) => { const o = d.note(x.v.id).sections, i = o.findIndex((s) => s.section === x.sub); show(o[i + 1] ? `SECT/${x.v.id}/${o[i + 1].section}` : to('REVIEW', x)) })
+  return stack(part ? muted(openedCount(d.note(x.v.id))) : '', l.length ? section('Select an entry to review or correct it', l.map((y) => tap([div('round ' + (y.origin === 'unknown' && !y.moved ? 'amber' : 'cyan'), icon({ seen: 'search', measured: 'activity', done: 'check', told: 'message', carried: 'clock' }[y.origin] || 'edit', 23)), col(b(y.text), muted(origin(y))), color(icon('chevron', 20), 'chev')], () => lineSheet(x, y), 'item'))) : not || q.some((y) => y.kind === 'two') ? '' : card(muted('Nothing is in this part yet.')),
+    not ? hint(why === 'need' ? 'No skilled need today' : 'Not done', not, 'cyan', btn('Take that back', async () => { await d.decide(x.v.id, 'not_done', why); refresh() }, 'plain')) : was ? hint('You\'d said this wasn\'t done', `“${was}” That's out of the note now, because something is written here.`, 'cyan', btn('It still wasn\'t done', async () => { await d.decide(x.v.id, 'not_done', s, was); refresh() }, 'plain')) : '', q.map((y) => question(x, y)), gone.filter((y) => correctionIn(y, l)).map((y) => muted(`You said ${y.said} and you said ${y.kept}. The note has ${y.kept}. The other one stays in what you entered.`)), sectionEditor(x, part), btn('Return to ADAPT note', to('CL08', x), 'plain'))
+}, (x) => nextSection(x)[0], (x) => show(nextSection(x)[1]))
 
 // ---- The scores, first by themselves
 add('SCORES', 'Function scores', (x) => {
@@ -419,7 +493,7 @@ export async function settle(x, c, did) { const why = val('cmp:' + c.item).trim(
 
 // ---- Closing it out
 const oneOr = (s, one, many) => `${NAMES()[s]} ${/s$/.test(NAMES()[s]) ? many : one}`          // "Skin is empty", and "Vital signs are empty"
-const leftSays = { unsorted: (y) => [`${y.n} ${y.n === 1 ? 'thing isn\'t' : 'things aren\'t'} sorted yet`, 'CL08'], two: () => ['Two numbers for one thing', null], empty: (y) => [oneOr(y.section, 'is empty', 'are empty'), null], need: () => ['Nothing shows what needed a skilled person', null], open: (y) => [oneOr(y.section, 'hasn\'t been opened', 'haven\'t been opened'), null] }
+const leftSays = { unsorted: (y) => ['Choose a section for ' + countOf(y.n, 'detail'), 'CL08'], two: () => ['Confirm conflicting readings', null], empty: (y) => [oneOr(y.section, 'is empty', 'are empty'), null], need: () => ['Nothing shows what needed a skilled person', null], open: (y) => [oneOr(y.section, 'hasn\'t been opened', 'haven\'t been opened'), null] }
 /** Her words on this visit that are still in a box. A signature says the note is finished, and it can't be while some of it isn't in it. */
 const unsavedOn = (x) => leftovers().filter((l) => (l.id === x.v.id || l.keys.includes('found:' + x.v.id)) && l.name !== 'Visit not made').map((l) => [`Not saved yet, ${l.name[0].toLowerCase()}${l.name.slice(1)}: ${/^\d+ of/.test(l.words) ? l.words : `“${cut(l.words, 60)}”`}`, openLeft(l)])
 export const blockers = (x) => [...unsavedOn(x), ...d.it.out.filter((r) => r.why && r.visit === x.v.id && ['entry', 'arrive', 'scores'].includes(r.kind)).map((r) => [r.kind === 'entry' ? `The office doesn't have “${cut(r.body.text, 60)}”` : `The office said no: ${SAYS[r.kind].toLowerCase()}`, () => refusal(r)]), ...d.note(x.v.id).left.map((y) => { const [t, p] = leftSays[y.kind](y); return [t, p ? to(p, x) : `SECT/${x.v.id}/${y.section}`] }), ...(d.arrived(x.v) ? [] : [['Your arrival isn\'t recorded', to('ARRIVAL', x)]]), ...(x.v.scored && !(d.work(x.v.id).scores || x.v.scores) ? [['The ten function scores aren\'t in', to('SCORES', x)]] : []), ...(d.twoOf(x.v) ? [['There are two versions of this note', to('RECONNECT', x)]] : [])]
@@ -427,9 +501,9 @@ export const receipt = (st) => !st.signed ? ['Not sent yet', 'It goes after you 
 add('REVIEW', 'Visit closeout', (x) => {
   const { v } = x, n = d.note(v.id), st = d.standing(v), stop = blockers(x), r = receipt(st), t = d.leftAt(v)
   return stack(notTaken(x, 'arrive', 'leave', 'sign', 'scores', 'settle', 'ask'), card(row('Arrival', d.arrived(v) ? d.hm(d.arrived(v)) : 'Not recorded'), t ? row('Departure', d.hm(t)) : field(onDay(v, 'Departure'), 'departure', clockFor(v), 'time', clockFor(v) ? 'data-now' : ''), timeWrong(x)),
-    section('Still on your list', item('file', 'Visit note', st.signed ? `Signed ${d.hm(st.signed)}` : st.again ? 'Changed after you signed. Sign it again' : stop.length ? `${stop.length} thing${stop.length > 1 ? 's' : ''} before you can sign` : 'Ready to sign', to('SIGN', x), st.signed ? 'mint' : 'amber'), aide(v) ? '' : item('users', 'Handoff', handed(v)[0], to('CL12', x)), item('sync', 'Chart receipt', r[0], st.signed ? to('PLACE', x) : to('SYNC', x), r[2])),
-    section('Every part gets opened before you sign', n.sections.length && d.any(d.work(v.id)) ? parts(x, n, true) : told('note', 'Nothing is in the note yet', '', 'amber')),
-    muted('Leaving the home doesn\'t sign the note or finish anything above.'))
+    section('Visit documentation', item('file', 'ADAPT visit note', st.signed ? `Signed ${d.hm(st.signed)}` : st.again ? 'Changed after you signed. Sign it again' : stop.length ? countOf(stop.length, 'step') + ' before you can sign' : 'Ready to sign', to('SIGN', x), st.signed ? 'mint' : 'amber'), aide(v) ? '' : item('users', 'Handoff', handed(v)[0], to('CL12', x)), item('sync', 'Chart receipt', r[0], st.signed ? to('PLACE', x) : to('SYNC', x), r[2])),
+    section(d.any(d.work(v.id)) ? openedCount(n) : 'Start documentation', n.sections.length && d.any(d.work(v.id)) ? parts(x, n, true) : item('note', 'Start ADAPT note', 'Add visit details', to('CL08', x), 'cyan')),
+    muted('Recording departure saves the visit time. Review and sign the note separately.'))
 }, (x) => d.leftAt(x.v) ? 'Visit summary' : 'Record departure', async (x) => {
   if (d.leftAt(x.v)) return show(to('DONE', x)); if (!d.arrived(x.v)) return show(to('ARRIVAL', x)); const a = d.arrived(x.v), z = onPage('departure', val('departure', clockFor(x.v))); if (!z) return toast('Enter the time you left.'); const t = d.at(x.v, z, a); if (t <= a) return sheet('One of these times is wrong', lead(`Departure must follow the arrival time. This visit says you got there at ${d.hm(a)}, and you picked ${d.hm(t)} for when you left.`), canFix(x.v) ? btn('Change the arrival time', () => changeTime(x, 'arrived'), 'primary') : '', btn('Pick another time', closeSheet, 'plain')); const go = async () => { d.work(x.v.id).left = t; await d.post('leave', x.v.id, {}, t); empty(x.v.id, 'departure'); show(to('DONE', x)) }
   if (t > d.now().slice(0, 16) + ':59') return ask('That time hasn\'t come yet', `It's ${d.hm(d.now())} now. With a real patient you'd record it when you leave. This one is made up, so you can go on.`, 'Go on, it\'s practice', go)
@@ -470,11 +544,11 @@ export function changedSince(x) {
 add('SIGN', 'Read it, then sign', (x) => {
   const st = d.standing(x.v), stop = blockers(x), m = d.person(), c = d.corrected(x.v), A = st.signed ? null : against(x), fresh_ = st.signed ? [] : changedSince(x)
   return stack(fresh_.length ? hint('The note changed while this page was open', `Read ${fresh_.length === 1 ? 'the part' : 'the parts'} marked “Changed” before you sign.`, 'amber', btn('I\'ve read it', () => { state.read = null; refresh() })) : '', !st.signed && c ? hint(`You corrected this note ${d.age(c.at)}`, `Because: ${stop_(c.why)} What you sign now takes the place of that correction, so this note has to say what's true now.`, 'amber', A.missing.length ? col(caption('The correction says this, and this note doesn\'t'), A.missing.map((l) => lead(l)), btn('Put it in the note\'s box', () => { putBack(x, A.missing); show(to('CL08', x)) })) : '', A.still.map((l) => col(caption('The correction took this out, and this note still says it'), lead(l.text), btn('Leave it out of the note', () => leaveOut(x, l)))), A.why.map((y) => col(caption(`${NAMES()[y.section]}: ${low(whyNot(y))}`), y.why ? lead(y.why) : '', y.now ? muted(y.why ? `This note says: ${y.now}` : y.now) : '', y.said ? btn(`Look at ${low(NAMES()[y.section])}`, `SECT/${x.v.id}/${y.section}`) : btn(y.why ? 'Use that reason' : 'Take that reason out', () => sayWhy(x, y)))), !A.missing.length && !A.still.length && !A.why.length ? muted('Everything in the correction is in this note.') : '') : st.signed ? mended(x) : '', st.signed ? hint(`Signed ${d.age(st.signed)}`, `${m.name}, ${m.role}. Any change after this makes a new version, and it needs a new signature.`, 'mint') : stop.length ? section('Before you can sign', stop.map(([t, go]) => item('alert', t, 'Open it', go, 'amber'))) : '', notTaken(x, 'sign', 'version'),
-    card(b(`${d.name(x.v.patient)} · ${d.day(x.v.date)}`), reads(x).map(([s, t]) => col(fresh_.includes(s) ? flex(caption(NAMES()[s]), tag('Changed', 'amber')) : caption(NAMES()[s]), lead(t))), fresh_.filter((s) => !reads(x).some(([y]) => y === s)).map((s) => flex(caption(NAMES()[s]), tag('Taken out', 'amber')))), muted('This is how it reads in the chart. Every line is from something you entered.'))
-}, (x) => d.standing(x.v).signed ? 'Next: the chart' : 'Sign this note', (x) => {
-  if (d.standing(x.v).signed) return show(to('PLACE', x)); const s = blockers(x); if (s.length) return toast(`Not ready. ${s[0][0]}${s.length > 1 ? `, and ${s.length - 1} more` : ''}.`); const m = d.person()
+    card(b(`${d.name(x.v.patient)} · ${d.day(x.v.date)}`), reads(x).map(([s, t]) => col(fresh_.includes(s) ? flex(caption(NAMES()[s]), tag('Changed', 'amber')) : caption(NAMES()[s]), lead(t))), fresh_.filter((s) => !reads(x).some(([y]) => y === s)).map((s) => flex(caption(NAMES()[s]), tag('Taken out', 'amber')))), muted('This is how it reads when signed. Check the details against your original entries.'), btn('Review what you entered', () => everything(x)))
+}, (x) => d.standing(x.v).signed ? 'Check chart delivery' : blockers(x).length ? 'Review remaining steps' : 'Sign this note', (x) => {
+  if (d.standing(x.v).signed) return show(to('PLACE', x)); const s = blockers(x); if (s.length) { D.querySelector('.content .section .item')?.focus(); return toast('Select a step under “Before you can sign” to finish it.') } const m = d.person()
   if (changedSince(x).length) { refresh(); return toast('The note changed while this page was open. Read what\'s marked, then sign.') }
-  ask('Sign this version', `You're signing as ${m.name}, ${LONG[m.role] || m.role}. The signature belongs to this version only.`, 'Sign', async () => { if (changedSince(x).length || blockers(x).length) { refresh(); return toast('Something changed just now, so it isn\'t signed. Read it again.') } const u = await d.sign(x.v.id); show(d.leftAt(x.v) ? to('DONE', x) : to('REVIEW', x)); tell(u, 'Signed.', store.safe ? 'Signed on this device. The office checks it when there\'s signal.' : ONLY) })
+  ask('Sign this version', `Sign the ${d.day(x.v.date)} visit note for ${d.name(x.v.patient)} as ${m.name}, ${LONG[m.role] || m.role}. This signs only the version you reviewed.`, 'Sign', async () => { if (changedSince(x).length || blockers(x).length) { refresh(); return toast('Something changed just now, so it isn\'t signed. Read it again.') } const u = await d.sign(x.v.id); show(d.leftAt(x.v) ? to('DONE', x) : to('REVIEW', x)); tell(u, 'Signed.', store.safe ? 'Signed on this device. The office checks it when there\'s signal.' : ONLY) })
 })
 add('DONE', 'Visit summary', (x) => {
   const { v } = x, end = d.leftAt(v) || over(v) && v.end, st = d.standing(v), r = receipt(st), gone = d.missed(v) || end, open_ = !st.signed || st.state !== 'arrived' || !gone
@@ -506,12 +580,12 @@ export const copy = (s) => (navigator.clipboard?.writeText(s) || Promise.reject(
 export const SAYS = { arrive: 'Arrival', entry: 'Something you entered', version: 'A version of the note', sign: 'Your signature', leave: 'Departure', scores: 'Function scores', settle: 'The comparison', report: 'A change for the nurse', missed: 'A visit not made', placed: 'A part placed in the chart', again: 'Sending to the chart again', pick: 'The version you picked', ask: 'A question', got: 'An answer', amend: 'A correction', looked: 'What you found', medicine: 'A medicine', start: 'Something to follow' }
 export const link = () => d.it.full ? ['No room', 'red'] : d.it.lost && d.it.out.length ? ['Keep open', 'red'] : d.it.link === 'offline' || d.it.paused ? ['Offline', 'amber'] : d.it.link === 'trouble' ? ['Not sent', 'amber'] : d.it.link === 'out' ? ['Sign in', 'amber'] : d.it.link === 'someone' ? ['Paused', 'amber'] : d.visits().some(d.twoOf) || d.it.out.some((r) => r.why) ? ['Review', 'amber'] : d.it.out.length ? ['Sending', 'mint'] : ['Online', 'mint']
 // Where each box is, so words left in one can be found again.
-const BOX = [[/^(note|narrative|say)$/, 'Visit note', 'CL08'], [/^(sys|dia|pulse|spo|temp|rr|pain|weight)$/, 'Vital signs', 'VITALS'], [/^(observed|report|walk|aid|help|tug|steps|upper|lower|bath|toilet|swallow|named)$/, 'Assessment', 'ASSESS'], [/^noticed$/, 'Something changed', 'REPORT'], [/^(what|maraWords)$/, 'Something refused', 'MARA'], [/^(answer|skip|reason):/, 'An answer', 'SECT'], [/^(more|revision):/, 'A change to a line'], [/^hand:/, 'A handoff'], [/^sigW/, 'The signature', 'SIGNED'], [/^(s|cmp):/, 'Function scores', 'SCORES'], [/^miss/, 'Visit not made', 'MISSED'], [/^why(:|$)/, 'Today\'s tasks', 'TASKS'], [/^timewhy(:left)?$/, 'Why a time changed', 'REVIEW'], [/^looked:/, 'What you found', 'PREP'], [/^offerWords:/, 'Words to scheduling', 'OFFER'],
+const BOX = [[/^(note|narrative|say)$/, 'Visit note', 'CL08'], [/^(sys|dia|pulse|spo|temp|rr|pain|weight)$/, 'Vital signs', 'VITALS'], [/^(observed|report|walk|aid|help|tug|steps|upper|lower|bath|toilet|swallow|named)$/, 'Assessment', 'ASSESS'], [/^noticed$/, 'Something changed', 'REPORT'], [/^(what|maraWords)$/, 'Something refused', 'MARA'], [/^(answer|skip|reason):/, 'An answer', 'SECT'], [/^detail:/, 'A section entry', 'SECT'], [/^(more|revision):/, 'A note correction'], [/^hand:/, 'A handoff'], [/^sigW/, 'The signature', 'SIGNED'], [/^(s|cmp):/, 'Function scores', 'SCORES'], [/^miss/, 'Visit not made', 'MISSED'], [/^why(:|$)/, 'Today\'s tasks', 'TASKS'], [/^timewhy(:left)?$/, 'Why a time changed', 'REVIEW'], [/^looked:/, 'What you found', 'PREP'], [/^offerWords:/, 'Words to scheduling', 'OFFER'],
   [/^(amend|because):/, 'A correction', 'CL10'], [/^found:|^ask:About a medicine/, 'About a medicine', 'CL07'], [/^ask:About a result/, 'About a result', 'CL11'], [/^ask:Handoff/, 'Care handoff', 'CL12'], [/^ask:About the care plan/, 'About the care plan', 'CL04'], [/^ask:About the assessment/, 'About the assessment', 'CL05'], [/^ask:Before/, 'Before this care ends', 'CL13'], [/^ask:About the visit freq/, 'About the visit frequency', 'CL15'], [/^(msg|back|will):/, 'A reply', 'THREAD'], [/^should:/, 'A correction', 'CONFLICT']]
 /** What was typed and never saved, on any visit or chart here: whose, on what page, and the words. */
 const OWN = ['SECT', 'THREAD', 'CONFLICT', 'CL10', 'OFFER', 'TASKS', 'PREP']          // one page, and a box on it for each thing
 export function leftovers() {
-  const P = d.it.pack, asks = (id, k, sub) => d.note(id).questions.find((q) => /^skip:/.test(k) ? sub === 'need' ? q.kind === 'need' : q.section === sub && ['empty', 'rule'].includes(q.kind) : boxOf(q) === k)
+  const P = d.it.pack, asks = (id, k, sub) => /^detail:/.test(k) ? d.note(id).sections.find((s) => s.section === sub) : d.note(id).questions.find((q) => /^skip:/.test(k) ? sub === 'need' ? q.kind === 'need' : q.section === sub && ['empty', 'rule'].includes(q.kind) : boxOf(q) === k)
   /** Is that page still there, with this box on it? One that isn't can only be read, copied and thrown away. */
   const here = (page, id, sub, k) => { const v = d.visit(id); return ['OFFER', 'THREAD', 'CONFLICT'].includes(page) ? P.inbox.some((i) => i.id === sub) : page === 'SECT' ? !!v && !!asks(id, k, sub) : page === 'PREP' ? raised(v || {}).some((r) => r.concern === sub && !r.answer && !r.told) : page === 'TASKS' ? !!v?.tasks?.tasks.includes(sub) : page === 'SCORES' && /^cmp:/.test(k) ? (d.work(id).compared || v?.comparison || []).some((c) => c.item === sub) && !(d.work(id).settled || v?.scores?.settled || {})[sub] : page === 'CL10' ? (d.chart(id.slice(6))?.documents || []).some((y) => y.key === sub) : true }
   return Object.entries(d.it.works).flatMap(([id, w]) => {

@@ -11,6 +11,7 @@ GROUPS = (
         ("OP05", "Visit schedule", "calendar", "schedule visits calendar"),
         ("OP02", "Referrals", "clipboard", "intake referral queue"),
         ("OP07", "Assigned tasks", "check", "my work handoff"),
+        ("CL08", "My visit notes", "file", "adapt write dictate draft sign chart documentation"),
         ("CM02", "Messages", "message", "inbox conversations"),
         ("updates", "Chart updates", "activity", "new today recent changes records"),
         ("ST07", "Notifications", "bell", "alerts"),
@@ -18,6 +19,8 @@ GROUPS = (
     ("Patient care", (
         ("packet", "Upload a referral PDF", "file", "intake packet new referral import fax"),
         ("CN01", "Review patient needs", "heart", "open tasks patient overdue"),
+        ("IN03", "Check staff availability", "calendar", "coverage compare visits workload days off"),
+        ("IN02", "Review chart history", "clock", "evidence changes conflict audit"),
         ("CL07", "Compare medications", "file", "medication reconciliation drugs"),
         ("orders", "Unsigned orders", "file", "order signature overdue"),
         ("visits", "Today’s visits", "calendar", "missed complete visits"),
@@ -70,11 +73,13 @@ GROUPS = (
     )),
 )
 TOOLS = {key: (title, icon, words, group) for group, rows in GROUPS for key, title, icon, words in rows}
+NOTE_SCREENS = {"CL08", "ADP1", "ADP2", "ADP3", "ADP4", "EV01", "EV02", "EV03", "EV04", "EV05"}
 PICK_PATIENT = {"CN01", "CN02", "CN03", "CL01", "CL03", "CL07", "WKS", "WOR", "COD", "IN01", "IN02", "CM03"}
 
 
 def destination(k, key):
     if key == "OP01": return "/"
+    if key == "IN01" and k.may_open(key) and k.may_open("OP09"): return "/patients"
     if key == "updates": return "/new" if k.may("patients") else None
     if key in ("switch", "clock"):
         return ("/more#staff-role" if key == "switch" else "/more") if g.me["real_role"] == "Founder" else None
@@ -88,6 +93,7 @@ def destination(k, key):
         return "/practice/add/patients" if k.may_open("ADD") and k.may_write("patients") and k.may_write("referrals") else None
     if not k.may_open(key): return None
     if key == "CM02": return "/communications/inbox"
+    if key in NOTE_SCREENS: return "/my/visit-notes"
     if key in PICK_PATIENT and k.may_open("OP09"): return "/patients?for=" + key
     return k.url(key, patientId=None)
 

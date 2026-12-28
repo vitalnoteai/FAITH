@@ -81,6 +81,46 @@ def test_work_delays_opens_the_specific_task_across_branches(a, boss):
 # ---- A number opens to its rows (HH-724)
 
 def gauges(t_): return [(m[1], int(m[2]), int(m[3])) for m in re.finditer(r'<a [^>]*?href="([^"]+)"[^>]*?data-hits="(\d+)"[^>]*?data-of="(\d+)"', t_)]
+
+def test_monthly_links_preserve_the_branch_and_reproduce_the_engine_counts(a, boss):
+    at(a, NOON)
+    body = made(a, "measure")["M02.04:North"]
+    detail = html.unescape(main_(boss, "/measures/M02.04?branch=North"))
+    assert "Partial month" in detail and "Full month" in detail and "Lower is better" in detail
+    assert "measure=M02.04&branch=North#begin" in detail
+    for key, hit, of in body["months"]:
+        url = f"/measures/M02.04/patients?branch=North&month={key}"
+        assert url in detail
+        records = html.unescape(main_(boss, url))
+        assert f'data-total="{of}" data-hits="{hit}"' in records
+        assert f"branch=North&only=wrong&month={key}" in records
+    stay = main_(boss, "/measures/M03.02?branch=North")
+    assert "no monthly rate" in stay and "month=2026-" not in stay
+    assert boss.get("/measures/M03.02/patients?month=2026-05").status_code == 404
+
+def test_each_problem_opens_its_own_action(a, boss):
+    at(a, NOON)
+    links = [parse_qs(urlsplit(html.unescape(href)).query) for href in re.findall(r'href="(/flow/causes\?[^"]+)"', main_(boss, "/leadership/overview?branch=North"))]
+    for measure in ("WM-NEWS", "WM-OPEN"):
+        assert any(q.get("branch") == ["North"] and q.get("pick") == ["North:" + measure] for q in links)
+
+def test_change_needs_adjacent_full_months_with_enough_records():
+    from faith.areas.measures import change, monthly
+    metric = measures.LIVE["M02.04"]
+    data = dict(since="2026-03-18", at="2026-06-16T10:30", of=100,
+                months=[["2026-03", 8, 20], ["2026-04", 8, 40], ["2026-05", 3, 20], ["2026-06", 19, 20]])
+    assert [m["full"] for m in monthly(metric, data)] == [False, True, True, False]
+    assert change(metric, data) == "Apr to May · down 5 percentage points"
+    assert change(measures.LIVE["M03.02"], data) == ""
+    assert not change(metric, dict(data, of=99, months=[*data["months"][:2], ["2026-05", 3, 19], data["months"][-1]]))
+    assert not change(metric, dict(data, of=80, months=[*data["months"][:2], data["months"][-1]]))
+
+def test_deadline_and_record_are_in_the_same_month_even_if_signed_later():
+    book = object.__new__(measures.Book)
+    book.today, book.since = date(2026, 6, 16), date(2026, 3, 18)
+    book.clocks = {"order-signed": [Fake(patient="A", body=dict(state="done late", due="2026-05-31", done_at="2026-06-03", why="Signed late", based_on=[]))]}
+    assert list(book.clock("order-signed", "Signature"))[0][5] == "2026-05-31"
+
 def test_HH_724_every_number_opens_to_a_list_that_adds_up_to_it(a, boss):
     at(a, NOON); mine = {r["k"] for r in rows(a, "select distinct patient_id k from record where source = 'patients'")}; behind = made(a, "measure-rows"); n = made(a, "measure"); assert len(n) >= 100
     for k, b in n.items():
@@ -222,3 +262,13 @@ def test_a_driver_license_is_not_a_license_to_practice(a):
     c = lambda who, what, ends: dict(staff_id=who, credential=what, expires=ends); l = [c("A", "Registered nurse license", "2026-12-01"), c("A", "Driver license", "2026-05-01"), c("B", "Registered nurse license", "2026-05-01"), c("B", "Driver license", "2027-05-01"), c("C", "Aide registry", "2026-06-15")]
     r = measures.Roster(Fake(ag=Fake(all=lambda s: l if s == "credentials" else [dict(**{"staff_id": "D", "from": "2026-06-16", "to": "2026-06-16"})]))); v = lambda who, s="scheduled": dict(staff_id=who, status=s)
     on = date(2026, 6, 16); assert r.why(v("A"), on) == "Covered" and "ran out May 1" in r.why(v("B"), on) and "ran out Jun 15" in r.why(v("C"), on) and "off that day" in r.why(v("D"), on) and r.why(v(None), on) == "Nobody is on it" and r.why(v("B", "done"), on) == "Made"
+
+
+def test_monthly_rates_show_small_changes_without_rounding_away_misses():
+    from faith.areas.measures import monthly_rate
+    assert monthly_rate(22, 880) == "2.5%"
+    assert monthly_rate(27, 990) == "2.7%"
+    assert monthly_rate(1, 10000) == "Under 0.1%"
+    assert monthly_rate(9999, 10000) == "Over 99.9%"
+    assert monthly_rate(2, 3) == "Too few"
+    assert monthly_rate(0, 0) == "No records"

@@ -89,7 +89,7 @@ def who_goes(v, x):
     if x.role[k] not in ROLE: raise Bad(f"{v} works in the office and doesn't make visits")
     return dict(role=x.role[k], staff=k)
 def made_up(v, x):
-    if v.lower() not in ("yes", "y", "true"): raise Bad("It's still the example. Delete that line" if v.lower().startswith("example") else "FAITH only takes made-up people. Say yes in made_up, or leave the line out")
+    if v.lower() not in ("yes", "y", "true"): raise Bad("It's still the example. Delete that row" if v.lower().startswith("example") else "FAITH only takes made-up people. Say yes in made_up, or omit the row")
     return True
 
 words_ = lambda v: " ".join(re.sub(r"\(made up\)", "", v.lower()).split())
@@ -98,7 +98,7 @@ OFFICE, DOCTOR, PAYER, STAFF, PATIENT, BRANCH = of("referral-offices", "office")
 # ---- One sheet for each thing. (column, what it's called, how it's read, whether it's needed, an example)
 REFERRAL = [("office", "The office that sent it", OFFICE, True, "REF-01"), ("reason", "Why home health", text, True, "heart failure"), ("disciplines", "Services asked for", disciplines, True, "SN PT"), ("received_at", "When it came in", moment, False, ""), ("ordered_start", "Ordered start, when the order gives one", day, False, ""), ("home_on", "Home on", day, False, ""),
             ("ordering_doctor", "Who ordered it", DOCTOR, False, "DOC-001"), ("following_doctor", "Who'll follow them at home", DOCTOR, False, "")]
-MADE = ("made_up", "This is made up", made_up, True, "example, delete this line")
+MADE = ("made_up", "This is made up", made_up, True, "example, delete this row")
 SHEETS = {
     "patients": Box(name="Patients", one="patient", under="A person and the referral that came with them", writes=["patients", "referrals"], fields=[("first", "First name", text, True, "Lena"), ("last", "Last name", text, True, "Harrowby"), ("birth_date", "Birth date", birth, True, "1948-03-09"), ("sex", "Sex", one_of("F", "M"), True, "F"), ("address", "Address", text, True, "12 Ferry Bend, Pinfield, Marlow (made up)"),
         ("phone", "Phone", phone, True, "555-0134"), ("language", "Language", text, False, "English"), ("payer", "The plan that pays", PAYER, True, "PAY-1"), ("member_number", "Member number", text, False, "MADEUP00001"), ("branch", "Branch, when the town doesn't say", BRANCH, False, ""), ("lives", "Lives", text, False, "alone"), ("helper", "Who helps", text, False, "Daughter"), ("allergies", "Allergies", text, False, "None known"), *REFERRAL, MADE]),
@@ -146,14 +146,14 @@ def sheet(data, kind):
     want = [f[0] for f in SHEETS[kind].fields]; need = [f[0] for f in SHEETS[kind].fields if f[3]]; r = csv.reader(io.StringIO(t, newline=""), strict=True); out = []
     try:
         head = [h.strip().lower() for h in next(r, [])]; missing = [n for n in need if n not in head]; extra = [h or "a column with no name" for h in head if h not in want]; twice = [h for h, n in Counter(head).items() if n > 1]
-        if missing or extra or twice: raise Bad("; ".join(p for p in (f"The first line has no {', '.join(missing)}" if missing else "", f"FAITH doesn't know the column {', '.join(extra)}" if extra else "", f"{', '.join(twice)} is there twice" if twice else "") if p) + ". Start from the template")
+        if missing or extra or twice: raise Bad("; ".join(p for p in (f"The first row has no {', '.join(missing)}" if missing else "", f"FAITH doesn't know the column {', '.join(extra)}" if extra else "", f"{', '.join(twice)} is there twice" if twice else "") if p) + ". Start from the template")
         for row in r:
             if not any(v.strip() for v in row): continue
-            if len(row) != len(head): out.append((r.line_num, None, f"It has {len(row)} columns and the first line has {len(head)}")); continue
+            if len(row) != len(head): out.append((r.line_num, None, f"It has {len(row)} columns and the first row has {len(head)}")); continue
             out.append((r.line_num, dict(zip(head, row)), None))
-    except csv.Error as e: raise Bad(f"Line {r.line_num} isn't a line a spreadsheet wrote: {e}")
-    if not out: raise Bad("There's nothing under the first line")
-    if len(out) > MOST: raise Bad(f"It has {len(out)} lines. Send {MOST} at a time")
+    except csv.Error as e: raise Bad(f"Row {r.line_num} is not a valid spreadsheet row: {e}")
+    if not out: raise Bad("There's nothing under the first row")
+    if len(out) > MOST: raise Bad(f"It has {len(out)} rows. Send {MOST} at a time")
     return out
 
 def check(c, kind, lines):
@@ -164,7 +164,7 @@ def check(c, kind, lines):
         out, wrong = read_line(kind, line, x); bad += [(n, k, w) for k, w in wrong]
         if wrong: continue
         same = SAME.get(kind, lambda o: json.dumps(o, sort_keys=True, default=str))(out)
-        if same in seen: bad.append((n, "", f"It's the same as line {seen[same]}")); continue
+        if same in seen: bad.append((n, "", f"It's the same as row {seen[same]}")); continue
         seen[same] = n; good.append((n, out))
     return good, bad, x
 
