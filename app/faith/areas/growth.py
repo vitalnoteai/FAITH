@@ -126,10 +126,10 @@ def routes(app, k):
             return (o["one_fix"]["ask"], "cyan", 2) if o["one_fix"] else ("Nothing to ask for. Tell them what's open.", "muted", 6)
         rows = sorted(((ahead.get(o["key"], "9999"), say_(o)[2], seen_.get(o["key"], ""), o) for o in offs), key=lambda x: (x[0], x[1], x[2], x[3]["key"]))
         def line(day, _, last, o): ask, tone, _ = say_(o); return el("a", el("strong", plain(o["name"])), el("span", ask), el("span", f"Visit {short_day(day)}" if day != "9999" else f"Last seen {short_day(last)}" if last else "Never visited"), el("b", many(o["packet"]["arrived"], "referral"), cls=""), d.icon("chevron", 21), cls="fh-row fh-case", href=k.url("BD01", office=o["key"]))
-        visits_ = t.fpanel("One thing to bring to each office", j(d.wrap("fh-case fh-labels", *[el("span", x) for x in ("Office", "Bring up", "Seen", "Sent us")]), *[line(*x) for x in rows[:8]], d.wrap("fh-foot", d.icon("check", 19), "Planned visits first, then the offices nobody has seen longest")), t.fbtn("Every office", k.url("EX02"), "arrow") if k.url("EX02") else "")
-        owed = t.fpanel("Calls you owe", d.wrap("pbody", *[el("a", d.row(j(el("b", r["body"]["what"]), d.wrap("muted small", plain(next((o["name"] for o in offs if o["key"] == r["body"]["office"]), "")))), el("b", clock(r["body"]["due"]), cls="warn" if moment(r["body"]["due"]) < now else "")), href=k.url("BD03", office=r["body"]["office"], promise=r["key"])) for r in calls[:5]] or [d.none("Nobody is waiting for a call back.")]))
-        open_ = t.fpanel("Really open this week", d.wrap("pbody", *[d.row(SERVICES[r["discipline"]].capitalize() + (f", {r['branch']}" if len(mine()) > 1 else ""), el("b", left(r) or "None", cls="" if left(r) else "red")) for r in rooms_] or [d.txt("Nobody has posted this week's openings yet. Ask the scheduler before you promise a day.")], d.wrap("fh-foot", d.icon("clock", 19), f"As of {clock(rooms_[0]['said_at'])}") if rooms_ else ""))
-        page = d.wrap("fh-page fh-manager", t.heading("Morning handoff" if now.hour < 12 else "Today", f"{now:%A, %b %-d, %Y} · {now:%-I:%M %p} · {many(len(offs), 'office')}", t.fbtn("Each day's referrals", k.url("RDY"), "clipboard"), t.fbtn("Before you promise", k.url("OPN"), "calendar", True)), d.wrap("fh-metrics", *gauges), d.wrap("fh-grid", visits_, d.wrap("fh-pile", owed, open_)))
+        visits_ = t.fpanel("Referral office follow-up", j(d.wrap("fh-case fh-labels", *[el("span", x) for x in ("Office", "Next action", "Office visit", "Referrals")]), *[line(*x) for x in rows[:8]], d.wrap("fh-foot", d.icon("check", 19), "Planned visits first, then the offices nobody has seen longest")), t.fbtn("Every office", k.url("EX02"), "arrow") if k.url("EX02") else "")
+        owed = t.fpanel("Callbacks due", d.wrap("pbody", *[el("a", d.row(j(el("b", r["body"]["what"]), d.wrap("muted small", plain(next((o["name"] for o in offs if o["key"] == r["body"]["office"]), "")))), el("b", clock(r["body"]["due"]), cls="warn" if moment(r["body"]["due"]) < now else "")), href=k.url("BD03", office=r["body"]["office"], promise=r["key"])) for r in calls[:5]] or [d.none("Nobody is waiting for a call back.")]))
+        open_ = t.fpanel("Openings this week", d.wrap("pbody", *[d.row(SERVICES[r["discipline"]].capitalize() + (f", {r['branch']}" if len(mine()) > 1 else ""), el("b", left(r) or "None", cls="" if left(r) else "red")) for r in rooms_] or [d.txt("Nobody has posted this week's openings yet. Ask the scheduler before you promise a day.")], d.wrap("fh-foot", d.icon("clock", 19), f"As of {clock(rooms_[0]['said_at'])}") if rooms_ else ""))
+        page = d.wrap("fh-page fh-manager", t.heading("Morning handoff" if now.hour < 12 else "Today", f"{now:%A, %b %-d, %Y} · {now:%-I:%M %p} · {many(len(offs), 'office')}", t.fbtn("Daily referrals", k.url("RDY"), "clipboard"), t.fbtn("Check openings", k.url("OPN"), "calendar", True)), d.wrap("fh-grid", visits_, d.wrap("fh-pile", owed, open_)), d.wrap("fh-metrics", *gauges))
         return k.desk("OP01", page, custom=True)
     k.first["Business development"] = rep_day
 
@@ -145,7 +145,7 @@ def routes(app, k):
         if x["started"]: return ("Started late", "red") if x["late"] else ("Started on time", "mint")
         return ("First visit late", "red") if x["late"] or x["due"] and moment(x["due"]) < now else ("First visit due", "cyan")
 
-    @new(k, app, "RDY", "/partners/days", ["referral-line"], "Each day's referrals", "How many came in, what was decided, what's waiting and why, and which first visits were on time.", "One set of referrals sits under every count. A branch opens to its offices, an office to its referrals.", role="Leaders, intake and business development")
+    @new(k, app, "RDY", "/partners/days", ["referral-line"], "Daily referrals", "How many came in, what was decided, what's waiting and why, and which first visits were on time.", "One set of referrals sits under every count. A branch opens to its offices, an office to its referrals.", role="Leaders, intake and business development")
     def days():
         k.fresh(whole=True); a = request.args
         with k.seen() as c: l, now = lines(c), k.now(c); k.note(c, "read", "Each day's referrals"); names = {r["patient_id"]: r["n"] for r in c.execute("select patient_id, (body->>'first') || ' ' || (body->>'last') n from record where source = 'patients'")} if k.may("patients") else {}
@@ -170,7 +170,7 @@ def routes(app, k):
     def rooms(c, branch): return {(r["body"]["discipline"], r["body"]["week"]): r["body"] for r in store.worked(c, "opening") if r["body"]["branch"] == branch}
     def left(r): return max(0, r["open"] - r["promised_since"])
 
-    @new(k, app, "OPN", "/partners/openings", ["opening", "promise-line"], "Before you promise a start", "What's really open by branch, service and week, and how old that answer is.", "An opening isn't a booking until a scheduler says so. Nobody can promise a week with nobody open.")
+    @new(k, app, "OPN", "/partners/openings", ["opening", "promise-line"], "Available openings", "What's really open by branch, service and week, and how old that answer is.", "An opening isn't a booking until a scheduler says so. Nobody can promise a week with nobody open.")
     def openings():
         k.fresh(whole=True); a = request.args; branch = a.get("branch") if a.get("branch") in mine() else mine()[0]
         with k.seen() as c:
@@ -211,7 +211,7 @@ def routes(app, k):
 
     # ---- PRF, the week's five (HH-710)
 
-    @new(k, app, "PRF", "/partners/five", ["partner-five", "promise-line"], "The week's five", "The five referrals where the promise and the result were furthest apart, for both leads.", "Worst first: never started, then days apart, then nobody open, then pages missing. Both leads say yes to one change, and the next week opens with whether it worked.", role="Business development and clinical leads")
+    @new(k, app, "PRF", "/partners/five", ["partner-five", "promise-line"], "Weekly referral review", "The five referrals where the promise and the result were furthest apart, for both leads.", "Worst first: never started, then days apart, then nobody open, then pages missing. Both leads say yes to one change, and the next week opens with whether it worked.", role="Business development and clinical leads")
     def five():
         k.fresh(whole=True); a = request.args; branch = a.get("branch") if a.get("branch") in mine() else mine()[0]
         with k.seen() as c: l = sorted((r["body"] for r in store.worked(c, "partner-five") if r["body"]["branch"] == branch), key=lambda b: b["week"]); now = k.now(c); k.note(c, "read", "The week's five", branch=branch)

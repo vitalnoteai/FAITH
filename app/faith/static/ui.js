@@ -156,8 +156,8 @@
 
   all('[data-filter]').forEach(i => {
     const run = () => {
-      const q = i.value.toLowerCase().trim(), rows = all(i.dataset.filter + ' tbody tr,' + i.dataset.filter + ' [data-row]'); let n = 0; rows.forEach(r => { const hit = r.textContent.toLowerCase().includes(q); r.hidden = !hit; n += hit }); const c = $(i.dataset.count || '#none'); if (c) c.textContent = n + ' of ' + rows.length
-      const list = $(i.dataset.filter), at = list?.closest('table,.grid-scroll') || list; if (!at) return; i._none?.remove(); i._none = null
+      const q = i.value.toLowerCase().trim(), rows = all(i.dataset.filter + ' tbody tr,' + i.dataset.filter + ' [data-row]'); let n = 0; rows.forEach(r => { const text = (r.textContent + " " + (r.dataset.terms || "")).toLowerCase(); const hit = r.dataset.terms ? q.split(/\s+/).every(word => text.includes(word)) : text.includes(q); r.hidden = !hit; n += hit }); const c = $(i.dataset.count || '#none'); if (c) c.textContent = n + ' of ' + rows.length
+      const list = $(i.dataset.filter), at = list?.closest('table,.grid-scroll') || list; if (!at) return; list.querySelectorAll('.tool-group').forEach(panel => { panel.hidden = !panel.querySelector('[data-row]:not([hidden])') }); i._none?.remove(); i._none = null
       if (q && rows.length && !n) { i._none = make('div', 'st-none', make('b', '', `Nothing matches “${i.value.trim()}”`), make('p', 'muted small', `${rows.length} ${rows.length === 1 ? 'is' : 'are'} on this list. Your filter hides ${rows.length === 1 ? 'it' : 'all of them'}.`), button('Clear the filter', () => { i.value = ''; run(); i.focus() })); i._none.setAttribute('role', 'status'); at.after(i._none) }
     }
     i.addEventListener('input', run); if (i.value) run()

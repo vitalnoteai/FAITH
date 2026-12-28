@@ -6,7 +6,7 @@ from collections import Counter
 import psycopg
 from flask import g, make_response, request
 from psycopg.types.json import Jsonb
-from .. import adding as a, steps, store, words
+from .. import adding as a, steps, store, words, navigation
 from ..rules import library
 from ..ui import desk as d
 from ..ui.html import el, j
@@ -27,7 +27,7 @@ def routes(app, k):
     page("EXP", "What FAITH should catch", "Write down what FAITH should catch for a patient you made, and see if it does.", "FAITH's own engine can't read this. It's scored by itself, apart from the patients the agency came with.", {"Founder"})
     may = lambda kind: all(k.may_write(w) for w in a.SHEETS[kind].writes)
     def told(e): return e.diag.message_primary.rstrip(".") + "."
-    def nav(here): return d.flex(*[d.btn(t, u, "primary" if s == here else "") for s, t in (("ADD", "Add something"), ("BAT", "Batches"), ("EXP", "What it should catch")) if (u := k.url(s)) and s != here])
+    def nav(here): return d.flex(*[d.btn(t, u, "primary" if s == here else "") for s, t in (("ADD", "Add practice data"), ("BAT", "Past imports"), ("EXP", "Expected results")) if (u := k.url(s)) and s != here])
 
     # ---- Where it goes in
 
@@ -35,22 +35,35 @@ def routes(app, k):
     def add():
         with k.seen() as c:
             k.note(c, "read", "Adding to the agency"); n = c.execute("select count(*) n from record where source = 'patients'").fetchone()["n"]; first = c.execute("select count(distinct patient_id) n from part join batch b using (batch_id) where source = 'patients' and " + a.CAME).fetchone()["n"]; b = c.execute("select count(*) filter (where out_at is null and went is null) inn, count(*) filter (where out_at is not null or went is not null) gone from addition left join went_with() using (batch_id)").fetchone()
-        rows = [d.R(d.sub(s.name, s.under), d.flex(d.btn("Type one in", f"/practice/add/{kind}"), d.btn("Send a file", f"/practice/add/{kind}#file"), d.link("Template", f"/practice/add/{kind}/template.csv", cls="cyan small"))) for kind, s in a.SHEETS.items() if may(kind)]
-        rules = d.panel("Rules, as data", d.stack(d.row(d.sub("A new kind of visit", "Who makes it, when it's due and what gets charted"), d.btn("Add one", "/practice/add/visit-type")), d.row(d.sub("A plan's rules", "When it wants an approval, and how long an appeal has"), d.btn("Add them", "/practice/add/payer-rule")), d.row(d.sub("A step in intake", "Who does it, how long they have and what it holds"), d.btn("Add one", "/practice/add/intake-step") if g.me["role"] == "Founder" else d.btn("Draft one", k.url("WF01")) if k.url("WF01") else ""), d.row(d.sub("A new version of a rule that's here", "It starts on its day and the old one ends the day before"), d.btn("Rule library", k.url("AD07")))))
-        fax = d.panel("A referral by fax", d.stack(d.txt("Drop the packet at the referral desk. It becomes a batch like everything else, and it can come back out."), d.btn("Referral desk", k.url("OP02") + "#packet"))) if k.url("OP02") else ""
+        rows = [d.R(d.sub(s.name, s.under), d.flex(d.btn("Enter manually", f"/practice/add/{kind}"), d.btn("Upload CSV", f"/practice/add/{kind}#file"), d.link("Download template", f"/practice/add/{kind}/template.csv", cls="cyan small"))) for kind, s in a.SHEETS.items() if may(kind)]
+        rules = d.panel("Agency rules", d.stack(d.row(d.sub("A new kind of visit", "Who makes it, when it's due and what gets charted"), d.btn("Add one", "/practice/add/visit-type")), d.row(d.sub("A plan's rules", "When it wants an approval, and how long an appeal has"), d.btn("Add them", "/practice/add/payer-rule")), d.row(d.sub("A step in intake", "Who does it, how long they have and what it holds"), d.btn("Add one", "/practice/add/intake-step") if g.me["role"] == "Founder" else d.btn("Draft one", k.url("WF01")) if k.url("WF01") else ""), d.row(d.sub("A new version of a rule that's here", "It starts on its day and the old one ends the day before"), d.btn("Rule library", k.url("AD07")))))
+        packet = navigation.destination(k, "packet")
+        fax = d.panel("Referral packet", d.stack(d.txt("Upload a fictional referral PDF to create or update a referral."),
+                      d.btn("Upload a referral PDF", packet))) if packet else ""
         whole = d.panel("A whole agency", d.stack(d.row(d.sub("Bring one in", "Everything from another system's export"), d.btn("Open", "/admin/migrations")), d.row(d.sub("Take one out", "Everything in plain files, for an agency that's leaving"), d.btn("Open", "/practice/leaving"))))
         return k.desk("ADD", d.wrap("fh-pile", d.stats(("Patients here", f"{n:,}", f"{first:,} came with the agency", "cyan"), ("Added since", f"{n - first:,}", "Patients somebody added", "mint"), ("Batches in", b["inn"], "Each one can come back out", "cyan"), ("Taken out", b["gone"], "Set aside, never deleted", "")),
-            d.cols(1.6, 1, d.flush("One at a time, or a file", d.table(["What", ""], rows, stacks=True)), d.wrap("fh-pile", rules, fax, whole))), actions=[nav("ADD")])
+            d.cols(1.6, 1, d.flush("Select the type of record", d.table(["What", ""], rows, stacks=True)), d.wrap("fh-pile", rules, fax, whole))), actions=[nav("ADD")])
 
     def answers(kind, c, typed):
         """One question for each column of the sheet."""
         out = []; x = a.Here(c)
         for name, label, how, need, eg in a.SHEETS[kind].fields:
+            if kind in ("patients", "referrals"):
+                label = {"payer": "Insurance plan", "branch": "Branch if unknown from address",
+                         "lives": "Living arrangements", "helper": "Caregiver", "office": "Referring office",
+                         "reason": "Reason for referral", "received_at": "Referral received",
+                         "ordered_start": "Ordered start date", "home_on": "Date patient returned home",
+                         "ordering_doctor": "Ordering physician", "following_doctor": "Follow-up physician"}.get(name, label)
+                if name != "made_up": label += " *" if need else ""
             v = typed.get(name, ""); opts = getattr(how, "options", None); src = getattr(how, "source", None); more = dict(need=need, value=v)
             if name == "made_up": out.append(d.say(name, "This is made up. It isn't about a real person", "checkbox", v, need=True)); continue
-            if how is a.kind_of_visit: l = {i.item_id: i.name for i in x.lib.items if i.kind == "visit type"}; q = d.say(name, label, options=[("", "Choose one"), *sorted(l.items(), key=lambda y: y[1])], **more)
-            elif opts: q = d.say(name, label, options=[("", "Choose one" if need else "Not said"), *opts], **more)
-            elif src and src not in ("patients", "staff", "practitioners"): q = d.say(name, label, options=[("", "Choose one" if need else "Not said"), *sorted(x.known(src).items(), key=lambda y: y[1])], **more)
+            if how is a.disciplines and kind in ("patients", "referrals"):
+                q = el("fieldset", el("legend", "Requested services *"), d.txt("Select all that apply."),
+                       *[el("label", el("input", type="checkbox", name="disciplines", value=code, checked=code in v.split()),
+                           el("span", service), cls="tick") for code, service in words.DISCIPLINE.items()], cls="practice-services")
+            elif how is a.kind_of_visit: l = {i.item_id: i.name for i in x.lib.items if i.kind == "visit type"}; q = d.say(name, label, options=[("", "Choose one"), *sorted(l.items(), key=lambda y: y[1])], **more)
+            elif opts: q = d.say(name, label, options=[("", "Choose one" if need else "Not specified"), *opts], **more)
+            elif src and src not in ("patients", "staff", "practitioners"): q = d.say(name, label, options=[("", "Choose one" if need else "Not specified"), *sorted(x.known(src).items(), key=lambda y: y[1])], **more)
             elif src: q = d.say(name, label, hint=f"A number like {({'patients': 'MU-0001', 'staff': 'EMP-001', 'practitioners': 'DOC-001'})[src]}, or a name" if src != "patients" else "Like MU-0001", **more)
             elif how is a.long: q = d.say(name, label, rows=4, **more)
             else: q = d.say(name, label, "date" if how in (a.day, a.past, a.birth) else "datetime-local" if how is a.moment else "time" if how is a.clock else "text", hint={a.disciplines: "SN, PT, OT, ST, AIDE or MSW, with a space between", a.often: "Like SN 2 a week for 4 weeks; PT 1 a week for 3 weeks", a.who_goes: "A staff number like EMP-001, or a name"}.get(how), **more)
@@ -63,11 +76,17 @@ def routes(app, k):
         with k.seen() as c: asks = answers(kind, c, typed or {})
         lines = len({b[0] for b in bad}); one = file is None
         wrong = d.flush("Nothing was saved", j(d.wrap("pad", d.txt("Fix what's below and save it again." if one else f"{file} has {many(of, 'line')} and {lines} {'has' if lines == 1 else 'have'} something wrong, so none of them went in. Fix {'it' if lines == 1 else 'them'} and send the whole file again.")), d.table(["Line", "Column", "What's wrong"] if not one else ["Question", "What's wrong"], [([n] if not one else []) + [(label.get(col) or "The whole line") if one else col or "The whole line", why + "."] for n, col, why in bad[:200]]), d.wrap("pad", d.txt(f"{len(bad) - 200} more like these.")) if len(bad) > 200 else ""), d.tag("Not saved", "red"), id="wrong", role="alert") if bad else ""
-        type_ = d.panel(f"Type one {s.one} in", d.form(f"/practice/add/{kind}", d.wrap("pair", *asks[:-1]), asks[-1], save=f"Add this {s.one}"))
-        up = d.panel("Send a file", el("form", d.csrf(), d.stack(el("label", d.icon("file", 30), el("b", "Choose a CSV file"), el("span", f"Up to {a.MOST} lines. Excel and Google Sheets both save one.", cls="muted small"), el("input", type="file", name="file", accept=".csv,text/csv", required=True, aria_label=f"The file of {s.name.lower()}, as a CSV"), cls="dropzone"),
-            d.flex(el("button", "Check it and add it", cls="btn primary"), d.btn("Get the template", f"/practice/add/{kind}/template.csv")), d.txt("FAITH checks every line first. If one is wrong, nothing goes in, and you'll see which line and why.")), method="post", action=f"/practice/add/{kind}/file", enctype="multipart/form-data"), id="file")
-        cols = d.flush("What the columns are", d.table(["Column", "What goes in it", ""], [[el("code", n), d.sub(l, "One of: " + ", ".join(o) if (o := getattr(h, "options", None)) else f"Like {e}" if e and n != "made_up" else "yes, on every line" if n == "made_up" else "Leave it empty if nobody knows"), d.tag("Needed", "cyan") if q else d.tag("If known")] for n, l, h, q, e in s.fields]))
-        return k.desk("ADD", j(wrong, d.cols(1.35, 1, type_, d.wrap("fh-pile", up, cols))), title=f"Add {s.name.lower()}", actions=[d.btn("Everything you can add", "/practice/add")], code=code)
+        if kind in ("patients", "referrals"):
+            first = next(i for i, field in enumerate(s.fields) if field[0] == "office")
+            inputs = [d.txt("Use fictional records only. Fields marked * are required."),
+                      el("h3", "Patient details" if kind == "patients" else "Patient ID"), d.wrap("pair", *asks[:first]),
+                      el("h3", "Referral details"), d.wrap("pair", *asks[first:-1]), asks[-1]]
+        else: inputs = [d.wrap("pair", *asks[:-1]), asks[-1]]
+        type_ = d.panel("Enter one record", d.form(f"/practice/add/{kind}", *inputs, save=f"Add this {s.one}"))
+        up = d.panel("Upload a CSV file", el("form", d.csrf(), d.stack(el("label", d.icon("file", 30), el("b", "Choose a CSV file"), el("span", f"Up to {a.MOST} lines. Excel and Google Sheets both save one.", cls="muted small"), el("input", type="file", name="file", accept=".csv,text/csv", required=True, aria_label=f"The file of {s.name.lower()}, as a CSV"), cls="dropzone"),
+            d.flex(el("button", "Validate and import", cls="btn primary"), d.btn("Get the template", f"/practice/add/{kind}/template.csv")), d.txt("FAITH checks every line first. If one is wrong, nothing goes in, and you'll see which line and why.")), method="post", action=f"/practice/add/{kind}/file", enctype="multipart/form-data"), id="file")
+        cols = d.flush("CSV column guide", d.table(["Column", "What goes in it", ""], [[el("code", n), d.sub(l, "One of: " + ", ".join(o) if (o := getattr(h, "options", None)) else f"Like {e}" if e and n != "made_up" else "yes, on every line" if n == "made_up" else "Leave it empty if nobody knows"), d.tag("Needed", "cyan") if q else d.tag("If known")] for n, l, h, q, e in s.fields]))
+        return k.desk("ADD", j(wrong, d.cols(1.35, 1, type_, d.wrap("fh-pile", up, cols))), title="Add a practice patient" if kind == "patients" else f"Add {s.name.lower()}", actions=[d.btn("All record types", "/practice/add"), d.btn("Upload CSV", "#file")], code=code)
 
     def kinds(kind): return kind in a.SHEETS and may(kind)
     @app.get("/practice/add/<kind>")
@@ -94,7 +113,11 @@ def routes(app, k):
     @k.change("/practice/add/<kind>", only=ADDS)
     def add_one(kind):
         if not kinds(kind): return k.refuse("Something to add", code=404)
-        b, bad = go_in(kind, [(1, request.form, None)]); return form(kind, request.form, bad, code=400) if bad else k.back(f"It's in. This is batch {b}, and it can come back out from here.", to=f"/practice/batches/{b}")
+        typed = request.form.to_dict()
+        if kind in ("patients", "referrals"):
+            typed["disciplines"] = " ".join(request.form.getlist("disciplines"))
+        b, bad = go_in(kind, [(1, typed, None)])
+        return form(kind, typed, bad, code=400) if bad else k.back(f"{a.SHEETS[kind].one.capitalize()} saved in batch {b}.", to=f"/practice/batches/{b}")
     @k.change("/practice/add/<kind>/file", only=ADDS)
     def add_file(kind):
         if not kinds(kind): return k.refuse("Something to add", code=404)
@@ -113,7 +136,7 @@ def routes(app, k):
             ticks("who", "Who may make it", [(r, r if r != "AIDE" else "Aide") for r in a.ROLE], on("who", [])), d.wrap("pair", d.say("sets_off", "What sets it off", value=v("sets_off"), need=True, placeholder="An order that asks for it"), d.say("window_words", "When it's due", value=v("window_words"), need=True, placeholder="As ordered")), d.say("must_have", "What the note has to have", rows=2, value=v("must_have"), need=True),
             ticks("sections", "What gets charted", secs, on("sections", a.SECTIONS)), d.wrap("pair", d.say("changes", "What it changes", value=v("changes")), d.say("if_late", "If it's late or missing", value=v("if_late"))), d.say("source", "Where it comes from", value=v("source"), need=True, hint="A policy, a contract or a rule, and its date"), save="Add this kind of visit")))
         side = d.panel("What it does and doesn't do", d.stack(d.rows([("On the schedule", "Pick it when you add a visit"), ("On the phone", "It asks for the sections you tick"), ("Who may make it", "FAITH turns down anybody else"), ("Dates", "It doesn't start a clock. Limits are in the rule library")]), d.txt("A clinician's approval is still missing, so the library shows it as not approved.")))
-        return k.desk("ADD", d.cols(1.6, 1, body, side), title="Add a kind of visit", actions=[d.btn("Everything you can add", "/practice/add")], code=400 if wrong else 200)
+        return k.desk("ADD", d.cols(1.6, 1, body, side), title="Add a kind of visit", actions=[d.btn("All record types", "/practice/add"), d.btn("Upload CSV", "#file")], code=400 if wrong else 200)
     def new_rules(f=None, wrong=None):
         with k.seen() as c: x = a.Here(c); has = {i.item_id for i in x.lib.items if i.kind == "payer rule"}; free = [(p, n) for p, n in x.known("payers").items() if p not in has]
         v = lambda n, e="": f.get(n, e) if f else e
@@ -122,7 +145,7 @@ def routes(app, k):
             d.say("source", "Where it comes from", value=v("source"), need=True, hint="The contract or the plan's provider manual, and its date"), d.say("words", "The exact words", rows=2, value=v("words")), save="Add these rules")))
         with k.seen() as c: old = [(i.name, i.item_id) for i in library.read(c).all("payer rule", x.today)]
         side = d.flush("Plans that have rules", d.table(["Plan", ""], [[n, d.btn("Add a version", f"/admin/obligations/payer-rule.{p}")] for n, p in old]))
-        return k.desk("ADD", d.cols(1.6, 1, body, side), title="Add a plan's rules", actions=[d.btn("Everything you can add", "/practice/add")], code=400 if wrong else 200)
+        return k.desk("ADD", d.cols(1.6, 1, body, side), title="Add a plan's rules", actions=[d.btn("All record types", "/practice/add"), d.btn("Upload CSV", "#file")], code=400 if wrong else 200)
 
     # A step in intake, put straight in by the founder. Everybody else drafts one in Workflows and a second person says yes
     def new_step(f=None, wrong=None, went=()):
@@ -132,7 +155,7 @@ def routes(app, k):
         body = d.panel("A step in intake", d.stack(bad, d.form("/practice/add/intake-step/save", *questions(s, br), d.say("words", "The exact words, if it's from a policy", rows=2, value=s.get("words", ""), maxlength=600), d.say("starts", "First day it counts", "date", (f or {}).get("starts", x.today), need=True, min=x.today), save="Add this step")))
         side = d.panel("What happens to it", d.stack(d.rows([("On a referral", "It shows with the ten checks, with a person and a time"), ("Who can do it", "The two jobs you pick"), ("What it holds", "Only what you say. It never holds a yes or a first visit"), ("Referrals already here", "They stay as they are"), ("Before it's saved", f"FAITH runs it against {len(steps.cases()[0]['cases'])} made-up cases")]), d.btn("See the whole workflow", k.url("WF03", id=steps.OPEN_TO)) if k.url("WF03", id=steps.OPEN_TO) else ""))
         have = d.flush("Steps you have now", d.table(["Step", "Who has it"], [[d.sub(r.name, f"Version {r.version}, from {words.short_day(r.starts_on)}"), r.data["owner"]] for r in here], empty="None yet."))
-        return k.desk("ADD", d.cols(1.6, 1, j(ran, body), d.wrap("fh-pile", side, have)), title="Add a step in intake", actions=[d.btn("Everything you can add", "/practice/add")], code=400 if wrong else 200)
+        return k.desk("ADD", d.cols(1.6, 1, j(ran, body), d.wrap("fh-pile", side, have)), title="Add a step in intake", actions=[d.btn("All record types", "/practice/add"), d.btn("Upload CSV", "#file")], code=400 if wrong else 200)
     @k.change("/practice/add/intake-step/save", only={"Founder"})
     def add_own_step():
         f = request.form
@@ -233,7 +256,12 @@ def routes(app, k):
         out = d.panel("Take it back out", d.note(f"Taken out {stamp(b['out_at'])}", f"{N.get(b['out_by'], 'Somebody')} said: {b['out_why']}. {many(b['out_parts'], 'entry', 'entries')} set aside. Nothing was deleted.", "mint") if b["out_at"] else d.stack(d.txt(f"Everything in it was about somebody batch {b['went']} brought in, so it went out with that one. Nothing was deleted."), d.btn(f"Open batch {b['went']}", f"/practice/batches/{b['went']}")) if b["went"] else d.stack(d.txt("Everything below is set aside, along with whatever was added since about a patient it brought in. Nothing is deleted, and the agency reads as if it never came."), d.rows([(x.split(": ")[0], x.split(": ", 1)[1]) for x in whats]), d.btn("Take this batch out", open="out", tone="danger")), id="out-card")
         ask = d.dialog("out", "Take this batch out", d.form(f"/practice/batches/{id}/out", d.txt(f"{b['name']}. {'; '.join(whats)}."), d.note("This stays behind", " ".join(f"{n} still has {' and '.join(STAY[y](m) for y, m in x.items())}." for n, x in stay) + " Give those to somebody else, or they'll have nobody.", "warn") if stay else "", d.say("why", "Why it's coming out", need=True, maxlength=200), save="Take it out", tone="danger")) if not gone else ""
         head = d.stats(("Lines in", b["lines"] or 1, b["file_name"] or HOW[b["how"]], "cyan"), ("Records", b["records"], "Made from those lines", "cyan"), ("Who", N.get(b["typed_by"] or b["added_by"], "FAITH"), stamp(b["clock_at"]), ""), ("Where it stands", "Taken out" if gone else "In", "Set aside" if b["out_at"] else f"With batch {b['went']}" if b["went"] else "FAITH counts it with everything else", "" if gone else "mint"))
-        return k.desk("BAT", d.wrap("fh-pile", head, d.cols(1.5, 1, d.wrap("fh-pile", took, touched, again), d.wrap("fh-pile", unread, out))), title=f"Batch {id}: {b['name']}", actions=[d.btn("All batches", "/practice/batches")], dialogs=[ask] if ask else [])
+        actions = [d.btn("All batches", "/practice/batches")]
+        if not gone and len(pids) == 1:
+            if k.may_open("CL01"): actions.append(d.btn("Open patient chart", k.url("CL01", patientId=pids[0])))
+            referral = next((r["key"] for r in rows if r["source"] == "referrals"), None)
+            if referral and k.may_open("OP03"): actions.append(d.btn("Review referral", k.url("OP03", referralId=referral), "primary"))
+        return k.desk("BAT", d.wrap("fh-pile", head, d.cols(1.5, 1, d.wrap("fh-pile", took, touched, again), d.wrap("fh-pile", unread, out))), title=f"Batch {id}: {b['name']}", actions=actions, dialogs=[ask] if ask else [])
 
     def test_said(file):
         r = a.test_results().get(file); return d.sub(f"{r['passed']} passed" + (f", {r['failed']} failed" if r["failed"] else ""), f"Last run {stamp(r['at'])}") if r else d.txt("Nobody has run it on this machine since FAITH started keeping results.")

@@ -4,7 +4,7 @@ from datetime import datetime, timedelta
 from urllib.parse import urlencode
 from flask import request, redirect, abort, g, jsonify
 from werkzeug.security import check_password_hash
-from .. import db, access, outage, people, store, words
+from .. import db, access, outage, people, store, words, navigation
 from ..day_refresh import DayRefresh
 from ..kernel import SAFE
 from ..ui import desk as d
@@ -67,8 +67,8 @@ def routes(app, k):
                                  (p["person_id"], p["password_hash"])).fetchone():
                         return signed_in(c, p)
                     wrong = "Your sign-in changed. Try again."
-        body = d.stack(d.txt("Sign in to your agency workspace.", "muted"), d.field("Agency", s["name"]), d.note(wrong, "", "warn") if wrong else "",
-            el("form", d.stack(d.say("login", "Your sign-in name", autocomplete="username", autofocus=True, need=True, autocapitalize="none"), d.say("password", "Password", "password", autocomplete="current-password", need=True), el("button", "Continue", cls="btn primary")), method="post", action="/sign-in"),
+        body = d.stack(d.txt("Practice workspace · Fictional patients only", "muted"), d.field("Agency", s["name"]), d.note(wrong, "", "warn") if wrong else "",
+            el("form", d.stack(d.say("login", "Username", autocomplete="username", autofocus=True, need=True, autocapitalize="none"), d.say("password", "Password", "password", autocomplete="current-password", need=True), el("button", "Sign in", cls="btn primary")), method="post", action="/sign-in"),
             d.btn("Email the owner a password link", "/owner/request") if s.get("owner_email_enabled") else "",
             d.btn("Sign-in help", open="help"))
         return k.cover("AC01", "Welcome back", "FAITH Home Health", body, extra=[help_sheet()], code=401 if wrong else 200)
@@ -92,7 +92,7 @@ def routes(app, k):
         for p in folk: roles.setdefault(p["role"], []).append(p)
         who = d.panel("You", d.stack(d.sub(me["name"], f"{me['role']}{', ' + me['branch'] + ' branch' if me['branch'] and me['branch'] != 'All' else ''}"),
             d.do(f"Go back to being {me['real_name']}", "/be", person=me["signed_in"]) if me["person_id"] != me["signed_in"] else "",
-            d.sheet_link("The log", "/log", "shield") if me["role"] in access.SEES_LOG else "", d.sheet_link("AI cost", "/ai", "chart") if me["role"] == "Founder" else "", d.sheet_link("The practice agency", "/practice", "message") if me["role"] == "Founder" and k.may_open("PRC") else "", d.sheet_link("The rules FAITH goes by", k.url("AD07"), "file") if k.may_open("AD07") else "", d.sheet_link("My profile and preferences", k.url("AC04"), "user") if k.may_open("AC04") else "",
+            d.sheet_link("The log", "/log", "shield") if me["role"] in access.SEES_LOG else "", d.sheet_link("AI cost", "/ai", "chart") if me["role"] == "Founder" else "", d.sheet_link("The practice agency", "/practice", "message") if me["role"] == "Founder" and k.may_open("PRC") else "", d.sheet_link("Agency rules", k.url("AD07"), "file") if k.may_open("AD07") else "", d.sheet_link("My profile and preferences", k.url("AC04"), "user") if k.may_open("AC04") else "",
             post("/sign-out", el("button", d.icon("lock", 22), "Sign out", cls="sheetButton"))))
         if not boss: return k.desk(None, d.cols(1, 1, who, ""), title="More", area="FAITH")
         jump = lambda label, add, tone="": d.do(label, "/clock", tone, day=now.date().isoformat(), time=f"{now:%H:%M}", add=add)
@@ -100,18 +100,18 @@ def routes(app, k):
         if refresh and request.args.get("day") == "changed":
             progress = d.stack(el("div", "Updating the lists. You can pick another day while you wait.",
                                   role="status", data_clock=now.isoformat()), d.btn("Open My day", "/"))
-        day = d.panel("What day it is", d.stack(el("div", f"{now:%A, %B %-d, %Y}", cls="big"), el("div", f"{now:%-I:%M %p}", cls="cyan strong"), progress, d.flex(jump("Next day", 1, "primary"), jump("Next week", 7), jump("Day before", -1), style="flex-wrap:wrap"),
+        day = d.panel("Practice date and time", d.stack(el("div", f"{now:%A, %B %-d, %Y}", cls="big"), el("div", f"{now:%-I:%M %p}", cls="cyan strong"), progress, d.flex(jump("Next day", 1, "primary"), jump("Next week", 7), jump("Day before", -1), style="flex-wrap:wrap"),
             d.form("/clock", d.wrap("pair", d.say("day", "Go to a day", "date", now.date().isoformat(), min="2026-01-01", max="2027-12-31", need=True), d.say("time", "Time", "time", f"{now:%H:%M}")), save="Go", tone=""), d.txt("FAITH only knows what the agency knew by then.")))
         with k.seen() as c: off = stopped(c); spots = c.execute("select place_id, name, clock_at, saved_by from place where name not like 'Before the scene: %%' order by place_id desc limit 12").fetchall()
-        saved = d.panel("Your place", d.stack(d.txt("Save where you are, try something, and come back. Going back sets aside everything written since. Nothing is deleted, and the log keeps all of it."),
-            d.form("/place", d.say("name", "Call it", need=True, maxlength=60, hint="Like: Virgil, the day before his discharge"), save="Save this place"),
+        saved = d.panel("Saved checkpoints", d.stack(d.txt("Save where you are, try something, and come back. Going back sets aside everything written since. Nothing is deleted, and the log keeps all of it."),
+            d.form("/place", d.say("name", "Checkpoint name", need=True, maxlength=60, hint="Like: Virgil, the day before his discharge"), save="Save checkpoint"),
             *[d.row(d.sub(x["name"], f"{x['clock_at']:%A, %b %-d, %-I:%M %p}"), d.btn("Start over" if x["saved_by"] == "FAITH-LOADER" else "Go back", open=f"place-{x['place_id']}")) for x in spots]))
         sure = [d.dialog(f"place-{x['place_id']}", "Start over?" if x["saved_by"] == "FAITH-LOADER" else f"Go back to {x['name']}?", d.form(f"/place/{x['place_id']}/back", d.txt(f"It will be {x['clock_at']:%A, %B %-d, %-I:%M %p} again. Everything anybody wrote in this practice agency since then is set aside, for every patient. If you may want it, save this place first."), save="Start over" if x["saved_by"] == "FAITH-LOADER" else "Go back")) for x in spots]
         down = bool(off); cut = d.panel("The chart", d.stack(d.txt(f"The chart stopped answering {off or now:%b %-d at %-I:%M %p}. Nothing from it has come in since, and every list says so." if down else "The chart is answering. Stop it to see what every list says when FAITH can't read it."),
             d.do("Start the chart again" if down else "Stop the chart", "/chart-feed", "primary" if down else "", on="yes" if down else "")))
-        be = d.panel("Work as someone else", d.form("/be", el("label", el("span", "Person"), el("select", (el("optgroup", (el("option", f"{p['name']}{', ' + p['branch'] if p['branch'] else ''} ({r})", value=p["person_id"], selected=p["person_id"] == me["person_id"]) for p in ps), label=r) for r, ps in roles.items()), name="person"), cls="ask"),
-            d.txt("You'll see only what that person sees. The log keeps both names."), save="Switch"))
-        return k.desk(None, d.cols(1.2, 1, j(day, be, saved), j(who, cut)), dialogs=sure, title="Day & people", area="FAITH")
+        be = d.panel("Switch staff role", d.form("/be", el("label", el("span", "Person"), el("select", (el("optgroup", (el("option", f"{p['name']}{', ' + p['branch'] if p['branch'] else ''} ({r})", value=p["person_id"], selected=p["person_id"] == me["person_id"]) for p in ps), label=r) for r, ps in roles.items()), name="person"), cls="ask"),
+            d.txt("You'll see only what that person sees. The log keeps both names."), save="Switch role"), id="staff-role")
+        return k.desk(None, d.cols(1.2, 1, j(day, be, saved), j(who, cut)), dialogs=sure, title="Practice date and staff roles", area="FAITH")
 
     @app.post("/clock")
     def clock():
@@ -205,6 +205,19 @@ def routes(app, k):
         past = d.flush("Month by month", d.table(["Month", "Calls", "Stopped", "Cost"], [[u["month"], u["made"], u["stopped"], f"${u['cost'] or 0:.2f}"] for u in use], empty="No AI has been used yet. Nothing built so far needs any."))
         return k.desk(None, d.cols(1, 1.2, now_, past), title="AI cost", area="FAITH")
 
+    @app.get("/tools")
+    def tools():
+        panels = []
+        for group, links in navigation.groups(k):
+            choices = [el("a", d.icon(ico, 20), el("span", label), d.icon("chevron", 17),
+                          href=url, data_row=True, data_terms=words, cls="tool-link")
+                       for _, label, ico, words, url in links]
+            panels.append(el("section", el("h2", group), choices, cls="tool-group"))
+        with k.seen() as c: k.note(c, "read", "Browse tools")
+        search = d.search_box("#tool-groups", "Search tools or tasks")
+        return k.desk(None, j(search, d.wrap("tool-grid", panels, id="tool-groups")),
+                      title="Browse tools", area=g.me["role"], tabset=False)
+
     # The finder
     @app.get("/find")
     def find():
@@ -220,12 +233,19 @@ def routes(app, k):
                     for r in c.execute("select record_key id, patient_id pid, body from record where source = 'visits' and patient_id = any(%s) and body->>'date' between %s and %s and body->>'status' = 'scheduled' order by body->>'date', coalesce(body->>'planned_start', body->>'start', '9'), record_key limit 6", (list(who), now.date().isoformat(), (now.date() + timedelta(7)).isoformat())):
                         b = r["body"]; at = b.get("start") or b.get("planned_start"); out.append(dict(group="Visits", kind="Visit", name=f"{who[r['pid']]}, {words.VISIT.get(b['visit_type'], 'visit').lower()}", under=words.short_day(b["date"]) + (f", {datetime.fromisoformat(at):%-I:%M %p}" if at else ", no time yet"), href=k.url("CM05", id=r["id"]) or f"/patients/{r['pid']}/timeline"))
         terms = q.split()
+        listed = {"/"}
+        for group, items in navigation.groups(k):
+            for key, label, _, words_, url in items:
+                if all(t in f"{label} {words_} {group}".lower() for t in terms):
+                    out.append(dict(group="Screens", kind="Page", name=label, under=group, href=url))
+                    listed.add(url)
         for m in k.everything():
-            if all(t in " ".join([m["id"], m.get("title", ""), m.get("area", ""), m.get("role", ""), m.get("purpose", "")]).lower() for t in terms):
-                out.append(dict(group="Screens", kind="Screen", name=m["title"], under=m.get("area", ""), href=k.url(m["id"])))
-        for name, href in (("New today", "/new"), ("Day & people", "/more"), ("The log", "/log"), ("AI cost", "/ai")):
-            if q in name.lower() and (href == "/new" or g.me["real_role"] == "Founder" or (href == "/log" and g.me["role"] in access.SEES_LOG)): out.append(dict(group="Screens", kind="Page", name=name, under="", href=href))
-        out = out[:60] + [dict(group="Commands", kind="Command", name=name, under=under, does=does) for name, under, does in (("Change text size", "Larger or standard text on every page", "text"), ("Print this page", "On paper, the way it looks now", "print"), ("Read the guide to this page", "What it's for and how it behaves", "guide"), ("Lock this screen", "Your password opens it again", "lock")) if q and all(t in f"{name} {under}".lower() for t in terms)]
+            if all(t in " ".join([m["id"], m.get("title", ""), m.get("area", ""), m.get("purpose", "")]).lower() for t in terms):
+                url = navigation.destination(k, m["id"])
+                if url and url not in listed:
+                    out.append(dict(group="Screens", kind="Screen", name=m["title"], under=m.get("area", ""), href=url))
+                    listed.add(url)
+        out += [dict(group="Commands", kind="Command", name=name, under=under, does=does) for name, under, does in (("Change text size", "Larger or standard text on every page", "text"), ("Print this page", "On paper, the way it looks now", "print"), ("Read the guide to this page", "What it's for and how it behaves", "guide"), ("Lock this screen", "Your password opens it again", "lock")) if q and all(t in f"{name} {under}".lower() for t in terms)]
         r = jsonify(out); r.headers.update(SAFE); r.headers["X-More"] = "yes" if more else "no"; return r
 
     @app.get("/still")
@@ -243,6 +263,7 @@ def routes(app, k):
         if not m: return k.refuse("A page that isn't here", code=404)
         if not k.may_open(sid): return k.refuse(m.get("title", sid))
         ctx = {x: v for x, v in request.args.items()}
+        if sid == "CM02" and not ctx.get("patientId"): return redirect(navigation.destination(k, "CM02"))
         if m.get("find"):
             k.fresh()          # the record is picked from what was worked out, so it has to be for the day it says
             with k.seen() as c: more = m["find"](c, ctx)

@@ -151,7 +151,7 @@ def routes(app, k):
         with k.seen() as c:
             referrals = store.find(c, "referrals")
             now = k.now(c); every = queue(k, c, now, referrals); names = k.names(c); today = now.date().isoformat(); week = (now - timedelta(7)).isoformat()
-            lately = [r for r in referrals if r["body"]["received_at"] >= week]; got = [r for r in lately if r["body"]["received_at"][:10] == today]; branches = [r["key"] for r in store.find(c, "branches")]
+            lately = [r for r in referrals if r["body"]["received_at"] >= week]; branches = [r["key"] for r in store.find(c, "branches")]
             clear = {r["k"] for r in c.execute("select body->>'referral' k from worked_out where source = 'referral-check' and patient_id = any(%s) group by 1 having bool_and(body->>'result' = 'met' or not coalesce((body->>'urgent')::boolean, false) and body->>'goes_to' is distinct from 'Office')", ([r["patient"] for r in lately],))}
             matched = {r["patient_id"] for r in c.execute("select distinct d.patient_id from part d join part p on p.source = 'patients' and p.patient_id = d.patient_id and p.body ? 'last' where d.source = 'documents' and d.patient_id = any(%s) and d.body->>'text' ilike '%%' || (p.body->>'last') || '%%'", ([r["patient"] for r in lately],))}
             k.note(c, "read", "Referral queue", found=len(every)); room = {}
@@ -159,23 +159,28 @@ def routes(app, k):
             taught = lesson_panel(c, "Intake nurse")
         live = every; waiting = [x for x in live if x["state"] == "Waiting"]; yes = [x for x in live if x["state"] == "Accepted"]
         lacks = [x for x in waiting if x["short"]]; ready = [x for x in waiting if not x["short"]]; src, show, newest = a.get("from", ""), a.get("show", ""), a.get("sort") == "new"
-        rows = {"ready": ready, "records": lacks, "accepted": yes, "today": [x for x in live if x["b"]["received_at"][:10] == today]}.get(show, live); rows = [x for x in rows if not src or x["route"] == src]
+        def visible(items): return [x for x in items if not src or x["route"] == src]
+        recent = [x for x in live if x["b"]["received_at"][:10] == today]
+        rows = visible({"ready": ready, "records": lacks, "accepted": yes, "today": recent}.get(show, live))
         if newest: rows = sorted(rows, key=lambda x: x["b"]["received_at"], reverse=True)
         here = lambda **new: "/operations/referrals?" + "&".join(f"{n}={v_}" for n, v_ in {"show": show, "from": src.replace(" ", "+"), "sort": "new" if newest else "", **new}.items() if v_)
         sel = next((x for x in rows if x["key"] == a.get("sel")), rows[0] if rows else None); at = lambda t: f"{moment(t):%-I:%M %p}" if t[:10] == today else words.short_day(t)
-        soon = min((x["hours"] for x in lacks if x["hours"] is not None), default=None)
-        top = d.stats(("Received today", len(got), f"{sum(not r['body'].get('decision') for r in got)} waiting for a yes or no", "cyan", here(show="today")), ("Ready for review", len(ready), "Nothing missing", "", here(show="ready")), ("Waiting for records", len(lacks), f"Soonest has {left(soon)[0]}" if soon is not None and soon >= 0 else left(soon)[0].capitalize() if soon is not None else "Nobody is waiting on papers", "warn", here(show="records")), ("Accepted", len(yes), "First visit still to do", "mint", here(show="accepted")))
+        soon = min((x["hours"] for x in visible(lacks) if x["hours"] is not None), default=None)
+        top = d.stats(("Received today", len(visible(recent)), "Open referrals only", "cyan", here(show="today")),
+                      ("Ready for review", len(visible(ready)), "Waiting for a decision", "", here(show="ready")),
+                      ("Missing records", len(visible(lacks)), left(soon)[0].capitalize() if soon is not None else "Waiting for documents", "warn", here(show="records")),
+                      ("Accepted", len(visible(yes)), "Awaiting first visit", "mint", here(show="accepted")))
         def line(x):
             t, tone = left(x["hours"]); more = len(x["short"]) - 1 if x["state"] == "Waiting" and x["stage"][0].startswith("Missing") else 0
-            return d.R(d.sub(el("a", x["name"], href=k.url("OP03", referralId=x["key"])), names.get(x["b"].get("office_id"), "Office not named").replace(" (made up)", "")), d.sub(at(x["b"]["received_at"]), el("span", t, cls=tone) if t else ""), cap(join([{"SN": "Nursing", "AIDE": "aide", "MSW": "social work"}.get(s, s) for s in ORDER if s in (x["b"].get("disciplines") or ())]) or "Not named"), j(d.tag(*x["stage"]), el("div", f"and {more} more", cls="muted small") if more > 0 else ""), on=sel and x["key"] == sel["key"], data_href=here(sel=x["key"]))
+            return d.R(d.sub(el("a", x["name"], href=k.url("OP03", referralId=x["key"])), names.get(x["b"].get("office_id"), "Office not named").replace(" (made up)", "")), d.sub(at(x["b"]["received_at"]), el("span", t, cls=tone) if t else ""), cap(join([{"SN": "Nursing", "AIDE": "aide", "MSW": "social work"}.get(s, s) for s in ORDER if s in (x["b"].get("disciplines") or ())]) or "Not named"), j(d.tag(*x["stage"]), el("div", f"and {more} more", cls="muted small") if more > 0 else ""), d.btn("Review referral", k.url("OP03", referralId=x["key"])), on=sel and x["key"] == sel["key"], data_href=here(sel=x["key"]))
         title = {"ready": "Ready for review", "records": "Waiting for records", "accepted": "Accepted, not started", "today": "Received today"}.get(show, "Open referrals")
-        listed = d.flush(title, j(d.table(["Person", "Received", "Service", "Stage"], [line(x) for x in rows], empty="Nothing here right now." if show or src else "No referral is waiting.", id="refs"), d.wrap("pbody", d.flex(d.btn("Show every open referral", "/operations/referrals"))) if show or src else ""), many(len(rows), "referral"))
+        listed = d.flush(title, j(d.table(["Patient", "Received", "Service", "Status", ""], [line(x) for x in rows], empty="Nothing here right now." if show or src else "No referral is waiting.", id="refs", stacks=True), d.wrap("pbody", d.flex(d.btn("Show every open referral", "/operations/referrals"))) if show or src else ""), many(len(rows), "referral"))
         n = len(lately); steps = [("Received", n), ("Identity checked", sum(r["patient"] in matched for r in lately)), ("Ready", sum(r["key"] in clear for r in lately)), ("Accepted", sum(str(r["body"].get("decision")).startswith("Accepted") for r in lately))]
         going = d.panel("Intake progress", d.grid(4, *[d.stack(d.sub(s, f"{m} of {n}"), d.progress(100 * m / n if n else 0, "mint" if i == 3 else "cyan")) for i, (s, m) in enumerate(steps)]), "The last 7 days")
-        t = typed or {}; bring = d.panel("Bring in a packet", d.stack(post("/operations/referrals/packet",
+        t = typed or {}; bring = d.panel("Upload a referral PDF", d.stack(post("/operations/referrals/packet",
             el("label", d.icon("file", 30), el("b", "Drop a PDF here, or press to choose one"), el("span", f"MADE UP on every page. Up to {intake.BYTES >> 20} MB and {intake.PAGES} pages.", cls="muted small"), el("input", type="file", name="packet", accept="application/pdf,.pdf", required=True, aria_label="The packet, as a PDF"), cls="dropzone"),
             el("details", el("summary", "If the packet doesn't say who it's about or where they live"), d.stack(d.wrap("pair", d.say("first", "First name", value=t.get("first", ""), maxlength=80), d.say("last", "Last name", value=t.get("last", ""), maxlength=80)), d.wrap("pair", d.say("birth_date", "Birth date", "date", value=t.get("birth_date", ""), max=today), d.say("branch", "Branch", options=[("", "By the address")] + branches, value=t.get("branch", "")))), cls="iffy", open=bool(told)),
-            d.flex(el("button", "Take it in", cls="btn primary"), d.txt("It stands in for the fax line, which isn't connected.")), cls="stack", enctype="multipart/form-data")), "PDF only", id="packet") if all(k.may_write(w) for w in ("referrals", "documents", "patients", "faxes")) else ""
+            d.flex(el("button", "Import referral", cls="btn primary"), d.txt("Practice only. No fax is sent.")), cls="stack", enctype="multipart/form-data")), "PDF only", id="packet") if all(k.may_write(w) for w in ("referrals", "documents", "patients", "faxes")) else ""
         if sel:
             b = sel["b"]; t_, tone = left(sel["hours"]); need = next((x for x in ("SN", "PT", "ST", "OT") if x in (b.get("disciplines") or ())), "SN"); free = room.get((b["branch"], need)); kin = {"SN": "nursing", "PT": "PT", "OT": "OT", "ST": "speech"}[need]
             facts = [("First visit due" if sel["state"] != "Declined" else "Tell the office by", el("span", when(sel["due"]) if sel["state"] != "Declined" and sel["due"] else "The end of the day", cls=tone)), ("Time left", el("span", t_, cls=tone)) if t_ else None, ("Asked to start", words.short_day(b["ordered_start"]) if b.get("ordered_start") else b.get("asked_start") or "No date given"), ("Home", words.short_day(b["home_on"]) if b.get("home_on") else "Not in the packet"),
@@ -186,9 +191,13 @@ def routes(app, k):
             side = d.panel(sel["name"], d.stack(d.sub(f"Referral {sel['key']}", f"{names.get(b.get('office_id'), 'Office not named').replace(' (made up)', '')} · {WAY.get(sel['route'], sel['route'])} · {at(b['received_at'])}"), d.rows(f for f in facts if f), tip, d.btn("Open the packet", k.url("OP03", referralId=sel["key"]))), "Selected", data_come_here="" if a.get("sel") else None)
         else: side = d.panel("Nothing selected", d.none("No open referral here. A new one shows up the moment a packet is taken in."))
         kinds = sorted({x["route"] for x in live if x["route"]}); filt = d.dialog("sources", "Where it came from", d.stack(d.sheet_link("All sources", here(**{"from": ""}), "layers"), *[d.sheet_link(f"{s} ({sum(x['route'] == s for x in live)})", here(**{"from": s.replace(" ", "+")}), "mail") for s in kinds]))
-        tools = [d.btn(src or "All sources", open="sources"), d.btn("Least time first" if newest else "Newest first", here(sort="" if newest else "new")), d.btn("Review referral", k.url("OP03", referralId=sel["key"]), "primary") if sel else ""]
-        held = d.note("Not taken in", told, "red", ) if told else ""
-        return k.desk("OP02", j(held, top, d.cols(1.7, 1, j(listed, going, taught), j(side, bring))), actions=tools, dialogs=[filt], ctx=dict(referralId=sel["key"], patientId=sel["pid"]) if sel else None, code=code)
+        if bring and (told or a.get("upload") == "1"):
+            return k.desk("OP02", j(d.note("Referral not imported", told, "red") if told else "", bring), title="New referral",
+                actions=[d.btn("Back to referrals", "/operations/referrals")], tabset=False, code=code)
+        tools = [d.btn(src or "Filter by source", open="sources"), d.btn("Earliest deadline first" if newest else "Newest first", here(sort="" if newest else "new")),
+                 d.btn("Upload a referral PDF", "/operations/referrals?upload=1", "primary") if bring else ""]
+        return k.desk("OP02", j(top, d.cols(1.7, 1, j(listed, going, taught), side)), title="Referrals",
+            actions=tools, dialogs=[filt], tabset=False, ctx=dict(referralId=sel["key"], patientId=sel["pid"]) if sel else None, code=code)
 
     def turned_back(why, typed=None, pages=None):
         """Nothing of the file is kept, and the log says that it was refused and never what was in it."""
@@ -211,7 +220,7 @@ def routes(app, k):
         return k.back(said, to=f"/operations/referrals/{got['referral']}")
 
     @app.get("/operations/referrals/packet")
-    def packet_address(): return k.back(to="/operations/referrals")          # a refused file leaves this address in the bar
+    def packet_address(): return k.back(to="/operations/referrals?upload=1")          # a refused file leaves this address in the bar
 
     @app.errorhandler(413)
     def too_big(e):

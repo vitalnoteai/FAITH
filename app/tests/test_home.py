@@ -41,7 +41,11 @@ def test_handoff_matches_dates_and_does_not_read_whole_histories(a, cody, staff,
         assert questions == waiting
         if page:
             assert len(items) == int(re.search(r"See all (\d+)", page)[1])
-            assert {r["pid"] for r in items} == set(re.findall(r'data-href="/patients/([^"]+)"', page))
+            # Every row now links to the particular task or deadline within that patient's chart.
+            from urllib.parse import unquote
+            links = re.findall(r'<a href="/patients/([^/?"]+)(?:/needs)?\?(?:line|task)=([^"]+)" class="task-link"', page)
+            assert {(i["pid"], i["clock_id"]) for i in items} == {
+                (pid, unquote(key).removeprefix(pid + ":need:clock:")) for pid, key in links}
 
 
 def test_handoff_rechecks_a_changed_clock_and_reads_one_snapshot(a, cody, monkeypatch):

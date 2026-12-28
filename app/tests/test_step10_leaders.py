@@ -6,7 +6,7 @@ import html, json, os, re, sys
 from collections import Counter, defaultdict
 from datetime import date, datetime, timedelta
 from types import SimpleNamespace as Fake
-from urllib.parse import unquote
+from urllib.parse import parse_qs, unquote, urlsplit
 import pytest
 sys.path.insert(0, os.path.dirname(__file__))
 from conftest import Person
@@ -56,6 +56,27 @@ def test_the_page_says_the_cause_in_words_and_every_way_of_adding_up_agrees(a, b
     for by in ("step", "branch", "discipline", "office", "payer", "role"):
         t_ = page(boss, f"/flow/bottlenecks?by={by}&all=1"); got = [int(x) for x in re.findall(r"<strong>(\d+)</strong>", t_)]; assert sum(got) == len(l), (by, sum(got), len(l))
     for w in ("Who has it", "Where it began", "What's in the way"): assert w in text(page(boss, "/flow/bottlenecks"))
+
+def test_work_delays_opens_the_specific_task_across_branches(a, boss):
+    """Oldest overdue task first, even when it is in a different branch."""
+    at(a, NOON)
+    board = main_(boss, "/flow/bottlenecks")
+    assert "Review overdue tasks" in board and 'href="/flow/lines?late=1"' in board
+    tasks = [x for b in made(a, "stuck").values() for x in b["lines"] if x["late"]]
+    tasks.sort(key=lambda x: (x["at"] or "9", x["line"]))
+    assert len(tasks) > 50
+    for index, url in [(0, "/flow/lines?late=1"), (50, "/flow/lines?late=1&page=2")]:
+        body = main_(boss, url)
+        links = [html.unescape(u) for u in re.findall(r'href="(/patients/[^"]+/needs[?][^"]+)"', body)]
+        assert len(links) == min(50, len(tasks) - index)
+        for link, task in zip(links, tasks[index:index + 50]):
+            destination = urlsplit(link)
+            assert destination.path == f"/patients/{task['patient']}/needs"
+            assert parse_qs(destination.query) == {"open": ["1"], "line": [task["line"]]}
+        assert "data-come-here" in main_(boss, links[0])
+    filtered = main_(boss, "/flow/lines?by=step&pick=visits&branch=North&late=1")
+    assert 'href="/flow/lines?branch=North&amp;by=step&amp;pick=visits"' in filtered
+    assert "Back to work delays" in filtered
 
 # ---- A number opens to its rows (HH-724)
 
@@ -115,7 +136,7 @@ def test_no_staff_name_shows_on_any_leaders_page(a):
 # ---- One action, and the same count again (HH-665)
 
 def test_HH_665_an_action_is_taken_on_and_two_weeks_later_the_screen_says_whether_it_helped(a, boss):
-    at(a, NOON); m = as_(a, "Branch manager", "North"); t_ = page(m, "/flow/causes?pick=North:WM-NEWS"); box = t_.split('id="agree"', 1)[1]; crew = re.findall(r'<option[^>]*value="(EMP-\d+)"', box); assert crew and "Give it to somebody" in t_
+    at(a, NOON); m = as_(a, "Branch manager", "North"); t_ = page(m, "/flow/causes?pick=North:WM-NEWS"); box = t_.split('id="agree"', 1)[1]; crew = re.findall(r'<option[^>]*value="(EMP-\d+)"', box); assert crew and "Assign action" in t_ and "Review date" in box
     roles = {r["person_id"]: r["role"] for r in rows(a, "select person_id, role from person")}; assert not {roles[i] for i in crew} & {"RN", "LPN", "PT", "PTA", "OT", "ST", "AIDE", "MSW"}
     nurse = as_(a, "RN", "North"); u = "/flow/actions/North/WM-NEWS"; good = dict(what="Ask each hospital for a notice the same day", owner=crew[0], again="2026-06-30")
     assert nurse.post(u, **good).status_code == 403 and as_(a, "Branch manager", "South").post(u, **good).status_code == 404 and "Say what changes" in told(m, u, **{**good, "owner": nurse.id}) and "next three months" in told(m, u, **{**good, "again": "2026-06-16"}) and not rows(a, "select 1 from part where source = 'leader-action'")

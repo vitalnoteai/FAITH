@@ -30,6 +30,7 @@ PRIVATE = {"new medicine", "medicine question", "refill", "supplies", "equipment
 WAY = {"text": "Text", "voice": "Phone", "page": "Signed in"}
 SEEN = {"Clinician": "their clinician", "Scheduler": "the scheduler", "Nurse": "a nurse"}
 SHOW, FEW, ROWS = 5, 3, 6
+INBOX, PAGE_SIZE = "/communications/inbox", 25
 NUMBER = re.compile(r"(?<![\d-])(?:\+?1[\s.-]*)?(?:\(?\d{3}\)?[\s.-]*)?\d{3}[\s.-]?\d{4}(?![\d-])")
 CARE = re.compile(r"\b(suppl(y|ies)|medic\w+|pills?|doses?|refills?|pharmac\w+|dressings?|wounds?|orders?|doctor\w*|dr|hospital\w*|surg\w+|pain|bills?|money|insurance|fell|falls?)\b", re.I)          # what somebody who may only hear about visits doesn't hear
 COMING = re.compile(r"\b(help|911|ambulance|paramedics?|crew|ems)\b[^.?!]{0,30}\b(on (the|its|their) way|coming|almost there)\b", re.I)
@@ -108,11 +109,93 @@ def routes(app, k):
     def patient(c, pid): p = store.get(c, "patients", pid); return p and dict(p, name=f"{p['first']} {p['last']}")
     def ring(c, pid, key, about): up, said = line.ring(k.s, c, me(), g.me["signed_in"], pid, key, about); k.note(c, "changed", "Called a patient", pid, picked_up=up); return said
 
+    # ---- CM02. Choosing a conversation does not open it or issue a read receipt.
+
+    def list_args():
+        a = request.args
+        return a.get("q", "").strip()[:60], a.get("show") if a.get("show") in ("open", "mine", "urgent") else "", max(1, a.get("page", 1, type=int))
+
+    def inbox_url(q="", show="", page=1, pid=None):
+        params = dict(q=q, show=show, page=page if page > 1 else "", come=1 if pid else "")
+        query = urlencode({key: v for key, v in params.items() if v})
+        return INBOX + ("/" + quote(pid, safe="") if pid else "") + ("?" + query if query else "")
+
+    def search_box(q, show):
+        field = el("input", type="search", name="q", value=q, maxlength=60, placeholder="Patient name or ID", aria_label="Patient name or ID")
+        return el("form", d.wrap("personSearch", d.icon("search", 22), field), hidden(show=show or None),
+                  el("button", "Search", type="submit", cls="btn"), d.link("Clear search", inbox_url(show=show)) if q else "",
+                  action=INBOX, method="get", cls="flex")
+
+    @app.get(INBOX, strict_slashes=False)
+    def message_inbox():
+        g.sid, g.ctx = "CM02", {}
+        if not k.may_open("CM02"): return k.refuse("Messages", code=403)
+        q, show, page = list_args()
+        k.fresh()
+        with k.seen() as c:
+            now = k.now(c)
+            latest = {r["pid"]: r["at"] for r in newest(k, c)}
+            # A doctor's message can be the only entry in a conversation.
+            if k.may("follow-line") and k.may("message"):
+                for r in c.execute("""select patient_id pid, max(body->>'made_at') at from record
+                        where source='message' and body->'about'->>'kind' = %s group by patient_id""", (FROM_DR,)):
+                    if r["at"]: latest[r["pid"]] = max(latest.get(r["pid"], ""), r["at"])
+            names = people.names_of(c, latest)
+            work, urgent = {}, {}
+            for x in jobs(k, c, now):
+                if x["pid"] in names and x["entry"] and not x["item"] and not x["over"]:
+                    work.setdefault(x["pid"], []).append(x)
+            for r in store.find(c, "emergency"):
+                if r["patient"] in names and not r["body"].get("ended"):
+                    urgent.setdefault(r["patient"], []).append(r)
+            k.note(c, "read", "Message inbox", count=len(names))
+
+        def assigned(pid):
+            return any(x["mine"] for x in work.get(pid, ())) or any(
+                (r["body"].get("has_her") or {}).get("person") == g.me["person_id"] for r in urgent.get(pid, ()))
+        matches = {pid for pid, name in names.items() if q.casefold() in name.casefold() or q.casefold() in pid.casefold()}
+        groups = {"": matches, "open": matches.intersection(work.keys() | urgent.keys()),
+                  "mine": {pid for pid in matches if assigned(pid)}, "urgent": matches.intersection(urgent)}
+        # Keep newer conversations first within the same priority and deadline.
+        pids = sorted(groups[show], key=lambda pid: (latest[pid], pid), reverse=True)
+        pids.sort(key=lambda pid: (pid not in urgent, pid not in work, (work[pid][0]["due"] or "9") if pid in work else "9"))
+        pages = max(1, (len(pids) + PAGE_SIZE - 1) // PAGE_SIZE)
+        page = min(page, pages)
+
+        def follow_up(pid):
+            parts = []
+            for r in urgent.get(pid, ()):
+                parts.append(d.link("Possible emergency · Review now", f"/emergencies/{quote(r['key'])}", cls="red"))
+            if pid in work:
+                x = work[pid][0]
+                status = "Overdue" if x["late"] else "Needs follow-up"
+                who = "Assigned to me" if x["mine"] else x["owner"] or f"Unassigned · {x['seat'] or 'Office'}"
+                parts.append(d.sub(d.tag(status, "red" if x["late"] else "warn"), who + (f" · {left(x['due'], now)}" if x["due"] else "")))
+                if len(work[pid]) > 1: parts.append(d.txt(many(len(work[pid]), "open request")))
+            return d.stack(*parts) if parts else d.u("No open requests shown")
+
+        filters = [d.btn(f"{label} ({len(groups[key])})", inbox_url(q, key), "on" if key == show else "",
+                         aria_current="page" if key == show else None)
+                   for key, label in (("", "All"), ("open", "Needs follow-up"), ("mine", "Assigned to me"))]
+        if urgent:
+            filters.append(d.btn(many(len(urgent), "possible emergency", "possible emergencies"), inbox_url(show="urgent"), "on" if show == "urgent" else "red"))
+        explain = "Choose a conversation to review it. Opening it marks incoming messages as read." if k.may_write("communication-event") else "Choose a conversation to review it."
+        controls = d.panel("Inbox", d.stack(d.txt(explain), search_box(q, show), d.flex(*filters)))
+        rows = [[d.sub(names[pid], pid), when(latest[pid], now), follow_up(pid),
+                 d.btn("Open conversation", inbox_url(q, show, page, pid), aria_label=f"Open conversation with {names[pid]}, {pid}")]
+                for pid in pids[(page - 1) * PAGE_SIZE:page * PAGE_SIZE]]
+        empty = "No conversations match. Clear the search or choose All." if q or show else "No conversations are available to you yet."
+        contents = d.flush("Conversations", d.table(["Patient", "Latest message", "Follow-up", ""], rows, empty=empty, stacks=True), many(len(pids), "conversation"))
+        pager = d.flex(d.btn("Previous", inbox_url(q, show, page - 1)) if page > 1 else "", f"Page {page} of {pages}",
+                       d.btn("Next", inbox_url(q, show, page + 1)) if page < pages else "") if pages > 1 else ""
+        requests = k.url("CM04")
+        return k.desk("CM02", d.flow(controls, contents, pager), title="Messages", tabset=False,
+                      actions=[d.btn("Callbacks and requests", requests)] if requests else [])
+
     # ---- CM02. One conversation
 
     def which(c, ctx):
-        pid = ctx.get("patientId") or g.me.get("last_patient")
-        if not (pid and store.get(c, "patients", pid)): l = newest(k, c); pid = l and l[0]["pid"]
+        pid = ctx.get("patientId")
         return pid and {"patientId": pid}
     def talks(c, pid): return bool(c.execute("select writes_for('conversation', %s) y", (pid,)).fetchone()["y"]) and k.may_write("conversation")
 
@@ -140,7 +223,7 @@ def routes(app, k):
             b = r["body"]; new = r["source"] == "conversation"; w = work.get(r["pid"], []); x = w[0] if w else None; red = any(e in hot for e in [r["key"], *[z["entry"] for z in w]]); t = b.get("words") if new else b.get("text"); ab = b.get("about") or {}
             t = "Held back from you" if r["source"] == "held back" else ("Called. They picked up" if b.get("reached_phone_at") else "Called. Nobody picked up") if new and ab.get("way") == "voice" and not t else t; who_ = f"{first_((b['from_whom'] or {}).get('name'))}: " if new and (ab.get("direction") == "Out" or (b["from_whom"] or {}).get("who") == "helper") else ""
             return el("a", el("span", el("b", names.get(r["pid"], r["pid"])), el("span", who_ + str(t), cls="small muted cut"), el("span", "Could be an emergency" if red else f"{owner(x)} · {left(x['due'], now) if x['due'] else 'no time on it'}", cls="small cut " + ("red" if red else tone(x))) if x or red else ""), el("time", when(r["at"], now), cls="red" if red else tone(x) if x else "muted"), cls="cm-card" + (" on" if r["pid"] == pid else ""), href=Q(r["pid"], come=1), aria_current="true" if r["pid"] == pid else None)
-        find = el("form", d.wrap("personSearch", d.icon("search", 22), el("input", type="search", name="q", value=q, placeholder="Find a conversation", aria_label="Find a conversation by name or number")), hidden(show="mine" if mine else None), action=f"/communications/inbox/{pid}", method="get")
+        find = search_box(q, "mine" if mine else "")
         inbox = d.panel("Inbox", d.stack(find, *[card(r) for r in cut], d.txt("Nobody by that name has a conversation you can open." if q else "Nothing in here is assigned to you right now.") if not cut else "", d.link(f"Show more. {len(rows) - n} older", Q(n=n + 20), cls="cyan small") if len(rows) > n else ""), many(len(rows), "thread"))
         # what was said
         by = {x["key"]: x for x in J}; pick = lambda x: x["rights"] and f"/admin/rights/{quote(x['key'])}" or (f"/workflows/runs/{quote(x['key'])}" if k.may_open("WF05") else f"/communications/requests?pick={quote(x['key'])}")
@@ -173,7 +256,7 @@ def routes(app, k):
         open_ = work.get(pid, []); v = V[0] if V else None; first = open_[0] if open_ else None
         link = d.panel("Linked work", d.stack(d.sub(f"{long_day(v['date'])} · {DISCIPLINE.get(v['discipline'], 'visit')}", STATES[v["state"]]["name"] + (f" · by {said_at(v['act_by'], now)}" if v["act_by"] and v["who"] else "")) if v else d.sub("No visit in the week ahead", "Nothing is on the schedule") if k.may("visit-yes") else "", *[el("a", el("b", x["name"]), el("span", has(x, now), cls="small " + tone(x)), href=pick(x), cls="cm-job") for x in open_[:4]], d.txt(f"And {len(open_) - 4} more") if len(open_) > 4 else "",
             d.between(d.btn("View visit", f"/communications/visits?day=all&pick={v['visit']}") if v and k.url("CM01") else "", d.btn("Assign", f"/communications/requests?pick={quote(first['key'])}") if first and not first["item"] and k.may_open("CM04") else "")), f"{len(open_)} open")
-        return k.desk("CM02", d.wrap("columns", inbox, el("div", mid, data_come_here=True if a.get("come") and not draft else None), d.flow(scope, link)), ctx=dict(patientId=pid), actions=[d.btn("Assigned to me", Q(show="" if mine else "mine"), "on" if mine else "", aria_pressed="true" if mine else "false"), d.btn("Doctor's office wrote", open="doctor") if may and k.may_write("message") and k.may_write("promise") and k.may("follow-line") else "", el("button", "Review reply", cls="btn primary", type="submit", form="reply") if may else ""], dialogs=[doctor_box(pid)] if may and k.may("follow-line") else [], code=code)
+        return k.desk("CM02", d.wrap("columns", inbox, el("div", mid, data_come_here=True if a.get("come") and not draft else None), d.flow(scope, link)), ctx=dict(patientId=pid), actions=[d.btn("Back to inbox", inbox_url(*list_args())), d.btn("Assigned to me", inbox_url(q, "" if mine else "mine"), "on" if mine else "", aria_pressed="true" if mine else "false"), d.btn("Doctor's office wrote", open="doctor") if may and k.may_write("message") and k.may_write("promise") and k.may("follow-line") else "", el("button", "Review reply", cls="btn primary", type="submit", form="reply") if may else ""], dialogs=[doctor_box(pid)] if may and k.may("follow-line") else [], code=code)
 
     def boss(pid): return line.boss(k.s, pid)
 

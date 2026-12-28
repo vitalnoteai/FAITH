@@ -66,6 +66,37 @@ fieldset.asks{border:1px solid var(--line);border-radius:10px;padding:12px 14px;
   .adp-split .flex:has(>.sqr){grid-template-columns:repeat(2,minmax(0,1fr))}
   .adp-split .flex:has(>.sqr)>span{grid-column:1/-1;grid-row:1;justify-self:center}
 }
+/* Work delays. Group links land at the selected task below the mobile header. */
+.delay-board :is(#task-summary,#delay-action),.workArea[data-page="CN01"] [data-come-here]{scroll-margin-top:calc(var(--bar) + 16px)}
+.delay-board .delay-group{display:flex;align-items:center;gap:10px;font-weight:700;flex-wrap:wrap}
+.delay-group select{min-height:46px;max-width:100%;font:inherit;color:var(--ink);background:var(--well);border:1px solid var(--line);border-radius:9px;padding:8px 12px}
+.delay-board a.delay-stage{grid-template-columns:minmax(8rem,1.4fr) minmax(3rem,1fr) auto auto;gap:12px;align-items:center}
+.delay-board a.delay-stage>:last-child{font-weight:bold}
+.delay-board .delay-total{white-space:nowrap}
+.delay-details summary{padding:12px 0;font-weight:700;color:var(--cyan);cursor:pointer}
+.delay-task{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) minmax(0,1fr) auto;align-items:start;gap:12px;border:1px solid var(--line);background:var(--well);padding:16px;border-radius:12px}
+.delay-task .detail{display:grid;gap:5px}
+.delay-status{display:grid;justify-items:end;gap:8px}
+.delay-status b{color:var(--cyan)}
+.delay-board a:is(.delay-task,.delay-stage):is(:hover,:focus-visible){border-color:var(--cyan)}
+@container(max-width:820px){
+  .delay-board a.delay-stage{grid-template-columns:minmax(0,1fr) auto auto}
+  .delay-board a.delay-stage .bp-track{grid-column:1/-1;grid-row:2;height:10px}
+  .delay-task{grid-template-columns:minmax(0,1fr) auto}
+  .delay-task .detail:nth-child(n+2){grid-column:1/-1}
+  .delay-task .delay-status{grid-row:1;grid-column:2}
+}
+@container(max-width:590px){
+  .delay-board .mytabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .delay-board .mytabs a{font-size:.9375rem;padding:8px 3px;text-align:center}
+  .delay-board .pgHead .action,.delay-board .actions .action{flex:1 1 auto}
+  .delay-board a.delay-stage{grid-template-columns:minmax(0,1fr) auto;gap:8px}
+  .delay-board a.delay-stage>b{grid-column:1/-1;grid-row:1}
+  .delay-board a.delay-stage>.delay-total{grid-row:3;grid-column:1}
+  .delay-board a.delay-stage>span{grid-row:3;grid-column:2;text-align:right}
+  .delay-task{grid-template-columns:minmax(0,1fr);gap:10px}
+  .delay-task .delay-status{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;grid-column:1;grid-row:auto}
+}
 @media(max-width:930px){
   .ident,.hFind{flex:none;flex-direction:column;gap:2px}
   .ident .tool-caption,.hFind .tool-caption{display:block}

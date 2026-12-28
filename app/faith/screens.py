@@ -10,11 +10,11 @@ EV01 Visit|EV02 Vital signs|EV03 Assessment|EV04 Narrative|EV05 Review & departu
 CL08 Documentation|CL09 Chart review|CL10 Amendments|CL16 Wound history
 CL05 OASIS|CL07 Medications|CL11 Corrections|CL12 Handoff|CL13 Transition
 CL14 Admission|CL17 Return from hospital
-OP01 Handoff|OP07 Work queue|OP08 Escalations|OP09 Roster
+OP01 Today|OP07 Assigned tasks|OP08 Escalations|OP09 Patients
 OP02 Intake|OP03 Review|OP04 Registration|OP09 Patients
 OP05 Schedule|OP06 Routing|OP10 Availability|CM01 Confirmations
 CM01 Confirmations|CM02 Conversations|CM03 Consent|CM04 Callbacks|CM05 Changes|CM06 Team|CM07 Delivery
-IN01 Patient twin|IN02 Evidence|IN03 Dependencies|IN04 Gaps|IN05 Discoveries|IN06 Scenarios|IN07 Data access
+IN01 Patient summary|IN02 Evidence|IN03 Dependencies|IN04 Gaps|IN05 Discoveries|IN06 Scenarios|IN07 Data access
 WF01 Library|WF02 Intake|WF03 Editor|WF04 Replay|WF05 Active procedure
 ME01 Library|ME02 Definition|ME03 My workspace|ME04 Proposals
 QA01 Programs|QA02 Receipts|QA03 Previews|QA04 Surveys|QA05 Benchmarks

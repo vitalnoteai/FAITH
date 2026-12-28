@@ -347,3 +347,32 @@ def test_no_link_on_the_supply_clerks_pages_leads_nowhere(a):
         seen.add(u); kinds[kind(u)] = kinds.get(kind(u), 0) + 1; r = clerk.get(u); assert r.status_code in (200, 302, 303), (u, r.status_code)
         go += [html.unescape(x) for x in re.findall(r'href="(/[^"#]*)"', r.get_data(as_text=True)) if "/static" not in x and "sign-out" not in x]
     assert len(kinds) > 10 and any("needs" in u for u in kinds), sorted(kinds)
+
+def test_inbox_search_keeps_messages_unread_until_a_conversation_is_chosen(a, don, take):
+    pid = take(state=None, branch="North")
+    entry, _ = write_in(a, pid, "please call me")
+    def acknowledged():
+        return any(b["thread"] == entry and b["stage"] == "acknowledged" for b in stood(a, "communication-event", pid).values())
+    url = IN[:-1] + "?q=" + pid + "&show=open"
+    assert not acknowledged()
+    assert "Open conversation" in page(don, IN[:-1])
+    listing = html.unescape(page(don, url))
+    assert "Needs follow-up" in listing and "please call me" not in listing
+    assert "No conversations match" in said(don, IN[:-1] + "?q=missing-patient")
+    assert IN + pid not in page(as_(a, "Scheduler", "South"), url)
+    assert as_(a, "Biller").get(IN[:-1]).status_code == 403
+    assert not acknowledged()
+    thread = re.search(r'href="(' + re.escape(IN + pid) + r'\?[^"]+)"', listing)[1]
+    opened = html.unescape(page(don, thread))
+    assert "please call me" in opened and "Back to inbox" in opened and f'href="{url}"' in opened
+    assert acknowledged()
+    work(don, next(iter(jobs(a, pid))), "take")
+    assert IN + pid in page(don, IN[:-1] + "?q=" + pid + "&show=mine")
+
+def test_inbox_keeps_an_open_emergency_visible_after_a_later_message(a, don, take):
+    pid = take(state=None)
+    entry, _ = write_in(a, pid, "cheast feels tight cant breth")
+    write_in(a, pid, "please call me")
+    listing = page(don, IN[:-1] + "?q=" + pid + "&show=urgent")
+    assert "Possible emergency" in listing and f'/emergencies/EMG-{entry}' in listing
+    assert not any(b["thread"] == entry and b["stage"] == "acknowledged" for b in stood(a, "communication-event", pid).values())

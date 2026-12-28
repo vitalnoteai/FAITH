@@ -133,23 +133,23 @@ def routes(app, k):
             what = ITEM[b["item"]].lower(); out.append((f"Ask {boss['name']}", "ask-line", f.dialog("ask-line", f"Ask {boss['name']}", b["why"] and f.note("Two accounts disagree", b["why"], "warn"), ask_form(x.pid, [m for m in x.mates if m["id"] == boss["person"]], "What's usual", b["record"][1], f"How much help does {x.head['first']} usually need with {what} in the morning, during the day and at night?"))))
         if b.get("choices") and g.me["role"] in DECIDES and (q := next((y for y in x.clocks if y["name"] == b["clock"] and y.get("settles")), None)):
             pick = [el("label", el("input", type="radio", name="choice", value=y, required=True, checked=y == q.get("pick")), el("span", y), cls="tick") for y in b["choices"]]
-            out.append(("Decide", "decide", f.dialog("decide", b["what"], f.form(f"/patients/{x.pid}/close-call", el("p", q["why"]), "" if q.get("pick") else f.note("FAITH can't tell which one", "The record doesn't settle it, so nothing is marked.", "violet"), *pick, f.say("why", "Why", rows=2, hint="Only if there's something the record doesn't say"), save="That's the one", call="|".join(q["settles"]), name=q["name"], back=here(x.pid, b)))))
+            out.append(("Decide", "decide", f.dialog("decide", b["what"], f.form(f"/patients/{x.pid}/close-call", el("p", q["why"]), "" if q.get("pick") else f.note("FAITH can't tell which one", "The record doesn't settle it, so nothing is marked.", "violet"), *pick, f.say("why", "Why", rows=2, hint="Only if there's something the record doesn't say"), save="Save decision", call="|".join(q["settles"]), name=q["name"], back=here(x.pid, b)))))
         if kind in ("still", "fits") and (u := url("CN02")): out.append(("Review skilled need", u + (f"?need={b['needs'][0]}" if b.get("needs") else f"?need={b['record'][1]}" if kind == "fits" else ""), None))
         if kind in ("recertification", "therapy-reassessment") and (u := url("CN03")): out.append(("Compare function", u, None))
         go = lambda s, words, **a: out.append((words, u, None)) if (u := url(s, **a)) else None          # the page that settles it
-        if kind == "hold": go("CL17", "Decide on the visits", episodeId=b["record"][1])
-        elif kind in ("resumption", "transfer-record", "transfer-summary", "transfer-stay"): go("CL17", "Open the hospital path")
-        elif kind in ("recertification", "certification-period"): go("CL15", "Open the renewal")
-        elif kind in ("discharge-assessment", "discharge-summary", "call-after-discharge", "coverage-ending-notice"): go("CL13", "Open the discharge")
-        elif kind == "medicine" and (u := url("CL07")): out.append(("Compare the lists", f"{u}?m={b['record'][1]}", None))
+        if kind == "hold": go("CL17", "Review scheduled visits", episodeId=b["record"][1])
+        elif kind in ("resumption", "transfer-record", "transfer-summary", "transfer-stay"): go("CL17", "Review hospital stay")
+        elif kind in ("recertification", "certification-period"): go("CL15", "Review recertification")
+        elif kind in ("discharge-assessment", "discharge-summary", "call-after-discharge", "coverage-ending-notice"): go("CL13", "Review discharge")
+        elif kind == "medicine" and (u := url("CL07")): out.append(("Compare medications", f"{u}?m={b['record'][1]}", None))
         elif kind == "plan" and (u := url("APR")) and b.get("record"): out.append(("Ask for more visits", f"{u}?for={x.pid}:{b['record'][1]}", None))
         elif kind == "note" and (u := url("CL09", encounterId=b["record"][1]) or (f"/my/notes/{b['record'][1]}" if (b["from_whom"] or {}).get("person") == g.me["person_id"] else None)): out.append(("Open the note", u, None))
-        elif kind == "mismatch" and b["record"] and b["record"][0] == "orders" and (u := url("COD")): out.append(("See what the pages say", u, None))
+        elif kind == "mismatch" and b["record"] and b["record"][0] == "orders" and (u := url("COD")): out.append(("Review coding differences", u, None))
         elif kind == "coverage" and (u := url("COV")): out.append(("Open coverage checks", u + "?show=changed", None))
-        elif kind in ("missed", "week", "missed-visit-note") and (u := url("OP06")) and (s := x.gap(b)): out.append(("See who can go" if kind == "week" else "Review the visit" if kind == "missed-visit-note" else "Say why, or fill it", f"{u}?for={s}", None))
-        if kind == "concern" and (u := door(k, x.pid, b["record"])): out.append(("Answer it", u, None))
+        elif kind in ("missed", "week", "missed-visit-note") and (u := url("OP06")) and (s := x.gap(b)): out.append(("See who can go" if kind == "week" else "Review the visit" if kind == "missed-visit-note" else "Review missed visits", f"{u}?for={s}", None))
+        if kind == "concern" and (u := door(k, x.pid, b["record"])): out.append(("Respond to concern", u, None))
         if (u := door(k, x.pid, b["record"])) and not (out and out[0][1] == u): out.append(("Open the record", u, None))
-        if b["state"] == "overdue" and kind != "concern" and k.may("need-line") and (u := url("OP08", eid=b["line_id"])): out.append(("Ask somebody to decide", u, None))
+        if b["state"] == "overdue" and kind != "concern" and k.may("need-line") and (u := url("OP08", eid=b["line_id"])): out.append(("Request a decision", u, None))
         return out
 
     def here(pid, b): return f"/patients/{pid}/needs?line={short(b['line_id'])}"
@@ -159,7 +159,7 @@ def routes(app, k):
         x = look(patientId, "The needs list")
         if not x.head: return k.refuse("A needs list", patientId, 404)
         x.sees_ask = k.may_write("message"); only = request.args.get("open") == "1"; done = [b for b in x.lines if b["state"] == "done"]; live = [b for b in x.lines if b["state"] != "done"]; shown = live if only else live + done
-        want = request.args.get("line"); sel = next((b for b in shown if want in (short(b["line_id"]), b["line_id"], whole_id(b))), shown[0] if shown else None); late = sum(b["state"] == "overdue" for b in live)
+        want = request.args.get("line"); sel = next((b for b in shown if want in (short(b["line_id"]), b["line_id"], whole_id(b))), shown[0] if shown and not want else None); late = sum(b["state"] == "overdue" for b in live)
         say = "" if not k.may("episode-goal") or not x.goal else f.wrap("cnBanner", f.icon("heart", 26), el("div", el("b", f"“{x.goal['said']['words']}”" if x.goal.get("said") else goal_words(x.goal)),
             f.wrap("small muted", " · ".join(t for t in ((f"{x.goal['said']['who']} wrote this down · {stamp(x.goal['said']['at'])}" if x.goal.get("said") else f"The goals in the plan · {stamp(x.goal['set_at'])}" if x.goal["set_at"] else "No plan of care gives a goal yet"), *(x.goal.get("so_far") or [])) if t))))
         q = lambda **a: "?" + "&".join(f"{n}={v}" for n, v in a.items() if v)
@@ -167,7 +167,7 @@ def routes(app, k):
         whole = k.may("need-line"); sure = x.top and x.top["can_tell"]; hushed = x.hushed
         empty = f.stack(f.note("Nothing is open", f"FAITH checked the chart, the plan, the schedule and the referral {stamp(x.now)}." if whole else "Nothing on this patient's list is for your desk today.", "mint") if sure else f.note("FAITH can't tell", "A source isn't answering, so an empty list here doesn't mean nothing's needed.", "violet"))
         foot = j(el("span", f"{len(live)} open" + (f" · {late} late" if late else "") + (f" · {len(done)} done in the last two weeks" if done else ""), cls="muted"), f.button(f"{len(hushed)} kept quiet", f"/quiet?patient={x.pid}", "ghost", "layers") if hushed else "", f.button("Source history", tone="ghost", ico="clock", open="sources"))
-        left = f.card("Patient needs", f.wrap("cnList", rows) if rows else empty, f.button("All needs" if only else "Open only", q(open=not only and "1"), ico="filter") if done or only else "", foot)
+        left = f.card("Patient needs", f.wrap("cnList", rows) if rows else empty, f.button("Show all tasks" if only else "Show open tasks", q(open=not only and "1"), ico="filter") if done or only else "", foot)
         dialogs = [sources(x, sel)]; right = ""
         if sel:
             acts = closing(x, sel); dialogs += [a[2] for a in acts if a[2]]; tone = PILL[sel["state"]]
@@ -178,13 +178,17 @@ def routes(app, k):
                 from .assurance import asks, heard, word
                 with k.seen() as c: told = word(c, sel["flag"], sel["flag_row"])
                 dialogs.append(asks(sel, here(x.pid, sel), f))
-            facts = [f.row("Owner", el("strong", who(sel["from_whom"]) + (f", {sel['from_whom']['also']}" if (sel["from_whom"] or {}).get("also") else ""))), f.row("Check by" if sel["state"] != "done" else "Done", el("b", sel["by_when"]["words"]))]
+            facts = [f.row("Owner", el("strong", who(sel["from_whom"]) + (f", {sel['from_whom']['also']}" if (sel["from_whom"] or {}).get("also") else ""))), f.row("Deadline" if sel["state"] != "done" else "Completed", el("b", sel["by_when"]["words"]))]
             waiting = next((m for m in x.sent if (m.get("about") or {}).get("line") == whole_id(sel) and not m.get("acknowledged_at") and not any((y.get("about") or {}).get("answers") == m["key"] for y in x.sent)), None)
-            right = el("div", f.card(sel["what"], f.stack(f.detail("Current evidence", el("span", sel["why"])), voices(sel), f.wrap("well small", f.icon("file", 19), " ", proof_words(x, sel)), f.note("What closes it", sentence(sel["closed_by"]["did"] or sel["closed_by"]["needs"]), "mint" if sel["state"] == "done" else "cyan"),
-                f.detail("In the way", sentence(sel["whats_in_the_way"])) if sel["whats_in_the_way"] and sel["state"] != "done" else "", f.note("Offered to " + (waiting["to"].get("name") or "someone"), f"It stays with {who(sel['from_whom'])} until they take it.", "warn") if waiting else "", *facts, f.wrap("small muted", sel["by_when"]["counted"]) if sel["by_when"].get("counted") else "", f.detail("Was this flag real?", heard(told)) if told else ""), f.pill(*tone),
-                j(*(f.button(t, u if not dlg else None, "primary" if i == 0 else "secondary", "arrow" if i == 0 else "file", open=u if dlg else None) for i, (t, u, dlg) in enumerate(acts[:2])), f.button("Hand it over", open="give", ico="users") if hand else "", f.button("What's in the way", open="stuck", tone="ghost", ico="edit") if hand else "", f.button("Was it real?" if not told else "Change that answer", open="real", tone="ghost", ico="search") if flag else "")), data_come_here=True if want else None)
-        act = f.button("Review skilled need", k.url("CN02", patientId=x.pid), "primary", "arrow") if k.url("CN02", patientId=x.pid) and x.needs else ""
-        return page("CN01", x, x.heading("CN01", act), say, f.split(left, right) if right else left, dialogs=dialogs)
+            actions = [f.button(t, u if not dlg else None, "primary" if i == 0 else "secondary",
+                                "arrow" if i == 0 else "file", open=u if dlg else None)
+                       for i, (t, u, dlg) in enumerate(acts)]
+            right = el("div", f.card(sel["what"], f.stack(f.detail(x.name, x.pid), *actions[:1], f.detail("What happened" if sel["state"] == "done" else "Why this needs attention", el("span", sel["why"])), voices(sel), f.note("Completion record" if sel["state"] == "done" else "How to complete this task", sentence(sel["closed_by"]["did"] or sel["closed_by"]["needs"]), "mint" if sel["state"] == "done" else "cyan"),
+                f.detail("Reason for delay", sentence(sel["whats_in_the_way"])) if sel["whats_in_the_way"] and sel["state"] != "done" else "", f.note("Offered to " + (waiting["to"].get("name") or "someone"), f"It stays with {who(sel['from_whom'])} until they take it.", "warn") if waiting else "", *facts, f.wrap("well small", f.icon("file", 19), " ", proof_words(x, sel)), f.wrap("small muted", sel["by_when"]["counted"]) if sel["by_when"].get("counted") else "", f.detail("Alert accuracy", heard(told)) if told else ""), f.pill(*tone),
+                j(*actions[1:], f.button("Request reassignment", open="give", ico="users") if hand else "", f.button("Record a delay", open="stuck", tone="ghost", ico="edit") if hand else "", f.button("Review alert accuracy" if not told else "Change that answer", open="real", tone="ghost", ico="search") if flag else "")), data_come_here=True if want else None)
+        if want and not sel:
+            right = f.note("This task is no longer available", "Select a current task from the list. No other task has been selected.", "warn")
+        return page("CN01", x, x.heading("CN01", f.button("Open patient chart", f"/patients/{x.pid}", ico="file")), say, f.split(left, right) if right else left, dialogs=dialogs)
 
     def voices(b):
         """The four voices on one line, when two of them don't agree (HH-652)."""
@@ -204,9 +208,9 @@ def routes(app, k):
     def give(x, b):
         with k.seen() as c: mates = takers(c, x, b)
         held = who(b["from_whom"])
-        return f.dialog("give", "Hand it over", f.form(f"/patients/{x.pid}/hand-over", f.detail(b["what"], b["by_when"]["words"]), f.say("to", "Who should have it", options=[("", "Pick someone")] + [(m["id"], f"{m['name']}, {m['role']}") for m in mates], need=True), f.say("due", "They answer by", kind="time"), f.say("words", "What they need to know", rows=3, need=True), f.note(f"It stays with {held}", "It moves only when the person you pick says they have it.", "warn"), save="Send the handoff", line=b["line_id"], back=here(x.pid, b)))
+        return f.dialog("give", "Request reassignment", f.form(f"/patients/{x.pid}/hand-over", f.detail(b["what"], b["by_when"]["words"]), f.say("to", "Assign to", options=[("", "Pick someone")] + [(m["id"], f"{m['name']}, {m['role']}") for m in mates], need=True), f.say("due", "Response deadline", kind="time"), f.say("words", "Message to recipient", rows=3, need=True), f.note(f"It stays with {held}", "The current owner remains responsible until the recipient accepts.", "warn"), save="Send the handoff", line=b["line_id"], back=here(x.pid, b)))
     def stuck(x, b):
-        return f.dialog("stuck", "What's in the way", f.form(f"/patients/{x.pid}/in-the-way", f.detail(b["what"], b["why"]), f.say("way", "What's holding it up right now", rows=2, value="", need=True, hint=f"The list says: {b['whats_in_the_way']}" if b["whats_in_the_way"] else None), save="Save", line=b["line_id"], back=here(x.pid, b)))
+        return f.dialog("stuck", "Record a delay", f.form(f"/patients/{x.pid}/in-the-way", f.detail(b["what"], b["why"]), f.say("way", "What is delaying this task?", rows=2, value="", need=True, hint=f"The list says: {b['whats_in_the_way']}" if b["whats_in_the_way"] else None), save="Save", line=b["line_id"], back=here(x.pid, b)))
 
     def the_line(c, pid):
         """A line that's really on this patient's list for this person. A made-up address gets nothing."""

@@ -26,3 +26,12 @@ input[type=number]{appearance:textfield;-moz-appearance:textfield}input[type=num
 .daycount{flex-wrap:wrap;row-gap:4px}
 .wk{grid-template-columns:auto minmax(0,1fr) auto}
 .wk b{white-space:nowrap}
+.schedule>[data-result]+[data-result]{border-top:1px solid var(--line)}
+.visitrow>.time{white-space:nowrap;min-width:5.3rem}
+.visitrow .fill{overflow-wrap:anywhere}
+.next .between{flex-wrap:wrap}
+.next .tag{white-space:normal}
+.next h2{overflow-wrap:anywhere}
+.section .group>.action{width:100%}
+.side .visitrow .time{min-width:auto}
+@media(max-width:390px){.visitrow{gap:8px;padding-inline:10px}.visitrow>.bullet{display:none}}

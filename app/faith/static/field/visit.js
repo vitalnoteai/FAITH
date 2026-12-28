@@ -1,5 +1,5 @@
 // A visit on the phone and the tablet, from the schedule to the signed note (design 1.1, screens FD01 to DONE, SYNC and RECONNECT, and the ones it left to draw).
-import { add, ask, area, av, b, between, btn, card, caption, choice, col, color, cut, D, div, field, flex, grid, h, hint, icon, item, lead, lg, muted, refresh, row, section, set, sheet, closeSheet, show, stack, state, tag, tap, tick, toast, told, square, track, val } from './kit.js'
+import { add, ask, area, av, b, between, btn, card, caption, choice, col, color, cut, D, div, esc, field, flex, grid, h, hint, icon, item, lead, lg, muted, refresh, row, section, set, sheet, closeSheet, show, stack, state, tag, tap, tick, toast, told, square, track, val } from './kit.js'
 import * as d from './data.js'
 import * as store from './store.js'
 import { listen, canListen } from './mic.js'
@@ -11,13 +11,13 @@ export const origin = (l) => l.origin === 'carried' ? `Carried forward from ${d.
 export const LONG = { RN: 'Registered nurse', LPN: 'Practical nurse', PT: 'Physical therapist', PTA: 'Physical therapy assistant', OT: 'Occupational therapist', COTA: 'Occupational therapy assistant', ST: 'Speech therapist', MSW: 'Social worker', AIDE: 'Home health aide' }
 export const kindOf = (v) => v.type === 'AIDE' ? 'Aide visit' : { SN: 'Skilled nursing', PT: 'Physical therapy', OT: 'Occupational therapy', ST: 'Speech therapy', MSW: 'Social work' }[v.discipline] || v.name
 export const me = () => { const m = d.person(); return `${m.name}, ${m.role === 'AIDE' ? 'aide' : m.role}` }
-export const status = (v) => d.missed(v) ? ['Not made', 'amber'] : d.leftAt(v) || v.status === 'done' && !d.arrived(v) ? ['Departed', 'mint'] : d.arrived(v) ? ['In visit', 'mint'] : v.may_open ? ['To do', 'cyan'] : ['Not yours to open', 'amber']
+export const status = (v) => d.missed(v) ? ['Not made', 'amber'] : d.leftAt(v) || v.status === 'done' && !d.arrived(v) ? ['Departed', 'mint'] : d.arrived(v) ? ['In visit', 'mint'] : v.status === 'held' || v.brief?.hold ? ['On hold', 'amber'] : v.may_open ? ['To do', 'cyan'] : ['Not yours to open', 'amber']
 const over = (v) => ['Departed', 'Not made'].includes(status(v)[0]), aide = (v) => v.type === 'AIDE'
 export const today = () => { const t = (d.it.pack?.now || '').slice(0, 10); return d.visits().filter((v) => v.date === t || v.date === d.today()) }
 export const late = () => d.visits().filter((v) => !today().includes(v))
-export const current = () => today().find((v) => status(v)[0] === 'In visit') || today().find((v) => !over(v) && v.may_open)
+export const current = () => today().find((v) => v.may_open && status(v)[0] === 'In visit') || today().find((v) => !over(v) && v.may_open && v.status !== 'held' && !v.brief?.hold)
 const plan = (v) => v.planned?.[0] ? d.hm(v.planned[0]) + (v.planned[1] ? ` to ${d.hm(v.planned[1])}` : '') : ''          // the hours the office gave the patient
-const when = (v) => d.hm(d.arrived(v) || v.start) || plan(v) || v.window || 'Time not set', short = (v) => d.hm(d.arrived(v) || v.start || v.planned?.[0]).replace(/ [AP]M/, '') || '--:--'
+const when = (v) => d.hm(d.arrived(v) || v.start) || plan(v) || v.window || 'Time not set', short = (v) => d.hm(d.arrived(v) || v.start || v.planned?.[0]) || 'No time'
 const yes = (v) => status(v)[0] === 'To do' && v.agreed ? v.agreed : null, TINT = { mint: 'mint', warn: 'amber', red: 'red', cyan: 'cyan' }          // where the patient's yes stands, the same words the office sees (HH-557)
 
 /** What somebody typed is in its box until it's saved, and then the box is empty. So a box that holds anything holds something nobody has saved. */
@@ -37,7 +37,7 @@ const up = (s) => s && s[0].toUpperCase() + s.slice(1), low = (s) => { const w =
 
 // ---- My day
 const made = (v) => over(v) && !d.missed(v)          // she's been and gone. One that was marked not made can still be made
-export const enter = (v) => status(v)[0] === 'In visit' ? to('VISIT', v.id) : over(v) ? (d.missed(v) ? to('STOP', v.id) : to('DONE', v.id)) : v.may_open ? to('PREP', v.id) : to('STOP', v.id)
+export const enter = (v) => !v.may_open ? to('STOP', v.id) : status(v)[0] === 'In visit' ? to('VISIT', v.id) : over(v) ? (d.missed(v) ? to('STOP', v.id) : to('DONE', v.id)) : v.may_open ? to('PREP', v.id) : to('STOP', v.id)
 export function rows(list = today(), on = '') {
   if (!list.length) return card(muted('No visits are on your schedule for this day.'))
   return div('schedule', list.map((v) => { const [s, c] = status(v); return tap([div('time', short(v)), div('bullet ' + c, ''), div('col fill', [b(d.name(v.patient)), div('small ' + (c === 'amber' ? 'amber' : 'muted'), `${yes(v)?.name || s} · ${kindOf(v)}`)]), color(icon('chevron', 20), 'chev')], enter(v), 'visitrow' + (v.id === on ? ' active' : '')) }))
@@ -56,14 +56,26 @@ export function progress() {
     missed ? color(`${missed} marked not made`, 'amber') : '')
 }
 export const day = (x) => stack(head(), progress(), rows(today(), x?.v?.id || current()?.id || ''))
-export function next(detailed) {
-  const v = current(), un = unsigned()[0], { total, completed, missed, open } = shiftCounts()
-  const summary = !total ? 'No visits today' : open ? 'No visit ready to open' : missed ? 'No visits left on the schedule' : 'Every visit today is done'
-  if (!v && un) return div('next', [flex(color(icon('edit', 21), 'amber'), b(completed < total ? 'Before you go on' : summary)), h('<h2>A note isn\'t signed</h2>'), muted(`${d.name(un.patient)} · ${un.name}`), btn('Open the note', to('SIGN', un.id), 'primary')])
-  if (!v) return div('next', [flex(color(icon(missed || open ? 'calendar' : 'check', 21), missed || open ? 'amber' : 'mint'), b(summary)), h(`<h2>${late().length ? 'Some notes still need you' : turnedDown().length ? 'The office said no to something' : open ? 'Check the schedule with the office' : missed ? 'Review visits marked not made' : 'Nothing is waiting'}</h2>`), btn('Open my inbox', 'INBOX', 'primary')])
-  const [s, c] = status(v), p = d.patient(v.patient), why = v.brief?.order?.words || v.brief?.why?.words
-  return div('next', [between(flex(color(icon('clock', 21), 'cyan'), b(when(v))), tag(s, c)), col(h(`<h2>${p.name.replace(/[<&]/g, '')}</h2>`), muted(`${kindOf(v)} · ${v.name}`)), yes(v) ? flex(color(icon(yes(v).state === 'confirmed' ? 'check' : 'clock', 21), TINT[yes(v).tone] || 'cyan'), div('small', yes(v).state === 'confirmed' ? 'Confirmed for this time' : `${yes(v).name}. ${yes(v).means}`)) : '', detailed && why ? div('evidence', [b('Today\'s order'), lead(why)]) : '', p.address ? flex(color(icon('pin', 21), 'cyan'), div('small', p.address)) : '',
-    btn([s === 'In visit' ? 'Resume visit' : 'Open visit', icon('arrow', 22)], enter(v), 'primary')])
+/** The card always leads to the work it names. Opening details never checks anyone in. */
+export function next(detailed, tasks = inbox()) {
+  const v = current()
+  if (!v) {
+    const offer = (title, what, action, go, iconName, tone = 'cyan') => div('next', [flex(color(icon(iconName, 21), tone), b(title)), h('<h2>' + esc(what) + '</h2>'), btn(action, go, 'primary')])
+    const un = unsigned()[0], older = late().find((y) => y.may_open), held = today().find((y) => !over(y)), missed = today().find(d.missed)
+    if (turnedDown().length) return offer('Sync needs attention', 'The office rejected a change', 'Review rejected changes', 'SYNC', 'sync', 'amber')
+    if (un) return offer('Unsigned visit note', d.name(un.patient) + ' · ' + un.name, 'Review and sign note', to('SIGN', un.id), 'edit')
+    if (older) return offer('Earlier visit · ' + d.day(older.date), d.name(older.patient), d.twoOf(older) ? 'Compare note versions' : 'Review earlier visit', enterLate(older), 'file')
+    if (tasks.length) return offer('Inbox', tasks.length === 1 ? '1 item to review' : tasks.length + ' items to review', 'Open my inbox', () => { state.queue = tasks.some((i) => i.kind !== 'message') ? 'All work' : 'Messages'; show('INBOX') }, 'message')
+    if (held) return offer(held.may_open ? 'Visit on hold' : 'Schedule only', d.name(held.patient), 'Open visit details', enter(held), 'calendar', 'amber')
+    if (missed) return offer('Visit marked not made', d.name(missed.patient), 'Review missed visit', enter(missed), 'calendar', 'amber')
+    return offer('My schedule', today().length ? 'Every visit today is done' : 'No visits today', 'View weekly schedule', 'WEEK', 'calendar', 'mint')
+  }
+  const [s, c] = status(v), active = s === 'In visit', p = d.patient(v.patient), why = v.brief?.order?.words || v.brief?.why?.words
+  return div('next', [between(b(active ? 'Visit in progress' : 'Next visit'), tag(when(v), c)),
+    col(h('<h2>' + esc(p.name) + '</h2>'), muted(kindOf(v) === v.name ? v.name : kindOf(v) + ' · ' + v.name)),
+    yes(v) ? flex(color(icon(yes(v).state === 'confirmed' ? 'check' : 'clock', 21), TINT[yes(v).tone] || 'cyan'), div('small', yes(v).state === 'confirmed' ? 'Confirmed for this time' : yes(v).name + '. ' + yes(v).means)) : '',
+    detailed && why ? div('evidence', [b('Today\'s order'), lead(why)]) : '', p.address ? flex(color(icon('pin', 21), 'cyan'), div('small', p.address)) : '',
+    btn([active ? 'Resume visit' : 'Open visit details', icon('arrow', 22)], enter(v), 'primary')])
 }
 const TONE = { refused: ['alert', 'red'], 'two versions': ['layers', 'red'], stuck: ['alert', 'red'], unsigned: ['edit', 'amber'], waiting: ['sync', 'cyan'], message: ['message', 'cyan'], mismatch: ['alert', 'amber'], offer: ['calendar', 'violet'] }
 export const doorTo = (i) => i.kind === 'refused' ? 'SYNC' : i.kind === 'two versions' ? to('RECONNECT', i.visit) : i.kind === 'message' ? to('THREAD', i.id) : i.kind === 'mismatch' ? to('CONFLICT', i.id) : i.kind === 'offer' ? to('OFFER', i.id) : ['waiting', 'stuck'].includes(i.kind) ? to('PLACE', i.visit) : to('REVIEW', i.visit)
@@ -76,12 +88,26 @@ export const inbox = () => {
   return [...turnedDown(), ...unsigned().filter((v) => !has.has(v.id)).map((v) => ({ kind: 'unsigned', id: 'unsigned:' + v.id, visit: v.id, patient: v.patient, title: d.any(d.it.works[v.id]) ? 'A note isn\'t signed' : 'A visit has no note yet', words: `${v.name} on ${d.day(v.date)}` })), ...live]
 }
 export const inboxRow = (i) => item((TONE[i.kind] || TONE.message)[0], i.kind === 'message' ? i.sent_by || i.title : i.patient ? d.name(i.patient) : i.title, cut(i.kind === 'message' ? `${i.patient ? d.name(i.patient) + ' · ' : ''}${i.words}` : i.patient ? `${i.title} · ${i.words}` : i.words, 110), doorTo(i), i.kind === 'message' && i.taken ? 'mint' : (TONE[i.kind] || TONE.message)[1])
-const hand = () => { const l = inbox(); return section('Needs attention', l.length ? l.slice(0, 3).map(inboxRow) : told('check', 'Nothing is waiting on you', '', 'mint')) }
-add('FD01', 'My day', () => { const l = late(), lost = leftovers().filter((y) => !y.go), one = new Set(l.map((v) => v.date)).size < 2, last = section(one ? 'Last shift' : 'From earlier days', lost.map(leftRow), l.length ? l.map((v) => item('file', d.twoOf(v) ? 'Two versions of a note' : 'Note to finish', `${d.name(v.patient)} · ${d.day(v.date)}`, enterLate(v), 'amber')) : lost.length ? '' : told('check', 'Nothing left over', 'Every earlier note is signed', 'mint')); const lic = d.it.pack?.license, gone = lic ? hint(lic.ends ? 'Your license on file has ended' : 'There\'s no license on file for you', `${lic.ends ? `The ${lic.what} we have ended ${d.day(lic.ends)}.` : `We don't have your ${lic.what}.`} Scheduling can't give you a new visit until human resources writes ${lic.ends ? 'down the new one' : 'it down'}. You can't do that for yourself.`, 'red') : ''; return innerWidth < 700 ? stack(chartDown(), head(), gone, progress(), next(), div('schedhead', h('<h3>Today\'s visits</h3>')), rows(today(), current()?.id), hand(), l.length || lost.length ? last : '') : stack(chartDown(), gone, next(true), hand(), last) })
+function attention(tasks) {
+  if (!tasks.length) return ''
+  return section('Needs attention · ' + tasks.length, tasks.slice(0, 3).map(inboxRow),
+    tasks.length > 3 ? btn('View all in Inbox', () => { state.queue = 'All work'; show('INBOX') }, 'plain') : '')
+}
+add('FD01', 'My day', () => {
+  const l = late().filter((v) => v.may_open), lost = leftovers().filter((y) => !y.go), tasks = inbox(), visits = today()
+  const last = l.length || lost.length ? section('Earlier work', lost.map(leftRow), l.map((v) => item('file',
+    d.twoOf(v) ? 'Compare note versions' : 'Review earlier visit', d.name(v.patient) + ' · ' + d.day(v.date), enterLate(v), 'amber'))) : ''
+  const lic = d.it.pack?.license, gone = lic ? hint(lic.ends ? 'Your license on file has ended' : 'There\'s no license on file for you',
+    (lic.ends ? 'Your ' + lic.what + ' expired ' + d.day(lic.ends) + '.' : 'We don\'t have your ' + lic.what + '.') + ' Contact human resources to update your license before scheduling new visits.', 'red') : ''
+  const phone = innerWidth < 700
+  return stack(chartDown(), phone ? head() : '', gone, next(!phone, tasks), attention(tasks),
+    phone && visits.length ? stack(progress(), rows(visits, current()?.id)) : '', last)
+})
+
 export const enterLate = (v) => d.twoOf(v) ? to('RECONNECT', v.id) : to('REVIEW', v.id)
 add('WEEK', 'My schedule', () => {
   const w = d.it.pack.week, t = w.some((x) => x.date === d.today()) ? d.today() : d.it.pack.now.slice(0, 10), on = state.dow || t, one = w.find((x) => x.date === on)
-  const list = on === t ? rows(today().filter((v) => v.date === t), current()?.id) : one?.visits.length ? div('schedule', one.visits.map((v) => tap([div('time', d.hm(v.start).replace(/ [AP]M/, '') || '--:--'), div('bullet ' + (v.status === 'done' ? 'mint' : 'amber'), ''), div('col fill', [b(v.who), div('small muted', `${{ done: 'Done', missed: 'Not made', scheduled: 'To do' }[v.status] || v.status} · ${v.name}`)]), color(icon('chevron', 20), 'chev')], () => { state.other = v; show('STOP') }, 'visitrow'))) : hint(on > t ? 'Nothing is on the schedule yet' : 'No visits that day', on > t ? 'The schedule comes from the agency\'s chart.' : '', 'cyan')
+  const list = on === t ? rows(today().filter((v) => v.date === t), current()?.id) : one?.visits.length ? div('schedule', one.visits.map((v) => tap([div('time', d.hm(v.start) || 'No time'), div('bullet ' + (v.status === 'done' ? 'mint' : 'amber'), ''), div('col fill', [b(v.who), div('small muted', `${{ done: 'Done', missed: 'Not made', scheduled: 'To do' }[v.status] || v.status} · ${v.name}`)]), color(icon('chevron', 20), 'chev')], () => { state.other = v; show('STOP') }, 'visitrow'))) : hint(on > t ? 'Nothing is on the schedule yet' : 'No visits that day', on > t ? 'The schedule comes from the agency\'s chart.' : '', 'cyan')
   return stack(card(b(`${d.day(w[0].date)} to ${d.day(w[6].date)}`), div('days', choice('Select a day', 'dow', w.map((x) => [x.date, d.weekday(x.date)]), t))), list)
 }, 'Return to today', 'FD01')
 add('STOP', 'Schedule details', (x) => {
@@ -116,7 +142,7 @@ add('PREP', 'Visit details', (x) => {
     k?.missing?.length ? hint('Something hasn\'t come in yet', k.missing.join(' ')) : '',
     v.lesson ? hint('From the last patient like this one', v.lesson, 'cyan') : '',
     k?.plan ? hint('This plan', k.plan.words, 'cyan') : '',
-    section('Visit agreement', row('Chart updated', d.Age(d.it.pack.now)), row('On the schedule since', w ? d.day(w.learned) : 'Not known'), row('Where their yes stands', v.agreed ? v.agreed.name : v.confirmed ? `Confirmed ${d.age(v.confirmed)}` : 'Not on record')),
+    section('Scheduling details', row('Chart updated', d.Age(d.it.pack.now)), row('On the schedule since', w ? d.day(w.learned) : 'Not known'), row('Patient confirmation', v.agreed ? v.agreed.name : v.confirmed ? `Confirmed ${d.age(v.confirmed)}` : 'Not on record')),
     over(v) ? '' : btn('This visit isn\'t happening', to('MISSED', x), 'plain'))
 }, (x) => made(x.v) ? 'Visit summary' : d.arrived(x.v) ? 'Back to the visit' : 'Check in', (x) => show(to(made(x.v) ? 'DONE' : d.arrived(x.v) ? 'VISIT' : 'ARRIVAL', x)))
 /** What isn't in the home yet, what somebody raised since you were last here, and a visit that's on hold (HH-678, HH-688, HH-679). */
@@ -204,12 +230,18 @@ function trouble(x, t) {
   if (going) return hint('This is waiting to go', 'It opens as soon as there\'s signal. If it can\'t wait, call the doctor now.', 'amber')
   return hint(t.doctor ? 'This may need a doctor today' : 'This may need somebody today', `“${t.words}”`, 'amber', btn('Follow it until it\'s over', () => ask(t.name, 'One item opens with your name on it. FAITH gets the call ready, and it stays open until the record shows it\'s over.', 'Open it', async () => { const u = await d.post('start', x.v.id, { kind: t.kind, words: t.words }); refresh(); tell(u, 'It\'s yours. The call is ready on its page.', 'Saved. It opens as soon as there\'s signal. If it can\'t wait, call the doctor now.') })))
 }
+function visitAction(x) {
+  if (!d.arrived(x.v)) return ['Check in', to('ARRIVAL', x)]
+  if (d.leftAt(x.v)) return ['Visit summary', to('DONE', x)]
+  const step = steps(x.v).find(([id, , , , done]) => !done && !['CL12', 'REPORT', 'CL07'].includes(id))
+  return step ? ['Next · ' + step[2], place(step[0], x)] : ['Review visit', to('REVIEW', x)]
+}
 add('VISIT', (x) => x.v.name, (x) => {
   const { v } = x, [s, c] = status(v), k = ['PT', 'OT', 'ST'].includes(v.discipline) && check(v)
   return stack(card(between(b(kindOf(v)), tag(s, c)), muted(d.arrived(v) ? `Arrived ${d.hm(d.arrived(v))} · ${me()}` : `${when(v)} · ${me()}`), bar(v)), k ? hint(`A therapist's reassessment is due ${d.day(k.due)}`, k.why, 'cyan') : '', notTaken(x), (v.trouble || []).map((t) => trouble(x, t)),
     section('Visit documentation', steps(v).map(([p, i, title, says, ok]) => item(i, title, says, place(p, x), p === 'CL07' && !ok ? 'amber' : ok ? 'mint' : 'cyan'))),
-    aide(v) ? '' : btn('Something was refused or put off', to('MARA', x), 'plain'), aide(v) ? '' : btn('Something changed, or the family is worried', to('REPORT', x), 'plain'), v.rule ? btn('What this visit has to cover', () => sheet(v.name, lead(v.must_have), row('Who may do it', v.who_may), v.ask.rules.map((r) => row(r.rule.name, `version ${r.rule.version}`)), muted(`Rule library, version ${v.rule.version}, source ${v.rule.source}`)), 'plain') : '')
-}, 'Continue visit', (x) => { if (!d.arrived(x.v)) return show(to('ARRIVAL', x)); if (d.leftAt(x.v)) return show(to('DONE', x)); const n = steps(x.v).find((s) => !s[4] && !['CL12', 'REPORT', 'CL07'].includes(s[0])); show(place(n ? n[0] : 'REVIEW', x)) })
+    aide(v) ? '' : btn('Record declined or deferred care', to('MARA', x), 'plain'), aide(v) ? '' : btn('Report a change or family concern', to('REPORT', x), 'plain'), v.rule ? btn('What this visit has to cover', () => sheet(v.name, lead(v.must_have), row('Who may do it', v.who_may), v.ask.rules.map((r) => row(r.rule.name, `version ${r.rule.version}`)), muted(`Rule library, version ${v.rule.version}, source ${v.rule.source}`)), 'plain') : '')
+}, (x) => visitAction(x)[0], (x) => show(visitAction(x)[1]))
 
 // Numbers somebody could mistype. These catch a slipped finger and nothing else. What a reading means is the clinician's to say.
 const SIGNS = [['sys', 'Systolic · mmHg', 40, 300], ['dia', 'Diastolic · mmHg', 20, 200], ['pulse', 'Pulse · bpm', 20, 250], ['spo', 'SpO₂ · %', 40, 100], ['temp', 'Temp · °F', 80, 110], ['rr', 'Resp. / min', 4, 70], ['pain', 'Pain · 0 to 10', 0, 10], ['weight', 'Weight · pounds', 20, 900]]

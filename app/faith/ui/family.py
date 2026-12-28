@@ -6,8 +6,8 @@ from . import flow
 from .flow import between, button, card, detail, dialog, halves, icon, note, pill, row, split, stack, wrap
 from .html import Markup, el, hidden, j, post
 
-MENU = [("PF01", "Visits", "calendar", "/family/visits"), ("PF03", "Messages", "message", "/family/messages"), ("PF04", "Care plan", "heart", "/family/plan"), ("PF05", "Requests", "clipboard", "/family/requests"), ("PF06", "Costs and help", "file", "/family/costs"), ("PF07", "Sharing", "users", "/family/account")]
-TABS = [("PF01", "Visits", "/family/visits"), ("PF04", "My plan", "/family/plan"), ("PF03", "Messages", "/family/messages"), ("PF05", "Requests", "/family/requests")]
+MENU = [("PF01", "Visits", "calendar", "/family/visits"), ("PF03", "Messages", "message", "/family/messages"), ("PF04", "Care plan", "heart", "/family/plan"), ("PF05", "Supplies & refills", "clipboard", "/family/requests"), ("PF06", "Costs and help", "file", "/family/costs"), ("PF07", "Account & sharing", "users", "/family/account")]
+TABS = [(sid, label, path) for sid, label, _, path in MENU[:4]]
 HELPING = [("PF02", "Visits", "calendar", "/family/helping")]
 
 def key(name, tone="cyan"): return el("span", icon(name, 24), cls=f"pf-key {tone}")
@@ -69,12 +69,12 @@ def shell(sid, title, body, me=None, agency="", dialogs=(), guide=(), phone=""):
         flow.header_tools(big, "About this page"),
         el("span", who, flow.caption("Helper"), cls="ident") if helper else el("a", who, flow.caption("Account"), cls="ident", href="/family/account", aria_label=f"{name}, my account") if me else "", cls="topline")
     side = el("nav", wrap("navHdr", "Helping" if helper else "My care") if me else "", [link(*m) for m in menu], wrap("navEnd", leave(), plain("About this page", "file", data_open="guide"), wrap("navFlag", icon("shield", 20), el("span", "Made-up data"))), cls="workNav", aria_label="My care")
-    places = dialog("places", "Where to", stack([link(*m) for m in menu], plain("About this page", "file", data_open="guide"), leave(), dim("Made-up patients only.")))
+    places = dialog("places", "Visit schedule" if helper else "My care" if me else "Sign-in help", stack([link(*m) for m in menu], plain("Call the office", "phone", data_open="call"), plain("Language help", "globe", data_open="language"), plain("About this page", "file", data_open="guide"), leave(), dim("Made-up patients only.")))
     about = dialog("guide", "About this page", stack(*(detail(a, b) for a, b in guide), detail("Who's behind this", f"{agency}. Every patient here is made up, and nothing goes to a real phone.")))
     said = unquote(request.cookies.get("faith_said", ""))
     return j(Markup("<!doctype html>"), el("html", el("head", el("meta", charset="utf-8"), el("meta", name="viewport", content="width=device-width,initial-scale=1,viewport-fit=cover"), el("meta", name="theme-color", content="#0a1b2b"), el("title", f"{title} · {agency}"), el("link", rel="icon", href="/static/symbol.svg"),
         (el("link", rel="stylesheet", href=f"/static/{x}.css") for x in ("flow", "flow-more", "family")), el("script", "", src="/static/ui.js", defer=True), el("script", "", src="/static/family.js", defer=True)),
         el("body", el("a", "Skip to the page", href="#page", cls="skip"), el("div", top, side, el("main", wrap("pf-page stack", body), cls="workArea", id="page", tabindex="-1", data_page=sid), id="mainFrame"), about, places, call(agency, phone), language(), *dialogs, el("div", said, id="snack", role="status"), data_csrf=me["csrf"] if me else None), lang="en", data_type=big, data_size=big))
 
-def heading(title, under, right=None): return flow.heading(title, under, right if right is not None else button("Account", "/family/account", ico="user"))
+def heading(title, under, right=""): return flow.heading(title, under, right)
 def tabs(sid): return flow.tabs(TABS, sid)

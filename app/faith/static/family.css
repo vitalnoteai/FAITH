@@ -13,6 +13,12 @@
 .pf-page .boxBody>.stack>.actions:empty{display:none}
 :is(.pf-page,.pf-panel) .stack>.pill{justify-self:start;align-self:start}
 #places form{display:block}#places form .navBtn{width:100%}
+.pf-page #message-text{scroll-margin-top:calc(var(--bar) + 3rem)}
+.pf-page .mytabs a{text-align:center;text-wrap:balance}
+@media(max-width:590px){#mainFrame:not(.oneDoor) .topline .logoBtn{justify-content:center}}
+@media(min-width:931px){.pf-page .mytabs{display:none}}
+@container(max-width:690px){.pf-page .mytabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container(max-width:17rem){.pf-page .mytabs{grid-template-columns:1fr}}
 @media(max-width:1220px),(pointer:coarse){.pf-step .sr{position:static;width:auto;height:auto;clip-path:none}}
 @container(max-width:690px){.pf-page :is(.boxBody,.boxFoot) .actions>:is(a,form.inline>button){flex-grow:1}}@media(max-width:690px){.pf-panel .actions>:is(a,form.inline>button){flex-grow:1}}
 @media print{.skip{display:none}}

@@ -143,7 +143,9 @@ def test_a_swapped_number_never_opens_somebody_elses_visit(a, home, odessa, mia)
     before = parts(a)
     for d, base in ((odessa, "/family/visits"), (mia, "/family/helping")):
         for act in ("yes", "change"): assert d.post(f"{base}/{home.theirs}/{act}", version="2", choice="later").status_code == 404
-        t = d.text(f"{base}?visit={home.theirs}"); assert home.other["first"] not in t and home.other["last"] not in t
+        page = d.get(f"{base}?visit={home.theirs}"); t = page.get_data(as_text=True)
+        assert page.status_code == 200 and home.other["first"] not in plain(t) and home.other["last"] not in plain(t)
+        assert "This visit is unavailable" in t and not any(f["action"].startswith(base + "/") for f in Page(t).forms)
     assert odessa.get(f"/family/visits/{home.theirs}").status_code == 404 and odessa.get(f"/family/{OTHER}").status_code == 404 and parts(a) == before and own(a, "select count(*) n from log where person_id = %s and did = 'refused'", PATIENT)[0]["n"] >= 2
 
 def test_a_post_from_another_site_or_without_the_token_does_nothing(a, home, odessa):
@@ -258,7 +260,13 @@ def yes_(a, vid): engine.ensure(a); return own(a, "select body b from worked_out
 def ver(a, vid): return str(yes_(a, vid)["version"]["n"] if isinstance(yes_(a, vid)["version"], dict) else yes_(a, vid)["version"])
 def test_confirmed_takes_all_three(a, home, odessa):
     """HH-551. Odessa's yes by itself is only a reply. It says Confirmed when the clinician and the schedule agree, and stops when the time moves."""
-    v = home.ids[0]; at = f"/family/visits?visit={v}"; card = lambda: odessa.text(at).split("Your next visit")[1].split("Questions about")[0]
+    v = home.ids[0]; at = f"/family/visits?visit={v}"
+    def card():
+        # The selected visit can be later than the next visit. Check that exact visit's status and reply destination.
+        page = odessa.get(at); t = page.get_data(as_text=True)
+        assert page.status_code == 200 and f'action="/family/visits/{v}/change"' in t
+        selected, = re.findall(r'<div class="pf-appointment">(.*?)</section>', t, re.S)
+        return plain(selected)
     assert "Please reply" in card() and "Your yes is saved" in odessa.tell(f"/family/visits/{v}/yes", version=ver(a, v)); t = card(); assert "Reply received" in t and "Confirmed" not in t and "still has to check with" in t
     n = len(written(a, "confirmation")); assert "already" in odessa.tell(f"/family/visits/{v}/yes", version=ver(a, v)).lower() and len(written(a, "confirmation")) == n
     with line.as_line(a) as c: line.say_yes(c, ME, v, None, "clinician", "The clinician", "OK", "In FAITH")
