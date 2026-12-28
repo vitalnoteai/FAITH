@@ -5,13 +5,15 @@
     python3 scorer/score.py still  AGENCY          whether FAITH asks if a nurse is still needed when the need is gone, and stays quiet when it isn't (HH-659, 660)
     python3 scorer/score.py adapt                  every entry sorted, every gap asked about, every number taken back (HH-627, 628, 629, 645)
     python3 scorer/score.py offices AGENCY         the offices that send poor packets and the ones that send sicker patients, and whether either is taken for the other (HH-703, 704)
+    python3 scorer/score.py offices-v2 AGENCY DIR  check a fresh copy of the corrected year against the original office key
     add --keep "what changed" to write the counts to scorer/results.csv, --only KIND,KIND for some kinds, --show KIND for the patients
 
 It asks FAITH what it found on the last day of the made-up year, then opens the key and counts. It prints counts and not patients, so
 whoever is building doesn't learn the answers from it. --show does name them, and results.csv says so when it was used."""
 import csv, json, os, re, subprocess, sys
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import datetime
+from pathlib import Path
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE)); sys.path.insert(0, os.path.dirname(HERE))
 from faith import db, engine, settings
 from scorer.first_visit_audit import first_visits
@@ -150,20 +152,77 @@ def report_audits(audits, table):
             rows.append(x)
     return rows
 
-def score_offices(s):
-    """Which offices FAITH says stand out for their packets, and which send sicker patients, against the key. Counts only, never which office."""
-    yes = {"true", "yes", "1", "y"}; says = lambda r, word: any(word in str(v).lower() or word in k.lower() and str(v).strip().lower() in yes for k, v in r.items())
-    rows = list(csv.DictReader(open(os.path.join(KEY, "office-truth.csv"), encoding="utf-8"))); name = lambda r: next(v for v in r.values() if re.fullmatch(r"REF-\d+", str(v)))
-    poor, sick = {name(r) for r in rows if says(r, "poor")}, {name(r) for r in rows if says(r, "sick")}
-    if (len(poor), len(sick)) != (4, 3): raise SystemExit(f"The key isn't laid out the way this reads it. It found {len(poor)} and {len(sick)} offices, and specs/23 says 4 and 3.")
+def office_key(folder):
+    with (Path(folder) / "office-truth.csv").open(encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    offices = {r["office_id"] for r in rows}
+    poor = {r["office_id"] for r in rows if r["packets"] == "Poor"}
+    sick = {r["office_id"] for r in rows if r["patients"] == "Sicker than most"}
+    if (len(rows), len(offices), len(poor), len(sick)) != (25, 25, 4, 3) or poor & sick:
+        raise ValueError("Expected 25 distinct offices, four poor senders and three other higher-acuity offices.")
+    return offices, poor, sick
+
+
+def validate_mix(referrals, offices, sick):
+    """Count the simulator's decline trajectories at intake, independently of FAITH's outcomes."""
+    declining = {"advanced dementia with weight loss", "several unstable conditions", "airway tube needing suction"}
+    volumes = Counter(r["office_id"] for r in referrals)
+    high = Counter(r["office_id"] for r in referrals if r["reason"] in declining)
+    if (len(referrals) != 1000 or len({r["patient_id"] for r in referrals}) != 1000
+            or len({r["referral_id"] for r in referrals}) != 1000 or set(volumes) != offices):
+        raise ValueError("Expected 1,000 distinct referrals and patients across all 25 offices.")
+    if sum(high.values()) != 104 or any((volumes[o], high[o]) != (25, 17) for o in sick):
+        raise ValueError("The three intended offices must each receive 17 declining cases out of 25 referrals.")
+    return volumes
+
+
+def verified_year(c, base, key, got):
+    """Reject mismatched files, agencies and incomplete runs even when the label totals happen to match."""
+    offices, _, sick = key
+    if office_key(base / "answer-key") != key:
+        raise ValueError("The original and regenerated office keys differ.")
+    with (base / "operations" / "referrals.jsonl").open(encoding="utf-8") as f:
+        raw = [json.loads(line) for line in f]
+    volumes = validate_mix(raw, offices, sick)
+    loaded = {r["record_key"]: r["body"] for r in c.execute("""
+        select record_key, merged(body order by known_at, part_id) as body
+        from part where source = 'referrals' group by record_key""")}
+    if loaded != {r["referral_id"]: {k: v for k, v in r.items() if k != "made_up"} for r in raw}:
+        raise ValueError("The loaded agency does not match the benchmark directory.")
+    counts = Counter(r["body"]["status"] for r in c.execute("select body from worked_out where source = 'referral'"))
+    if counts != {"accepted": 932, "accepted, not admitted": 34, "declined": 34}:
+        raise ValueError("Intake did not account for the full fictional cohort.")
+    if c.execute("select 1 from worked_out where source = %s limit 1", (engine.TROUBLE,)).fetchone():
+        raise ValueError("At least one agency record could not be computed.")
+    if set(got) != offices or any(b["packet"]["arrived"] != volumes[o] for o, b in got.items()):
+        raise ValueError("Office volumes do not account for all referrals.")
+    small = [b["episodes"] for b in got.values() if b["episodes"]["finished"] < 20]
+    if not small or any({"function", "hospital", "visits", "left_whole"} & e.keys() for e in small):
+        raise ValueError("The small-office outcome safeguard is missing or untested.")
+
+
+def score_offices(s, benchmark=None):
+    """Run the production workers before consulting either key. Report counts only."""
     with db.connect(s, "owner") as c:
+        if benchmark and c.execute("select 1 from batch where added_by <> 'FAITH-LOADER' limit 1").fetchone():
+            raise ValueError("Use a fresh agency dedicated to the benchmark.")
         was = c.execute("select now_at from agency_clock").fetchone()["now_at"]; last = c.execute("select max(known_at) t from part").fetchone()["t"]; c.execute("update agency_clock set now_at = %s", (last,))
     try:
         done = engine.ensure(s, whole=True)
         with db.as_person(s, "FAITH-ENGINE") as c: got = {r["record_key"]: r["body"] for r in c.execute("select record_key, body from worked_out where source = 'partner'")}
+        key = office_key(KEY)
+        _, poor, sick = key
+        if benchmark:
+            with db.connect(s, "owner") as c:
+                verified_year(c, benchmark, key, got)
     finally:
         with db.connect(s, "owner") as c: c.execute("update agency_clock set now_at = %s", (was,))
-    return count_offices(got, poor, sick), done["seconds"]
+    rows = count_offices(got, poor, sick)
+    if benchmark:
+        crossed = sum(got[o]["episodes"]["sicker"] for o in poor)
+        rows.append(dict(kind="poor senders not labeled higher acuity", planted=len(poor),
+                         caught=len(poor) - crossed, missed=crossed, false=0))
+    return rows, done["seconds"]
 
 def count_offices(got, poor, sick):
     p, k = {o for o, b in got.items() if b["packet"]["stands_out"]}, {o for o, b in got.items() if b["episodes"]["sicker"]}; line = lambda kind, real, f: dict(kind=kind, planted=len(real), caught=len(real & f), missed=len(real - f), false=len(f - real))
@@ -189,6 +248,19 @@ def main():
         print(f"\n{n['caught']} of {n['planted']} lines in the section the key has, {n['false']} somewhere else, {n['missed']} not whole or not there"); note and keep("ADAPT", note, t)
     if what == "offices":
         t, sec = score_offices(s); show_table(t); print(f"\nWorked out in {sec} seconds"); note and keep("offices", note, t)
+    if what == "offices-v2":
+        base = Path(a[2])
+        manifest = json.loads((base / "benchmark.json").read_text(encoding="utf-8"))
+        if manifest["version"] != "referrals-v2":
+            raise SystemExit("This command requires a referrals-v2 benchmark.")
+        run = f"referrals-v2 seed {manifest['seed']}"
+        t, sec = score_offices(s, base)
+        print(f"{run}. Verified 1,000 referrals, 25 offices and the original office key.")
+        show_table(t)
+        if note: keep("offices-v2", f"{run} {note}", t)
+        if any(r["missed"] or r["false"] for r in t):
+            raise SystemExit("Office benchmark failed.")
+        print(f"Office benchmark passed in {sec} seconds.")
     if what == "still":
         t, why, of = score_still(s); show_table(t); print(f"\nA kind that only looks like it counts as caught when FAITH stays quiet. {of} times FAITH asked, and {why} of them gave lack of improvement as the reason"); note and keep("still needed", note, t)
     if what == "needs":
