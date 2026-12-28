@@ -6,14 +6,14 @@ RUN useradd --create-home faith
 WORKDIR /srv
 COPY app/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
-COPY app/faith ./app/faith
+COPY --chmod=u=rwX,go=rX app/faith ./app/faith
 # The scorer's counts, and never the scorer or the key it reads. They decide which kinds of flag may interrupt (HH-671)
-COPY app/scorer/results.csv ./app/scorer/results.csv
-COPY registers/DATA-CONTRACTS.csv registers/VISIT-TYPES.csv registers/SKILLED-NEEDS.csv registers/SOURCES.csv registers/PROTECTIONS.csv registers/FLAGS.csv registers/REQUIREMENTS.csv ./registers/
+COPY --chmod=u=rwX,go=rX app/scorer/results.csv ./app/scorer/results.csv
+COPY --chmod=u=rwX,go=rX registers/DATA-CONTRACTS.csv registers/VISIT-TYPES.csv registers/SKILLED-NEEDS.csv registers/SOURCES.csv registers/PROTECTIONS.csv registers/FLAGS.csv registers/REQUIREMENTS.csv ./registers/
 # Three folders of made-up data. The answer key and the exam never go in the package.
-COPY data/made-up-agency/agency ./data/made-up-agency/agency
-COPY data/made-up-agency/patients ./data/made-up-agency/patients
-COPY data/made-up-agency/operations ./data/made-up-agency/operations
+COPY --chmod=u=rwX,go=rX data/made-up-agency/agency ./data/made-up-agency/agency
+COPY --chmod=u=rwX,go=rX data/made-up-agency/patients ./data/made-up-agency/patients
+COPY --chmod=u=rwX,go=rX data/made-up-agency/operations ./data/made-up-agency/operations
 # The one folder that has to be kept: each agency's logins and keys
 RUN mkdir /data && chown faith /data
 USER faith
