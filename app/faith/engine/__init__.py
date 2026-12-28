@@ -106,7 +106,17 @@ def _parts(c, at, now, aside):
     seen, upto, keep, read, had = _kept.get(at, (datetime(1900, 1, 1), 0, {}, None, aside))
     if had != aside:          # a visit was really made here since, so what the made-up year said about it is out
         gone = {r["part_id"] for r in c.execute("select part_id from set_aside")}; keep = {p: [r for r in l if r[1] not in gone] for p, l in keep.items()}; _kept[at] = (seen, upto, keep, read, aside)
-    new = c.execute("select part_id, source, record_key, patient_id, branch, known_at, body from part where (known_at > %s or part_id > %s) and source <> 'chart-activity' order by part_id", (seen, upto)).fetchall()
+    # Row security already hides anything after now. At the same or an
+    # earlier time, only new part numbers can extend the saved snapshot.
+    # Avoid scanning future entries in the date index on every chart edit.
+    if now <= seen:
+        new = c.execute("""select part_id, source, record_key, patient_id, branch, known_at, body
+                           from part where part_id > %s and source <> 'chart-activity'
+                           order by part_id""", (upto,)).fetchall()
+    else:
+        new = c.execute("""select part_id, source, record_key, patient_id, branch, known_at, body
+                           from part where ((known_at > %s and known_at <= %s) or part_id > %s)
+                           and source <> 'chart-activity' order by part_id""", (seen, now, upto)).fetchall()
     if new or now > seen:
         more = defaultdict(list)
         for r in new: more[r["patient_id"]].append((r["known_at"], r["part_id"], r["source"], r["record_key"], r["patient_id"], r["branch"], r["body"]))

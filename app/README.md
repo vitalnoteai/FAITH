@@ -335,7 +335,7 @@ A full run takes over an hour with three groups at a time when the computer has 
 ## Known limits
 
 - The outside exam has never been taken. It needs at least 100 cases from nurses, therapists, coders and billers who didn't build FAITH (OD-36).
-- The clock doesn't run by itself. The founder moves it, and each move works every patient out again, about 17 seconds for 1,000 patients on a computer with nothing else to do. A live agency needs a clock that runs, and that isn't built.
+- The clock doesn't run by itself. The founder moves it. On the hosted practice agency, Day & people stays available during recalculation. Another move replaces the pending date. My day waits for current results. A live agency needs a clock that runs, and that isn't built.
 - The exam turns away the same patient and records a second time. It can't tell when somebody rewrites a case in other words, and nothing stops a person with the files from deleting them and the lines in results.csv together, except that the lines are in this repository's history.
 - A phone from a trial opens the trial's charts with its own code until FAITH is opened on it with a signal, or for 72 hours. The clear command can't count what's still waiting on a phone, because the office never saw it. It says so, and the phone keeps it until somebody reads or erases it.
 - A phone that's out of room can't write anything new down, even with a signal. FAITH says so, and it still sends what was saved before.
