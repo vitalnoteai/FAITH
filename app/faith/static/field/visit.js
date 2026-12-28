@@ -498,10 +498,21 @@ const leftSays = { unsorted: (y) => ['Choose a section for ' + countOf(y.n, 'det
 const unsavedOn = (x) => leftovers().filter((l) => (l.id === x.v.id || l.keys.includes('found:' + x.v.id)) && l.name !== 'Visit not made').map((l) => [`Not saved yet, ${l.name[0].toLowerCase()}${l.name.slice(1)}: ${/^\d+ of/.test(l.words) ? l.words : `“${cut(l.words, 60)}”`}`, openLeft(l)])
 export const blockers = (x) => [...unsavedOn(x), ...d.it.out.filter((r) => r.why && r.visit === x.v.id && ['entry', 'arrive', 'scores'].includes(r.kind)).map((r) => [r.kind === 'entry' ? `The office doesn't have “${cut(r.body.text, 60)}”` : `The office said no: ${SAYS[r.kind].toLowerCase()}`, () => refusal(r)]), ...d.note(x.v.id).left.map((y) => { const [t, p] = leftSays[y.kind](y); return [t, p ? to(p, x) : `SECT/${x.v.id}/${y.section}`] }), ...(d.arrived(x.v) ? [] : [['Your arrival isn\'t recorded', to('ARRIVAL', x)]]), ...(x.v.scored && !(d.work(x.v.id).scores || x.v.scores) ? [['The ten function scores aren\'t in', to('SCORES', x)]] : []), ...(d.twoOf(x.v) ? [['There are two versions of this note', to('RECONNECT', x)]] : [])]
 export const receipt = (st) => !st.signed ? ['Not sent yet', 'It goes after you sign', 'cyan'] : st.fixing ? ['Your correction isn\'t in the chart yet', d.it.pack.route === 'side by side' ? 'Once the office has it, place what changed' : 'It goes with the next sync', 'amber'] : st.state === 'arrived' ? ['In the chart', 'Every part is placed', 'mint'] : st.state === 'stuck' ? ['Stuck on the way', st.why || 'The chart didn\'t answer', 'red'] : st.state === 'sent' ? ['Sent', 'Waiting for the chart to say it has it', 'cyan'] : ['Not in the chart yet', d.it.pack.route === 'side by side' ? 'Place each part and tick it' : 'It goes with the next sync', 'amber']
+function chartStep(x, st, receiptInfo) {
+  const [status, detail, tone] = receiptInfo
+  const manual = d.it.pack.route === 'side by side'
+  if (!st.signed) return item('sync', 'Chart receipt', 'Sign the note first', to('SIGN', x), tone)
+  if (manual && !st.fixing && st.state !== 'stuck') {
+    return st.state === 'arrived'
+      ? item('check', 'Chart placement confirmed', 'Review the sections you marked as placed', to('PLACE', x), tone)
+      : item('file', 'Transfer to chart', 'Copy each section and confirm placement', to('PLACE', x), 'amber')
+  }
+  return item('sync', 'Chart receipt', status + ' · ' + detail, to('PLACE', x), tone)
+}
 add('REVIEW', 'Visit closeout', (x) => {
   const { v } = x, n = d.note(v.id), st = d.standing(v), stop = blockers(x), r = receipt(st), t = d.leftAt(v)
   return stack(notTaken(x, 'arrive', 'leave', 'sign', 'scores', 'settle', 'ask'), card(row('Arrival', d.arrived(v) ? d.hm(d.arrived(v)) : 'Not recorded'), t ? row('Departure', d.hm(t)) : field(onDay(v, 'Departure'), 'departure', clockFor(v), 'time', clockFor(v) ? 'data-now' : ''), timeWrong(x)),
-    section('Visit documentation', item('file', 'ADAPT visit note', st.signed ? `Signed ${d.hm(st.signed)}` : st.again ? 'Changed after you signed. Sign it again' : stop.length ? countOf(stop.length, 'step') + ' before you can sign' : 'Ready to sign', to('SIGN', x), st.signed ? 'mint' : 'amber'), aide(v) ? '' : item('users', 'Handoff', handed(v)[0], to('CL12', x)), item('sync', 'Chart receipt', r[0], st.signed ? to('PLACE', x) : to('SYNC', x), r[2])),
+    section('Visit documentation', item('file', 'ADAPT visit note', st.signed ? `Signed ${d.hm(st.signed)}` : st.again ? 'Changed after you signed. Sign it again' : stop.length ? countOf(stop.length, 'step') + ' before you can sign' : 'Ready to sign', to('SIGN', x), st.signed ? 'mint' : 'amber'), chartStep(x, st, r), aide(v) ? '' : item('users', 'Handoff', handed(v)[0], to('CL12', x))),
     section(d.any(d.work(v.id)) ? openedCount(n) : 'Start documentation', n.sections.length && d.any(d.work(v.id)) ? parts(x, n, true) : item('note', 'Start ADAPT note', 'Add visit details', to('CL08', x), 'cyan')),
     muted('Recording departure saves the visit time. Review and sign the note separately.'))
 }, (x) => d.leftAt(x.v) ? 'Visit summary' : 'Record departure', async (x) => {
@@ -553,7 +564,7 @@ add('SIGN', 'Read it, then sign', (x) => {
 add('DONE', 'Visit summary', (x) => {
   const { v } = x, end = d.leftAt(v) || over(v) && v.end, st = d.standing(v), r = receipt(st), gone = d.missed(v) || end, open_ = !st.signed || st.state !== 'arrived' || !gone
   return stack(notTaken(x), card(...(gone ? [tick(d.missed(v) ? 'Visit not made' : 'Departure recorded'), end ? lg(`${d.hm(d.arrived(v) || v.start)} to ${d.hm(end)}`) : ''] : [b('No departure yet'), d.arrived(v) ? lg(`Arrived ${d.hm(d.arrived(v))}`) : '', btn('Record it', to('REVIEW', x))]), muted(`${d.name(v.patient)} · ${v.name}`), d.spent(v) >= 60 ? row('Your charting took', `${Math.round(d.spent(v) / 60)} minutes`) : ''), open_ ? hint('Your work is still open', !st.signed ? 'The note isn\'t signed yet.' : st.state !== 'arrived' ? 'The note is signed. It isn\'t finished until the chart has it.' : 'The chart has the note. The time you left isn\'t recorded.') : hint('This visit is finished', 'Signed, and the chart has it.', 'mint'),
-    section('Next steps', item('file', 'Review note', st.signed ? `Signed ${d.hm(st.signed)}` : 'Not signed', to('SIGN', x), st.signed ? 'mint' : 'cyan'), aide(v) ? '' : item('users', 'Handoff', handed(v)[0], to('CL12', x)), item('sync', 'Chart receipt', r[0], st.signed ? to('PLACE', x) : to('SYNC', x), r[2])))
+    section('Next steps', item('file', 'Review note', st.signed ? `Signed ${d.hm(st.signed)}` : 'Not signed', to('SIGN', x), st.signed ? 'mint' : 'cyan'), aide(v) ? '' : item('users', 'Handoff', handed(v)[0], to('CL12', x)), chartStep(x, st, r)))
 }, 'Back to my day', 'FD01')
 /** What's in the chart now, part by part, beside what the note says. {k: the part, words: what the note says now, on: when those words were placed, old: what the chart says and the note doesn't, gone: the note doesn't have this part any more}.
  * The office keeps the words she placed. A tick that's still on its way from here counts too. */

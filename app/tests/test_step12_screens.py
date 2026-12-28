@@ -29,6 +29,7 @@ def test_adapt_offline_entry_conflict_and_section_correction(office, tmp_path):
 
 def test_a_question_thats_open_when_the_signal_goes_still_works(office, tmp_path):
     x = go(office, tmp_path, "dropped"); assert "Why weren't they taken" in x["open"] and x["reason"] == {"vital_signs": "She pulled her arm away"}
+    assert "Transfer to chart" in x["signed"][1] and "confirm placement" in x["signed"][1]
     assert x["left"] == [] and x["signed"][0] == [] and "Signed 7:30 AM" in x["signed"][1] and x["toast"] == "Sent to Patient care manager." and [r["n"] for r in owner("select count(*) n from device_sent where kind = 'ask'")] == [1]
 
 def test_nothing_says_sent_until_it_is(office, tmp_path):
