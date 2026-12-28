@@ -13,6 +13,7 @@ An area module has one function, routes(app, k). Inside it:
     def phone(pid): ...; return k.back("Saved")
 """
 import functools, hashlib, json, os, re, secrets
+from contextlib import contextmanager
 from datetime import datetime
 from urllib.parse import quote, unquote
 from flask import request, redirect, abort, g, make_response
@@ -55,6 +56,29 @@ class Kernel:
         """Call before reading store.worked(). whole: this page shows counts over the whole agency. What couldn't be worked out is marked on the page, so no list there says it's empty (ST01)."""
         engine.ensure(self.s, whole)
         with self.seen() as c: g.short = lists.short(c)
+    @contextmanager
+    def current(self):
+        """One consistent database snapshot for a handoff or roster and its header.
+
+        The engine runs with its own permissions. If someone changed the day
+        between its check and this person's read, start again on the new day.
+        """
+        while True:
+            state = engine.ensure(self.s, "along")
+            with db.as_person(self.s, g.me["person_id"], g.me["signed_in"], snapshot=True) as c:
+                clock = c.execute("""
+                    select a.now_at, case when a.chart_stopped <= a.now_at then a.chart_stopped end chart_off
+                      from agency_clock a join worked_state w on a.now_at = w.at_clock
+                     where a.xmin::text = %s
+                """, (state["revision"],)).fetchone()
+                if not clock:
+                    continue
+                g.me["chart_off"] = clock["chart_off"]
+                g.short = lists.short(c)
+                g.page_header = self._header(c, clock["now_at"])
+                yield c, clock["now_at"]
+                return
+
     def url(self, sid, **ctx):
         """The address of a screen, or None when this person can't open it or it isn't built."""
         return self.live.url(sid, **{"patientId": g.me.get("last_patient") if "patientId" not in ctx else None, **ctx}) if self.may_open(sid) else None
@@ -130,10 +154,14 @@ class Kernel:
 
     # the page around the content
     def _common(self):
+        if "page_header" in g:
+            return g.page_header
         with self.seen() as c:
-            now = self.now(c)
-            words_ = [r["words"] for r in c.execute("select words from notice where to_whom = %s and once_key like concat('%% ', to_char(now(), 'YYYY-MM'), ' %%') order by notice_id desc limit 2", (g.me["role"],))]
-            g.waiting = bool(c.execute("select 1 from part where source = 'message' and body->'to'->>'person' = %s and known_at <= %s and known_at > %s - interval '3 days' and not exists (select 1 from part p where p.source = 'message' and p.record_key = part.record_key and p.body->>'received_at' is not null) limit 1", (g.me["person_id"], now, now)).fetchone()) if self.may("message") else False
+            return self._header(c, self.now(c))
+
+    def _header(self, c, now):
+        words_ = [r["words"] for r in c.execute("select words from notice where to_whom = %s and once_key like concat('%% ', to_char(now(), 'YYYY-MM'), ' %%') order by notice_id desc limit 2", (g.me["role"],))]
+        g.waiting = bool(c.execute("select 1 from part where source = 'message' and body->'to'->>'person' = %s and known_at <= %s and known_at > %s - interval '3 days' and not exists (select 1 from part p where p.source = 'message' and p.record_key = part.record_key and p.body->>'received_at' is not null) limit 1", (g.me["person_id"], now, now)).fetchone()) if self.may("message") else False
         return now, words_
     def shell(self, css, title, body, now):
         said = unquote(request.cookies.get("faith_said", ""))

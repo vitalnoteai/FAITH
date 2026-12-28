@@ -1,12 +1,12 @@
 """The first page of the day. OP01 for the office and CL02 for a clinician, both ported from docs/design/faith/1.3/desktop/home.js."""
-from datetime import date, timedelta
+from datetime import timedelta
 from flask import g, redirect
-from .. import access, lists, people, store, words
+from .. import access, lists, people, words
 from ..engine.windows import ASKS
 from ..kernel import FIELD_ROLES
 from ..ui import desk as d
 from ..ui.html import j, el
-from .patients import CLOCK, WORRY, when
+from .patients import WORRY, outstanding, when
 from .visit_yes import span, stands_at
 
 # home.js's own pieces
@@ -33,20 +33,18 @@ ANSWER = {ASKS["calendar"]: "Both are common, and the orders don't say which. Th
           ASKS["week"]: "The orders don't say. A clinician can settle it on each chart, or the agency can write one policy for all of them."}
 LEAD = {"overdue": ("red", "alert", "Late"), "can't tell": ("violet", "users", "Your call"), "due soon": ("warn", "clock", "Due soon")}
 
-def cases(k, c, x_names, now, limit=None):
-    """What needs someone, soonest first: every date that's late, close or needs a person's call, then unsigned orders past the reminder."""
-    out = []
-    for r in store.worked(c, "clock"):
-        b = r["body"]
-        if b["state"] in WORRY and not b.get("asks"): out.append(dict(pid=r["patient"], what=b["name"], due=b.get("due") or "", state=b["state"], owner=x_names.get(b.get("owner"), "") or " or ".join(b.get("who") or [])[:28] or "The office", why=b["why"], after=b.get("if_late") or "", href=f"/patients/{r['patient']}", limit=b["limit"], late=b.get("late_by")))
-    return out
-
-def asked(c, live):
-    """Questions about how the agency works, each with the patients waiting on the answer: {question: {patient}}."""
-    out = {}
-    for r in store.worked(c, "clock"):
-        if r["body"].get("asks") and r["patient"] in live: out.setdefault(r["body"]["asks"], set()).add(r["patient"])
-    return out
+def cases(c, live, names):
+    """Each patient's next steps and the distinct patients waiting on each question."""
+    items, questions = [], {}
+    for row in outstanding(c, live):
+        if row["asks"]:
+            questions.setdefault(row["asks"], set()).add(row["pid"])
+        elif row["state"] in WORRY:
+            row["what"] = row["name"]
+            row["owner"] = names.get(row["owner"]) or " or ".join(row["who"] or [])[:28] or "The office"
+            row["href"] = f"/patients/{row['pid']}"
+            items.append(row)
+    return items, questions
 
 def routes(app, k):
     def day_line(now): return f"{now:%A, %b %-d, %Y} · {now:%-I:%M %p}"
@@ -55,9 +53,8 @@ def routes(app, k):
     def handoff():
         if g.me["role"] in FIELD_ROLES: return my_day()
         if g.me["role"] in k.first: return k.first[g.me["role"]]()
-        k.fresh()
-        with k.seen() as c:
-            now = k.now(c); names = k.names(c); k.note(c, "read", "Home"); gauges = []
+        with k.current() as (c, now):
+            names = k.names(c); k.note(c, "read", "Home"); gauges = []
             if k.may("visits"):
                 v = lists.days(c, now.date()); n = sum(r["body"]["status"] == "done" for r in v); gauges.append(meter("Visits today", n, len(v), f"{len(v) - n} still to do", "cyan", "/list/visits"))
             if k.may("orders"):
@@ -65,8 +62,10 @@ def routes(app, k):
             if k.may("referrals"):
                 r = c.execute("""select count(*) n, count(*) filter (where (body->>'first_visit')::date <= ((body->>'received_at')::timestamp + interval '48 hours')::date) s from record where source='referrals' and body->>'first_visit' is not null and (body->>'received_at')::timestamp > %s - interval '30 days'""", (now,)).fetchone()
                 gauges.append(meter("Started in 48 hours", r["s"], r["n"], "Referrals from the last 30 days", "warn", "/list/late"))
-            every = cases(k, c, names, now); live = {r["id"]: r for r in people.roster(c) if r["status"] in people.HERE}; open_ = asked(c, live)
-        every = [x for x in every if x["pid"] in live]
+            live = {r["id"]: r for r in people.roster(c) if r["status"] in people.HERE}
+            every, open_ = cases(c, live, names)
+            if not every:
+                news = fresh(c, now)
         # Late things first, newest lateness on top, because yesterday's can still be saved and March's can't. Then what's due next.
         late = sorted((x for x in every if x["state"] != "due soon"), key=lambda x: x["due"], reverse=True); soon = sorted((x for x in every if x["state"] == "due soon"), key=lambda x: x["due"])
         rows, seen = [], set()
@@ -88,11 +87,11 @@ def routes(app, k):
         foot = el("button", d.icon("users", 19), f"{len(open_)} question{'' if len(open_) == 1 else 's'} for the agency", cls="fh-foot fh-ask", type="button", data_open="asked") if open_ else d.wrap("fh-foot", d.icon("clock", 19), "Late, due soon, or waiting on someone's call")
         work = fpanel("Needs attention", j(body, foot), fbtn(f"See all {len(every)}", open="everything") if len(every) > len(rows) else "")
         jump = [fbtn("New today", "/new", "activity")] + ([fbtn("Open schedule", k.url("OP05"), "calendar", True)] if k.may_open("OP05") else [fbtn("Find a patient", k.url("OP09") or "/patients", "users", True)])
-        page = d.wrap("fh-page fh-manager", heading("Morning handoff" if now.hour < 12 else "Today", f"{day_line(now)} · {len(live):,} active patients", *jump), d.wrap("fh-metrics", *gauges) if gauges else "", d.wrap("fh-grid", work, el("div", *[detail(i, x) for i, x in enumerate(rows)]) if rows else fpanel("New today", fresh(k))))
+        page = d.wrap("fh-page fh-manager", heading("Morning handoff" if now.hour < 12 else "Today", f"{day_line(now)} · {len(live):,} active patients", *jump), d.wrap("fh-metrics", *gauges) if gauges else "", d.wrap("fh-grid", work, el("div", *[detail(i, x) for i, x in enumerate(rows)]) if rows else fpanel("New today", news)))
         return k.desk("OP01", page, custom=True, dialogs=[sheet, ask], title="Today")
 
-    def fresh(k):
-        with k.seen() as c: rows = c.execute("""select source, count(distinct record_key) n from part where known_at >= %s and source not in ('visits','visit-entries','chart-activity','electronic-visit-verification') group by source order by n desc limit 8""", (k.now(c).date(),)).fetchall()
+    def fresh(c, now):
+        rows = c.execute("""select source, count(distinct record_key) n from part where known_at >= %s and source not in ('visits','visit-entries','chart-activity','electronic-visit-verification') group by source order by n desc limit 8""", (now.date(),)).fetchall()
         return d.wrap("pbody", d.stack(*[d.row(words.source(r["source"])[0], r["n"]) for r in rows] or [d.none("Nothing new yet today.")], fbtn("See all of it", "/new", "arrow")))
 
     @k.screen("CL02", needs=["visits"], only=set(FIELD_ROLES) | {"Founder"})
@@ -100,9 +99,8 @@ def routes(app, k):
 
     def my_day():
         if k.touch(): return redirect("/field")
-        k.fresh()
-        with k.seen() as c:
-            now = k.now(c); names = k.names(c); me = g.me["person_id"]; k.note(c, "read", "My day"); mine = lists.days(c, now.date(), me)
+        with k.current() as (c, now):
+            names = k.names(c); me = g.me["person_id"]; k.note(c, "read", "My day"); mine = lists.days(c, now.date(), me)
             who = me
             if not mine and g.me["role"] == "Founder":        # Cody has no visits of their own, so show a nurse who does
                 r = c.execute("select body->>'staff_id' s, count(distinct record_key) n from part where source='visits' and day = %s and body ? 'staff_id' group by 1 order by 2 desc, 1 limit 1", (now.date().isoformat(),)).fetchone(); who = r["s"] if r else me; mine = people.on_day(c, now.date(), who)
@@ -110,8 +108,15 @@ def routes(app, k):
             bare = c.execute("select visit, line from my_unsigned() order by line->>'sort'").fetchall()
             team = {r["patient_id"] for r in c.execute("select patient_id from care_team where staff_id = %s", (who,))}
             live = {r["id"]: r for r in people.roster(c) if r["status"] in people.HERE}
-            duties = sorted((x for x in cases(k, c, names, now) if x["pid"] in team and x["pid"] in live and k.may("orders")), key=lambda x: (x["state"] == "due soon", x["due"] if x["state"] == "due soon" else ""))
-            other = {r["patient_id"]: r["body"] for r in c.execute("select patient_id, body from record where source='visits' and record_key = any(%s)", ([r["body"]["last_done"] for r in store.worked(c, "patient-visits") if r["body"]["last_done"] and r["patient"] in {x["patient_id"] for x in mine}],))}
+            duties, _ = cases(c, team.intersection(live) if k.may("orders") else (), names)
+            duties.sort(key=lambda x: (x["state"] == "due soon", x["due"] if x["state"] == "due soon" else ""))
+            other = {r["patient_id"]: r["body"] for r in c.execute("""
+                select patient_id, body from record where source='visits' and record_key = any(array(
+                    select body->>'last_done' from worked_out
+                    where source='patient-visits' and patient_id = any(%s)
+                ))""", ([x["patient_id"] for x in mine],))} if mine else {}
+            if not mine and not duties:
+                news = fresh(c, now)
         done = sum(r["body"]["status"] == "done" for r in mine); nxt = next((i for i, r in enumerate(mine) if r["body"]["status"] == "scheduled"), None)
         def stop(i, r):
             t, disc, tag, tone = words.visit(r["body"]); on = i == (nxt if nxt is not None else 0); tone = "cyan" if i == nxt else "warn" if tag == "Missed" else "mint" if tag == "Done" else "muted"; at = when(r["body"]["start"]).split(", ")[1] if r["body"].get("start") else span(r["body"]["planned_start"], r["body"].get("planned_end")) if r["body"].get("planned_start") else f"Visit {i + 1}"
@@ -134,7 +139,7 @@ def routes(app, k):
             return fpanel("Work details", person(f"{r['first']} {r['last']}", x["what"], [("Assigned to", x["owner"]), ("Was due" if x["state"] == "overdue" else "Due", when(x["due"]) if x["due"] else "")], tone, ico, x["what"], x["why"], fbtn("Open the chart", x["href"], "arrow", True)), pill(lead, tone), id=f"task-{i}", hidden=True)
         work = fpanel("Assigned work", j(*[duty(i, x) for i, x in enumerate(shown)] or [d.wrap("pbody", d.none("Nothing is late or due soon for your patients."))], d.wrap("fh-foot", d.icon("check", 19), "Dates worked out from each chart, soonest first")))
         if bare: work = d.wrap("fh-pile", fpanel("Your notes to settle", j(*[el("a", el("span", d.icon("alert", 23), cls="fh-symbol", style="--tone:var(--warn)"), el("span", el("strong", x["line"]["what"]), el("span", "Nobody signed it, so a claim can't use it", cls="fh-patient")), pill("Not signed", "warn"), d.icon("chevron", 21), cls="fh-row fh-duty", href=f"/my/notes/{x['visit']}") for x in bare]), pill(str(len(bare)), "warn")), work)
-        details = el("div", *[visit_info(i, r) for i, r in enumerate(mine)], *[duty_info(i, x) for i, x in enumerate(shown)]) if mine or shown else fpanel("New today", fresh(k))
+        details = el("div", *[visit_info(i, r) for i, r in enumerate(mine)], *[duty_info(i, x) for i, x in enumerate(shown)]) if mine or shown else fpanel("New today", news)
         going = mine[nxt] if nxt is not None else None; jump = [fbtn("Patient chart", f"/patients/{(going or mine[0])['patient_id']}", "file")] if mine else [fbtn("My patients", k.url("OP09"), "users", True)]
         if going: jump.append(fbtn(f"Open {going['first']}’s visit", k.url("EV01", patientId=going["patient_id"], id=going["record_key"]) if k.may_open("EV01") else f"/patients/{going['patient_id']}", "arrow", True))
         line = names.get(who, g.me["name"]); page = d.wrap("fh-page fh-clinical", heading("My clinical day", f"{day_line(now)} · {line}", *jump), route, d.wrap("fh-grid", work, details))

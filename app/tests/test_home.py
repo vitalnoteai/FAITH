@@ -1,0 +1,81 @@
+"""The handoff, agency questions and roster use the same clocks as the chart."""
+import re
+
+from faith import db, people, store
+from faith.areas import patients, today
+
+
+def test_handoff_matches_dates_and_does_not_read_whole_histories(a, cody, staff, monkeypatch):
+    def limited_read(c, kind, patient=None, key=None):
+        assert kind != "clock" or patient or key, "A list fetched every clock history"
+        return original(c, kind, patient, key)
+
+    original = store.worked
+    monkeypatch.setattr(store, "worked", limited_read)
+    handoff = cody.text("/")
+    assert "See all " in handoff and "Patient roster" in cody.text("/patients")
+
+    manager = staff("Branch manager", "North")
+    nurse = staff("RN", "North")
+    assert "My clinical day" in nurse.text("/")
+    with db.as_person(a, "CODY") as c:
+        live = {r["id"] for r in people.roster(c) if r["status"] in people.HERE}
+    for person, page in (("CODY", handoff), (manager.row["person_id"], manager.text("/")),
+                         (nurse.row["person_id"], None)):
+        # Intentionally pass the entire agency to exercise database row security.
+        with db.as_person(a, person) as c:
+            items, questions = today.cases(c, live, {})
+            rows = c.execute("""select patient_id pid, body->>'name' name,
+                                      body->>'state' state, body->>'asks' question
+                                 from worked_out where source = 'clock' order by record_key""")
+            expected, waiting = [], {}
+            for r in rows:
+                if r["pid"] not in live:
+                    continue
+                if r["question"]:
+                    waiting.setdefault(r["question"], set()).add(r["pid"])
+                elif r["state"] in patients.WORRY:
+                    expected.append((r["pid"], r["name"], r["state"]))
+        assert [(i["pid"], i["what"], i["state"]) for i in items] == expected
+        assert questions == waiting
+        if page:
+            assert len(items) == int(re.search(r"See all (\d+)", page)[1])
+            assert {r["pid"] for r in items} == set(re.findall(r'data-href="/patients/([^"]+)"', page))
+
+
+def test_handoff_rechecks_a_changed_clock_and_reads_one_snapshot(a, cody, monkeypatch):
+    from faith import engine, lists
+    ensure, short = engine.ensure, lists.short
+    calls = []
+
+    def changed(*args):
+        state = ensure(*args)
+        calls.append(state["revision"])
+        if len(calls) == 1:
+            # Simulate a move between ensure and the first read as Cody.
+            with db.as_person(a, "CODY") as c:
+                c.execute("select set_clock(now_at) from agency_clock")
+        return state
+
+    def moved_after_read(c):
+        with db.as_person(a, "CODY") as other:
+            other.execute("select set_clock(now_at + interval '1 day') from agency_clock")
+        return short(c)
+
+    monkeypatch.setattr(engine, "ensure", changed)
+    monkeypatch.setattr(lists, "short", moved_after_read)
+    try:
+        page = cody.text("/")
+        assert len(calls) == 2 and calls[0] != calls[1]
+        assert "Monday, Jun 15, 2026" in page and "Jun 16" not in page.split("<main")[0]
+    finally:
+        with db.as_person(a, "CODY") as c:
+            c.execute("select set_clock('2026-06-15 23:59')")
+
+
+def test_markup_escapes_text_and_attribute_values_once():
+    from faith.ui.html import el
+    text = '''hello "there" <a> & 'bye' '''
+    safe = 'hello &#34;there&#34; &lt;a&gt; &amp; &#39;bye&#39; '
+    item = el("div", [text, el("br"), el("i", text)], data_text=text, hidden=True, title=False)
+    assert item == f'<div data-text="{safe}" hidden>{safe}<br><i>{safe}</i></div>'

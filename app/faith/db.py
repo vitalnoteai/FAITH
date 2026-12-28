@@ -6,9 +6,11 @@ def connect(s, who="app", **kw):
     return psycopg.connect(host=s["host"], port=s["port"], dbname=s["db"], user=s[who], password=s[who + "_password"], row_factory=dict_row, options="-c jit=off", **kw)          # compiling a query took ten times as long as running it
 
 @contextmanager
-def as_person(s, person_id, typed_by=None):
+def as_person(s, person_id, typed_by=None, *, snapshot=False):
     """One transaction, seen through one person's eyes. typed_by is who's really at the keyboard when Cody works as someone else."""
     with connect(s) as c:
+        if snapshot:
+            c.isolation_level = psycopg.IsolationLevel.REPEATABLE_READ
         c.execute("select set_config('faith.person', %s, true), set_config('faith.typed_by', %s, true)", (person_id, typed_by or person_id))
         yield c
 

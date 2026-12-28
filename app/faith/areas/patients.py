@@ -16,6 +16,26 @@ CLOCK = {"overdue": ("red", "Late"), "can't tell": ("violet", "Your call"), "due
 WORRY = ("overdue", "can't tell", "due soon")
 def presses(b): return not b.get("asks") and (b["state"] in WORRY or b.get("confirm"))          # what needs someone on this patient. A question for the whole agency isn't one
 
+def outstanding(c, patients):
+    """The open dates and agency questions for a handoff or roster.
+
+    Project only the fields these pages use. Reading all the completed dates
+    with their full history used to transfer tens of megabytes per handoff.
+    Keep the original record order to resolve ties between equal due dates.
+    """
+    if not patients:
+        return ()
+    return c.execute("""
+        select patient_id pid, body->>'asks' asks, body->>'name' name,
+               coalesce(body->>'due', '') due, body->>'state' state,
+               body->>'owner' owner, body->'who' who, body->>'why' why,
+               body->>'if_late' as after
+          from worked_out
+         where source = 'clock' and patient_id = any(%s)
+           and (body->>'state' = any(%s) or body->>'asks' is not null)
+         order by record_key
+    """, (list(patients), list(WORRY)))
+
 def when(t):
     """A date or a time, the way a person says it."""
     t = datetime.fromisoformat(t) if isinstance(t, str) else t
@@ -79,18 +99,22 @@ def routes(app, k):
     @k.screen("OP09", needs=["patients"], path="/patients", soft=True)
     def roster():
         if k.touch(): return redirect("/field#PATIENTS")
-        a = request.args; q = a.get("q", "").strip()[:80]; mine, active, then = a.get("team") == "mine", a.get("active") == "yes", a.get("for", ""); k.fresh()
-        with k.seen() as c:
-            now = k.now(c); every = people.roster(c); needle = " ".join(q.lower().replace(",", " ").split()); today = now.date().isoformat()
+        a = request.args; q = a.get("q", "").strip()[:80]; mine, active, then = a.get("team") == "mine", a.get("active") == "yes", a.get("for", "")
+        with k.current() as (c, now):
+            every = people.roster(c); needle = " ".join(q.lower().replace(",", " ").split()); today = now.date().isoformat()
             clocks = {}
-            for r in store.worked(c, "clock"):
-                if r["body"]["state"] in WORRY and presses(r["body"]): clocks.setdefault(r["patient"], []).append(r["body"])
-            seen = {r["patient"]: r["body"] for r in store.worked(c, "patient-visits")}
+            for r in outstanding(c, [x["id"] for x in every]):
+                if presses(r): clocks.setdefault(r["pid"], []).append(r)
             ours = {r["patient_id"] for r in c.execute("select patient_id from care_team where staff_id = %s", (g.me["person_id"],))} if mine else ()
             found = [r for r in every if all(w in f"{r['first']} {r['last']} {r['id']} {r['born']}".lower() for w in needle.split()) and (not mine or r["id"] in ours or (not ours and r["branch"] == g.me["branch"])) and (not active or r["status"] in people.HERE)]
             if not q: found.sort(key=lambda r: (r["status"] not in people.HERE, ["overdue", "can't tell", "due soon", None].index(min((x["state"] for x in clocks.get(r["id"], [])), key=WORRY.index, default=None))))
             size = 12; pages = max(1, -(-len(found) // size)); p = min(max(1, int(a.get("p", "1")) if a.get("p", "1").isdigit() else 1), pages); shown = found[(p - 1) * size:p * size]
-            sel = next((r for r in found if r["id"] == a.get("sel")), shown[0] if shown else None); names = k.names(c); x = Chart(k, c, sel["id"]) if sel else None
+            seen = {r["patient_id"]: r["body"] for r in c.execute("""
+                select patient_id, body from worked_out
+                 where source = 'patient-visits' and patient_id = any(%s)
+            """, ([r["id"] for r in shown],))} if shown else {}
+            sel = next((r for r in found if r["id"] == a.get("sel")), shown[0] if shown else None)
+            x = Chart(k, c, sel["id"]) if sel else None
             k.note(c, "read", "Patient list", search=q, found=len(found))
         here = lambda **new: "/patients?" + urlencode({n: y for n, y in {"q": q, "team": "mine" if mine else "", "active": "yes" if active else "", "for": then, "p": p if p > 1 else "", "sel": a.get("sel", ""), **new}.items() if y})
         opens = (lambda pid: k.url(then, patientId=pid) or f"/patients/{pid}") if k.may_open(then) else (lambda pid: f"/patients/{pid}")
@@ -111,7 +135,7 @@ def routes(app, k):
         if x and x.head:
             cl = sorted(clocks.get(x.pid, []), key=lambda b: WORRY.index(b["state"]))
             face = d.wrap("avatar", x.name.split()[0][0] + x.name.split()[-1][0]); said = d.note(cl[0]["name"], cl[0]["why"], CLOCK[cl[0]["state"]][0]) if cl else d.note("Nothing is late", "Every date for this patient is on time.", "mint") if x.status in people.HERE else ""
-            facts = [("Born", f"{words.nice_day(x.head['birth_date'])}, age {x.head['age']}"), ("Branch", x.head["branch"]), ("Nurse", names.get(x.nurse["staff_id"], "")) if x.nurse else None, ("Insurance", names.get(x.head["payer_id"], "")), ("Phone", x.head["phone"])]
+            facts = [("Born", f"{words.nice_day(x.head['birth_date'])}, age {x.head['age']}"), ("Branch", x.head["branch"]), ("Nurse", x.names.get(x.nurse["staff_id"], "")) if x.nurse else None, ("Insurance", x.names.get(x.head["payer_id"], "")), ("Phone", x.head["phone"])]
             right = d.panel("Selected patient", d.stack(d.between(d.sub(x.name, f"{x.pid}{f' · day {x.day}' if x.day else ''}"), face), d.rows(f for f in facts if f), said, d.btn("Open the chart" if opens(x.pid).endswith(x.pid) else f"Open {ALL[then]['title'].lower()}", opens(x.pid), "primary")))
         else: right = d.panel("Selected patient", d.txt("Choose a patient on the left."))
         tools = [d.btn("Everyone" if mine else "My team", here(team="" if mine else "mine", p="", sel="")), d.btn("Everyone, past and present" if active else "Active only", here(active="" if active else "yes", p="", sel="")), d.btn("Open overview", f"/patients/{x.pid}", "primary") if x and x.head else ""]

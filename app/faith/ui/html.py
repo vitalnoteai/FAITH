@@ -9,7 +9,7 @@ def j(*xs):
         if x is None or x is False or x == "": continue
         if isinstance(x, (list, tuple)) or (hasattr(x, "__iter__") and not isinstance(x, (str, Markup, dict))): out.append(j(*x))
         else: out.append(escape(x))
-    return Markup("").join(out)
+    return Markup("".join(out))
 
 VOID = {"input", "img", "br", "hr", "meta", "link", "source"}
 
@@ -18,13 +18,15 @@ def attrs(d):
     for k, v in d.items():
         if v is None or v is False: continue
         k = "class" if k == "cls" else k.rstrip("_").replace("_", "-")
-        out.append(Markup(" {}").format(Markup(k)) if v is True else Markup(' {}="{}"').format(Markup(k), v))
-    return Markup("").join(out)
+        out.append(f" {k}" if v is True else f' {k}="{escape(v)}"')
+    return Markup("".join(out))
 
 def el(tag, *kids, **a):
     """el('div', 'words', cls='panel', data_id='7') gives <div class="panel" data-id="7">words</div>"""
-    t = Markup(tag)
-    return Markup("<{}{}>").format(t, attrs(a)) if tag in VOID else Markup("<{}{}>{}</{}>").format(t, attrs(a), j(*kids), t)
+    # Only the element and attribute names come from the template. attrs()
+    # and j() escape each value before the markup is assembled.
+    start = f"<{tag}{attrs(a)}>"
+    return Markup(start if tag in VOID else f"{start}{j(*kids)}</{tag}>")
 
 def csrf():
     from flask import g
