@@ -93,22 +93,62 @@ const SCENARIOS = {
   /** The desktop half. One visit done from start to signature on the screens themselves, then every button on every one of them, one at a time from a fresh page. */
   async desk() {
     await open(); const b = await chromium.launch(), c = await b.newContext({ viewport: { width: 1440, height: 900 } }), p = await c.newPage(), dead = [], ids = {}; let pressed = 0; p.setDefaultTimeout(30000)
+    // Capture each plain-text write in this page only, including during the button sweep.
+    await p.addInitScript(() => {
+      Object.defineProperty(navigator, 'clipboard', { value: { writeText: async text => {
+        if (window.denyCopy) throw new DOMException('Clipboard blocked', 'NotAllowedError')
+        window.copies.push(text)
+      } } })
+      window.copies = []
+      document.execCommand = () => false
+    })
     p.on('pageerror', (e) => seen.errors.push(String(e.stack || e).slice(0, 420))); p.on('request', (r) => { if (!r.url().startsWith(at) && !/^(data|blob|about):/.test(r.url())) seen.external.push(r.url()) }); p.on('response', (r) => { if (r.status() >= 400) seen.errors.push(`${r.status()} ${r.url()}`) })
     await p.goto(at + '/sign-in'); await p.fill('[name=login]', S.people[0]); await p.fill('[name=password]', S.password); await Promise.all([p.waitForNavigation(), p.click('form button:not([type=button])')])
     const quiet = async () => { for (let i = 0; i < 300; i++) { if (await p.evaluate(() => { const e = document.getElementById('work'); return document.readyState === 'complete' && (!e || (!e.hasAttribute('aria-busy') && !/Opening the visit/.test(e.textContent))) }).catch(() => false)) return; await wait(60) } throw new Error('never settled: ' + p.url()) }
     const go = async (u) => { await p.goto(at + u); await quiet() }, press = async (t, where = 'main') => { await p.locator(`${where} button:visible`).filter({ hasText: t }).first().click(); await wait(60); await quiet() }, fill = (k, v) => p.locator(['id', 'name', 'data-key'].map((a) => `[${a}="${k}"]:visible`).join()).first().fill(v)
     const V = `/encounters/${S.visit}`; const did = {}
+    const copyVitals = async (deny = false) => {
+      const button = p.locator('[data-copy-section="vital_signs"]')
+      const shown = await p.locator('.adp-quick').filter({ has: button }).locator('.adp-copy').innerText()
+      await p.evaluate(block => { window.copies = []; window.denyCopy = block }, deny)
+      await button.click()
+      await p.waitForFunction(msg => document.querySelector('#toast,#snack')?.textContent.includes(msg), deny ? 'Copy manually' : 'Copied')
+      return p.evaluate(async shown => {
+        const { d, v, x } = await import('/static/desk/work.js'), { places } = await import('/static/field/visit.js')
+        return { shown, writes: window.copies, selected: getSelection().toString(), signed: !!d.standing(v()).signed, placed: places(x()).some(y => y.on) }
+      }, shown)
+    }
     if (S.whole) {
       await go(V + '/overview'); await press('Record arrival'); await fill('when', S.arrived); await p.locator('#who').check(); await press('Record arrival', '#sheet')
       await go(V + '/vitals'); for (const [k, v] of Object.entries(S.signs)) await fill(k, v); await press('Save readings'); await go(V + '/assessment'); await press('Improved'); await fill('report', S.report); await fill('observed', S.observed); await press('Save assessment')
       await go(V + '/note'); await fill('narrative', S.narrative); await press('Save draft'); await go(V + '/closeout'); await press('Patient signed'); await press('Save', '.ev-panel'); await fill('departure', S.left); await press('Review departure'); await press('Record departure', '#sheet')
       await go(V + '/adapt/dictate'); await fill('say', S.said); await press('Review & sign', '#work nav')
       did.unsaved = await p.locator('#work').innerText()
+      did.unsavedCopies = await p.locator('#work [data-copy-section]').count()
       await press('Resume unsaved entry'); did.resumed = await p.locator('[data-key=say]').inputValue()
       await press('Add to the note')
       for (let i = 0; i < 12; i++) { await go(V + '/adapt/questions'); const a = p.locator('main textarea:visible'); if (!await a.count()) { const two = p.locator('main .adp-split button:visible').filter({ hasText: /^\s*\d/ }); if (!await two.count()) break; await two.first().click(); await quiet(); continue } await a.fill(S.answer); await press('Add to draft') }
-      await go(V + '/adapt/review'); did.before = await p.locator('main').innerText(); for (let i = 0; i < 12 && !await p.locator('main button:visible', { hasText: 'Sign this note' }).count(); i++) { await press(/^\s*Open /); await wait(900); await go(V + '/adapt/review') }
+      await go(V + '/adapt/review')
+      did.before = await p.locator('main').innerText()
+      did.boxes = await p.locator('.adp-quick').count()
+      for (let i = 0; i < 20; i++) {
+        const unopened = p.locator('.adp-quick [data-copy-section]', { hasText: 'Open & copy' })
+        if (!await unopened.count()) break
+        const before = await unopened.count()
+        await unopened.first().click()
+        await p.waitForFunction(n => [...document.querySelectorAll('.adp-quick [data-copy-section]')].filter(b => b.textContent.includes('Open & copy')).length === n - 1, before)
+      }
+      did.openedHere = await p.evaluate(() => [location.pathname, window.copies.length])
+      did.ready = await p.locator('#work').innerText()
+      await wait(900)
+      await quiet()
+      await press('Sections', '#work nav'); await press('Vital signs', '.adp-list')
+      did.sectionCopy = await copyVitals()
+      await press('Review & sign', '#work nav')
+      did.manualCopy = await copyVitals(true)
+      did.draftCopy = await copyVitals()
       await press('Sign this note'); await press(/^\s*Sign\s*$/, '#sheet'); did.after = await p.locator('main').innerText(); await c.request.get(at + '/'); did.stored = await p.evaluate(async () => ({ local: Object.keys(localStorage), bases: (await indexedDB.databases()).map((x) => x.name), caches: await caches.keys() }))
+      did.signedCopy = await copyVitals()
     }
     const LOOK = () => JSON.stringify([location.href, document.querySelector('main').innerHTML, [...document.querySelectorAll('dialog')].map((d) => [d.open, d.open ? d.innerHTML : '']), document.querySelector('#toast,#snack')?.textContent, document.documentElement.style.fontSize, document.activeElement?.id]), look = () => p.evaluate(LOOK).catch(() => 'gone')
     const PICK = (i) => { const all = [...document.querySelectorAll('main button,main a')].filter((e) => e.offsetParent), e = all[i]; if (!e) return null; const t = (e.getAttribute('aria-label') || e.textContent).trim().replace(/\s+/g, ' ').slice(0, 50), here = e.getAttribute('aria-current') || e.getAttribute('aria-selected') === 'true' || e.getAttribute('aria-pressed') === 'true' || e.classList.contains('active') || e.classList.contains('selected'); return e.disabled ? [t, true, e.title] : [t, !!here] }

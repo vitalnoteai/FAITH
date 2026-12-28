@@ -8,7 +8,53 @@ const refuse = (c, fits) => c.route('**/field/api/sync', async r => { const b = 
 /** Changes what comes down from the office before the phone sees it. */
 const inject = (c, f) => c.route('**/field/api/pack*', async r => { const x = await r.fetch(); let j; try { j = await x.json() } catch { return r.fulfill({ response: x }) } if (j.visits) f(j); await r.fulfill({ response: x, json: j }) })
 
+// Use a page-local clipboard so a test never touches the computer's clipboard.
+async function clipboard(p) {
+  await p.evaluate(() => {
+    window.copies = []
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {
+      writeText: async s => { if (window.blockCopy) throw new Error('Clipboard blocked'); window.copies.push(s) }
+    } })
+    document.execCommand = () => false
+  })
+}
+async function copyBox(p, section, deny = false) {
+  const button = p.locator('.content [data-copy-section="' + section + '"]')
+  const shown = await p.locator('#ehr-' + section).textContent()
+  await p.evaluate(block => { window.blockCopy = block; window.copies = [] }, deny)
+  await button.click()
+  await zz(160)
+  return p.evaluate(async shown => {
+    const d = await import('/static/field/data.js'), v = d.visit(d.it.here)
+    return { shown, writes: window.copies, selected: getSelection().toString(), signed: !!d.standing(v).signed,
+      placed: d.waitingFor(v.id).some(r => r.kind === 'placed'), feedback: document.getElementById('toast').textContent }
+  }, shown)
+}
+
 run({
+  /** Open and copy only the section in front of the clinician. Remaining sections still block signing. */
+  async copyreview(c, p) {
+    const id = await begin(p)
+    await c.setOffline(true)
+    await clipboard(p)
+    await write(p, id, 'Blood pressure 128/72, pulse 74, breathing 18, temperature 98.2, oxygen 97%. Lungs clear. Left heel wound is 3 cm. Changed the dressing. Next visit check the heel again.')
+    await ready(p, id)
+    await p.evaluate(async id => {
+      const d = await import('/static/field/data.js')
+      for (const s of ['vital_signs', 'skin']) await d.decide(id, 'opened', s)
+    }, id)
+    await open(p, id)
+    await tap(p, 'Review & copy')
+    await p.waitForSelector('.ehrBox')
+    out.first = await text(p)
+    out.firstCopy = await copyBox(p, 'vital_signs')
+    out.remaining = await p.evaluate(async id => (await import('/static/field/data.js')).note(id).left, id)
+    out.afterFirst = await text(p)
+    out.lastCopy = await copyBox(p, 'skin')
+    out.afterLast = await text(p)
+    out.atReview = await p.evaluate(id => location.hash === '#SIGN/' + id, id)
+    out.changes = (await outbox(p)).filter(([kind]) => ['sign', 'placed'].includes(kind))
+  },
   /** One offline entry, one conflicting value, a correction and the section review. */
   async adapt(c, p) {
     const id = await begin(p), section = s => 'SECT/' + id + '/' + s
@@ -18,12 +64,23 @@ run({
     out.count = await p.locator('.content .item', { hasText: 'Vital signs' }).first().innerText()
     out.first = section((await asks(p, id))[0][0])
     await foot(p); out.opened = await p.evaluate(() => location.hash)
-    await go_(p, section('vital_signs')); await tap(p, '128/72')
+    await go_(p, section('vital_signs'))
+    out.unresolved = await p.locator('[data-copy-section="vital_signs"]').count()
+    await tap(p, '128/72')
     await p.waitForFunction(() => !document.querySelector('.content .hint .choice'))
     out.vitals = await text(p)
+    await clipboard(p)
+    out.vitalsCopy = await copyBox(p, 'vital_signs')
     await go_(p, section('skin')); out.skin = await text(p)
+    out.manualCopy = await copyBox(p, 'skin', true)
+    out.skinCopy = await copyBox(p, 'skin')
     await p.click('.addDetail summary'); await fill(p, { 'detail:skin': 'No drainage today.' })
+    out.pending = await copyBox(p, 'skin')
     await tap(p, 'Save in this section')
+    await p.locator('.content .item', { hasText: 'No drainage today' }).waitFor()
+    const updated = p.locator('[data-copy-section="skin"]')
+    out.updatedLabel = await updated.innerText()
+    out.updateVisible = await updated.evaluate(b => b.getBoundingClientRect().top >= b.closest('.content').getBoundingClientRect().top - 1)
     await p.locator('.content .item', { hasText: 'No drainage today' }).click()
     await inSheet(p, 'Change what I said')
     await fill(p, { note: 'No drainage observed.' }); await foot(p)
@@ -32,14 +89,22 @@ run({
       const d = await import('/static/field/data.js')
       return { entries: d.work(id).entries.map(e => e.text), skin: d.note(id).lines.filter(l => l.section === 'skin').map(l => l.text), two: d.note(id).two.length, signed: d.standing(d.visit(id)).signed }
     }, id)
+    await go_(p, 'SIGN/' + id)
+    out.correctedCopy = await copyBox(p, 'skin')
   },
   /** The signal goes while a question is open, and comes back while the next one is. Its buttons still work. */
   async dropped(c, p) {
     const id = await begin(p); await go_(p, 'VITALS/' + id); await tap(p, "weren't taken"); await p.fill('#sheet textarea', 'She pulled her arm away'); await c.setOffline(true); await zz(400); out.open = await sheet(p); await inSheet(p, 'Save the reason'); await zz(500); out.reason = await p.evaluate(async id => (await import('/static/field/data.js')).work(id).say.not_done, id)
-    await write(p, id, 'Left heel wound is 3 cm.'); out.left = await ready(p, id); await go_(p, 'SIGN/' + id); await foot(p); await zz(200); await c.setOffline(false); await zz(1500); await p.click('#sheet .primary'); await zz(500); await sync(p); await sync(p); out.signed = [await outbox(p), await text(p)]
+    await write(p, id, 'Left heel wound is 3 cm.'); out.left = await ready(p, id); await go_(p, 'SIGN/' + id)
+    await clipboard(p)
+    out.beforeSign = await copyBox(p, 'vital_signs')
+    await foot(p); await zz(200); await c.setOffline(false); await zz(1500); await p.click('#sheet .primary'); await zz(500); await sync(p); await sync(p); out.signed = [await outbox(p), await text(p)]
     await p.locator('.content .item', { hasText: 'Transfer to chart' }).first().click()
     await p.waitForSelector('.content button:has-text("Copy")')
     out.transfer = await text(p)
+    await go_(p, 'CL08/' + id)
+    out.signedCopy = await copyBox(p, 'vital_signs')
+    await go_(p, 'PLACE/' + id); out.afterCopy = await text(p)
     // A double tap should send a single handoff.
     await go_(p, 'CL12/' + id); await p.locator('.content button.item').first().click(); await zz(200); out.who = await sheet(p); await inSheet(p, 'Patient care manager'); await zz(200); await fill(p, { 'ask:Handoff': 'Please look at the heel on Thursday' }); await foot(p); await p.evaluate(() => { const b = document.querySelector('#sheet .primary'); b.click(); b.click() }); await zz(700); await sync(p); out.toast = await settled(p)
   },

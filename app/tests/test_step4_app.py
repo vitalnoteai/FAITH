@@ -110,6 +110,17 @@ def test_a_whole_visit_from_a_desk_and_every_button_there(a, morning):
     r = run(a, "desk", people=login[:1], visit=v["v"], pages=pages, whole=True, arrived="08:05", left="08:52", signs=dict(measured="08:12", sys="122", dia="76", pulse="74", spo="97", temp="98.1", rr="16", pain="2"), report="I made it to the porch. I want to walk to the garden again.", observed="Walked from the chair to the doorway with a walker. Lungs clear, no swelling in the feet",
             narrative="Taught the water pill and when to call. She could say back two of three points. Skilled nurse needed to judge the response to the new dose. Next visit check the weight log", said="Blood pressure 122/76", answer="Nothing new today")
     assert "Resume unsaved entry" in r["did"]["unsaved"] and "Sign this note" not in r["did"]["unsaved"] and r["did"]["resumed"] == "Blood pressure 122/76"
+    did = r["did"]
+    assert did["unsavedCopies"] == 0
+    assert did["openedHere"] == [V + "/adapt/review", did["boxes"]] and did["boxes"] > 1
+    assert "Sign this note" in did["ready"] and "Copy again" in did["ready"]
+    vitals = did["draftCopy"]["shown"]
+    assert "122/76" in vitals and "pulse 74" in vitals and "garden" not in vitals and "Copy" not in vitals
+    for key in ("sectionCopy", "draftCopy", "signedCopy", "manualCopy"):
+        copy = did[key]
+        assert copy["shown"] == vitals and copy["signed"] == (key == "signedCopy") and not copy["placed"], key
+        assert copy["writes"] == ([] if key == "manualCopy" else [vitals]), key
+    assert did["manualCopy"]["selected"] == vitals
     assert "Signed 8:52 AM" in r["did"]["after"] and "Unsigned" in r["did"]["before"], r["did"]; assert r["did"]["stored"] == dict(local=r["did"]["stored"]["local"], bases=[], caches=[]) and not [x for x in r["did"]["stored"]["local"] if "MU-" in x], r["did"]["stored"]          # a desk keeps nothing on the computer
     assert not r["dead"], r["dead"]; assert r["pressed"] > 100 and all(r["ids"].values()), r["ids"]; e = kept(a, "visit-entries")[v["v"]]["entries"]; note = max((x for x in kept(a, "note-version").values() if x["visit"] == v["v"] and x.get("signed_by")), key=lambda x: x["signed_at"]); lines = kept(a, "note-line")
     assert '"I made it to the porch. I want to walk to the garden again."' in " ".join(lines[i]["sentence"] for i in note["lines"]["ids"]) and any("122/76" in x["text"] for x in e)

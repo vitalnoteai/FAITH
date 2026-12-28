@@ -41,3 +41,12 @@ input[type=number]{appearance:textfield;-moz-appearance:textfield}input[type=num
 .section .group>.action{width:100%}
 .side .visitrow .time{min-width:auto}
 @media(max-width:390px){.visitrow{gap:8px;padding-inline:10px}.visitrow>.bullet{display:none}}
+
+/* The section text stays visible, selectable and separate from labels and action buttons. */
+.ehrReview,.ehrBox{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0}
+.ehrBox{background:var(--panel,#10283a);border:1px solid #385c73;border-radius:14px;padding:12px;gap:8px}
+.ehrBox>.between{flex-wrap:wrap;gap:6px 10px;align-items:center}
+.ehrBox b{overflow-wrap:anywhere;flex:1 1 110px}
+.ehrBox .action{min-height:44px;width:auto;min-width:82px;font-size:1rem;padding:8px 14px;color:var(--cyan);background:#0b3546;border-color:#27718a}
+.ehrBox .action:active{background:#18506a}
+.content .adp-copy{border-radius:8px;background:#071928;white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;line-height:1.5;-webkit-user-select:text;user-select:text;cursor:text}

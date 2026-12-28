@@ -19,16 +19,38 @@ HEEL, SMELL, PAIN = "Left heel wound is 3 cm", "Called Dr. Tarrow about the smel
 def between(t, a, b): return t[t.index(a):t.index(b, t.index(a))]
 
 # ---- A button does what it says
+def test_copy_one_section_at_a_time_without_leaving_review(office, tmp_path):
+    x = go(office, tmp_path, "copyreview")
+    assert "2 sections left to open" in x["first"] and "Open & copy" in x["first"]
+    assert "128/72" in x["firstCopy"]["shown"] and x["firstCopy"]["writes"] == [x["firstCopy"]["shown"]]
+    assert x["remaining"] == [{"kind": "open", "section": "skin", "n": 1}]
+    assert "Copy again" in x["afterFirst"] and "1 section left to open" in x["afterFirst"] and "Sign this note" not in x["afterFirst"]
+    assert x["lastCopy"]["writes"] == [HEEL + "."] and "Sign this note" in x["afterLast"]
+    assert x["atReview"] and not x["changes"]
+
 def test_adapt_offline_entry_conflict_and_section_correction(office, tmp_path):
     x = go(office, tmp_path, "adapt")
     assert "Sync pending" in x["draft"] and "sections opened" in x["draft"] and "1 question" in x["count"]
     assert x["opened"] == "#" + x["first"] and "The note has 128/72" in x["vitals"] and "128/72" not in x["skin"]
+    assert not x["unresolved"]
+    assert x["vitalsCopy"]["writes"] == ["Blood pressure 128/72."]
+    assert not x["manualCopy"]["writes"] and x["manualCopy"]["selected"] == HEEL + "."
+    assert x["skinCopy"]["writes"] == [HEEL + "."] and x["updatedLabel"] == "Copy update" and x["updateVisible"]
+    assert not x["pending"]["writes"] and "Save your edits" in x["pending"]["feedback"]
+    changed = x["correctedCopy"]
+    assert changed["writes"] == [changed["shown"]] == [HEEL + ". No drainage observed."]
+    assert not changed["signed"] and not changed["placed"]
     a = x["after"]
     assert not a["two"] and not a["signed"] and "No drainage today." in a["entries"]
     assert "No drainage observed" in a["skin"] and "No drainage today" not in a["skin"]
 
 def test_a_question_thats_open_when_the_signal_goes_still_works(office, tmp_path):
     x = go(office, tmp_path, "dropped"); assert "Why weren't they taken" in x["open"] and x["reason"] == {"vital_signs": "She pulled her arm away"}
+    for key in ("beforeSign", "signedCopy"):
+        copied = x[key]
+        assert copied["writes"] == [copied["shown"]] == ["Not done: She pulled her arm away."]
+        assert copied["signed"] == (key == "signedCopy") and not copied["placed"]
+    assert "0 of " in x["afterCopy"] and "sections confirmed" in x["afterCopy"]
     assert "Transfer to chart" in x["signed"][1] and "confirm placement" in x["signed"][1]
     assert "0 of " in x["transfer"] and "sections confirmed" in x["transfer"] and "It's in the chart" in x["transfer"]
     assert x["left"] == [] and x["signed"][0] == [] and "Signed 7:30 AM" in x["signed"][1] and x["toast"] == "Sent to Patient care manager." and [r["n"] for r in owner("select count(*) n from device_sent where kind = 'ask'")] == [1]

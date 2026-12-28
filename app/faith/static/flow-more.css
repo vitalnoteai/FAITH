@@ -110,3 +110,13 @@ fieldset.asks{border:1px solid var(--line);border-radius:10px;padding:12px 14px;
   .logoBtn img{max-width:100%}
   .topline .sq{padding-inline:4px}
 }
+/* ADAPT reuses the same selectable wording on section review and the complete note. */
+.adp-quick{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:14px;margin-block:6px;background:var(--well);border:1px solid #40637d;border-radius:10px;min-width:0}
+.adp-quick .adp-copy{user-select:text;-webkit-user-select:text}
+.adp-quick .adp-mark{flex:1 1 170px;overflow-wrap:anywhere}
+.adp-quick [data-copy-section]{min-width:90px;min-height:44px;color:var(--cyan);border-color:#357385;background:#0d3345}
+.adp-quick [data-copy-section]:hover{border-color:var(--cyan)}
+.adp-summary .adp-line h3{overflow-wrap:anywhere}
+@container (min-width:881px){
+  #work[data-screen="ADP4"] .adp-split>.stack:last-child{position:sticky;top:calc(var(--bar) + 12px);max-height:calc(100dvh - var(--bar) - 24px);overflow:auto}
+}
