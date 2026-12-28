@@ -215,28 +215,38 @@ class Kernel:
         n1, n2 = self._nav(one, sid, link, ctx), self._nav(two, sid, link, ctx)
         shown = {k for k, _, _ in one + two}
         home = self.door(active(sid), **self.its(sid, active(sid), ctx)) if sid and active(sid) not in shown else None
-        if home: n2 = n2[:2] + [link(active(sid), meta.get("area", ""), AREA_ICON.get(active(sid)[:2], "grid"), home, True)]
+        if home: n2 = n2[:2] + [link(active(sid), meta.get("area") or t, AREA_ICON.get(active(sid)[:2], "grid"), home, True)]
         new = el("a", ic("activity", 23), el("span", "New today"), href="/new", cls="navlink", title="New today", aria_label="New today", aria_current="page" if request.path == "/new" else None)
-        rail = el("aside", desk.wrap("railTitle", "Workspace"), n1 or el("a", ic("home", 23), el("span", "Today"), href="/", cls="navlink", title="Today", aria_label="Today"), desk.wrap("railTitle divided", "Branch"), n2, new,
+        # The phone menu and the rail share the same role-filtered links, without duplicating dialog IDs.
+        workspaces = j(desk.wrap("railTitle", "Workspace"), n1 or el("a", ic("home", 23), el("span", "Today"), href="/", cls="navlink", title="Today", aria_label="Today"), desk.wrap("railTitle divided", "Branch"), n2, new,
             desk.wrap("bottomNav", el("button", ic("menu", 22), el("span", "All screens"), cls="navlink", type="button", title="All screens", aria_label="All screens", data_open="finder"), el("button", ic("file", 22), el("span", "Screen guide"), cls="navlink", type="button", title="Screen guide", aria_label="Screen guide", data_open="guide"),
-                el("a" if me["real_role"] == "Founder" else "div", ic("shield", 20), el("span", "Made-up data", el("br"), f"{now:%b %-d, %-I:%M %p}"), cls="zoneMark", title=f"Made-up data. The day is {now:%b %-d, %Y, %-I:%M %p}", href="/more" if me["real_role"] == "Founder" else None)), cls="workRail", aria_label="Workspaces")
+                el("a" if me["real_role"] == "Founder" else "div", ic("shield", 20), el("span", "Made-up data", el("br"), f"{now:%b %-d, %-I:%M %p}"), cls="zoneMark", title=f"Made-up data. The day is {now:%b %-d, %Y, %-I:%M %p}", href="/more" if me["real_role"] == "Founder" else None)))
+        rail = el("aside", workspaces, cls="workRail", aria_label="Workspaces")
         b = BRIDGE.get(sid); jump = self.url(b[0], **self.its(sid, b[0], ctx)) if b else None
         where = f"{me['branch']} branch" if me["branch"] and me["branch"] != "All" else "All branches"
-        mast = el("header", el("a", el("img", cls="fullBrand", alt="FAITH", src="/static/horizontal.svg"), el("img", cls="symbol", alt="FAITH", src="/static/symbol.svg"), href="/", cls="wordmark", aria_label="FAITH by Vitalnote AI"),
+        menu = desk.dialog("desk-menu", "Menu", el("nav",
+            el("button", ic("layers", 22), el("span", where), type="button", cls="navlink", data_open="where"),
+            el("button", ic("user", 22), el("span", "Account and display"), type="button", cls="navlink", data_open="account"),
+            workspaces, aria_label="Workspaces"))
+        def caption(text): return el("span", text, cls="deskCaption")
+        waiting = notices or g.get("waiting")
+        mast = el("header", el("a", el("img", cls="fullBrand", alt="FAITH", src="/static/horizontal.svg"), el("img", cls="symbol", alt="FAITH", src="/static/symbol.svg"), caption("Home"), href="/", cls="wordmark", aria_label="Home · FAITH by Vitalnote AI"),
+            el("button", ic("menu", 23), caption("Menu"), cls="deskMenu", type="button", data_open="desk-menu", aria_haspopup="dialog", aria_controls="desk-menu"),
             el("button", ic("layers", 23), el("span", where), ic("down"), cls="orgswitch", type="button", aria_label=where, data_open="where"),
-            el("button", ic("search", 22), el("span", "Find a patient or a screen"), el("kbd", "Ctrl K"), cls="quickFind", type="button", aria_label="Find a patient or a screen", data_open="finder"),
-            desk.wrap("mastActions", el("a", b[1], cls="btn", href=jump) if jump else "", el("button", "Aa", cls="iconbox", type="button", title="Change text size", aria_label="Larger text", data_text_size=True),
-                el("a", ic("bell", 24), cls="iconbox" + (" alerts" if notices or g.get("waiting") else ""), title="Notifications", aria_label="Notifications", href=self.url("ST07") or "/new"),
-                el("button", desk.wrap("avatar", "".join(x[0] for x in me["name"].split()[:2]).upper()), el("div", el("b", me["name"]), el("small", me["role"])), ic("down", 20), cls="people", type="button", aria_label="Account and display", data_open="account")), cls="mast")
+            el("button", ic("search", 22), el("span", "Find a patient or a screen"), caption("Find"), el("kbd", "Ctrl K"), cls="quickFind", type="button", aria_label="Find a patient or a screen", data_open="finder"),
+            desk.wrap("mastActions", el("a", b[1], cls="btn", href=jump) if jump else "",
+                el("button", "Aa", caption("Text size"), cls="iconbox", type="button", title="Change text size", aria_label="Text size", data_text_size=True, aria_pressed="true" if request.cookies.get("faith_text") == "large" else "false"),
+                el("a", ic("bell", 24), caption("Alerts"), cls="iconbox" + (" alerts" if waiting else ""), title="Notifications", aria_label="Alerts, new notifications" if waiting else "Alerts", href=self.url("ST07") or "/new"),
+                el("button", desk.wrap("avatar", "".join(x[0] for x in me["name"].split()[:2]).upper()), caption("Account"), el("div", el("b", me["name"]), el("small", me["role"])), ic("down", 20), cls="people", type="button", aria_label="Account and display", data_open="account")), cls="mast")
         where_sheet = desk.dialog("where", where, desk.stack(el("p", self.s["name"]), desk.sheet_link("Today", "/", "layers"), desk.sheet_link("Patients", self.url("OP09"), "users") if self.may_open("OP09") else "", desk.sheet_link("Team availability", self.url("OP10"), "calendar") if self.may_open("OP10") else "", desk.sheet_link("Choose workspace", self.url("AC03"), "grid") if self.may_open("AC03") else ""))
         told = j(j(desk.note(n, "", "warn") for n in notices), self.gaps_())
         body = zoom(body)
         main = el("main", el("div", head, told, body if custom else el("div", body, cls="screenHTML flow"), cls="stage", id=sid or "page"), cls="viewport", tabindex="-1", aria_label=t)
-        return self.send(self.shell("desk", meta.get("title") or t, j(el("div", mast, rail, main, cls="desk"), self._dialogs(sid, now, desk), where_sheet, *dialogs), now), code, ref)
+        return self.send(self.shell("desk", meta.get("title") or t, j(el("div", mast, rail, main, cls="desk"), self._dialogs(sid, now, desk), where_sheet, menu, *dialogs), now), code, ref)
 
     def cover(self, sid, heading, kicker, *body, code=200, extra=()):
         """The full page before someone's in."""
-        return self.send(self.shell("desk", heading, j(el("div", desk.cover(heading, kicker, *body), desk.wrap("authBack flex", el("button", "Aa", cls="btn", type="button", data_text_size=True, aria_label="Larger text")), cls="authPage", id=sid), *extra), None), code)
+        return self.send(self.shell("desk", heading, j(el("div", desk.cover(heading, kicker, *body), desk.wrap("authBack flex", el("button", "Aa", el("span", "Text size"), cls="btn", type="button", data_text_size=True, aria_label="Text size", aria_pressed="true" if request.cookies.get("faith_text") == "large" else "false")), cls="authPage", id=sid), *extra), None), code)
 
     def flow(self, sid, body, ctx=None, dialogs=(), title=None, code=200, person=None, under=None):
         """A workflow edition page: referral review, patient needs, ADAPT, partners, agency flow."""
@@ -244,10 +254,10 @@ class Kernel:
         where = f"{me['branch']} branch" if me["branch"] and me["branch"] != "All" else "All branches"
         link = lambda k, label, ico, u_, on: el("a", ic(ico, 23), el("span", label), href=u_, cls="navBtn", title=label, aria_label=label, aria_current="page" if on else None)
         plain = lambda label, ico, **a: el("button", ic(ico, 22), el("span", label), cls="navBtn", type="button", title=label, aria_label=label, **a)
-        top = el("header", el("a", el("picture", el("source", media="(min-width:931px) and (max-width:1220px)", srcset="/static/symbol.svg"), el("img", src="/static/horizontal.svg", alt="FAITH")), href="/", cls="logoBtn", aria_label="FAITH"), el("strong", where, cls="org"),
-            el("button", ic("search"), "Find a patient or a screen", el("span", "Ctrl K"), cls="hFind", type="button", data_open="finder"), el("button", "Aa", cls="sq sizeSwitch", type="button", title="Change text size", aria_label="Larger type", data_text_size=True),
-            el("button", ic("file", 23), cls="sq", type="button", title="Screen guide", aria_label="Screen guide", data_open="guide"), el("button", ic("menu", 25), cls="sq mobileNav", type="button", aria_label="Menu", data_open="places"),
-            el("button", W("face", "".join(x[0] for x in me["name"].split()[:2]).upper()), flow.detail(me["name"], me["role"]), cls="ident", type="button", aria_label="Account and display", data_open="account"), cls="topline")
+        top = el("header", el("a", el("img", src="/static/horizontal.svg", alt="FAITH"), flow.caption("Home"), href="/", cls="logoBtn", aria_label="Home · FAITH"), el("strong", where, cls="org"),
+            el("button", ic("search"), el("span", "Find a patient or a screen", cls="findPrompt"), el("span", "Ctrl K"), flow.caption("Find"), cls="hFind", type="button", aria_label="Find a patient or a screen", data_open="finder"),
+            flow.header_tools(request.cookies.get("faith_text") == "large"),
+            el("button", W("face", "".join(x[0] for x in me["name"].split()[:2]).upper()), flow.detail(me["name"], me["role"]), flow.caption("Account"), cls="ident", type="button", aria_label="Account and display", data_open="account"), cls="topline")
         items = self._nav(FLOW, sid, link, ctx)
         full = [link("home", "Today", "home", "/", False)] + ([link("OP09", "Patients", "users", self.url("OP09"), False)] if self.may_open("OP09") else []) + [link(x, label, ico, self.url(x), False) for x, label, ico in GROW[2:5] if me["role"] == "Business development" and self.may_open(x)] + [link("new", "New today", "activity", "/new", False)]
         side = el("aside", W("navHdr", "Workspaces"), items, W("sep"), W("navHdr", "Full views"), full, W("navEnd", plain("All screens", "menu", data_open="finder"), plain("Screen guide", "file", data_open="guide"), W("navFlag", ic("shield", 20), el("span", f"Made-up data, {now:%b %-d}"))), cls="workNav")

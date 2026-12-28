@@ -27,6 +27,74 @@ def new(k, app, sid, path, needs, title, purpose, rule, area="Growth & operation
     k.live.add(sid, path="", needs=needs, only=None, find=None); k.live.made[sid].update(title=title, area=area, edition="desktop", role=role, purpose=purpose, rule=rule); return k.screen(sid, path=path)
 def bars(rows, of): return j(el("div", el("span", t), el("div", el("i", cls=tone, style=f"width:{100 * n / of if of else 0:.2f}%"), cls="trackline", style="height:9px"), el("b", f"{n} / {pct(n, of)}" if of else n, cls=tone), cls="barrow") for t, n, tone in rows)
 
+def kept_start(x):
+    return bool(x["started"]) and x["started"][:10] <= x["promised"]["start"] and not x["no_staff"]
+
+def rep_gauges(day, promises, referrals, offices):
+    """Keep the rows with their count. A promise due today still has time to be kept."""
+    today = day.isoformat()
+    due = (day - timedelta(days=30)).isoformat()
+    received = (day - timedelta(days=29)).isoformat()
+    starts = [x for x in promises if x["promised"] and due <= x["promised"]["start"] < today]
+    visits = [x for x in referrals if x["started"] and received <= x["day"] <= today]
+    packets = [o for o in offices if o["packet"]["arrived"]]
+    kept = sum(map(kept_start, starts))
+    missed = len(starts) - kept
+    excluded = sum(bool(x["time_conflict"]) for x in visits)
+    counted = len(visits) - excluded
+    late = sum(bool(x["late"]) and not x["time_conflict"] for x in visits)
+    arrived = sum(o["packet"]["arrived"] for o in packets)
+    complete = sum(o["packet"]["complete"] for o in packets)
+    open_ = sum(o["packet"]["unresolved"] for o in packets)
+    return {
+        "starts": (starts, dict(title="Starts promised and kept", n=kept, of=len(starts),
+            note="Due in the 30 days before today", tone="warn" if missed else "mint",
+            outcome=f"{missed} starts to review" if missed else "All kept" if starts else "None due",
+            action="Review promised starts")),
+        "visits": (visits, dict(title="First visits on time", n=counted - late, of=counted,
+            note="Completed · referrals in the last 30 days", tone="warn" if late or excluded else "mint",
+            outcome=f"{late} late" if late else "All counted visits on time" if counted else "No visits to count",
+            breakdown=(f"{excluded} excluded for conflicting times",) if excluded else (),
+            action="Review first visits")),
+        "packets": (packets, dict(title="Packets complete", n=complete, of=arrived,
+            note="On arrival · all office history", tone="warn" if open_ else "cyan",
+            outcome=f"{arrived - complete} incomplete on arrival" if arrived != complete else "All complete" if arrived else "No packets received",
+            breakdown=(f"{open_} with gaps still open",) if open_ else (),
+            action="View packets by office")),
+    }
+
+def rep_detail(k, which, rows, gauge):
+    """The rep sees the same branch-scoped referrals as on the handoff, never patient names."""
+    if which == "starts":
+        head = ["Referral", "Promised", "First visit", "Result"]
+        explanation = "Kept means a first visit by the promised day with staff available that week."
+        def start(x):
+            reason = "No start recorded" if not x["started"] else "No staff available" if x["no_staff"] else "Late"
+            link = k.url("BD03", office=x["office"], promise=x["referral"]) if x["office"] else None
+            return d.R(d.sub(x["referral"], plain(x["office_name"])), short_day(x["promised"]["start"]),
+                       short_day(x["started"]) if x["started"] else "None", d.tag("Kept", "mint") if kept_start(x) else d.tag(reason, "warn"), href=link)
+        body = [start(x) for x in sorted(rows, key=lambda x: (kept_start(x), x["promised"]["start"]))]
+    elif which == "visits":
+        head = ["Referral", "Due", "First visit", "Result"]
+        explanation = "Conflicting times appear here for review and are excluded from the rate."
+        def visit(x):
+            tag = d.tag("Time conflict · excluded", "warn") if x["time_conflict"] else d.tag("Late", "warn") if x["late"] else d.tag("On time", "mint")
+            link = k.url("RDY") + "?" + urlencode(dict(day=x["day"], branch=x["branch"], office=x["office"] or "")) if k.url("RDY") else None
+            return d.R(d.sub(x["referral"], plain(x["office_name"])), clock(x["due"]) if x["due"] else "Unknown", clock(x["started"]), tag, href=link)
+        body = [visit(x) for x in sorted(rows, key=lambda x: (not x["late"] and not x["time_conflict"], x["day"]))]
+    else:
+        head = ["Office", "Complete on arrival", "Incomplete on arrival", "Still open"]
+        explanation = "A packet can be incomplete on arrival and have its gaps resolved later."
+        def office(o):
+            p = o["packet"]
+            return d.R(plain(o["name"]), f"{p['complete']} of {p['arrived']}", p["arrived"] - p["complete"], p["unresolved"], href=k.url("BD01", office=o["key"]))
+        body = [office(o) for o in sorted(rows, key=lambda o: (-o["packet"]["unresolved"], o["name"]))]
+    score = gauge["outcome"]
+    if gauge["of"]: score = f"{gauge['n']:,} of {gauge['of']:,} · {score}"
+    if d.cant_say(): score = d.NOT_ALL
+    return k.desk("OP01", d.stack(d.note(score, explanation), d.flush(gauge["note"], d.table(head, body, stacks=True))),
+                  title=gauge["title"], actions=[d.btn("Back to handoff", "/")], tabset=False)
+
 def routes(app, k):
     def mine(): return BRANCHES if g.me["branch"] in (None, "", "All") else (g.me["branch"],)
     def lines(c): return [r["body"] for r in store.worked(c, "referral-line")]
@@ -36,16 +104,20 @@ def routes(app, k):
 
     def rep_day():
         k.fresh(whole=True)
+        which = request.args.get("review")
         with k.seen() as c:
-            now = k.now(c); since = (now.date() - timedelta(30)).isoformat(); offs = [{"key": r["key"], **r["body"]} for r in store.worked(c, "partner")]; seen_ = {}; ahead = {}
-            for r in store.find(c, "office-visits-by-business-development"):
-                b = r["body"]; past = b["date"] < now.date().isoformat(); box = seen_ if past else ahead; box[b["office_id"]] = (max if past else min)(box.get(b["office_id"], b["date"]), b["date"])
-            calls = sorted((r for r in store.find(c, "partner-call") if not r["body"].get("received")), key=lambda r: r["body"]["due"]); l = [x for x in lines(c) if x["day"] >= since]; made = [r["body"] for r in store.worked(c, "promise-line") if r["body"]["promised"] and since <= r["body"]["promised"]["start"] < now.date().isoformat()]
-            rooms_ = sorted((r["body"] for r in store.worked(c, "opening") if r["body"]["week"] == monday(now.date()).isoformat()), key=lambda r: (r["branch"], list(SERVICES).index(r["discipline"]))); whole_ = [o["packet"] for o in offs]; k.note(c, "read", "Home")
-        kept = sum(bool(b["started"]) and b["started"][:10] <= b["promised"]["start"] and not b["no_staff"] for b in made); began = [x for x in l if x["started"]]; good = sum(not x["late"] for x in began); arrived, complete = sum(p["arrived"] for p in whole_), sum(p["complete"] for p in whole_)
-        review = sum(x["time_conflict"] for x in began)
-        note = f"Last 30 days · {review} excluded for conflicting times" if review else "Referrals from the last 30 days"
-        gauges = [t.meter("Starts promised and kept", kept, len(made), "Due in the last 30 days", "mint", k.url("PRF") or "/"), t.meter("First visits on time", good - review, len(began) - review, note, "cyan", "/partners/days?span=week"), t.meter("Packets complete", complete, arrived, "On the day they came in", "warn", k.url("EX02") or "/")]
+            now = k.now(c); offs = [{"key": r["key"], **r["body"]} for r in store.worked(c, "partner")]; seen_ = {}; ahead = {}
+            measures = rep_gauges(now.date(), (r["body"] for r in store.worked(c, "promise-line")), lines(c), offs)
+            if which in measures:
+                k.note(c, "read", "Handoff review", measure=which)
+            else:
+                for r in store.find(c, "office-visits-by-business-development"):
+                    b = r["body"]; past = b["date"] < now.date().isoformat(); box = seen_ if past else ahead; box[b["office_id"]] = (max if past else min)(box.get(b["office_id"], b["date"]), b["date"])
+                calls = sorted((r for r in store.find(c, "partner-call") if not r["body"].get("received")), key=lambda r: r["body"]["due"])
+                rooms_ = sorted((r["body"] for r in store.worked(c, "opening") if r["body"]["week"] == monday(now.date()).isoformat()), key=lambda r: (r["branch"], list(SERVICES).index(r["discipline"])))
+                k.note(c, "read", "Home")
+        if which in measures: return rep_detail(k, which, *measures[which])
+        gauges = [t.meter(**gauge, href=f"/?review={name}") for name, (_, gauge) in measures.items()]
         def say_(o):
             """The one thing to bring up. What an office fixed after somebody asked comes first, because they'd want to know."""
             done = next((x for x in reversed(o["fixes"]) if not x["stopped"] and x["state"] in ("worked", "helped some", "didn't help")), None); going = next((x for x in o["fixes"] if not x["stopped"] and x["state"] in ("waiting", "watching")), None)

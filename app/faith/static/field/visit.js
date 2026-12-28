@@ -42,13 +42,25 @@ export function rows(list = today(), on = '') {
   if (!list.length) return card(muted('No visits are on your schedule for this day.'))
   return div('schedule', list.map((v) => { const [s, c] = status(v); return tap([div('time', short(v)), div('bullet ' + c, ''), div('col fill', [b(d.name(v.patient)), div('small ' + (c === 'amber' ? 'amber' : 'muted'), `${yes(v)?.name || s} · ${kindOf(v)}`)]), color(icon('chevron', 20), 'chev')], enter(v), 'visitrow' + (v.id === on ? ' active' : '')) }))
 }
-const head = () => div('day', [col(h('<h1>My day</h1>'), muted(d.long(d.today()))), square('calendar', 'WEEK', 'Open schedule')])
-const count = () => { const t = today(), n = t.filter(over).length; return [n, t.length] }
-export function progress() { const [n, all] = count(); return stack(div('daycount', [b(`${n} of ${all} visits done`), color(`${all - n} left`, 'muted')]), div('bartrack', h(`<i style="width:${all ? n / all * 100 : 0}%"></i>`))) }
+const head = () => div('day', [col(h('<h1>My day</h1>'), muted(d.long(d.today()))), square(icon('calendar'), 'WEEK', 'Open schedule', 'Schedule')])
+// A documented miss closes a stop on the schedule. It never counts as care delivered.
+export function shiftCounts(visits = today()) {
+  const total = visits.length, completed = visits.filter(made).length, missed = visits.filter(d.missed).length
+  return { total, completed, missed, open: total - completed - missed }
+}
+const meter = (n, total) => total ? div('bartrack', h(`<i style="width:${100 * n / total}%"></i>`)) : ''
+export function progress() {
+  const { total, completed, missed, open } = shiftCounts()
+  if (!total) return ''
+  return col(div('daycount', [b(`${completed} of ${total} visits made`), color(`${open} open`, 'muted')]), meter(completed, total),
+    missed ? color(`${missed} marked not made`, 'amber') : '')
+}
 export const day = (x) => stack(head(), progress(), rows(today(), x?.v?.id || current()?.id || ''))
 export function next(detailed) {
-  const v = current(), un = unsigned()[0]; if (!v && un) return div('next', [flex(color(icon('edit', 21), 'amber'), b(count()[0] < count()[1] ? 'Before you go on' : 'Every visit today is done')), h('<h2>A note isn\'t signed</h2>'), muted(`${d.name(un.patient)} · ${un.name}`), btn('Open the note', to('SIGN', un.id), 'primary')])
-  if (!v) return div('next', [flex(color(icon('check', 21), 'mint'), b(count()[1] ? 'Every visit today is done' : 'No visits today')), h(`<h2>${late().length ? 'Some notes still need you' : turnedDown().length ? 'The office said no to something' : 'Nothing is waiting'}</h2>`), btn('Open my inbox', 'INBOX', 'primary')])
+  const v = current(), un = unsigned()[0], { total, completed, missed, open } = shiftCounts()
+  const summary = !total ? 'No visits today' : open ? 'No visit ready to open' : missed ? 'No visits left on the schedule' : 'Every visit today is done'
+  if (!v && un) return div('next', [flex(color(icon('edit', 21), 'amber'), b(completed < total ? 'Before you go on' : summary)), h('<h2>A note isn\'t signed</h2>'), muted(`${d.name(un.patient)} · ${un.name}`), btn('Open the note', to('SIGN', un.id), 'primary')])
+  if (!v) return div('next', [flex(color(icon(missed || open ? 'calendar' : 'check', 21), missed || open ? 'amber' : 'mint'), b(summary)), h(`<h2>${late().length ? 'Some notes still need you' : turnedDown().length ? 'The office said no to something' : open ? 'Check the schedule with the office' : missed ? 'Review visits marked not made' : 'Nothing is waiting'}</h2>`), btn('Open my inbox', 'INBOX', 'primary')])
   const [s, c] = status(v), p = d.patient(v.patient), why = v.brief?.order?.words || v.brief?.why?.words
   return div('next', [between(flex(color(icon('clock', 21), 'cyan'), b(when(v))), tag(s, c)), col(h(`<h2>${p.name.replace(/[<&]/g, '')}</h2>`), muted(`${kindOf(v)} · ${v.name}`)), yes(v) ? flex(color(icon(yes(v).state === 'confirmed' ? 'check' : 'clock', 21), TINT[yes(v).tone] || 'cyan'), div('small', yes(v).state === 'confirmed' ? 'Confirmed for this time' : `${yes(v).name}. ${yes(v).means}`)) : '', detailed && why ? div('evidence', [b('Today\'s order'), lead(why)]) : '', p.address ? flex(color(icon('pin', 21), 'cyan'), div('small', p.address)) : '',
     btn([s === 'In visit' ? 'Resume visit' : 'Open visit', icon('arrow', 22)], enter(v), 'primary')])
@@ -173,7 +185,16 @@ export function handed(v, none = 'Nothing handed over') {
   const wait = L.find((m) => !m.taken); return !wait ? [L.length > 1 ? `All ${L.length} were taken` : `${who(took[0])} has it`, true] : [L.length > 1 && took.length ? `${took.length} of ${L.length} taken. Waiting on ${who(wait)}` : `Waiting on ${who(wait)}. It\'s yours until then`, false]
 }
 export const place = (s, x) => s === 'CL07' ? to('CL07', x.v.patient) : to(s, x)
-export function bar(v) { const need = v.ask.sections, n = need.filter((s) => done(v, s)).length; return col(div('bartrack', h(`<i style="width:${n / need.length * 100}%"></i>`)), muted(`${n} of ${need.length} parts of the note filled in`)) }
+export function bar(v) {
+  const need = v.ask.sections
+  if (!need.length) return muted('No note sections requested')
+  const written = new Set(d.note(v.id).lines.map((l) => l.section)), missing = need.filter((s) => !written.has(s))
+  const explained = missing.filter((s) => no(v, s)).length, next = missing.find((s) => !no(v, s))
+  const addressed = need.length - missing.length + explained
+  return col(b(`${addressed} of ${need.length} note sections addressed`), meter(addressed, need.length),
+    explained ? muted(`${explained} marked not done with a reason`) : '',
+    d.standing(v).signed ? '' : muted(next ? `Next blank section · ${NAMES()[next] || next.replaceAll('_', ' ')}` : 'Review the note at visit closeout'))
+}
 const check = (v) => (d.chart(v.patient)?.clock || []).find((k) => /reassess/i.test(k.name) && k.due && (!k.who || k.who.includes(v.discipline)))
 /** Words in this note that name a kind of trouble. FAITH points at them. Whether it's trouble is the clinician's to say. */
 function trouble(x, t) {
@@ -486,10 +507,19 @@ function boxFor(r) {
   if (d.visit(r.visit)?.may_open && r.kind === 'report') return { id: r.visit, box: { noticed: b_.text }, go: to('REPORT', r.visit) }
   if (d.visit(r.visit)?.may_open && r.kind === 'looked') return { id: r.visit, box: { ['looked:' + b_.concern]: b_.text }, go: to('PREP', r.visit) }
 }
+// Refusals need review. They are no longer in the queue that sends on its own.
+export function syncQueue() {
+  const bad = d.it.out.filter((r) => r.why), go = d.it.out.filter((r) => !r.why), soon = d.unsaid(true).length
+  return { bad, go, soon, waiting: go.length + soon }
+}
+export function syncSummary() {
+  const { waiting, bad } = syncQueue()
+  return [waiting && `${waiting} waiting`, bad.length && `${bad.length} refused`].filter(Boolean).join(' · ') || 'Nothing waiting'
+}
 const draftOpen = () => { const v = current(), send = (d.it.out.some((r) => !r.why) || d.unsaid(true).length) && !d.it.paused && d.it.link !== 'offline'; return !send && v && d.arrived(v) && v.may_open ? v : null }
 add('SYNC', 'Sync status', (x) => {
-  const [s, c] = link(), bad = d.it.out.filter((r) => r.why), go = d.it.out.filter((r) => !r.why), two = d.visits().filter(d.twoOf), soon = d.unsaid(true).length, L = leftovers(), n = {}; for (const r of go) n[r.kind] = (n[r.kind] || 0) + 1
-  return stack(card(between(b('Device connection'), tag(s, c)), row('External chart', { 'side by side': 'You copy each part in', 'approved connection': 'FAITH sends it', 'files after the sync': 'FAITH reads its files' }[d.it.pack.route]), row('Last heard from the office', d.it.got ? d.Age(d.it.pack.now) : 'Never'), row('Waiting on this device', go.length + soon ? `${go.length + soon} thing${go.length + soon > 1 ? 's' : ''}` : 'Nothing'), btn(d.it.paused ? 'Go back online' : 'Work with no signal', async () => { await d.pause(!d.it.paused); refresh() })),
+  const [s, c] = link(), { bad, go, soon, waiting } = syncQueue(), two = d.visits().filter(d.twoOf), L = leftovers(), n = {}; for (const r of go) n[r.kind] = (n[r.kind] || 0) + 1
+  return stack(card(between(b('Device connection'), tag(s, c)), row('External chart', { 'side by side': 'You copy each part in', 'approved connection': 'FAITH sends it', 'files after the sync': 'FAITH reads its files' }[d.it.pack.route]), row('Last heard from the office', d.it.got ? d.Age(d.it.pack.now) : 'Never'), row('Waiting on this device', waiting ? `${waiting} to send` : 'Nothing'), bad.length ? row('Refused by office', color(`${bad.length} to review`, 'red')) : '', two.length ? row('Visits with two versions', color(two.length, 'amber')) : '', btn(d.it.paused ? 'Go back online' : 'Work with no signal', async () => { await d.pause(!d.it.paused); refresh() })),
     d.it.why ? hint(d.it.link === 'out' ? 'You\'re signed out' : 'Not sent', d.it.why, 'amber', d.it.link === 'out' ? btn('Sign in again', () => { location.href = '/sign-in' }, 'primary') : '') : d.it.full ? hint('This device is out of room', 'It can\'t write anything down until there\'s some space. What was saved before is still here, and it still goes to the office.', 'red') : !store.safe && d.it.out.length ? hint('Keep this page open', 'What you\'ve entered is on this page and nowhere else. It goes when there\'s signal.', 'red') : s === 'Offline' ? hint('Working offline', 'Everything you enter is kept on this device, locked with your code, and goes when there\'s signal. What others changed since then isn\'t here.') : go.length || bad.length ? '' : soon ? hint('Your last changes are still here', 'They go by themselves about a minute after your last tap, or right now if you send them.', 'cyan') : L.length ? hint('Everything you saved is at the office', 'What you typed and didn\'t save is below.') : hint('Nothing is waiting', 'The office has everything you\'ve entered.', 'mint'),
     L.length ? section('Typed, and never saved', L.map(leftRow)) : '',
     go.length ? section('Waiting to go', Object.entries(n).map(([k, y]) => row(SAYS[k], y > 1 ? String(y) : '1'))) : '',

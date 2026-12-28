@@ -244,9 +244,12 @@ def routes(app, k):
             elif b["state"] != "not needed" and b["due"]: add(b["due"], b["name"], f"A step of ours. {workflows.who_has(b)} has it." + (" It's past its time." if b["late"] else ""), "red" if b["late"] else "warn")
         ev.sort(key=lambda z: (z[0], z[2] == "First visit made"))
         line = f.card("Referral timeline", f.wrap("rfLine", *[f.wrap("rfEvent", el("span", at(t, x.now), cls=tone), f.detail(title, under)) for _, t, title, under, tone in ev]), f.pill("Agency time"))
-        pct, said, tone = x.progress(); ring_tone = {"cyan": "cyan", "warn": "warn", "red": "red", "mint": "mint"}.get(tone, "violet"); share = 48 if x.made() or left is not None and left < 0 else 48 * max(0, min(1, (left or 0) / total)) if total else 0
+        pct, said, tone = x.progress(); ring_tone = {"cyan": "cyan", "warn": "warn", "red": "red", "mint": "mint"}.get(tone, "violet"); share = 48 if x.made() else 48 * max(0, min(1, left / total)) if left is not None and total and total > 0 else 0
         big = "Made" if x.made() else "Closed" if x.state == "declined" else "?" if left is None else hours(left)
         ring = f.wrap("rfClock", Markup('<svg width="148" height="148" viewBox="0 0 120 120" role="img" aria-label="{}"><circle cx="60" cy="60" r="52" fill="none" stroke="#274157" stroke-width="10"/>{}</svg>').format(said, Markup('<circle cx="60" cy="60" r="52" stroke="var(--{})" stroke-width="10" pathLength="48" stroke-dasharray="{} 48" transform="rotate(-90 60 60)" fill="none" stroke-linecap="round"/>').format(ring_tone, f"{share:.4g}") if share else ""), el("strong", big, style="font-size:1.35rem" if len(big) > 4 else None))
+        # Name the direction of the clock in words, including when no time remains.
+        status = "First visit made" if x.made() else "Referral declined" if x.state == "declined" else "No deadline available" if left is None else "First visit overdue" if left < 0 else "First visit due now" if left == 0 else "Until the first visit is due"
+        ring = f.stack(ring, el("b", status, style="text-align:center"))
         rows = [f.row("Counted from", el("b", cap(base) or "Can't tell"))]
         if live and gone is not None: rows.append(f.row("Elapsed", el("b", x.spent())))
         rows += [f.row("Due", el("b", at(x.due.get("at"), x.now)))] + [f.row("Start the order asks for", el("b", at(x.start(), x.now) if x.start() else "None given"))]
@@ -255,7 +258,7 @@ def routes(app, k):
         told = ref.get("review_asked_at"); can = k.may_write("referrals") and live
         foot = f.button("A manager was asked", tone="secondary", ico="flag", off=f"Asked {on(told, x.now)} by {x.names.get(ref.get('review_asked_by'), 'intake')}") if told else f.button("Ask a manager to look", tone="secondary", ico="flag", open="review") if can else link("arrow", "Review decision", here(x, "decision"))
         rule = f.note("The rule", dot(cap(x.due.get("words") or "No rule covers this one, so FAITH can't tell when it's due")) + " FAITH goes by the rule in force the day the clock started.", "cyan")
-        remain = f.card("Time remaining" if live else "Time", f.stack(ring, *rows, near), f.pill("Late" if live and left is not None and left < 0 else "48 hours" if not x.start() else "Ordered day", "red" if live and left is not None and left < 0 else "violet"), foot)
+        remain = f.card("Time overdue" if live and left is not None and left < 0 else "Time remaining" if live else "Time", f.stack(ring, *rows, near), f.pill("Late" if live and left is not None and left < 0 else "48 hours" if not x.start() else "Ordered day", "red" if live and left is not None and left < 0 else "violet"), foot)
         ask = f.dialog("review", "Ask a manager to look", f.stack(f.detail(f"{x.head['branch']} branch", "It shows on this referral until someone decides. It doesn't accept anything, and the clock keeps running."), f.form(f"/referrals/{x.id}/review", f.say("why", "What you need from them", rows=3, need=True), save="Ask")))
         return showing("RF03", j(top(x, "Review clock", "RF03", f.button("Review decision", here(x, "decision"), "primary", "arrow")), broken(x), f.split(line, f.stack(remain, rule))), x, [ask] if can and not told else [])
 

@@ -12,7 +12,8 @@
 .pf-plain{margin:0;padding-left:22px;display:grid;gap:6px}.pf-urgent{border-width:2px}.pf-urgent .action{margin-top:12px}
 .pf-page .boxBody>.stack>.actions:empty{display:none}
 :is(.pf-page,.pf-panel) .stack>.pill{justify-self:start;align-self:start}
-#places .navBtn{justify-content:flex-start;text-align:left}#places .navBtn span{display:inline}#places form{display:block}#places form .navBtn{width:100%}
+#places form{display:block}#places form .navBtn{width:100%}
+@media(max-width:1220px),(pointer:coarse){.pf-step .sr{position:static;width:auto;height:auto;clip-path:none}}
 @container(max-width:690px){.pf-page :is(.boxBody,.boxFoot) .actions>:is(a,form.inline>button){flex-grow:1}}@media(max-width:690px){.pf-panel .actions>:is(a,form.inline>button){flex-grow:1}}
 @media print{.skip{display:none}}
 .pf-when{flex-wrap:wrap}.pf-stamp{width:max-content;min-width:80px}@container(max-width:690px){.pf-stamp{min-width:61px}}.pf-stamp>*{white-space:nowrap;padding-inline:10px}.pf-window{flex:1 1 60%;min-width:0}

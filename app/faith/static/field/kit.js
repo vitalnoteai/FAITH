@@ -19,7 +19,8 @@ export const b = (s) => h(`<b>${t(s)}</b>`), lead = (s) => h(`<p class="lead">${
 export const color = (s, c = 'cyan') => h(`<span class="${c}">${t(s)}</span>`), tag = (s, c = 'cyan') => h(`<span class="tag ${c}">${t(s)}</span>`), tick = (s, c = 'mint') => flex(color(icon('check', 22), c), b(s))
 export const initials = (n) => String(n || '').split(/\s+/).filter(Boolean).slice(0, 2).map((x) => x[0]).join('').toUpperCase(), av = (n) => div('avatar', initials(n))
 export const tap = (html, go, cl = '', label = '', extra = '') => h(`<button type="button" class="${cl}" data-tap="${put(go)}" ${label ? `aria-label="${esc(label)}"` : ''} ${extra}>${t(html)}</button>`)
-export const btn = (label, go, kind = 'secondary', extra = '') => tap(label, go, 'action ' + kind, '', extra), square = (n, go, label) => tap(icon(n), go, 'square', label)
+export const btn = (label, go, kind = 'secondary', extra = '') => tap(label, go, 'action ' + kind, '', extra)
+export const square = (symbol, go, label, caption = label, cls = 'square') => tap([symbol, caption], go, cls, label)
 export const row = (l, r) => h(`<div class="row"><span>${t(l)}</span><span${typeof r === 'string' && r.length < 16 ? ' class="keep"' : ''}>${t(r)}</span></div>`)
 export const section = (title, ...x) => div('section', [title ? h(`<h3>${t(title)}</h3>`) : '', div('group', x)])
 export const item = (n, title, s, go, c = 'cyan') => tap([div('round ' + c, icon(n, 23)), col(b(title), s ? muted(s) : ''), color(icon('chevron', 20), 'chev')], go, 'item')
@@ -42,7 +43,7 @@ export const choice = (l, k, a, v, then, off) => col(l ? b(l) : '', div('choice'
 let notice
 export function toast(s) { const n = $('toast') || $('snack'); n.textContent = s; clearTimeout(notice); notice = setTimeout(() => { n.textContent = '' }, Math.max(3100, s.length * 55)) }
 export const closeSheet = () => { if ($('sheet').open) $('sheet').close() }
-export function sheet(title, ...x) { $('sheet').innerHTML = t(stack(between(h(`<h2 id="sheetTitle">${t(title)}</h2>`), square('close', closeSheet, 'Close')), ...x)); if (!$('sheet').open) $('sheet').showModal() }
+export function sheet(title, ...x) { $('sheet').innerHTML = t(stack(between(h(`<h2 id="sheetTitle">${t(title)}</h2>`), square(icon('close'), closeSheet, 'Close')), ...x)); if (!$('sheet').open) $('sheet').showModal() }
 export const ask = (title, says, label, f) => sheet(title, lead(says), btn(label, f, 'primary'), btn('Cancel', closeSheet, 'plain'))
 
 let show_ = () => {}, refresh_ = () => {}, failed = (e) => { throw e }

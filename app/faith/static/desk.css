@@ -141,28 +141,39 @@ dialog{padding:0;background:#0e2133;border:1px solid #45627b;color:var(--ink);ma
 .fh-track>span{display:grid;place-items:center;width:32px;height:32px;border:1px solid #48647b;border-radius:50%;background:var(--well);color:var(--tone)}
 .fh-stop:nth-child(-n+3) .fh-track>span{background:var(--tone);border:0;color:#06212c}
 .fh-stop:nth-child(3) .fh-track>span{box-shadow:0 0 0 5px #52deff24}
-.fh-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
-.fh-page .fh-metric{display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center;padding:22px var(--inset);text-align:left}
-.fh-meter{display:grid;place-items:center;width:clamp(76px,8cqw,104px);color:var(--tone);font:750 1.375rem/1.2 var(--heading)}
-.fh-meter svg,.fh-meter b{grid-area:1/1}
-.fh-meter svg{width:100%;height:auto}
-.fh-measure{display:grid;gap:4px;color:var(--muted)}
-.fh-measure strong{color:var(--ink);font:700 1.25rem/1.3 var(--heading)}
-.fh-measure b{color:var(--ink);font:750 2.125rem/1.2 var(--heading)}
-.fh-measure span:last-child{font-size:1rem}
+/* A rate always travels with the count, the outstanding work and the route to it. */
+.fh-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,248px),1fr));gap:14px}
+.fh-page .fh-metric{display:grid;grid-template-rows:auto 1fr auto;gap:12px;padding:17px;text-align:left;color:inherit;text-decoration:none}
+.fh-page .fh-metric:is(:hover,:focus-visible){border-color:var(--cyan)}
+.fh-dial,.gauge-head{display:flex;align-items:center;gap:14px;min-width:0}
+.fh-meter{color:var(--tone);display:grid;place-items:center;flex:none}
+.fh-empty{display:grid;place-items:center;border:4px solid var(--line);border-radius:50%;width:60px;height:60px;font-size:1.5rem}
+.fh-measure,.fh-readout{display:grid;gap:3px;min-width:0}
+.fh-measure strong{font:700 1.1rem/1.28 var(--heading)}
+.fh-measure span{font-size:1rem;color:var(--muted)}
+.fh-measure b{color:var(--ink)}
+.fh-readout{align-content:start}
+.fh-outcome{font:700 1.25rem/1.28 var(--heading)}
+.fh-breakdown{font-size:1rem}
+.fh-period,.gauge-date,.gauge-note{font-size:.91rem;line-height:1.35;color:var(--muted)}
+.fh-go{display:flex;align-items:center;justify-content:space-between;gap:6px;border-top:1px solid var(--line);padding-top:10px;color:var(--cyan);font-size:.96rem;line-height:1.3;font-weight:700}
+.fh-go .ico{flex:none}
+@container (max-width:770px){
+ .fh-metrics{grid-template-columns:1fr;gap:10px}
+ .fh-page .fh-metric{gap:6px;padding:14px 16px}
+ .fh-dial{gap:12px}
+ .fh-period{margin-bottom:3px}
+}
 @container (max-width:1180px){
  .fh-page{--inset:18px}
  .fh-grid{grid-template-columns:minmax(0,1.72fr) minmax(376px,1fr)}
- .fh-page .fh-metric{gap:12px;padding:20px 14px}
  .fh-case,.fh-page .fh-case{gap:8px;grid-template-columns:1.3fr 1.62fr .88fr .82fr 20px;padding-inline:16px}
  .fh-progress{padding-right:16px}
  .fh-info{gap:14px}
  .fh-note{padding:14px}
 }
 @container (max-width:1080px){
- .fh-meter{width:70px;font-size:1.125rem}
- .fh-metric>.ico,.fh-row.fh-case>.ico{display:none}
- .fh-page .fh-metric{grid-template-columns:auto 1fr}
+ .fh-row.fh-case>.ico{display:none}
  .fh-case,.fh-page .fh-case{grid-template-columns:1.34fr 1.55fr .9fr .88fr}
  .fh-route{gap:8px;padding-inline:10px}
  .fh-stop strong{font-size:1.0625rem}
@@ -176,11 +187,9 @@ dialog{padding:0;background:#0e2133;border:1px solid #45627b;color:var(--ink);ma
  .fh-bars{width:110px}
  .fh-stops{min-width:100%}
  .fh-sub{flex-wrap:wrap}
- .fh-measure strong{font-size:1.125rem}
  .fh-manager .fh-grid,.fh-clinical .fh-grid{gap:14px}
 }
 @container (max-width:790px){
- .fh-metrics{grid-template-columns:1fr}
  .fh-stops{grid-template-columns:repeat(auto-fit,minmax(135px,1fr))}
  .fh-track::before,.fh-track::after{opacity:0}
  .fh-case,.fh-page .fh-case{grid-template-columns:1.3fr 1.45fr 1fr 1fr;overflow-wrap:anywhere}

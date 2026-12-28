@@ -193,8 +193,15 @@ def routes(app, k):
         with k.seen() as c:
             lim = c.execute("select * from ai_limit").fetchone(); use = c.execute("select month, sum(cost) filter (where result='made') cost, count(*) filter (where result='made') made, count(*) filter (where result='stopped') stopped from ai_use where month not like 'scene %' group by month order by month desc").fetchall()
             month = c.execute("select coalesce(sum(cost),0) n from ai_use where result='made' and month=to_char(now(),'YYYY-MM')").fetchone()["n"]
-        p = min(100, round(100 * month / lim["stop_at"])) if lim["stop_at"] else 0; tone = "red" if month >= lim["stop_at"] else "warn" if month >= lim["tell_at"] else "mint"
-        now_ = d.panel("This month", d.flex(d.ring(p, f"{p}%", tone), d.stack(el("div", f"${month:.2f}", el("span", f" of ${lim['stop_at']:g}", cls="muted"), cls="big"), d.txt(f"You hear at ${lim['tell_at']:g}. Practice runs stop at ${lim['stop_at']:g}."))))
+        limit = lim["stop_at"]
+        remaining = max(0, limit - month)
+        rate = float(100 * month / limit) if limit else None
+        tone = "red" if not remaining else "warn" if month >= lim["tell_at"] else "mint"
+        dial = d.ring(rate, d.rate_label(rate), tone) if rate is not None else ""
+        now_ = d.panel("This month", d.flex(dial, d.stack(
+            el("b", f"${remaining:.2f} remaining" if remaining else "Spending limit reached", cls="big"),
+            d.txt(f"${month:.2f} spent of ${limit:g}"),
+            d.txt(f"You hear at ${lim['tell_at']:g}. Practice runs stop at ${limit:g}."))))
         past = d.flush("Month by month", d.table(["Month", "Calls", "Stopped", "Cost"], [[u["month"], u["made"], u["stopped"], f"${u['cost'] or 0:.2f}"] for u in use], empty="No AI has been used yet. Nothing built so far needs any."))
         return k.desk(None, d.cols(1, 1.2, now_, past), title="AI cost", area="FAITH")
 

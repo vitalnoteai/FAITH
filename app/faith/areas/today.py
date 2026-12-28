@@ -1,6 +1,6 @@
 """The first page of the day. OP01 for the office and CL02 for a clinician, both ported from docs/design/faith/1.3/desktop/home.js."""
 from datetime import timedelta
-from flask import g, redirect
+from flask import g, redirect, request
 from .. import access, lists, people, words
 from ..engine.windows import ASKS
 from ..kernel import FIELD_ROLES
@@ -16,11 +16,54 @@ def fbtn(text, href=None, ico=None, prime=False, open=None):
 def pill(s, tone): return el("span", s, cls="fh-chip", style=f"--tone:var(--{tone})")
 def fpanel(title, content, extra="", **a): return el("section", d.wrap("fh-sub", el("h2", title), extra), content, cls="fh-panel", **a)
 def heading(title, under, *buttons): return d.wrap("fh-head", el("div", el("h1", title), el("p", under)), d.wrap("fh-actions", *buttons))
-def meter(title, n, of, note, tone, href):
-    lost = len(g.get("lost") or {}) if href == "/list/visits" else 0; cant = bool(lost or href != "/list/orders" and d.cant_say()); p = 0 if cant else n / of * 100 if of else 0
-    if cant: note, tone = f"{lost} didn't come in, so there's no share" if lost else "Some charts didn't come in, so there's no share", "warn"
-    ring = d.Markup('<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="#273f53" stroke-width="8"/><circle cx="50" cy="50" r="44" pathLength="100" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-dasharray="{} 100" transform="rotate(-90 50 50)"/></svg>').format(p)
-    return el("a", el("span", ring, el("b", "?" if cant else f"{p:.0f}%"), cls="fh-meter", aria_hidden="true"), el("span", el("strong", title), el("span", el("b", f"{n:,}"), f" of {of:,}"), el("span", note), cls="fh-measure"), d.icon("chevron", 22), cls="fh-panel fh-metric", href=href, style=f"--tone:var(--{tone})")
+def meter(title, n, of, note, tone, href, *, outcome, action, breakdown=()):
+    """The ring measures the named result. The main line explains the outstanding work."""
+    lost = len(g.get("lost") or {}) if href == "/list/visits" else 0
+    cant = bool(lost or href not in ("/list/visits", "/list/orders") and d.cant_say())
+    if cant:
+        outcome = "Incomplete records"
+        note = f"{lost} missing from the schedule, so there's no share" if lost else "Some charts didn't come in, so there's no share"
+        breakdown, tone, action = (), "warn", "Check available records"
+    elif not of:
+        tone = "muted"
+    # A single outstanding item must not round to 100%. A blank period has no rate.
+    if of and not cant:
+        p = 100 * n / of
+        dial = d.ring(p, d.rate_label(p), tone, 74)
+        count = el("span", el("b", f"{n:,}"), f" of {of:,}")
+    else:
+        dial = el("b", "?" if cant else "—", cls="fh-empty")
+        count = ""
+    return el("a",
+        el("span", el("span", dial, cls="fh-meter"), el("span", el("strong", title), count, cls="fh-measure"), cls="fh-dial"),
+        el("span", el("b", outcome, cls="fh-outcome"),
+           *[el("span", line, cls="fh-breakdown") for line in breakdown if line], el("span", note, cls="fh-period") if note else "", cls="fh-readout"),
+        el("span", action, d.icon("chevron", 18), cls="fh-go"),
+        cls="fh-panel fh-metric", href=href, style=f"--tone:var(--{tone})")
+
+def visit_meter(visits):
+    done = sum(r["body"]["status"] == "done" for r in visits)
+    missed = sum(r["body"]["status"] == "missed" for r in visits)
+    left = len(visits) - done - missed
+    return meter("Visits completed today", done, len(visits), "", "warn" if missed else "cyan" if left else "mint", "/list/visits",
+        outcome=f"{left:,} still to do" if left else "None left to do" if visits else "No visits scheduled",
+        breakdown=(f"{missed:,} marked missed",) if visits else (), action="View today's visits")
+
+def order_meter(o):
+    unsigned = o["n"] - o["s"]
+    return meter("Orders signed", o["s"], o["n"], "All orders on file", "warn" if unsigned else "mint", "/list/orders",
+        outcome=f"{unsigned:,} need a signature" if unsigned > 1 else "1 needs a signature" if unsigned else "All orders signed" if o["n"] else "No orders on file",
+        breakdown=(f"{o['aged']:,} unsigned for over 14 days",) if unsigned else (), action="View unsigned orders")
+
+def first_meter(firsts):
+    valid = [r["timing"] for r in firsts if not r["timing"]["time_conflict"]]
+    review = len(firsts) - len(valid)
+    on_time = sum(t["state"] == "done on time" for t in valid)
+    late = len(valid) - on_time
+    return meter("First visits on time", on_time, len(valid), "Completed visits · referrals in the last 30 days", "warn" if late or review else "mint", "/list/late",
+        outcome=f"{late:,} completed late" if valid else "No verified times" if review else "No completed first visits",
+        breakdown=(f"{review:,} excluded for conflicting times",) if review else (), action="Review late first visits")
+
 def person(name, under, facts, tone, ico, lead, info, foot):
     """The panel on the right that says what one thing is about."""
     return j(d.wrap("fh-info", d.wrap("fh-person", el("span", "".join(x[0] for x in name.split()[:2])), el("div", el("h3", name), el("p", under))), el("dl", (el("div", el("dt", a), el("dd", b)) for a, b in facts if b)),
@@ -69,15 +112,16 @@ def routes(app, k):
         with k.current() as (c, now):
             names = k.names(c); k.note(c, "read", "Home"); gauges = []
             if k.may("visits"):
-                v = lists.days(c, now.date()); n = sum(r["body"]["status"] == "done" for r in v); gauges.append(meter("Visits today", n, len(v), f"{len(v) - n} still to do", "cyan", "/list/visits"))
+                gauges.append(visit_meter(lists.days(c, now.date())))
             if k.may("orders"):
-                o = c.execute("select count(*) n, count(*) filter (where body->>'signed' is not null) s from record where source='orders'").fetchone(); gauges.append(meter("Orders signed", o["s"], o["n"], f"{o['n'] - o['s']} need a signature", "mint", "/list/orders"))
+                orders = c.execute("""
+                    select count(*) n, count(*) filter (where body->>'signed' is not null) s,
+                           count(*) filter (where body->>'signed' is null and (%s::date - (body->>'taken')::date) > 14) aged
+                    from record where source='orders'
+                """, (now.date(),)).fetchone()
+                gauges.append(order_meter(orders))
             if k.may("referrals"):
-                firsts = first_visits(c, now)
-                review = sum(r["timing"]["time_conflict"] for r in firsts)
-                on_time = sum(r["timing"]["state"] == "done on time" and not r["timing"]["time_conflict"] for r in firsts)
-                note = f"Last 30 days · {review} excluded for conflicting times" if review else "Completed · referrals in the last 30 days"
-                gauges.append(meter("First visits on time", on_time, len(firsts) - review, note, "warn", "/list/late"))
+                gauges.append(first_meter(first_visits(c, now)))
             live = {r["id"]: r for r in people.roster(c) if r["status"] in people.HERE}
             every, open_ = cases(c, live, names)
             if not every:
@@ -137,7 +181,12 @@ def routes(app, k):
         def stop(i, r):
             t, disc, tag, tone = words.visit(r["body"]); on = i == (nxt if nxt is not None else 0); tone = "cyan" if i == nxt else "warn" if tag == "Missed" else "mint" if tag == "Done" else "muted"; at = when(r["body"]["start"]).split(", ")[1] if r["body"].get("start") else span(r["body"]["planned_start"], r["body"].get("planned_end")) if r["body"].get("planned_start") else f"Visit {i + 1}"
             return el("button", el("span", at), el("span", el("span", d.icon("check" if tag == "Done" else "alert" if tag == "Missed" else "activity" if i == nxt else "calendar", 18)), cls="fh-track"), el("strong", f"{r['first']} {r['last']}"), el("span", "Next" if i == nxt else tag), cls="fh-stop", type="button", style=f"--tone:var(--{tone})", aria_pressed="true" if on else "false", data_toggle="pick", data_show=f"#day-{i}", data_visit="next" if i == nxt else r["body"]["status"])
-        route = el("section", d.wrap("fh-progress", el("h2", "Today’s visits"), el("div", el("b", done), f" of {len(mine)} complete"), d.wrap("fh-bars", *[el("i", cls="done" if r["body"]["status"] == "done" else "") for r in mine], aria_hidden="true")), d.wrap("fh-stops", *[stop(i, r) for i, r in enumerate(mine)]) if mine else d.wrap("pbody", d.none("No visits on your schedule today.")), cls="fh-route fh-panel")
+        missed = sum(r["body"]["status"] == "missed" for r in mine)
+        progress = d.txt("Incomplete schedule", "warn") if g.get("lost") else j(
+            el("div", el("b", done), f" of {len(mine)} complete"),
+            el("span", f"{len(mine) - done - missed} still to do · {missed} missed", cls="small"),
+            d.wrap("fh-bars", *[el("i", cls=r["body"]["status"]) for r in mine], aria_hidden="true")) if mine else ""
+        route = el("section", d.wrap("fh-progress", el("h2", "Today’s visits"), progress), d.wrap("fh-stops", *[stop(i, r) for i, r in enumerate(mine)]) if mine else d.wrap("pbody", d.none("No visits on your schedule today.")), cls="fh-route fh-panel")
         def visit_info(i, r):
             t, disc, tag, tone = words.visit(r["body"]); b = r["body"]; last = other.get(r["patient_id"]); name = f"{r['first']} {r['last']}"; start = k.url("EV01", patientId=r["patient_id"], id=r["record_key"]) if k.may_open("EV01") else None
             info = f"Last seen {words.nice_day(last['date'])} by {names.get(last['staff_id'], 'the team')} for {words.a(words.visit(last)[0].lower())}." if last else "This is the first visit."
@@ -172,11 +221,19 @@ def routes(app, k):
         need = {"visits": "visits", "orders": "orders", "late": "referrals"}.get(which)
         if not need or not k.may(need): return k.refuse("A list: " + which[:30], code=404)
         with k.current() as (c, now):
-            day = now.date().isoformat(); names = k.names(c); rows = []
+            day = now.date().isoformat(); names = k.names(c); rows = []; filters = ""
             if which == "visits":
                 title, about = "Today's visits", "Everyone on the schedule today"
                 for r in lists.days(c, day): t, disc, tag, tone = words.visit(r["body"]); rows.append((r["patient_id"], f"{r['first']} {r['last']}", f"{t} · {names.get(r['body']['staff_id'], disc)}", tag, tone, ""))
-                rows.sort(key=lambda x: ("To do", "Missed", "Done").index(x[3]))
+                groups = ("All", "To do", "Missed", "Done")
+                show = request.args.get("show")
+                if show not in groups: show = "All"
+                filters = d.flex(*[d.btn(f"{group} {sum(group == 'All' or r[3] == group for r in rows)}",
+                    "/list/visits?show=" + group.replace(" ", "+"), "primary" if show == group else "") for group in groups])
+                if show != "All":
+                    rows = [r for r in rows if r[3] == show]
+                    about = show + " today"
+                rows.sort(key=lambda x: groups.index(x[3]))
             elif which == "orders":
                 title, about = "Orders that need a signature", "Longest wait first"
                 for r in c.execute("""select o.patient_id, o.body->>'kind' kind, o.body->>'prescriber' dr, (%s::date - (o.body->>'taken')::date) days, p.body->>'first' first, p.body->>'last' last from record o join record p on p.source='patients' and p.record_key=o.patient_id where o.source='orders' and o.body->>'signed' is null order by o.body->>'taken'""", (day,)):
@@ -188,11 +245,11 @@ def routes(app, k):
                 if review: about += f" · {review} conflicting times excluded"
                 for r in firsts:
                     t = r["timing"]
-                    if t["state"] == "done late":
+                    if t["state"] == "done late" and not t["time_conflict"]:
                         rows.append((r["patient_id"], f"{r['first']} {r['last']}", f"Due {when(t['at'])} from {t['counted_from']} · seen {when(t['done_at'])}", f"{t['late_by']} late", "warn", ""))
             k.note(c, "read", title, found=len(rows))
-        t = d.table(["Patient", "What", "Where it stands"], [d.R(n, what, d.tag(tag, tone), href=f"/patients/{pid}{more}", cls="item") for pid, n, what, tag, tone, more in rows], empty="Nobody right now.", id="list")
-        return k.desk(None, d.flush(about, j(d.wrap("between", d.search_box("#list", "A name, or what it is"), d.tag(f"{len(rows):,}", "cyan"), style="padding:13px 16px"), t), f"{now:%b %-d}"), title=title, area="Handoff", actions=[d.btn("Back to today", "/")])
+        t = d.table(["Patient", "What", "Where it stands"], [d.R(n, what, d.tag(tag, tone), href=f"/patients/{pid}{more}", cls="item") for pid, n, what, tag, tone, more in rows], empty="No visits match this view." if filters else "Nobody right now.", id="list", stacks=True)
+        return k.desk(None, d.flush(about, j(filters, d.wrap("between", d.search_box("#list", "A name, or what it is"), d.tag(f"{len(rows):,}", "cyan"), style="padding:13px 16px"), t), f"{now:%b %-d}"), title=title, area="Handoff", actions=[d.btn("Back to today", "/")])
 
     @app.get("/new")
     def new():

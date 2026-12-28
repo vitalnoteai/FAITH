@@ -63,16 +63,20 @@ def table(head, body, empty="Nothing here right now.", stacks=False, **a):
 def stats(*items):
     """Each one: (label, value, line under it, tone, link). The last two can be left out."""
     def one(label, value, under="", tone="", href=None):
-        inside = j(wrap("label", label), wrap("val " + tone, value), wrap("small muted", under))
+        inside = j(wrap("label", label, icon("chevron", 18) if href else ""), wrap("val " + tone, value), wrap("small muted", under))
         return el("a", inside, cls="stat", href=href) if href else wrap("stat", inside)
     return wrap("columns statsline", (one(*i) for i in items), style=f"grid-template-columns:repeat({len(items)},minmax(0,1fr))")
 
 def progress(pct, tone="cyan"): return wrap("rail", el("i", cls=tone, style=f"width:{max(0, min(100, pct)):g}%"))
 
+def rate_label(pct):
+    """Never round one outstanding item into a claim of completion."""
+    return ">99%" if 99.5 <= pct < 100 else "<1%" if 0 < pct < .5 else f"{pct:.0f}%"
+
 def ring(pct, text, tone="cyan", size=100):
     p = max(0, min(100, pct))
     return Markup('<svg role="img" aria-label="{t}" width="{s}" height="{s}" viewBox="0 0 100 100" class="{c}" style="flex:none"><circle cx="50" cy="50" r="44" fill="none" stroke="#254054" stroke-width="7"/>{arc}<text x="50" y="56" fill="currentColor" text-anchor="middle" font-size="{f}" font-weight="bold">{t}</text></svg>').format(
-        s=size, c=tone, t=text, f=13 if len(str(text)) > 7 else 15 if len(str(text)) > 5 else 19,
+        s=size, c=tone, t=text, f=13 if len(str(text)) > 7 else 15 if len(str(text)) > 5 else 19 if len(str(text)) > 3 else 23,
         arc=Markup('<circle cx="50" cy="50" r="44" fill="none" stroke="currentColor" stroke-width="7" stroke-dasharray="{:.1f} 300" stroke-linecap="round" transform="rotate(-90 50 50)"/>').format(2.7646 * p) if p else "")
 
 def spark(values, tone="cyan", w=180, h=48):
@@ -112,7 +116,7 @@ def form(url, *kids, save="Save", tone="primary", ask=None, enctype=None, **data
     return post(url, hidden(**data), stack(*kids, wrap("flex", el("button", save, cls="btn " + tone))), cls="asks", data_ask=ask, enctype=enctype)
 
 def dialog(id, title, *body):
-    return el("dialog", wrap("overlayHead", el("h2", title, id=id + "-t"), el("button", icon("close", 22), cls="iconbox", type="button", aria_label="Close", data_close=True)), wrap("overlayBody", *body), id=id, aria_labelledby=id + "-t")
+    return el("dialog", wrap("overlayHead", el("h2", title, id=id + "-t"), el("button", icon("close", 22), el("span", "Close", cls="tool-caption"), cls="iconbox", type="button", aria_label="Close", data_close=True)), wrap("overlayBody", *body), id=id, aria_labelledby=id + "-t")
 
 def sheet_link(text, href, ico="chevron"): return el("a", icon(ico, 22), text, cls="sheetButton", href=href)
 def cells(pairs): return j(wrap("guidebox", el("b", t, cls="eyebrow"), el("p", v)) for t, v in pairs if v)

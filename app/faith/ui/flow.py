@@ -44,5 +44,14 @@ say = desk.say
 def form(url, *kids, save="Save", tone="primary", **data):
     return post(url, hidden(**data), stack(*kids, wrap("actions", el("button", save, cls="action " + tone))), cls="asks")
 
+def caption(label):
+    return el("span", label, cls="tool-caption")
+
+def header_tools(large, guide="Screen guide"):
+    """The same labeled controls on the staff and family pages, without exposing staff navigation."""
+    return j(el("button", "Aa", caption("Text size"), cls="sq sizeSwitch", type="button", title="Change text size", aria_label="Text size", aria_pressed="true" if large else "false", data_text_size=True),
+             el("button", icon("file", 23), caption("Guide"), cls="sq", type="button", title=guide, aria_label="Guide to this page", data_open="guide"),
+             el("button", icon("menu", 25), caption("Menu"), cls="sq mobileNav", type="button", aria_label="Menu", data_open="places"))
+
 def dialog(id, title, *body):
-    return el("dialog", wrap("modTop", el("h2", title, id=id + "-t"), el("button", icon("close"), cls="sq", type="button", aria_label="Close", data_close=True)), wrap("modalBody", *body), id=id, cls="modal", aria_labelledby=id + "-t")
+    return el("dialog", wrap("modTop", el("h2", title, id=id + "-t"), el("button", icon("close"), caption("Close"), cls="sq", type="button", aria_label="Close", data_close=True)), wrap("modalBody", *body), id=id, cls="modal", aria_labelledby=id + "-t")

@@ -14,7 +14,7 @@ from ..engine.measures import LIVE
 from ..ui import desk as d
 from ..ui.html import el, hidden, j, post
 from ..words import short_day
-from .measures import add, counts, gauge, goes, pct, value
+from .measures import REVIEW, add, counts, gauge, goes, pct, period, value
 from .partners import clock, said
 from .stuck import BRANCHES
 
@@ -70,7 +70,15 @@ def routes(app, k):
         found = [r for r in some if all(w in f"{r['id']} {r['name']} {r['family']} {r['counts']} {r['among']} {r['needs']}".lower() for w in q.lower().split())]; last = max(1, -(-len(found) // PAGE)); at = max(1, min(int(a["page"]) if a.get("page", "").isdigit() else 1, last)); part = found[(at - 1) * PAGE:at * PAGE]
         def one(r):
             m = LIVE.get(r["id"]); v = m and x[r["id"]]; name = j(el("b", r["name"]), d.wrap("muted small", f"{r['id']} · {r['family']}")); what = el("div", r["counts"], d.wrap("muted small", "Out of: " + r["among"][:1].lower() + r["among"][1:]) if r["among"] else "")
-            if m: return d.R(name, what, el("a", el("b", value(m, v), cls="cyan"), d.wrap("muted small", f"{v['hits']:,} of {v['of']:,}" if m["way"] == "gauge" and v["of"] else many(v["hits"], m["unit"] or "record")), href=goes(r["id"], b), title="See who's in it", data_library=r["id"], data_hits=v["hits"], data_of=v["of"]) if v["of"] else el("span", "Nothing to count yet", cls="muted"), href=f"/measures/{r['id']}" + (f"?branch={b}" if b else ""), data_live=r["id"])
+            if m:
+                rate = m["way"] == "gauge"
+                issues = v["of"] - v["hits"] if m["better"] == "higher" else v["hits"]
+                count = f"{v['hits']:,} of {v['of']:,}" if rate else many(v["hits"], m["unit"] or "record")
+                result = el("a", el("b", value(m, v), cls="cyan"), d.wrap("muted small", count),
+                    d.wrap("small", f"{issues:,} {REVIEW[r['id']]}") if rate and not d.cant_say() else "",
+                    d.wrap("muted small", period(m, v)), href=goes(r["id"], b), title="See who's in it",
+                    data_library=r["id"], data_hits=v["hits"], data_of=v["of"]) if v["of"] else d.txt("No records in this period" if v["at"] else "Not counted yet")
+                return d.R(name, what, result, href=f"/measures/{r['id']}" + (f"?branch={b}" if b else ""), data_live=r["id"])
             return d.R(name, what, d.tag("Not counted here yet", "mute"), href=Q(pick=r["id"], page=at if at > 1 else ""), on=bool(idea) and idea["id"] == r["id"], data_proposed=r["id"])
         title = {"now": "What FAITH counts now", "proposed": "Proposed, and not counted yet", "all": "Every measure"}.get(show, show); pick = el("a", d.row(el("b", "What FAITH counts now"), d.tag(len(LIVE), "mint")), href=Q(show="now", page="", pick=""), cls="tline", aria_current="true" if show == "now" else None)
         def side(key, name, n, tone="mute"): return el("a", d.row(el("b", name), d.tag(n, tone)), href=Q(show=key, page="", pick=""), cls="tline", aria_current="true" if show == key else None)
@@ -79,7 +87,7 @@ def routes(app, k):
         look = el("form", el("input", type="hidden", name="show", value=show), el("input", type="hidden", name="branch", value=b) if b else "", d.wrap("personSearch", d.icon("search", 22), el("input", type="search", name="q", value=q, placeholder="Find a measure by a word or its number", aria_label="Find a measure by a word or its number")), el("button", "Find", cls="btn"), d.btn("Clear", Q(q="", page="")) if q else "", action="/measures", cls="flex libfind", role="search")
         about = d.flush(idea["name"], d.wrap("pbody", d.stack(d.note("Not counted here yet", f"The proposal says it would need: {idea['needs'][:1].lower() + idea['needs'][1:]}.", "warn"), d.rows([("It would count", idea["counts"]), *([("Out of", idea["among"])] if idea["among"] else []), ("How it would show", KIND.get(idea["kind"], "A number")), ("Group", idea["family"]), ("On the list for", ", ".join(idea["roles"]) or "No job in particular"), ("Its number on the list", idea["id"])]), d.flex(d.btn("Ask for this one", k.url("ME04") + "?" + urlencode({"from": idea["id"]}), "primary") if k.url("ME04") else "", d.btn("Close", Q(pick="", page=at if at > 1 else ""))))), d.tag("Proposed", "mute"), id="picked") if idea else ""
         pages = d.wrap("flex", d.btn("Back", Q(page=at - 1, pick="")) if at > 1 else "", d.btn("More", Q(page=at + 1, pick="")) if at < last else "") if last > 1 else ""
-        list_ = d.flush(title, j(d.wrap("pad", look), d.table(["Measure", "What it counts", "Now"], [one(r) for r in part], empty="No measure matches that. Try a shorter word.", stacks=True, id="library")), d.txt((f"{(at - 1) * PAGE + 1} to {min(at * PAGE, len(found))} of {len(found)}" if found else "None") + (f", {b}" if b else "")))
+        list_ = d.flush(title, j(d.wrap("pad", look), d.table(["Measure", "What it counts", "Result and period"], [one(r) for r in part], empty="No measure matches that. Try a shorter word.", stacks=True, id="library")), d.txt((f"{(at - 1) * PAGE + 1} to {min(at * PAGE, len(found))} of {len(found)}" if found else "None") + (f", {b}" if b else "")))
         seat = d.wrap("flex", *[d.btn(y or "All branches", Q(branch=y), "primary" if b == y else "") for y in ("", *mine())]) if len(mine()) > 1 else ""
         fresh_ = max((v["at"] for v in x.values() if v["at"]), default=None)
         return k.desk("ME01", j(seat, d.cols(1, 2.25, browse, d.stack(about, list_, pages, d.txt(f"{len(LIVE)} are counted from the records, last at {clock(fresh_)}. The list of ideas has {len(l)}. {len(l) - len(waiting)} of those are counted now, and the other {len(waiting)} have no number." if fresh_ else "")))), actions=[d.btn("My page", k.url("ME03")) if k.url("ME03") else "", d.btn("Propose a measure", k.url("ME04") + "?new=1" if k.url("ME04") else None, "primary") if k.url("ME04") else ""])
