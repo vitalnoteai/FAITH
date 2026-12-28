@@ -60,11 +60,7 @@ def make(slug=None):
             if not csrf.isascii() or not secrets.compare_digest(csrf, g.me["csrf"]): abort(403)
         if any("\0" in v for v in request.form.values()): abort(400)          # no keyboard types this, and the database can't hold it
 
-    for a in AREAS: importlib.import_module(f"{__package__}.areas.{a}").routes(app, k)
-
-    from . import owner
-    owner.routes(app, k)
-
+    # Asked for first, so it runs last, after each door has said what it wants kept
     @app.after_request
     def as_sent(r):
         """What stands between FAITH and the browser hands every answer on as it was written, and keeps no copy. Nobody finds this through a search page."""
@@ -74,6 +70,11 @@ def make(slug=None):
         r.headers["X-Robots-Tag"] = "noindex, nofollow"; now = r.headers.get("Cache-Control", "")
         if "no-transform" not in now: r.headers["Cache-Control"] = ", ".join(x for x in (now, "no-transform", "" if "no-store" in now or "private" in now else "private") if x)
         return r
+
+    for a in AREAS: importlib.import_module(f"{__package__}.areas.{a}").routes(app, k)
+
+    from . import owner
+    owner.routes(app, k)
 
     @app.errorhandler(404)
     def missing(e):

@@ -1,5 +1,6 @@
 """The handoff, agency questions and roster use the same clocks as the chart."""
 import re
+import time
 
 from faith import db, people, store
 from faith.areas import patients, today
@@ -79,3 +80,12 @@ def test_markup_escapes_text_and_attribute_values_once():
     safe = 'hello &#34;there&#34; &lt;a&gt; &amp; &#39;bye&#39; '
     item = el("div", [text, el("br"), el("i", text)], data_text=text, hidden=True, title=False)
     assert item == f'<div data-text="{safe}" hidden>{safe}<br><i>{safe}</i></div>'
+
+
+def test_new_today_opens_without_reading_the_whole_agency(cody, staff):
+    """It took four seconds when the database asked who may see every record there has ever been before it looked at the date."""
+    for who in (cody, staff("RN", "North"), staff("Biller")):
+        who.get("/new")
+        began = time.monotonic()
+        assert who.get("/new").status_code == 200
+        assert time.monotonic() - began < 2

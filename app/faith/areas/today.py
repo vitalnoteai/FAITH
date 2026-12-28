@@ -178,8 +178,9 @@ def routes(app, k):
     def new():
         with k.seen() as c:
             names = k.names(c); now = k.now(c); out = {}
+            # The day is worked out first, as the same kind of time the index holds, so who may see it is only asked about today's records
             rows = c.execute("""select x.source, x.record_key, x.patient_id, x.known_at, x.body, p.body->>'first' first, p.body->>'last' last, not exists (select 1 from part e where e.source=x.source and e.record_key=x.record_key and (e.known_at, e.part_id) < (x.known_at, x.part_id)) is_first
-                from part x join record p on p.source='patients' and p.record_key=x.patient_id, agency_clock where x.known_at >= now_at::date and x.source not in ('visit-entries','chart-activity') order by x.known_at desc, x.part_id desc limit 90""").fetchall()
+                from part x join record p on p.source='patients' and p.record_key=x.patient_id where x.known_at >= (select now_at::date::timestamp from agency_clock) and x.source not in ('visit-entries','chart-activity') order by x.known_at desc, x.part_id desc limit 90""").fetchall()
             whole = {(r["source"], r["record_key"]): r["body"] for r in c.execute("select source, record_key, body from record where source = any(%s) and record_key = any(%s)", (list({r["source"] for r in rows}), [r["record_key"] for r in rows]))}
             lines = [(r, e) for r in rows if (e := words.event(r["source"], r["is_first"], access.strip(g.me["role"], r["body"]), access.strip(g.me["role"], whole[(r["source"], r["record_key"])]), names))]; k.note(c, "read", "New today")
         tone = {"red": "red", "amber": "warn", "mint": "mint"}

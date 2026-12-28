@@ -3,10 +3,11 @@
 
 A new copy has a database, logins, keys and settings of its own. Ruth goes in and is walked with no hands on the database (HH-717). Then every made-up thing goes, and each table is counted and searched for every made-up name."""
 import json, os, re, subprocess, sys
+from datetime import datetime
 import psycopg, pytest
 from werkzeug.security import generate_password_hash
 from conftest import Person, turn
-from faith import cli, db, leave, loader, settings, setup, web
+from faith import cli, db, leave, line, loader, settings, setup, web
 import test_every_button as T
 
 APP = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); SLUGS = [f"new{os.getpid() % 10000}{x}" for x in "ab"]
@@ -48,6 +49,13 @@ def test_a_new_copy_starts_with_the_rules_the_founder_and_nobody_else(two):
         assert not c.execute("select 1 from library where kind = 'payer rule'").fetchone()          # what the made-up agency agreed with its plans stays there
         assert not c.execute("select 1 from library where source like 'Agency policy%'").fetchone() and (n := c.execute("select count(*) n from library where source = %s and approved_by is null and exact_words is null", (loader.UNSET,)).fetchone()["n"]) == 8          # and so do its policies. The numbers stay as a start, and say nobody here has set them
     assert any(x.startswith("8 rules are still FAITH's starting numbers") for x in setup.real(two[0])) and "Written down by people: nothing." in (l := setup.look(SLUGS[0])) and "The founder hasn't said yes to real patients" in l and "{" not in l
+
+def test_a_branch_with_nobody_in_it_never_says_somebody_has_the_line(two):
+    """By day the line goes to the branch's patient care manager. A new agency hasn't got one, at ten in the morning or at ten at night."""
+    with db.connect(two[1], "owner") as c:
+        for hour in (10, 22):
+            v = line.covered(c, "North", datetime(2026, 12, 28, hour)); assert v["state"] == "Not covered" and v["who"] is None and v["missing"] and v["why"], hour
+            assert all(x is None for x in v["route"].values()), (hour, v["route"])
 
 def test_every_button_works_on_the_first_day_when_nobody_is_in_it():
     """The made-up agency has a thousand patients, so a page that breaks when there are none never broke there. This copy has a founder and nobody else, and everything the founder can reach is opened and pressed."""

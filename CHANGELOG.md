@@ -6,6 +6,8 @@
 - The founder gets a link that opens one page, where they pick their own password. It works once.
 - The package file had never been run. It was missing three lists that some pages read, and it could only use a database on the same machine. Both are fixed, and tests check them now.
 - Moving the day works out all 1,000 patients again, about half a minute. The page now says so while it's happening, and a copy that has just started does it before anybody is let in.
+- "New today" took four seconds because the database checked who may see every record before it looked at the date. It takes a twentieth of a second now.
+- The full run of every test caught two mistakes. The patient and family pages had stopped telling browsers to keep no copy, and "Who's watching" broke by day in a branch with nobody in it. That branch also said "Covered". It says "Not covered" now. All three are fixed, each with a test.
 
 ## Step 12 of 12, the exam and the first agency · 2026-12-27
 
