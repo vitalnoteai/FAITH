@@ -195,6 +195,10 @@ python3 -m faith.setup look quillfeather      what's in it, and what stands betw
 
 Only a copy opened this way can be cleared, and only while a trial is in it, so it won't touch the practice agency or one that never had a trial. Stop the app before clearing and start it again after, because the one that was running still has the old keys.
 
+### Railway and owner email
+
+See [the Railway guide](host/RAILWAY.md) for DNS, the settings volume, owner email confirmation, recovery and release checks. The hosted practice agency keeps date controls available while it recalculates. Open My day once the lists are ready.
+
 ### At an address on the internet, from one Windows computer
 
 This runs the practice agency in Docker and gives it an address through the Cloudflare account that owns the domain. There's no hosting bill. It's up while that computer is on, awake and online. In PowerShell:

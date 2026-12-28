@@ -12,7 +12,7 @@ import re
 import secrets
 import threading
 from flask import request
-from werkzeug.security import generate_password_hash
+from werkzeug.security import check_password_hash, generate_password_hash
 from . import db, settings
 from .passwords import why_not
 from .ui import desk as d
@@ -61,10 +61,35 @@ def configure(s, email):
             c.execute("""update person set password_hash = null, first_until = null
                          where person_id = 'CODY' and (first_until is not null or %s)""", (not s.get("first_given"),))
             c.execute("delete from session where person_id = 'CODY'")
-            db.log(c, "FAITH-LOADER", "changed", "Enabled owner email and ended owner sessions")
+            # The synthetic data loader assigns the same random credential to
+            # every example employee. Retire just that credential, retaining
+            # individual staff passwords, roles and the owner's role switcher.
+            if s.get("staff_password"):
+                hashes = c.execute("""select distinct password_hash from person
+                                      where kind = 'person' and password_hash is not null
+                                      and person_id <> 'CODY' and password_at is null""")
+                for row in hashes.fetchall():
+                    if check_password_hash(row["password_hash"], s["staff_password"]):
+                        c.execute("""with retired as (
+                                         update person set password_hash = null where kind = 'person'
+                                         and person_id <> 'CODY' and password_at is null and password_hash = %s
+                                         returning person_id)
+                                     delete from session where person_id in (select person_id from retired)""",
+                                  (row["password_hash"],))
+            db.log(c, "FAITH-LOADER", "changed", "Enabled owner email and retired bootstrap sign-ins")
     if not s.get("owner_email_enabled"):
-        s["owner_email_enabled"] = True
+        # Older host versions use a truthy founder_password as a build marker.
+        # Never leave the bootstrap passwords themselves in the volume.
+        s.update(owner_email_enabled=True, founder_password=True)
+        s.pop("staff_password", None)
         settings.save(s)
+
+
+def profile(s, me):
+    if not s.get("owner_email_enabled") or me["person_id"] != "CODY" or me["signed_in"] != "CODY":
+        return None
+    with db.connect(s, "owner") as c:
+        return c.execute("select address, confirmed_at from owner_mailbox where person_id = 'CODY'").fetchone()
 
 
 def send(email, sender, origin, token):

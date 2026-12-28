@@ -78,6 +78,10 @@ def test_setup_and_recovery(agency, monkeypatch):
     assert client.post(url, data=data).status_code == 302
     assert client.get("/workspace").status_code == 200
     assert sql(s, "select confirmed_at from owner_mailbox")["confirmed_at"]
+    assert owner.profile(s, dict(person_id="CODY", signed_in="CODY"))["address"] == MAIL
+    assert not owner.profile(s, dict(person_id="EMP-001", signed_in="CODY"))
+    assert not owner.profile(s, dict(person_id="EMP-001", signed_in="EMP-001"))
+    assert MAIL in client.get("/account/preferences").text
     assert app.test_client().post(url, data=data).status_code == 410
     assert app.test_client().post("/sign-in", data=dict(login="cody", password=WORD)).status_code == 302
     assert app.test_client().post("/sign-in", data=dict(login="cody", password=WORD[:-4]+"1234")).status_code == 401
@@ -172,3 +176,15 @@ def test_static_requests_skip_database(agency, monkeypatch):
     monkeypatch.setattr(db, "connect", lambda *a, **kw: pytest.fail("static request touched database"))
     assert client.get("/static/ui.js").status_code == 200
     assert client.get("/static/missing").status_code == 404
+
+def test_retires_only_shared_credentials(agency):
+    from werkzeug.security import generate_password_hash
+    with db.connect(agency, "owner") as c:
+        c.execute("""insert into person(person_id,name,role,kind,login,password_hash) values
+            ('EMP-001','A','RN','person','emp-001',%s), ('EMP-002','B','RN','person','emp-002',%s)""",
+                  (generate_password_hash("shared"), generate_password_hash("unique")))
+    settings.save(dict(agency, staff_password="shared"))
+    s = configured(agency)
+    assert s["founder_password"] is True and "staff_password" not in s
+    assert sql(s, "select password_hash from person where person_id='EMP-001'")["password_hash"] is None
+    assert sql(s, "select password_hash from person where person_id='EMP-002'")["password_hash"]
