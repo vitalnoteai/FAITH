@@ -598,3 +598,25 @@ at,after_commit,what,note,kind,planted,caught,missed,false
 2026-12-28 02:45,90c709b,offices,"Step 12, as it ships",sicker patients,3,1,2,1
 2026-12-28 02:45,90c709b,offices,"Step 12, as it ships",sicker patients taken for poor packets,3,3,0,0
 2026-12-28 02:45,90c709b,offices,"Step 12, as it ships",a share shown under 20 episodes,12,12,0,0
+2026-12-28 03:02,ade1f34,ADAPT,"Step 12, as it ships",aide_plan,1570,1561,9,0
+2026-12-28 03:02,ade1f34,ADAPT,"Step 12, as it ships",assessment,31958,31423,112,423
+2026-12-28 03:02,ade1f34,ADAPT,"Step 12, as it ships",coordination,2809,2807,0,2
+2026-12-28 03:02,ade1f34,ADAPT,"Step 12, as it ships",diagnoses,5947,5947,0,0
+2026-12-28 03:02,ade1f34,ADAPT,"Step 12, as it ships",interventions,65629,64768,728,133
+2026-12-28 03:02,ade1f34,ADAPT,"Step 12, as it ships",medicines,4744,4731,0,13
+2026-12-28 03:02,ade1f34,ADAPT,"Step 12, as it ships",narrative,32452,32225,0,227
+2026-12-28 03:02,ade1f34,ADAPT,"Step 12, as it ships",orders,2327,2326,0,1
+2026-12-28 03:02,ade1f34,ADAPT,"Step 12, as it ships",plan_of_care,4970,4967,0,3
+2026-12-28 03:02,ade1f34,ADAPT,"Step 12, as it ships",signatures,22215,22215,0,0
+2026-12-28 03:02,ade1f34,ADAPT,"Step 12, as it ships",skin,8855,8825,25,5
+2026-12-28 03:02,ade1f34,ADAPT,"Step 12, as it ships",vital_signs,16032,16032,0,0
+2026-12-28 03:02,ade1f34,ADAPT,"Step 12, as it ships",gap: assessment,521,521,0,111
+2026-12-28 03:02,ade1f34,ADAPT,"Step 12, as it ships",gap: coordination,9,9,0,0
+2026-12-28 03:02,ade1f34,ADAPT,"Step 12, as it ships",gap: interventions,1186,1186,0,22
+2026-12-28 03:02,ade1f34,ADAPT,"Step 12, as it ships",gap: medicines,42,42,0,0
+2026-12-28 03:02,ade1f34,ADAPT,"Step 12, as it ships",gap: narrative,469,469,0,20
+2026-12-28 03:02,ade1f34,ADAPT,"Step 12, as it ships",gap: orders,38,38,0,1
+2026-12-28 03:02,ade1f34,ADAPT,"Step 12, as it ships",gap: plan_of_care,30,30,0,277
+2026-12-28 03:02,ade1f34,ADAPT,"Step 12, as it ships",gap: skin,33,33,0,1
+2026-12-28 03:02,ade1f34,ADAPT,"Step 12, as it ships",gap: vital_signs,478,478,0,0
+2026-12-28 03:02,ade1f34,ADAPT,"Step 12, as it ships",number taken back,337,330,7,0
