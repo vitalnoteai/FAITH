@@ -6,7 +6,7 @@ from werkzeug.datastructures import ImmutableMultiDict
 from . import settings, db, access, words
 from .kernel import Kernel
 
-AREAS = ["base", "today", "patients", "rules", "field", "visit", "account", "intake", "referral_review", "needs", "twin", "plans", "orders", "episodes", "schedule", "concerns", "coverage", "claims", "denials", "money", "gaps", "following", "alerts", "rights", "practice", "visit_yes", "inbox", "family", "office", "partners", "growth", "availability", "paper", "stuck", "measures", "mywork", "leaders", "written", "supplies", "medicare_mail", "library", "planning", "quality"] + ["adding", "leave", "bring", "assurance", "cases"] + ["downtime", "states", "scenes", "admin", "connections", "workflows", "outside"]        # each step adds the areas it builds
+AREAS = ["base", "today", "patients", "rules", "field", "visit", "account", "intake", "referral_review", "needs", "twin", "plans", "orders", "episodes", "schedule", "concerns", "coverage", "claims", "denials", "money", "gaps", "following", "alerts", "rights", "practice", "chart_review", "visit_yes", "inbox", "family", "office", "partners", "growth", "availability", "paper", "stuck", "measures", "mywork", "leaders", "written", "supplies", "medicare_mail", "library", "planning", "quality"] + ["adding", "leave", "bring", "assurance", "cases"] + ["downtime", "states", "scenes", "admin", "connections", "workflows", "outside"]        # each step adds the areas it builds
 from .areas.base import fails    # tests clear this between sign-ins
 
 class Asked(Request):

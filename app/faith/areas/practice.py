@@ -8,6 +8,7 @@ from urllib.parse import quote
 from flask import g, redirect, request
 from psycopg.types.json import Jsonb
 from .. import db, intake, line, messages as m, phones, store, words
+from ..people import status
 from ..ui import desk as d
 from ..ui.html import el, j
 from .needs import many, stamp
@@ -18,6 +19,50 @@ NOT_HERE = [("Real texts and calls", "Every phone here is a stand-in. A real pho
 OURS = "555-0100"          # the practice agency's made-up fax number. A real one costs money, so nothing is connected
 def fax_number(t): n = re.sub(r"\D", "", t or ""); return n[-10:] if len(n) >= 7 else None
 def pretty(n): return f"{n[:-7]}{'-' if n[:-7] else ''}{n[-7:-4]}-{n[-4:]}"
+
+def follow_patient(k, c, patient, now):
+    """Open the actual work for this patient at the practice clock. Never start or finish a task here."""
+    choose = el("form", d.say("patient", "Patient number", value=patient, need=True, placeholder="MU-0001", maxlength=64),
+                el("button", "Open patient", cls="btn primary"), d.btn("Fax a referral", "#practice-fax"),
+                d.btn("Review synthetic charts", "/practice/review"), action="/practice", method="get", cls="flex", style="flex-wrap:wrap;align-items:end")
+    if not patient:
+        return d.panel("Follow one patient", d.stack(choose, d.txt("Start with a made-up referral or enter a patient number to resume care.")))
+    head = store.get(c, "patients", patient)
+    if not head:
+        return d.panel("Follow one patient", d.stack(choose, d.txt("No patient with that number is visible on this practice date. Check the number or move the clock.")))
+    k.note(c, "read", "Following one practice patient", patient)
+    stage = status(c, patient)
+    tools = [d.btn("Open chart", k.url("CL01", patientId=patient)),
+             d.btn("Needs list", k.url("CN01", patientId=patient), "primary" if stage == "On service" else "")]
+    referrals = store.find(c, "referrals", patient)
+    if referrals:
+        r = referrals[-1]
+        tools.insert(0, d.btn("Review referral", k.url("OP03", referralId=r["key"]), "" if r["body"].get("decision") else "primary"))
+        if r["body"].get("decision") == "Accepted":
+            tools.insert(1, d.btn("Registration", k.url("OP04", referralId=r["key"])))
+    tools.append(d.btn("Visit history" if stage == "Discharged" else "Plan visits", k.url("WKS", patientId=patient)))
+    today = now.date().isoformat()
+    assigned = c.execute("""select distinct p.person_id, p.name from record v join person p on p.person_id = v.body->>'staff_id'
+                            where v.patient_id = %s and v.source = 'visits' and v.body->>'date' = %s and v.body->>'status' = 'scheduled'
+                              and p.kind = 'person' and p.active order by p.name""", (patient, today)).fetchall()
+    if assigned:
+        tools.extend(d.do(f"Open {p['name']}’s field day", "/be", person=p["person_id"], there="phone",
+                          ask=f"Switch to {p['name']} to work today's visit?") for p in assigned)
+    bills = []
+    for source, sid, arg, label in [("claim-due", "CMK", "due", "Prepare claim"), ("claim-check", "RV05", "claim", "Review claim")]:
+        for r in store.worked(c, source, patient):
+            b = r["body"]
+            bills.append(d.btn(f"{label} · {words.short_day(b['first_day'])} to {words.short_day(b['last_day'])}", k.url(sid, **{arg:r["key"]})))
+    exits = store.worked(c, "way-out", patient)
+    for r in sorted(exits, key=lambda x: x["body"]["end"], reverse=True):
+        bills.append(d.btn(f"Discharge and 31 days · {words.nice_day(r['body']['end'])}", k.url("CL13", episodeId=r["key"]),
+                           "primary" if stage == "Discharged" and r["body"].get("stage") != "closed" else ""))
+    if not exits:
+        bills.append(d.btn("Discharge planning", k.url("CL13", episodeId=patient)))
+    title = f"{head['first']} {head['last']} · {patient}"
+    return d.panel("Follow one patient", d.stack(choose, d.sub(title, f"{stage} · {words.nice_day(today)}"),
+        d.flex(*tools, style="flex-wrap:wrap"), d.flex(*bills, style="flex-wrap:wrap"),
+        d.flex(d.btn("Day & people", "/more"), d.txt("Change the date or switch to a clinician or biller. Return as founder to resume here."), style="flex-wrap:wrap")))
 
 def routes(app, k):
     k.live.add("PRC", path="", needs=["message"], only={"Founder"}, find=None); k.live.made["PRC"].update(title="Practice agency", area="FAITH", edition="desktop", role="Founder", purpose="Break the made-up phones, write in as a patient, answer for one, and watch FAITH bring it to an end.", rule="FAITH never reads what's set here. It only sees what comes back.")
@@ -38,6 +83,7 @@ def routes(app, k):
             yes = {r["s"]: r["n"] for r in c.execute("select body->>'state' s, count(*) n from worked_out where source = 'visit-yes' group by 1").fetchall()}; heads = {r["patient_id"]: r["n"] for r in c.execute("select patient_id, (body->>'first') || ' ' || (body->>'last') n from record where source = 'patients' and patient_id = any(%s)", (list({r["pid"] for r in wait + came} | {x for x in p.get("off", [])} | {b["patient"] for b in line_}),))}
             missing = c.execute("select at, clock_at, detail from log where what = 'Not covered yet' order by log_id desc limit 8").fetchall(); off = [(b, line.covered(c, b, now)["state"]) for b in [r["record_key"] for r in c.execute("select record_key from record where source = 'branches' order by 1").fetchall()]]
             pid = (f.get("patient") or g.me.get("last_patient") or "MU-0001").upper(); st = line.standing(c, pid, now); st = st if st["first"] else None
+            resume = follow_patient(k, c, (f.get("patient") or "").strip().upper(), now)
         name = lambda x: heads.get(x, x); opens = [b for b in line_ if b["state"] != "closed"]; seats = {}
         for b in line_: s = b["owner"].get("seat") or "Nobody"; t = seats.setdefault(s, [0, 0, 0]); t[0] += b["state"] != "closed"; t[1] += b["late"]; t[2] += b["state"] == "closed"
         stats = d.stats(("Texts and calls out today", count["went"], f"{count['held']} held right now", "cyan"), ("Came in today", count["came"], f"{many(len([1 for x in emer if not x[1].get('ended')]), 'open emergency', 'open emergencies')}", "red" if any(not x[1].get("ended") for x in emer) else "mint"), ("Waiting on a person", len(opens), f"{sum(b['late'] for b in opens)} late", "warn" if opens else "mint"), ("Visits with both yeses", yes.get("confirmed", 0), f"of {sum(yes.values())} in the week ahead", "mint"))
@@ -55,9 +101,9 @@ def routes(app, k):
         fax = d.panel("Fax a referral in", d.stack(d.txt(f"This stands in for a real number. {OURS} takes a fax only from a number on the list, with MADE UP on every page. A fax from any other number is deleted unread, because a real number can get a wrong fax about a real person."),
             d.form("/practice/fax", d.say("from", "The number it comes from", "tel", need=True, hint="Like 555-0186"), el("label", el("span", "The PDF"), el("input", type="file", name="packet", accept="application/pdf,.pdf", required=True), cls="ask"), save="Send the fax", enctype="multipart/form-data"),
             el("b", "Who may fax this number"), *([d.row(pretty(x), d.do("Take it off", "/practice/fax-list", number=x)) for x in list_] or [d.txt("Nobody yet, so every fax is turned away.")]), d.form("/practice/fax-list", d.say("number", "Add a number", "tel", need=True), save="Add it", tone=""),
-            *([el("b", "Turned away")] + [d.sub(f"A fax from {pretty(x['from'])}", f"{stamp(x['at'])}. {x['why']}") for x in reversed(came_[-5:])] if came_ else [])))
+            *([el("b", "Turned away")] + [d.sub(f"A fax from {pretty(x['from'])}", f"{stamp(x['at'])}. {x['why']}") for x in reversed(came_[-5:])] if came_ else [])), id="practice-fax")
         gone = d.panel("What isn't built, or isn't real", d.stack(*[d.sub(a, b) for a, b in NOT_HERE])); lack = d.panel("Something FAITH missed", d.stack(d.form("/practice/missing", d.say("words", "What went wrong that nothing here covers?", rows=2, need=True), save="Write it down", tone=""), *[d.sub(x["detail"].get("words", ""), f"Not covered yet. {stamp(x['clock_at'])}") for x in missing]))
-        return k.desk("PRC", d.wrap("fh-pile", stats, d.cols(1, 1, say, broken), fax, let, heard, d.cols(1.65, 1, dept, nights), never, d.cols(1, 1, gone, lack)), actions=[d.btn("Add to the agency", "/practice/add"), d.btn("Move the clock", "/more"), d.btn("Staged scenes", k.url("SCN")) if k.url("SCN") else "", d.btn("Try what's held again", open="again") if count["held"] else ""], dialogs=[d.dialog("again", "Try the held messages again", d.stack(d.txt("FAITH asks each one whether it still matters. One that stopped being true is dropped, and a person is told."), d.do("Try them", "/practice/again", "primary")))] if count["held"] else [])
+        return k.desk("PRC", d.wrap("fh-pile", resume, stats, d.cols(1, 1, say, broken), fax, let, heard, d.cols(1.65, 1, dept, nights), never, d.cols(1, 1, gone, lack)), actions=[d.btn("Add to the agency", "/practice/add"), d.btn("Move the clock", "/more"), d.btn("Staged scenes", k.url("SCN")) if k.url("SCN") else "", d.btn("Try what's held again", open="again") if count["held"] else ""], dialogs=[d.dialog("again", "Try the held messages again", d.stack(d.txt("FAITH asks each one whether it still matters. One that stopped being true is dropped, and a person is told."), d.do("Try them", "/practice/again", "primary")))] if count["held"] else [])
     def people():
         with mine() as c: return c.execute("select person_id, name, role from person where kind = 'person' and active and role <> 'Founder'").fetchall()
 
@@ -129,7 +175,8 @@ def routes(app, k):
         if why:
             with mine() as c: line.lock(c, "practice"); p = phones.practice(c); c.execute("select set_practice(%s)", (Jsonb({**p, "faxes_held": [*p.get("faxes_held", []), {"from": n, "at": at, "why": why}][-20:]}),)); k.note(c, "refused", "Turned a fax away", None, came_from=n[-4:])
             return f"A fax came from {pretty(n)}. {why}"
-        return f"That packet is already here, as {got['name']}'s referral." if got["same"] else f"It came in. {got['name']} is on the {got['branch']} branch's referral desk as {got['patient']}."
+        said = f"That packet is already here, as {got['name']}'s referral." if got["same"] else f"It came in. {got['name']} is on the {got['branch']} branch's referral desk as {got['patient']}."
+        return k.back(said, to=f"/practice?patient={quote(got['patient'], safe='')}")
     @step("again")
     def try_again():
         "Tried the held messages again"

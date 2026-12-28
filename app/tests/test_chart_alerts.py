@@ -111,7 +111,7 @@ def test_only_evidence_about_this_version_can_close_a_chart_emergency():
 
 
 def test_charted_call_survives_the_operator_interface_with_owner_and_due_time():
-    with Path(cases.__file__).with_name("practice-cases.csv").open(encoding="utf8") as f:
+    with Path(exam.PRACTICE).open(encoding="utf8") as f:
         r = next(csv.DictReader(f))
     r["records"] += f"\n{r['as_of']} 09:13 | Coordination note | I cannot breathe."
     response, = exam.answer([r])

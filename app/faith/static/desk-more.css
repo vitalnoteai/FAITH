@@ -12,6 +12,23 @@ form.inline{display:contents}a.stat:hover{border-color:#65aec2;filter:none}.stat
 .nowrap{white-space:nowrap}.right{text-align:right}.said{font-style:normal;color:#e1ecf5}.quote{border-left:3px solid #3b6480;padding-left:14px;color:#dbe8f5}
 @media(max-width:650px){.screenHTML .tbl td,.screenHTML .tbl th{padding-inline:10px}.steps-across{flex-wrap:wrap;row-gap:10px!important}.steps-across>*{flex:1 0 74px!important;overflow-wrap:normal}.who{flex-wrap:wrap}.who b{overflow-wrap:normal}.fh-progress{flex-wrap:wrap;row-gap:4px;padding-bottom:8px}}
 .fh-bars i:not(.done){background:#335067}.fh-bars i.done{background:var(--mint)}
+/* The design sample has its first two stops done. Use actual status for every visit. */
+.fh-page .fh-stop{min-width:0;overflow-wrap:anywhere}
+.fh-stop strong{padding-inline:6px}
+.fh-stop[data-visit] .fh-track::after,.fh-stop[data-visit] .fh-track::before{background:#385a71}
+.fh-stop[data-visit=done] .fh-track::after,.fh-stop[data-visit=done]+.fh-stop .fh-track::before{background:#51cba8}
+.fh-stop[data-visit] .fh-track>span{background:var(--well);color:var(--tone);border:1px solid #48647b;box-shadow:none}
+.fh-stop[data-visit=done] .fh-track>span,.fh-stop[data-visit=next] .fh-track>span{background:var(--tone);border:0;color:#06212c}
+.fh-stop[data-visit=next] .fh-track>span{box-shadow:0 0 0 5px #52deff24}
+@container (max-width:560px){
+ .fh-stops{grid-template-columns:minmax(0,1fr);gap:6px}
+ .fh-page .fh-stop{grid-template-columns:32px minmax(0,1fr) auto;gap:3px 12px;padding:10px 12px;text-align:left}
+ .fh-stop .fh-track{grid-area:1/1/3/2;grid-template-columns:auto}
+ .fh-stop .fh-track::before,.fh-stop .fh-track::after{display:none}
+ .fh-stop strong{grid-area:1/2;padding:0}
+ .fh-stop>span:first-child{grid-area:2/2;color:var(--muted);font-size:.9375rem}
+ .fh-stop>span:last-child{grid-area:1/3/3/4}
+}
 @media print{.mast,.workRail,.routeTabs,dialog,#snack{display:none!important}.desk{display:block;height:auto}.viewport{overflow:visible}}
 .rec>summary{display:flex;gap:14px;align-items:center;padding:14px 18px;cursor:pointer;list-style:none;min-height:62px}.rec>summary::-webkit-details-marker{display:none}.rec[open]>summary{border-bottom:1px solid var(--line)}.rec[open]>summary .flex>.ico{transform:rotate(180deg)}
 a.tline{display:block;border-radius:8px;margin:-4px -8px;padding:4px 8px}a.tline:hover{background:#133049}a.tline[aria-current]{background:#0b3444;box-shadow:inset 3px 0 var(--cyan)}

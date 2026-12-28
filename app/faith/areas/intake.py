@@ -100,14 +100,20 @@ class Case:
         full, born = f"{self.head['first'].split()[0]} {self.head['last']}".lower(), self.head.get("birth_date"); named = [x for x in self.docs.values() if full in " ".join(x["text"].lower().split())]; both = [x for x in named if born in intake.days_in(x["text"])]
         return (f"Matched on {len(both)} of {len(self.docs)}", "mint") if both else ("Birth date not in the packet", "warn") if named else ("Check it", "warn")
 
-def queue(k, c, now):
+def queue(k, c, now, referrals=None):
     """Every referral somebody still has to do something about, with the least time left first."""
-    rows = [r for r in store.find(c, "referrals") if not r["body"].get("decision") or r["body"]["decision"] == "Accepted" and not r["body"].get("first_visit") or (r["body"]["decision"] == "Declined" or r["body"].get("closed_at")) and not r["body"].get("office_told_at")]
+    if referrals is None:
+        referrals = store.find(c, "referrals")
+    rows = [r for r in referrals if not r["body"].get("decision") or r["body"]["decision"] == "Accepted" and not r["body"].get("first_visit") or (r["body"]["decision"] == "Declined" or r["body"].get("closed_at")) and not r["body"].get("office_told_at")]
     pids = [r["patient"] for r in rows]; folk = {r["record_key"]: r["body"] for r in c.execute("select record_key, body from record where source = 'patients' and record_key = any(%s)", (pids,))}; worked = {}
     for r in c.execute("select source, record_key k, body from worked_out where source in ('referral','referral-check','referral-step') and patient_id = any(%s) order by record_key", (pids,)): worked.setdefault(r["source"], {})[r["k"]] = r["body"]
     routes = {}
     for r in c.execute("select patient_id p, body from record where source = 'faxes' and patient_id = any(%s) order by first_known", (pids,)):
         if r["body"].get("direction") == "In" and r["body"].get("documents"): routes[r["p"]] = r["body"]
+    own = {}
+    for step in worked.get("referral-step", {}).values():
+        if step["state"] not in ("done", "not needed"):
+            own.setdefault(step["referral"], []).append(step)
     visits = intake.first_visits(k, g.me["signed_in"], pids); out = []
     for r in rows:
         b, p, w = r["body"], folk.get(r["patient"]), worked.get("referral", {}).get(r["key"], {})
@@ -117,7 +123,7 @@ def queue(k, c, now):
         due = (w.get("first_visit_due") or {}).get("at"); hours = w.get("hours_left") if state != "Declined" else (day_end(b.get("closed_at") or b["decided_at"]) - now).total_seconds() / 3600
         short = [m for _, x in open_ if x["result"] == "not met" for m in x.get("missing") or [x["question"].lower()]] or [m for _, x in open_ for m in x.get("missing") or [x["question"].lower()]]
         stage = ("Tell the office", "warn") if state == "Declined" else ((f"First visit {words.short_day(visit['date'])}", "mint") if visit else ("Needs a first visit", "warn")) if state == "Accepted" else ("Still coming in", "mute") if coming else ("Unsafe until checked", "red") if any(x.get("urgent") for _, x in open_) else (f"Missing {short[0]}", "warn") if short else ("Review", "cyan")
-        out.append(dict(own=[y for y in worked.get("referral-step", {}).values() if y["referral"] == r["key"] and y["state"] not in ("done", "not needed")], key=r["key"], pid=r["patient"], b=b, name=f"{p['first']} {p['last']}", state=state, hours=hours, due=due, open=open_, short=short, stage=stage, route=(routes.get(r["patient"]) or {}).get("route") or b.get("via") or "", docs=len((routes.get(r["patient"]) or {}).get("documents") or []), visit=visit, checked=bool(any(x for _, x in checks))))
+        out.append(dict(own=own.get(r["key"], []), key=r["key"], pid=r["patient"], b=b, name=f"{p['first']} {p['last']}", state=state, hours=hours, due=due, open=open_, short=short, stage=stage, route=(routes.get(r["patient"]) or {}).get("route") or b.get("via") or "", docs=len((routes.get(r["patient"]) or {}).get("documents") or []), visit=visit, checked=bool(any(x for _, x in checks))))
     return sorted(out, key=lambda x: (x["hours"] is None, x["hours"] or 0, x["key"]))
 
 def routes(app, k):
@@ -143,8 +149,9 @@ def routes(app, k):
     def queue_page(told=None, typed=None, code=200):
         a = request.args; k.fresh()
         with k.seen() as c:
-            now = k.now(c); every = queue(k, c, now); names = k.names(c); today = now.date().isoformat(); week = (now - timedelta(7)).isoformat()
-            lately = [r for r in store.find(c, "referrals") if r["body"]["received_at"] >= week]; got = [r for r in lately if r["body"]["received_at"][:10] == today]; branches = [r["key"] for r in store.find(c, "branches")]
+            referrals = store.find(c, "referrals")
+            now = k.now(c); every = queue(k, c, now, referrals); names = k.names(c); today = now.date().isoformat(); week = (now - timedelta(7)).isoformat()
+            lately = [r for r in referrals if r["body"]["received_at"] >= week]; got = [r for r in lately if r["body"]["received_at"][:10] == today]; branches = [r["key"] for r in store.find(c, "branches")]
             clear = {r["k"] for r in c.execute("select body->>'referral' k from worked_out where source = 'referral-check' and patient_id = any(%s) group by 1 having bool_and(body->>'result' = 'met' or not coalesce((body->>'urgent')::boolean, false) and body->>'goes_to' is distinct from 'Office')", ([r["patient"] for r in lately],))}
             matched = {r["patient_id"] for r in c.execute("select distinct d.patient_id from part d join part p on p.source = 'patients' and p.patient_id = d.patient_id and p.body ? 'last' where d.source = 'documents' and d.patient_id = any(%s) and d.body->>'text' ilike '%%' || (p.body->>'last') || '%%'", ([r["patient"] for r in lately],))}
             k.note(c, "read", "Referral queue", found=len(every)); room = {}

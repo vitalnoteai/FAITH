@@ -21,7 +21,7 @@ from .. import doses
 from ..reading import packet
 from ..rules.dates import day, day_end, moment
 from ..rules.library import NoRule
-from ..words import DISCIPLINE, short_day
+from ..words import clock_time, DISCIPLINE, short_day
 
 CHECKS = [("face-to-face", "Face-to-face visit"), ("skilled-need", "Skilled need"), ("homebound", "Homebound"), ("order", "The order"), ("diagnoses", "Diagnoses"), ("medicines", "Medicines"), ("who-signs", "Who will sign"), ("payer", "Payer"), ("getting-there", "Getting there safely"), ("other-care", "Other care")]
 MET, NOT, UNSURE = "met", "not met", "can't tell"
@@ -542,7 +542,7 @@ def first_late(w):
     c = w.clock
     if not c or c["state"] not in ("overdue", "done late"): return None
     due = moment(c["due"]); why = next(((x, h["words"]) for x in [*w.ours, *w.papers, *(Box(key=d.key, at=d.first_known, kind=d["kind"], text=d["text"] or "", dated=d["dated"], by=d["author"], rec=d) for d in w.p.all("documents") if d["kind"] == "Missed visit note")] if x.at >= w.got for h in packet.said(x.text, "late") if not h["no"] and (h["means"] == "first" or not c["done_at"] or x.at.date() <= day(c["done_at"]))), None)
-    deadline = f"The order named {short_day(due)} for the first visit" if w.r["ordered_start"] else f"The first visit was due by {short_day(due)} at {due:%-I:%M %p}"
+    deadline = f"The order named {short_day(due)} for the first visit" if w.r["ordered_start"] else f"The first visit was due by {short_day(due)} at {clock_time(due)}"
     line = deadline + (f", and it was {c['late_by']} late." if c["done_at"] else ", and it hasn't been made.")
     if not w.r["ordered_start"]: line += " No order names a later day."
     order = w.order_voice(w.now); shut = max(due, why[0].at) if why else None; over = w.over and w.over[0] <= w.now and w.over

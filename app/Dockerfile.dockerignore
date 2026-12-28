@@ -2,6 +2,7 @@
 *
 !app/requirements.txt
 !app/faith
+!app/casework
 !app/scorer/results.csv
 !registers
 !data/made-up-agency/agency

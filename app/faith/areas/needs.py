@@ -146,7 +146,7 @@ def routes(app, k):
         elif kind == "note" and (u := url("CL09", encounterId=b["record"][1]) or (f"/my/notes/{b['record'][1]}" if (b["from_whom"] or {}).get("person") == g.me["person_id"] else None)): out.append(("Open the note", u, None))
         elif kind == "mismatch" and b["record"] and b["record"][0] == "orders" and (u := url("COD")): out.append(("See what the pages say", u, None))
         elif kind == "coverage" and (u := url("COV")): out.append(("Open coverage checks", u + "?show=changed", None))
-        elif kind in ("missed", "week", "missed-visit-note") and (u := url("OP06")) and (s := x.gap(b)): out.append(("See who can go" if kind == "week" else "Say why, or fill it", f"{u}?for={s}", None))
+        elif kind in ("missed", "week", "missed-visit-note") and (u := url("OP06")) and (s := x.gap(b)): out.append(("See who can go" if kind == "week" else "Review the visit" if kind == "missed-visit-note" else "Say why, or fill it", f"{u}?for={s}", None))
         if kind == "concern" and (u := door(k, x.pid, b["record"])): out.append(("Answer it", u, None))
         if (u := door(k, x.pid, b["record"])) and not (out and out[0][1] == u): out.append(("Open the record", u, None))
         if b["state"] == "overdue" and kind != "concern" and k.may("need-line") and (u := url("OP08", eid=b["line_id"])): out.append(("Ask somebody to decide", u, None))

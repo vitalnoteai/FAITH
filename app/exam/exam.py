@@ -14,18 +14,17 @@ says so a planted problem counts as missed and a flag on a clean case counts as 
 Cases are kept in FAITH's own folder outside the repository (settings.HOME/exam), because this repository is public and a case that has been read by whoever builds FAITH isn't an outside case any more.
 results.csv is in the repository. It gets a line when FAITH's answers are sealed, one when the writers' are opened and one when the exam is finished, so an exam that was opened and dropped still shows. Each line holds marks of what was sealed,
 and a file that was changed afterward doesn't match them. A step has happened once its line is on file and not before, so a step that was cut short is done again with the same command and never gets a second line."""
-import contextlib, csv, fcntl, hashlib, io, json, os, re, subprocess, tempfile, time
+import contextlib, csv, hashlib, io, json, os, re, subprocess, tempfile, time
 from collections import Counter
 from datetime import datetime, timezone
 from . import cases
-from .cases import Wrong
+from casework.wording import Wrong
+from casework.review import answer, says
 
 NEED, CLEAN = 100, 6          # HH-714 and the exam's own rules: at least 100 cases, and about 6 in 10 with nothing wrong
 RESULTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results.csv"); PRACTICE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "practice-cases.csv")
 FIELDS = ["at", "state", "name", "for", "cases", "licenses", "build", "cases_mark", "said_mark", "answers_mark", "something_wrong", "caught", "missed", "nothing_wrong", "left_alone", "flag_was_true", "couldnt_work_out", "false_alarms", "unsafe_missed", "unsafe_looked_at", "counts_for_a_release", "why_not"]
 SEALED, OPENED, FINISHED = "Sealed", "Opened", "Finished"; TAKING, CUT, READING = "Taking cases", "Cut short", "Being read"          # the first three are lines in results.csv, and the others are where an exam is between them
-LATE = {"first-visit", "resumption", "transfer-record", "recertification", "discharge-summary", "notice-of-admission", "therapy-reassessment", "aide-supervision-skilled", "aide-supervision-unskilled", "order-late"}          # a date a rule sets, so doing it late is worth saying after it's done
-SAME = {"first-visit": "first_visit_late", "visits": "ordered_visit_not_made", "missed-visit-note": "ordered_visit_not_made"}          # a date and a flag that say one thing
 
 def home():
     from faith import settings
@@ -39,6 +38,7 @@ def saving(what, then=""):
     try: yield
     except OSError as e: raise Wrong(f"FAITH couldn't save {what}: {(e.strerror or 'something went wrong').lower()}{then}")
 def locked(fd, wait, busy):
+    import fcntl  # Only release operations require a POSIX lock.
     end = time.monotonic() + wait
     while True:
         try: return fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -247,103 +247,6 @@ def take(name, data, what_for=""):
         was = about(name); put(os.path.join(at, "answers.json"), a); put(os.path.join(at, "questions.json"), sorted(q.values(), key=lambda r: (r["case_id"][:4], int(r["case_id"].split("-")[1]))))
         put(os.path.join(at, "about.json"), dict(name=name, what_for=what_for or was["what_for"], taken=now()))
         return fine, bad, notes([dict(r, **a.get(k, {c: "" for c in cases.ANSWERED}), _answered=k in a) for k, r in q.items()])
-
-def says(p, ag, stage=""):
-    """What FAITH would tell somebody about this patient today: every open flag, every date that was missed, every claim that has to wait and, while it's still a referral, every question about it.
-    Each one is a line of its own, the way staff would see it. Three short weeks are three lines, and a person has to say something about each."""
-    m, out, flagged = p.made, [], set()
-    from faith.engine.lines import CLOSES
-    def name(w):
-        if isinstance(w, dict): return w.get("role") or w.get("name") or ""
-        if isinstance(w, list): return ", ".join(name(x) for x in w)
-        return str(w or "")
-
-    def add(kind, what, who, closes, since, due=None, records=()):
-        if not what: return
-        sources = []
-        for src, key in records:
-            rec = p.get(src, key)
-            # The generated record key contains the case number. Keep the within-chart
-            # reference stable if an otherwise identical case is assigned a new number.
-            local = str(key).replace(p.id + "-", "")
-            for ident in (rec and rec.get("source_ids")) or [f"{src}/{local}"]:
-                if ident and ident not in sources: sources.append(ident)
-        item = dict(kind=kind, what=what, who=name(who), closes=closes or "", since=str(since or "")[:10])
-        if due: item["due"] = str(due)
-        if sources: item["sources"] = sources
-        if item not in out: out.append(item)
-
-    # These are the same tasks used by the agency desks. Never use the writer's answers.
-    for r in m["concern"]:
-        b = r.body.get("chart_alert")
-        if b and r.body["state"] != "closed":
-            add(b["kind"], b["sentence"], b["owner"], b["closes"], b["at"], b["due"], [("documents", b["document"])])
-    for r in m["plan-answer"]:
-        b = r.body
-        if b["pays"] != "first" or b["state"] not in ("ask now", "waiting for an answer", "approval ran out", "visits past approval"): continue
-        w = b.get("waiting") or {}
-        docs = [("documents", w["document"])] if w.get("document") else []
-        for auth in (b.get("auth_id"), w.get("auth_id")):
-            if auth: docs.append(("authorizations", auth))
-        deadlines = [str(d) for d in (w.get("before_visit"), w.get("due"), b.get("ask_by")) if d]
-        add("authorization", b["next"], b["who"], "Written approval covering the visit or a documented decision on the request",
-            w.get("reported") or w.get("asked") or b.get("ask_by") or p.today,
-            min(deadlines, key=lambda d: d + "T23:59" if len(d) == 10 else d, default=None), docs)
-    for r in m["denial-line"]:
-        b = r.body
-        if b["state"] in ("won", "over", "let stand"): continue
-        filed = b["appealed"]
-        step = "Track the filed appeal" if filed else "Review the denial and record the next step"
-        due = b.get("appeal_due") if not filed else None
-        if due: step += f". Appeal deadline {due}"
-        add("denial", f"Claim denied for {b['reason']}. {step}.", b["owner"],
-            "The payer's decision or a documented decision to let the denial stand", b["denied"], due, [("denials", r.key)])
-    for r in m["need-line"]:
-        b = r.body
-        if b["kind"] not in ("booking", "note") or b["state"] == "done": continue
-        due = b["by_when"]["at"]
-        if b["kind"] == "note" and (not due or str(due)[:10] > str(p.today)): continue
-        add("booking" if b["kind"] == "booking" else "unsigned-note",
-            f"{b['what']}. {b['why']}", b["from_whom"], b["closed_by"]["needs"], b.get("opened_at") or due, due,
-            [b["record"]] if b.get("record") else [])
-    for k, rows in m.items():
-        if not k.startswith("mismatch-"): continue
-        for r in rows:
-            b = r.body
-            if b["state"] != "open": continue
-            flagged.add(b.get("check"))
-            docs = [("documents", x["doc_id"]) for x in b.get("pages") or [] if x.get("doc_id")]
-            add(b["flag"], b["sentence"], b.get("who") or b.get("person"), b.get("closes_with"), b.get("opened_at"), b.get("due"), docs)
-    for r in m["clock"]:
-        b = r.body
-        if SAME.get(b["limit"] or b["name"].split(",")[0].split(" ")[-1]) in {x["kind"] for x in out}: continue
-        reminder = b["limit"] in ("order-reminder-1", "order-reminder-2")
-        if reminder and b["state"] in ("due soon", "overdue") and b.get("due") and b["due"][:10] <= str(p.today):
-            add(b["limit"], b["name"] + ". Follow up with the signing office.", b["who"],
-                "Record the reminder or receive the signed order", b["due"], b["due"], b["based_on"])
-        elif b["state"] == "overdue" or b["state"] == "done late" and b["limit"] in LATE:
-            what = f"{b['name']}: " + (f"was due {b['due'][:10]}" + (f", {b['late_by']} late" if b.get("late_by") else "") if b.get("due") else b.get("why", "")) + (f". {b['why']}" if b.get("why") else "")
-            add(b["limit"] or b["name"], what, b.get("who") or b.get("owner"), CLOSES.get(b["limit"]) or b.get("settles"),
-                b.get("due"), b.get("due"), b.get("based_on") or [])
-    for r in m["referral-check"] if stage.lower() == "referral" else ():
-        b = r.body
-        if b["result"] != "met" and b.get("missing") and not any(c and b["check_id"].endswith("-" + c) for c in flagged): add("referral-check:" + b["question"], f"{b['question']}: " + "; ".join(b["missing"]), name(b.get("goes_to")), None, b.get("opened_at"))
-    for r in m["claim-check"]:
-        for x in r.body["checks"]:
-            if x["state"] in ("missing", "can't tell") and not (x["id"] == "diagnosis" and "diagnosis_not_in_doctors_record" in {y["kind"] for y in out}):
-                add("claim-check:" + x["id"], f"{x['name']}: {x['says']}", x.get("who"), x.get("what"), x.get("since"),
-                    records=[x["record"]] if x.get("record") else [])
-    return out
-
-def answer(rows, staff=None):
-    """FAITH works each case alone, in memory, with the clock on the day the writer named. Nothing is saved to any agency and no other case is in the room."""
-    from faith import engine
-    from faith.rules import library
-    staff = staff or cases.Staff(); lib = library.starting(); base = cases.agency_parts(staff); out = []
-    for r in rows:
-        at = datetime.fromisoformat(cases.a_day(r["as_of"]) + "T23:59"); l = sorted([*base, *cases.parts(r, staff)], key=lambda x: x[0]); ag = engine.build([(w, i, s, k, p, b, body) for i, (w, s, k, p, b, body) in enumerate(l, 1)], at, lib); engine.work(ag); p = ag.patients[r["case_id"]]
-        out.append(dict(case_id=r["case_id"], as_of=at.date().isoformat(), says=says(p, ag, cases.the_stage(r["visit_type_or_stage"])), couldnt=sorted(p.bad)))
-    return out
 
 def run(name):
     """FAITH's turn. One run for these cases, ever: the lock keeps a second one out, the cases are marked as used before the work starts, and what FAITH said is sealed once its line is on file.

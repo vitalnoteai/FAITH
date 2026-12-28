@@ -26,7 +26,7 @@ from types import SimpleNamespace as Box
 from . import works
 from ..rules.dates import add, day, day_end, moment, episode_day
 from ..rules.library import NoRule
-from ..words import VISIT, DISCIPLINE, short_day
+from ..words import clock_time, VISIT, DISCIPLINE, short_day
 
 SKILLED, THERAPY = ("SN", "PT", "OT", "ST"), ("PT", "OT", "ST")
 ROUTINE = {"SN": ("NURSE", ["RN", "LPN"]), "PT": ("THERAPY", ["PT", "PTA"]), "OT": ("THERAPY", ["OT", "COTA"]), "ST": ("THERAPY", ["ST"]), "AIDE": ("AIDE", ["AIDE"]), "MSW": ("MSW", ["MSW"])}
@@ -59,7 +59,7 @@ def says(v):
     """A day, with the time when there is one."""
     if v is None: return ""
     if isinstance(v, str) and "T" not in v or not isinstance(v, str) and not hasattr(v, "hour"): return short_day(v)
-    m = moment(v); return short_day(m.date()) if (m.hour, m.minute) == (23, 59) else f"{short_day(m.date())} at {m.strftime('%-I:%M %p')}"
+    m = moment(v); return short_day(m.date()) if (m.hour, m.minute) == (23, 59) else f"{short_day(m.date())} at {clock_time(m)}"
 def text(v): return v.isoformat(timespec="minutes") if hasattr(v, "hour") else str(v) if v else None
 def gap(due, then):
     """How late, in words. A limit that ends with the day is late by days."""
@@ -69,6 +69,28 @@ def gap(due, then):
 def on(v): return day(v["date"])
 def kinds(v): return {v["visit_type"], *(v["also"] or ())}
 def src(*recs): return [[r.source, r.key] for r in recs if r is not None]
+
+def summary_for(doc, discharged, through, next_start=None):
+    """Only this agency's transmission for this episode can settle its clock.
+
+    Older agency records use the dated summary as the send record. Without a
+    discharge key, don't borrow one from a later stretch of care.
+    """
+    if doc.get("kind") != "Discharge summary" or doc.get("transmitted") is False:
+        return False
+    sent = doc.get("dated")
+    if not sent or not discharged <= sent <= through:
+        return False
+    if doc.get("discharged"):
+        return doc["discharged"] == discharged
+    return not next_start or sent < next_start
+
+def documented_call(after, through):
+    """The actual call date, never the date of an office visit or an appointment."""
+    if not after or not (called := after.get("follow_up_call")):
+        return None
+    if after["discharged"] <= called <= min(through, after.get("watch_ends") or through):
+        return called
 
 NEVER_BILLED = ("AIDE_SUP", "NOT_ADMITTED")          # a visit to check on an aide, and one where nobody was admitted
 def unbilled(p, b):
@@ -318,9 +340,20 @@ class Book:
             if ep.why != "the patient was discharged": continue
             t = ep.end.isoformat(); began = f"Discharged {short_day(t)}"; v = next((v for v in ep.done if v["visit_type"] == "DC"), None); a = next(iter(b.tested(ep, 9)), None); owner = (a or v or ep.first)["staff_id"]; after = next((r for r in b.p.all("after-discharge") if r["discharged"] == t), None)
             b.row(f"discharge:{t}", "discharge-assessment", began, t, opened_by="Care ended", code="DC", point="9", done=a and a["completed"], owner=owner, based=[ep.by, a])
-            d = next((d for d in b.paper("Discharge summary") if (d["discharged"] or d["dated"]) >= t), None)
-            b.row(f"discharge-summary:{t}", "discharge-summary", began, t, opened_by="Care ended", name="Discharge summary to the doctor", code="DC", done=d and d["dated"], owner=owner, based=[ep.by, d], did="it was sent")
-            b.row(f"call-after-discharge:{t}", "call-after-discharge", began, t, opened_by="Care ended", name="Call after discharge", done=after and after["follow_up_call"], who=["RN", "LPN"], owner=owner, based=[ep.by, after], did="the call was")
+            through = text(b.today)
+            d = min((d for d in b.paper("Discharge summary") if summary_for(d, t, through, text(ep.next))),
+                    key=lambda d: (d["dated"], d.key), default=None)
+            called = documented_call(after, through)
+            # A documentation deadline still runs when the feed lacks a receipt.
+            # Keep both checks open without alleging the work was never done.
+            b.row(f"discharge-summary:{t}", "discharge-summary", began, t, opened_by="Care ended",
+                  name="Discharge summary to the doctor", code="DC", done=d and d["dated"], owner=owner,
+                  based=[ep.by, d], did="it was sent", evidence="documented" if d else "unverified",
+                  why=None if d else f"{began}. No transmission record is linked. Check the outgoing log before sending the summary.")
+            b.row(f"call-after-discharge:{t}", "call-after-discharge", began, t, opened_by="Care ended",
+                  name="Call after discharge", done=called, who=["RN", "LPN"], owner=owner,
+                  based=[ep.by, after], did="the call was", evidence="documented" if called else "unverified",
+                  why=None if called else f"{began}. No agency call record is linked. Check the call log for this discharge.")
     def send(b):
         code = {1: "SOC", 3: "ROC", 4: "RECERT", 5: "FOLLOWUP", 6: "TRANSFER", 7: "TRANSFER_DC", 8: "DEATH", 9: "DC"}
         for a in b.tests:
@@ -390,8 +423,15 @@ class Book:
             if v["status"] == "missed" or v["status"] == "scheduled" and on(v) < b.today:
                 d = note.get(v["note_id"]) if v["status"] == "missed" else None; ep = next((e for e in reversed(b.eps) if e.soc <= on(v)), None); s = ep and next((s for s in ep.stays if s.counts and s.start <= on(v) and (not s.back or on(v) <= s.back)), None); kind = VISIT.get(v["visit_type"], "Visit")
                 over = None if d else f"the patient was in the hospital from {short_day(s.start)}" if s else b.ended(ep) if ep and ep.end and ep.end < on(v) else None
-                b.row(f"missed:{v.key}", "missed-visit-note", f"{kind} on {short_day(v['date'])} " + ("was missed" if v["status"] == "missed" else "was on the schedule and nothing says it was made"), v["date"], opened_by="Visit missed" if v["status"] == "missed" else "The day ended with no visit note", name="Missed visit written up", code="MISSED", done=d["dated"] if d else v["told"] and v["reason_at"], closed=over, owner=v["staff_id"], based=[v, d],
-                      did="the reason was written", more=f"Reason: {v['missed_reason']}." if v["missed_reason"] else "It may be a visit that hasn't synced." if v["status"] == "scheduled" else "")
+                check = v["status"] == "scheduled"
+                done = d["dated"] if d else v["told"] and v["reason_at"]
+                name = ("Visit no longer needed" if over and not done else "Missed visit documented" if done else
+                        "Check whether the visit occurred" if check else "Document the missed visit")
+                b.row(f"missed:{v.key}", "missed-visit-note", f"{kind} on {short_day(v['date'])} " + ("was scheduled but has no visit note" if check else "was missed"), v["date"],
+                      opened_by="The day ended with no visit note" if check else "Visit missed", name=name, code="MISSED", done=done, closed=over, owner=v["staff_id"], based=[v, d],
+                      did="the reason was written", verify_visit=check,
+                      late="Check with the clinician and look for an unsynced note first." if check else None,
+                      more=f"Reason: {v['missed_reason']}." if v["missed_reason"] else "The clinician may have a note waiting to sync." if check and not over else "")
 
     def weeks(b, ep):
         """Visits made against visits ordered, week by week and discipline by discipline."""

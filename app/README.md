@@ -1,5 +1,8 @@
 # FAITH app
 
+**Founder practice.** Open Practice agency to follow one saved patient through the referral desk, visits, billing and discharge. To review a separate batch without adding patients to the agency, choose [Review synthetic charts](exam/SYNTHETIC-PRACTICE.md). Only fictional records are allowed.
+
+
 All 12 steps: the base, the rule library, intake, ADAPT, tracking with the needs list, what happens between the visits, claims and denials, messages, business development, the leaders' pages with Medicare's measures, the whole agency run from the screens, and the outside exam with a new agency's own copy. The exam hasn't been taken, because nobody outside has written its cases yet. Made-up patients only.
 
 ## What works

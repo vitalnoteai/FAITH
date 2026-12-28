@@ -26,7 +26,7 @@ from .visits import item, papers, voice
 from .windows import unbilled, unsigned, visit_words
 from ..rules.dates import add, day, episode_day
 from ..rules.library import NoRule
-from ..words import DISCIPLINE, VISIT, short_day
+from ..words import clock_time, nice_day, DISCIPLINE, VISIT, short_day
 
 OK, MISSING, UNSURE, NOT_NEEDED = "met", "missing", "can't tell", "not needed"
 PROVIDER = (SUMMARY, DOCTOR, OFFICE, PROBLEMS, ANSWER)          # pages a provider wrote. Ours, and the cover sheet, prove nothing about a diagnosis
@@ -190,7 +190,7 @@ def claims(p, ag):
         work = sorted(works_[c.key], key=lambda w: (w["at"] or "", w.key)); step = lambda *k: [w for w in work if w["step"] in k]; sent = max([x for x in (c["sent"], *(w["at"][:10] for w in step("sent"))) if x], default=None)
         cor = (step("corrected") or [None])[-1]; old = lambda at: bool(cor) and str(at)[:10] <= cor["at"][:10]          # what the payer did before the claim was corrected says nothing about the claim as it stands now
         if sent and cor and old(c["sent"] or "") and not any(w["at"] > cor["at"] for w in step("sent")): sent = None          # it went, and then somebody corrected it, so it has to go again with a new yes
-        checks.append(dict(id="filing", name="Time left to file", state=OK if sent or left is None or left >= 0 else MISSING, says=f"Sent {nice(sent)}." if sent else f"File it by {by:%b %-d, %Y}, {many(left, 'day')} from now." if by and left >= 0 else f"The last day to file was {short_day(by)}." if by else f"{ours(ag, c['payer_id'])}'s own limit is in its contract, and the contract isn't on file.", record=["claims", c.key], what="a claim filed in time", who=desk(ag, "Biller", p.branch), since=c["to"], more=[]))
+        checks.append(dict(id="filing", name="Time left to file", state=OK if sent or left is None or left >= 0 else MISSING, says=f"Sent {nice(sent)}." if sent else f"File it by {nice_day(by)}, {many(left, 'day')} from now." if by and left >= 0 else f"The last day to file was {short_day(by)}." if by else f"{ours(ag, c['payer_id'])}'s own limit is in its contract, and the contract isn't on file.", record=["claims", c.key], what="a claim filed in time", who=desk(ag, "Biller", p.branch), since=c["to"], more=[]))
         fails = [x for x in checks if x["state"] in (MISSING, UNSURE)]; one = fails[0] if fails else None; now = agreed(p, c, plan)
         yes = (step("yes") or [None])[-1]; gone = step("taken back"); yes = None if yes and gone and gone[-1]["at"] > yes["at"] else yes; changed = [w for k, w in PARTS if (yes["covers"] or {}).get(k) != now[k]] if yes else []; back = [w for w in step("yes") if w["covers"]]
         ans = sorted((r for r in replies[c.key] if not old(r["at"])), key=lambda r: r["at"]); last_ans = ans[-1] if ans else None; said, file_ = (([w for w in step(k) if not cor or w["at"] > cor["at"]] or [None])[-1] for k in ("reply", "file")); money = sorted(paid[c.key], key=lambda r: r["paid"]); no = sorted(denied[c.key], key=lambda r: r["denied"]); got = sum(r["paid_cents"] for r in money)
@@ -263,7 +263,7 @@ def denials(p, ag):
         ref = p.one("referrals"); clerk = lambda role: desk(ag, role, p.branch)
         if "records not received" in reason:
             sent = [f for f in p.all("faxes") if f["direction"] == "Out" and f["result"] == "Delivered" and (f["claim_id"] or f.key.replace("FAX-", "")) == r["claim_id"] and f["at"][:10] <= r["denied"]]
-            if sent: f = sent[-1]; right = "no"; proof = [dict(what=f"{many(f['pages'], 'page')} went by {f['route'].lower()} on {nice(f['at'])} at {datetime.fromisoformat(text(f['at'])):%-I:%M %p}, and the receipt says {f['result'].lower()}", record=["faxes", f.key], at=f["at"])]; began = dict(where=ours(ag, r["payer_id"]), role=None); lesson = "The records got there. Send the receipt with the appeal, and keep a receipt with every packet."
+            if sent: f = sent[-1]; right = "no"; proof = [dict(what=f"{many(f['pages'], 'page')} went by {f['route'].lower()} on {nice(f['at'])} at {clock_time(datetime.fromisoformat(text(f['at'])))}, and the receipt says {f['result'].lower()}", record=["faxes", f.key], at=f["at"])]; began = dict(where=ours(ag, r["payer_id"]), role=None); lesson = "The records got there. Send the receipt with the appeal, and keep a receipt with every packet."
             else: piece = "proof the records were sent"; holder = clerk("Compliance lead")["name"]; began = dict(where="The record request", role="Compliance lead"); lesson = "Nothing shows the records went out. Every packet keeps its receipt."; right = "can't tell"
         elif "face-to-face" in reason:
             x = ck.get("face"); shows = x and x["says"].split(" This checks the date.")[0].rstrip(".")          # a side note to the reader here isn't for the payer

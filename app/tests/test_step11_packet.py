@@ -97,7 +97,10 @@ def story(w):
     w.post("EMP-122", f"/revenue/claims/start/{first}/make", None, total="2450.00", looked="yes", seen="1"); SAW["miscounted"] = w.rows("claims"); n = len(next(iter(SAW["due"].values()))["visit_ids"]); w.claim(first, "2450.00", n); C = f"/revenue/claims/{PID}-C01"
     w.post("EMP-122", C + "/send", "Nobody has said yes", seen=w.mark(C)); w.press(C, "yes", "Authorized", looked="yes"); w.press(C, "send", "Sent"); w.post("EMP-122", C + "/send", "It already went", seen=w.mark(C)); w.press(C, "reply", None, what="file accepted"); w.press(C, "reply", None, what="claim accepted"); SAW["sent"] = w.made("claim-check")[f"{PID}-C01"]
     # The July 8 therapy visit is never made. Nobody wrote why, so it's on the scheduler's list until somebody does
-    w.at("2026-07-10"); w.by("EMP-095").get("/operations/schedule"); SAW["no word"] = w.made("visit-gap", "EMP-095"); slot = next(iter(SAW["no word"])); w.post("EMP-095", "/operations/gaps/reason", "Say why it wasn't made", slot=slot, why=""); w.post("EMP-095", "/operations/gaps/reason", "Saved with the reason", slot=slot, why="His heart doctor's visit ran over and he was too tired", told="Dr. Thornebury's office, by phone"); SAW["said why"] = w.made("visit-gap", "EMP-095")
+    w.at("2026-07-10"); w.by("EMP-095").get("/operations/schedule"); SAW["no word"] = w.made("visit-gap", "EMP-095")
+    SAW["visit unconfirmed"] = w.needs()
+    slot = next(iter(SAW["no word"])); w.post("EMP-095", "/operations/gaps/reason", "Say why it wasn't made", slot=slot, why=""); w.post("EMP-095", "/operations/gaps/reason", "Saved with the reason", slot=slot, why="His heart doctor's visit ran over and he was too tired", told="Dr. Thornebury's office, by phone"); SAW["said why"] = w.made("visit-gap", "EMP-095")
+    SAW["visit documented"] = w.needs()
     # Care winds down. The notice goes in his hands more than two days ahead
     w.plan("2026-07-15", "SN", "2026-07-21", NIGHT, "DC"); SAW["tell him"] = w.needs(); U = f"/episodes/{PID}-E1"; w.at("2026-07-13"); w.chart("2026-07-13", "SN", *sn(187, "0.4 by 0.3 by 0", "He could say back all three warning signs and when to call"))
     w.post(NURSE, U + "/notice", "Write who signed", ends="2026-07-21", day="2026-07-13", how="refused", words=""); w.post(NURSE, U + "/notice", "8 days before care ends", ends="2026-07-21", day="2026-07-13", how="signed"); w.post(NURSE, U + "/notice", "already on file", ends="2026-07-21", day="2026-07-13", how="signed"); SAW["told"] = w.needs()
@@ -129,6 +132,15 @@ def test_every_visit_ordered_was_made_or_says_why_it_was_not(walk):
     assert [(b["kind"], b["date"]) for b in SAW["no word"].values()] == [("no word", "2026-07-08")] and not SAW["said why"]
     v = walk.rows("visits").values(); n = lambda d, s: sum(b["discipline"] == d and b["status"] == s for b in v); assert (n("SN", "done"), n("PT", "done"), n("PT", "missed")) == (11, 11, 1) and not [b for b in v if b["status"] == "scheduled" and b["date"] <= "2026-07-21"]
     notes = {b["visit_id"] for b in walk.rows("documents").values() if b.get("visit_id") and b.get("signed_at")}; assert {b["visit_id"] for b in v if b["status"] == "done"} <= notes; assert SAW["assistant"] == {"ASSIST"}          # the same ordered visit, under the name it has when an assistant makes it
+
+def test_a_gap_asks_for_verification_before_its_recorded_as_missed(walk):
+    waiting = SAW["visit unconfirmed"]["Check whether the visit occurred"]
+    assert waiting["state"] == "overdue"
+    assert "No visit note" in waiting["whats_in_the_way"]
+    assert "completed visit note" in waiting["closed_by"]["needs"]
+    after = SAW["visit documented"]
+    assert "Check whether the visit occurred" not in after
+    assert after["Missed visit documented"]["state"] == "done"
 def test_a_claim_waits_for_its_30_days_a_count_that_is_right_and_a_yes(walk):
     assert not SAW["too soon"] and not SAW["miscounted"] and SAW["sent"]["stage"] == "accepted" and SAW["sent"]["yes"]["name"] == "Ursula Larkspurry"; l = walk.rows("claims"); assert {k: b["paid_cents"] for k, b in l.items()} == {f"{PID}-C01": 245000, f"{PID}-C02": 140000}; ids = [i for b in l.values() for i in b["visit_ids"]]
     done = {k for k, b in walk.rows("visits").items() if b["status"] == "done"}; assert len(ids) == len(set(ids)) and set(ids) == done          # every visit made is on one claim, and nothing else is

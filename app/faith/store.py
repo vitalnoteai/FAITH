@@ -40,7 +40,14 @@ def get(c, source, key):
 def find(c, source, patient=None, **same):
     """Every record of one kind that this person may see. same: fields that must match, as text."""
     sql, v = "select record_key key, patient_id patient, branch, first_known, last_known, body from record where source = %s", [source]
-    if patient: sql += " and patient_id = %s"; v.append(patient)
+    if patient:
+        # "record" takes max(patient_id) over all visible parts. Narrow the
+        # source keys first so a single chart needn't merge the whole agency.
+        # Still merge every visible part of those keys and check the final ID.
+        sql += """ and record_key = any(array(
+                       select record_key from part where patient_id = %s and source = %s
+                   )) and patient_id = %s"""
+        v += [patient, source, patient]
     for k, x in same.items(): sql += " and body->>%s = %s"; v += [k, x]
     return c.execute(sql + " order by first_known, record_key", v).fetchall()
 

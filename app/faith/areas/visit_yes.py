@@ -48,9 +48,9 @@ def named(x): return x.get("name") if isinstance(x, dict) else x
 
 # ---- Reading the visits
 
-def visits(c, now):
+def visits(c, now, *, patient=None, key=None):
     """Every visit from yesterday to eight days out that this person may see. The database leaves out the rest."""
-    l = [dict(r["body"], branch=r["branch"]) for r in store.worked(c, "visit-yes")]; folk = {r["record_key"]: r for r in c.execute("select record_key, body->>'first' first, body->>'last' last, body->>'address' home from record where source = 'patients' and record_key = any(%s)", (list({b["patient"] for b in l}),))}
+    l = [dict(r["body"], branch=r["branch"]) for r in store.worked(c, "visit-yes", patient=patient, key=key)]; folk = {r["record_key"]: r for r in c.execute("select record_key, body->>'first' first, body->>'last' last, body->>'address' home from record where source = 'patients' and record_key = any(%s)", (list({b["patient"] for b in l}),))}
     for b in l:
         p = folk.get(b["patient"]) or dict(first=b["patient"], last="", home=""); r = STATES[b["state"]]; tone = r["tone"]
         b.update(first=p["first"], name=f"{p['first']} {p['last']}".strip(), town=(str(p["home"]).split(", ") + ["", ""])[1], needs=bool(b["who"]), tone="violet" if r["chip"] == "Clinician" and tone == "warn" else tone, title=r["name"], means=r["means"])
@@ -59,7 +59,7 @@ def visits(c, now):
 def stands_at(c, ids):
     """Where each visit stands, for the schedule, My day and the chart, so one change shows everywhere at once (HH-557). Empty for somebody who may not see it."""
     return {r["record_key"]: dict(STATES[r["s"]], state=r["s"]) for r in c.execute("select record_key, body->>'state' s from worked_out where source = 'visit-yes' and record_key = any(%s)", (ids,))}
-def one(c, vid, now): return next((b for b in visits(c, now) if b["visit"] == vid), None)
+def one(c, vid, now): return next((b for b in visits(c, now, key=vid) if b["visit"] == vid), None)
 def rank(b): return b["state"] == "made", b["state"] == "confirmed", not b["needs"], b["tone"] != "red", b["act_by"] or "9", b["start"] or "9", b["name"], b["visit"]
 def texts(b): return "A text" in b["ways"]
 def timed(b): return bool(b["window"])
@@ -126,13 +126,22 @@ def trouble(c, b, start, end):
 def fits(c, s, b, week, now, most=3):
     """Times that pass all three tests (HH-219): the same clinician is free, the ordered week still adds up and no deadline is touched. Each one says why it works."""
     opens, due, _ = deadline(c, b); first = max(now.date().isoformat(), opens or "", week["first"] if week else ""); last = min(x for x in (week["last"] if week else (on_(b["date"]) + timedelta(6)).isoformat(), due) if x); held = [o for r in store.find(c, "visit-time") if r["body"].get("state") in ("offered", "agreed") and str(r["body"].get("held_until") or "") > line.iso(now) and r["body"]["visit"] != b["visit"] for o in r["body"].get("offered") or [] if o.get("staff") == b["staff"]]; days = []; x = date.fromisoformat(first)
+    # Median durations are the same for every date in this one search.
+    # Load them afresh on each call. Never share them between requests.
+    durations = None
     while x.isoformat() <= last and len(days) < 7:
-        D = Day(c, x.isoformat()); mine = D.of(b["staff"], b["visit"]); home = [v for v in D.on if v["patient_id"] == b["patient"] and v["visit_id"] != b["visit"]]; busy = [w for v in mine + home if (w := when(v))] + [(minutes(o["start"]), minutes(o["end"])) for o in held if o["start"][:10] == D.day]
+        D = Day(c, x.isoformat(), durations=durations)
+        durations = D.took
+        mine = D.of(b["staff"], b["visit"]); home = [v for v in D.on if v["patient_id"] == b["patient"] and v["visit_id"] != b["visit"]]; busy = [w for v in mine + home if (w := when(v))] + [(minutes(o["start"]), minutes(o["end"])) for o in held if o["start"][:10] == D.day]
         ok = any(p["id"] == b["staff"] for p in D.folk) and b["staff"] not in D.old and (b["staff"], D.day) not in D.gone and (x.weekday() < 5 or mine) and load(mine + [dict(visit_type=b["visit_type"])], D.took) <= FULL_DAY; slots = []
         for h in STARTS if ok else ():
             a, z = f"{D.day}T{h:02d}:00", f"{D.day}T{h + 2:02d}:00"
             if at(a) - now > SOON and a != (b["window"] or [None])[0] and not any(clash(w, (h * 60, h * 60 + 120)) for w in busy): slots.append(dict(start=a, end=z, staff=b["staff"], words=f"{at(a):%a} {line.hour(a)} to {line.hour(z)}", why=f"{b['staff_name'].split()[0]} is free and has {many(len(mine), 'other visit')} that day" if mine else f"{b['staff_name'].split()[0]} has nothing else that day"))
-        days.append(slots); x += timedelta(1)
+        days.append(slots)
+        # Each day contributes one option before any day gets a second.
+        if sum(bool(options) for options in days) >= most:
+            break
+        x += timedelta(1)
     out = []
     while len(out) < most and any(days): out += [l.pop(0) for l in days if l][:most - len(out)]          # one from each day first, so there's a real choice
     return sorted(out, key=lambda o: o["start"])
@@ -515,7 +524,7 @@ def routes(app, k):
         pay = "Nobody has checked what the plan says." if not p else f"{payer} approved {p['approved']} and {max(p['left'] or 0, 0)} {'is' if p['left'] == 1 else 'are'} left" + (f", through {short_day(p['last_day'])}. A later day needs a new approval." if p.get("last_day") else ".") if p.get("approved") else f"{payer} pays for 30 days of care, not for each visit. Too few visits can lower that payment, and billing knows by how much." if "30 days" in str(p.get("how_it_pays")) else f"{payer} pays for each visit, so one that isn't made isn't paid."
         gaps = [r for r in store.worked(c, "visit-gap") if r["branch"] == b["branch"] and r["patient"] != b["patient"] and r["body"]["discipline"] == b["discipline"] and r["body"]["kind"] == "no day yet" and r["body"]["week"] and r["body"]["week"][0] <= b["date"] <= r["body"]["week"][1]]; folk = {r["record_key"]: r["n"] for r in c.execute("select record_key, (body->>'first') || ' ' || (body->>'last') n from record where source = 'patients' and record_key = any(%s)", ([r["patient"] for r in gaps[:2]],))}
         free = f"{many(len(gaps), 'other patient')} in {b['branch']} need{'s' if len(gaps) == 1 else ''} a {disc} visit this week: {', '.join(folk.values())}{' and more' if len(gaps) > 2 else ''}." if gaps else f"Nobody else in {b['branch']} is waiting for a {disc} visit this week, so {clin}'s time stays open."
-        near = [x for x in visits(c, now) if x["patient"] == b["patient"] and x["date"] == b["date"] and x["visit"] != b["visit"]]; also = [("Other visits that day", "; ".join(f"{DISCIPLINE.get(x['discipline'], 'Visit')}, {span(*x['window']) if x['window'] else 'no time yet'}, {x['title'].lower()}" for x in near) + ". Each one keeps its own answers.")] if near else []
+        near = [x for x in visits(c, now, patient=b["patient"]) if x["patient"] == b["patient"] and x["date"] == b["date"] and x["visit"] != b["visit"]]; also = [("Other visits that day", "; ".join(f"{DISCIPLINE.get(x['discipline'], 'Visit')}, {span(*x['window']) if x['window'] else 'no time yet'}, {x['title'].lower()}" for x in near) + ". Each one keeps its own answers.")] if near else []
         return [("The care that's still owed", care), ("Whether it can move", move), ("Payment", pay), ("The open time", free), *also]
 
     def out_of_week(v, day):

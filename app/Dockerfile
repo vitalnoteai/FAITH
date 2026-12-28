@@ -7,6 +7,7 @@ WORKDIR /srv
 COPY app/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY --chmod=u=rwX,go=rX app/faith ./app/faith
+COPY --chmod=u=rwX,go=rX app/casework ./app/casework
 # The scorer's counts, and never the scorer or the key it reads. They decide which kinds of flag may interrupt (HH-671)
 COPY --chmod=u=rwX,go=rX app/scorer/results.csv ./app/scorer/results.csv
 COPY --chmod=u=rwX,go=rX registers/DATA-CONTRACTS.csv registers/VISIT-TYPES.csv registers/SKILLED-NEEDS.csv registers/SOURCES.csv registers/PROTECTIONS.csv registers/FLAGS.csv registers/REQUIREMENTS.csv ./registers/

@@ -9,7 +9,7 @@ import psycopg
 from flask import g, request
 from psycopg.types.json import Jsonb
 from .. import medicines, people, store, words
-from ..engine.windows import many
+from ..engine.windows import documented_call, many, summary_for
 from ..ui import care as v, desk as d
 from ..ui.html import el, j
 from ..words import short_day
@@ -370,7 +370,7 @@ def routes(app, k):
         def shows(i):
             if not i["record"] or not (h := records(x, i["record"][0], i["record"][1])): return i["words"]
             return el("a", i["words"], href=h, cls="tall")
-        check = d.flush("Readiness checklist", d.table(["Requirement", "Evidence", "Status"], [[i["name"], shows(i), d.tag("Late", "red") if i["state"] == "late" and i not in done else d.tag(*DONE[i["state"]])] for i in b["before"]], id="ready"), f"{len(need)} apply")
+        check = d.flush("Readiness checklist", d.table(["Requirement", "Evidence", "Status"], [[i["name"], shows(i), d.tag("Verify delivery", "warn") if i["name"] == "Summary to the doctor" and sent.get("evidence") == "unverified" and i["state"] == "late" else d.tag("Late", "red") if i["state"] == "late" and i not in done else d.tag(*DONE[i["state"]])] for i in b["before"]], id="ready"), f"{len(need)} apply")
         due = f"The plan is to end care {short_day(end)}, day {b['day']}. That comes from {b['from_']}." if b["planned"] else f"Care ended {short_day(end)}, on day {b['day']}."
         # After: the 31 days and what they're waiting on
         after = ""
@@ -378,7 +378,7 @@ def routes(app, k):
             pct = 100 * min(A["days"], A["of"]) / A["of"]; bill = [d.row(d.sub(f"Claim for {short_day(q['start'])} to {short_day(q['to'])}", q["words"] or "Not sent yet"), d.tag("Paid", "mint") if q["words"] and q["words"].startswith("Paid") else d.tag("Settled" if q["paid"] else "Not paid yet", "mute" if q["paid"] else "warn")) for q in A["claims"]]
             stay = A["stay"] and f"Back in the hospital {short_day(A['stay']) if a_day(str(A['stay'])) else ''}".strip(); past = next((s for s in A["claims"] if not s["paid"]), None)
             after = d.panel("The 31 days after", d.stack(d.sub(f"Day {A['days']} of {A['of']}" if not over else f"All {A['of']} days have passed", f"{'They ended' if over else 'They end'} {short_day(A['day31'])}, day {A['last_day']} of this care"), d.progress(pct, "mint" if over else "cyan"),
-                d.row(d.sub("The call after discharge", f"Made {short_day(A['call'])}" + (f", {ring_['late_by']} late" if ring_.get("late_by") else "") if A["call"] else f"Due {short_day(ring_['due'])}" if ring_.get("due") else "Nobody has written one down"), d.tag("Late" if ring_.get("late_by") else "Done", "warn" if ring_.get("late_by") else "mint") if A["call"] else d.tag("Never made", "mute") if over else d.tag("Late", "red") if ring_.get("state") == "overdue" else d.tag("Not due yet" if ring_.get("state") == "open" else "Due soon", "cyan" if ring_.get("state") == "open" else "warn")),
+                d.row(d.sub("The call after discharge", f"Made {short_day(A['call'])}" + (f", {ring_['late_by']} late" if ring_.get("late_by") else "") if A["call"] else f"Due {short_day(ring_['due'])}" if ring_.get("due") else "Nobody has written one down"), d.tag("Late" if ring_.get("late_by") else "Done", "warn" if ring_.get("late_by") else "mint") if A["call"] else d.tag("Check the call log", "warn") if over or ring_.get("state") == "overdue" else d.tag("Not due yet" if ring_.get("state") == "open" else "Due soon", "cyan" if ring_.get("state") == "open" else "warn")),
                 d.row(d.sub("Hospital since care ended", stay or "None is on file"), d.tag("Yes", "red") if stay else d.tag("None", "mint" if over else "mute")), d.row(d.sub("Still home on day 31", f"Asked after {short_day(A['day31'])}" if A["home"] is None else "Written down"), d.tag("Yes", "mint") if A["home"] else d.tag("No", "red") if A["home"] is False else d.tag("Not known yet", "warn" if over else "mute")), *bill), f"Ended {short_day(end)}")
         holds = d.panel("What keeps this page open", d.stack(*[d.row(d.sub(o["what"], f"{ends(o['words'])} Closes when: {lower(o['closes'])}"), o["who"]) for o in b["open"]]) if b["open"] else d.txt("Nothing. The 31 days have passed, the claims are settled and the result is known." + (f" {x.names.get(closed['by'], 'Someone')} closed it {when(closed['at'])}." if closed else ""), ""), many(len(b["open"]), "thing")) if A else ""
         # Lessons
@@ -390,16 +390,29 @@ def routes(app, k):
         learn = d.panel("What this care taught", d.stack(*[lesson(q) for q in lessons], d.txt("Nobody has written a lesson yet.") if not lessons else "", d.flex(add) if teach else ""), f"{len(live)} of {LESSONS}") if A else ""
         # Readiness
         c_ = sent if A else {}; own = person(x, c_.get("owner")) if c_.get("owner") else person(x, next((y["staff_id"] for y in x.visits if y["visit_type"] == "DC"), (x.nurse or {}).get("staff_id"))); plan = x.plan or {}; doctor = x.names.get(plan.get("prescriber")); dates = [clocks.get(n, {}) for n in (f"discharge:{end}", f"discharge-summary:{end}", f"call-after-discharge:{end}")]; nxt = min((q["due"] for q in dates if not over and q.get("due") and q["state"] in ("open", "due soon", "overdue")), default=A["day31"] if A and not over else None if A else end)
-        paper = next((y for y in x.by.get("documents", []) if y["body"]["kind"] == "Discharge summary" and (y["body"].get("discharged") or y["body"]["dated"]) >= end), None) if A else None
+        # Use the same episode-specific receipt as the deadline instead of the next available summary.
+        doc = next((key for source, key in sent.get("based_on", []) if source == "documents"), None)
+        paper = next((y for y in x.by.get("documents", []) if y["record_key"] == doc), None) if A and doc else None
         side = d.panel("Readiness", d.stack(v.bar(d.ring(100 * len(done) / len(need) if need else 0, f"{len(done)} / {len(need)}", "mint" if not short else "cyan", 110), d.sub("Verified steps", f"{short} still unresolved" if short else "Nothing is unresolved")), d.row("Plan owner", who(own) if own else "Nobody yet"), d.row("Transfer to", doctor or "No doctor on file"), d.row("Next check", when(nxt) if nxt else f"Waits on the {lower(b['open'][0]['who'])}" if b["open"] else "Nothing is due"),
-            d.btn("View the summary", records(x, "documents", paper["record_key"])) if paper else d.btn("View the summary", off="Nobody has written it yet" if A else "It's written when care ends"), v.muted(f"{due} Only what's on file counts. Being ready doesn't end care. A person does.")), short_day(end))
+            d.btn("View the receipt" if paper["body"].get("transmitted") else "View the summary", records(x, "documents", paper["record_key"])) if paper else d.btn("View the summary", off="No sent summary on file" if A else "It's written when care ends"), v.muted(f"{due} Only what's on file counts. Being ready doesn't end care. A person does.")), short_day(end))
         # What a person can do
-        clinic = g.me["role"] in DECIDES; review = d.btn("Review transition", open="review"); acts = [move, d.btn("Decision history", open="past")]; sheets = [review_sheet(b, need, done, first), past_sheet(x, b, A, lessons, ring_)]; steps = []
+        clinic = g.me["role"] in DECIDES; review = d.btn("Review transition", open="review"); acts = [move, d.btn("Decision history", open="past")]; sheets = [review_sheet(b, need, done, first), past_sheet(x, b, A, lessons, paper)]; steps = []
         open_ = {i["name"] for i in need if i not in done}
         if clinic and k.may_write("documents") and "Notice that care is ending" in open_: steps.append(d.btn("Give the notice", open="notice")); sheets.append(notice_sheet(x, url, end))
         if clinic and k.may_write("documents") and not closed: steps.append(d.btn("Write the instructions for home" if "Instructions for home" in open_ else "Write the instructions again", open="home")); sheets.append(leaving_sheet(x, url, end))
-        if A and not sent.get("done_at") and sent and clinic and k.may_write("documents") and k.may_write("outside-request"): steps.append(d.btn("Send the summary", open="summary")); sheets.append(summary_sheet(x, b, url, doctor))
-        if A and not A["call"] and not over and k.may_write("after-discharge"): steps.append(d.btn("Record the call", open="call")); sheets.append(d.dialog("call", "The call after discharge", d.form(f"{url}/call", d.say("day", "Day of the call", "date", x.now.date().isoformat(), min=end, max=x.now.date().isoformat(), need=True), d.say("with", "Who you talked to", need=True), d.say("words", "What they said", rows=3, need=True, hint="How they're doing, their medicines and the next doctor visit"), save="Save the call")))
+        if A and not closed and sent and not sent.get("done_at") and clinic and k.may_write("documents"):
+            steps.append(d.btn("Record prior delivery", open="receipt"))
+            sheets.append(d.dialog("receipt", "Record prior delivery of the summary", d.form(f"{url}/receipt",
+                d.txt("Check the outgoing log for this discharge. This adds the receipt only. It sends nothing."),
+                d.say("day", "Date sent", "date", "", min=end, max=x.now.date().isoformat(), need=True),
+                d.say("recipient", "Doctor or office that received it", need=True),
+                d.say("reference", "Transmission receipt or log reference", need=True), save="Save the receipt")))
+            if k.may_write("outside-request"):
+                steps.append(d.btn("Send the summary", open="summary"))
+                sheets.append(summary_sheet(x, b, url, doctor))
+        if A and not A["call"] and not closed and k.may_write("after-discharge"):
+            steps.append(d.btn("Record an earlier call" if over else "Record the call", open="call"))
+            sheets.append(d.dialog("call", "The call after discharge", d.form(f"{url}/call", d.say("day", "Day of the call", "date", "" if over else x.now.date().isoformat(), min=end, max=min(A["day31"], x.now.date().isoformat()), need=True), d.say("with", "Who you talked to", need=True), d.say("words", "What they said", rows=3, need=True, hint="How they're doing, their medicines and the next doctor visit"), save="Save the call")))
         if unknown and k.may_write("after-discharge"): steps.append(d.btn("Write down day 31", open="day31")); sheets.append(d.dialog("day31", "Was the patient still home on day 31?", d.form(f"{url}/day31", *[el("label", el("input", type="radio", name="home", value=t, required=True), el("span", s_), cls="choice") for t, s_ in (("yes", f"Yes, home on {short_day(A['day31'])}"), ("no", "No"))], d.say("stay", "If they went back to the hospital, the day", "date", min=end, max=x.now.date().isoformat()), d.say("how", "How you know", need=True, hint="Who you called, or which hospital you checked with"), save="Save it")))
         if A and k.may_write("episode-close") and not closed: steps.append(d.do("Close the page", f"{url}/close", ask=f"Close {first}'s page? It keeps its whole history.") if clear else d.btn("Close the page", off="Still open: " + listed([lower(o["what"]) for o in b["open"]])))
         if teach and A: sheets.append(lesson_sheet(x, b, url, clocks, lessons))
@@ -411,13 +424,12 @@ def routes(app, k):
         left = [d.row(d.sub(i["name"], i["words"]), d.tag("Open", "warn")) for i in need if i not in done]; more = [d.row(d.sub(o["what"], f"{ends(o['words'])} Closes when: {lower(o['closes'])}"), o["who"]) for o in b["open"] if o["what"] not in {i["name"] for i in need}]
         return d.dialog("review", "Review transition", d.stack(v.label("Before care ends") if left else "", *left, v.label("After care ends") if more else "", *more, d.txt("Nothing is open.", "") if not left and not more else "", d.txt(f"Whoever is named does it. {first}'s page stays open until every line is settled.")))
 
-    def past_sheet(x, b, A, lessons, ring_):
+    def past_sheet(x, b, A, lessons, paper):
         """Everything that was decided or sent on the way out, in the order it happened."""
         l = [(i["name"], i["words"], (rec(x, *i["record"]) or {}).get("signed_at") or (rec(x, *i["record"]) or {}).get("dated") or (rec(x, *i["record"]) or {}).get("date")) for i in b["before"] if i["record"]]
         if A: l += [("Care ended", f"Day {b['day']}", b["end"])] + ([("The call after discharge", "Made", A["call"])] if A["call"] else []) + [("A lesson was " + ("approved" if q["state"] == "approved" else "turned down"), f"{x.names.get(q['decided_by'], 'Someone')}: {q['words']}", q["decided_at"]) for q in lessons if q.get("decided_at")]
         if b.get("closed_by"): l.append(("The page was closed", x.names.get(b["closed_by"]["by"], "Someone"), b["closed_by"]["at"]))
-        s = next((y["body"] for y in x.by.get("documents", []) if y["body"]["kind"] == "Discharge summary" and (y["body"].get("discharged") or "") >= b["end"]), None)
-        if s: l.append(("Summary to the doctor", "Sent", s["dated"]))
+        if paper: l.append(("Summary to the doctor", "Sent", paper["body"]["dated"]))
         return d.dialog("past", "Decision history", d.stack(*[d.row(d.sub(a, w), when(t)) for a, w, t in sorted((q for q in l if q[2]), key=lambda q: q[2])]) if any(q[2] for q in l) else d.txt("Nothing has been decided yet."))
 
     HOW = (("signed", "The patient signed it"), ("helper", "Somebody signed for them"), ("refused", "They wouldn't sign it"))
@@ -492,6 +504,43 @@ def routes(app, k):
         """This stretch of care as it stands, read after the lock."""
         lock(c, key); r = store.worked(c, "way-out", key=key); return r[0]["body"] if r else None
 
+    def summary_status(c, b):
+        """After locking, check both the calculated clock and any receipt just recorded."""
+        pid, end = b["patient"], b["end"]
+        today = k.now(c).date().isoformat()
+        clock = next((r["body"] for r in store.worked(c, "clock", pid, key=f"{pid}:discharge-summary:{end}")), {})
+        sent = clock.get("done_at") or next((r["body"]["dated"] for r in store.find(c, "documents", pid)
+                                            if r["body"].get("discharged") == end and summary_for(r["body"], end, today)), None)
+        return clock, sent
+
+    @k.change("/episodes/<key>/receipt", writes="documents")
+    def summary_receipt(key):
+        """A clinician can document a verified prior send without issuing another request."""
+        k.fresh(); to = f"/episodes/{key}/transition"
+        if g.me["role"] not in DECIDES: return k.refuse("Recording a discharge summary receipt")
+        day = a_day(request.form.get("day"))
+        recipient = request.form.get("recipient", "").strip()[:160]
+        reference = request.form.get("reference", "").strip()[:240]
+        with k.seen() as c:
+            b = the_way(c, key)
+            if not b or not b["after"]: return k.refuse("That stretch of care", code=404)
+            clock, had = summary_status(c, b)
+            if had: return k.back(f"The summary already went, on {short_day(had)}. Nothing changed.", to=to)
+            if not clock or b.get("closed_by"): return k.back("No open summary for this discharge.", to=to)
+            now = k.now(c)
+            if not day or not b["end"] <= day.isoformat() <= now.date().isoformat():
+                return k.back("The send date must be between discharge and today.", to=to, again=True)
+            if not recipient or not reference:
+                return k.back("Enter the recipient and the transmission reference.", to=to, again=True)
+            pid, doc = b["patient"], f"{key}-SUMMARY-RECEIPT"
+            store.put(c, "documents", doc, dict(doc_id=doc, patient_id=pid, kind="Discharge summary",
+                dated=day.isoformat(), discharged=b["end"], author=me(), signed_at=None,
+                text=f"Transmission to {recipient}. Receipt {reference}.", transmitted=True, sent_to=recipient,
+                reference=reference, recorded_by=g.me["person_id"], recorded_at=now.isoformat()[:19],
+                made_up=True), pid, why="Recorded previous discharge summary delivery")
+            k.note(c, "changed", "Recorded a discharge summary receipt", pid, day=day.isoformat())
+        return k.back("Delivery recorded. Nothing was sent.", to=to)
+
     @k.change("/episodes/<key>/summary", writes=["documents", "outside-request"])
     def send_summary(key):
         k.fresh(); to = f"/episodes/{key}/transition"; say = request.form.get("words", "").strip()[:4000]
@@ -499,12 +548,16 @@ def routes(app, k):
         with k.seen() as c:
             b = the_way(c, key)
             if not b or not b["after"]: return k.refuse("That stretch of care", code=404)
-            pid, end, names = b["patient"], b["end"], k.names(c); had = next((r["body"] for r in store.find(c, "documents", pid) if r["body"]["kind"] == "Discharge summary" and (r["body"].get("discharged") or r["body"]["dated"]) >= end), None)
-            if had: return k.back(f"The summary already went, on {short_day(had['dated'])}. Nothing was sent twice.", to=to)
+            pid, end, names = b["patient"], b["end"], k.names(c)
+            now = k.now(c); day = now.date().isoformat()
+            clock, had = summary_status(c, b)
+            if had: return k.back(f"The summary already went, on {short_day(had)}. Nothing was sent twice.", to=to)
+            if not clock or b.get("closed_by"): return k.back("No open summary for this discharge.", to=to)
             if not say: return k.back("Write what the doctor will read.", to=to, again=True)
-            old = max((r["body"] for r in store.find(c, "orders", pid) if r["body"].get("prescriber")), key=lambda r: r["taken"], default=None)
+            old = max((r["body"] for r in store.find(c, "orders", pid) if r["body"].get("prescriber") and
+                       (r["body"].get("taken") or "")[:10] <= end), key=lambda r: r["taken"], default=None)
             if not old: return k.back("No doctor is on file for this care, so there's nobody to send it to.", to=to, again=True)
-            now = k.now(c); day = now.date().isoformat(); clock = next((r["body"] for r in store.worked(c, "clock", pid, key=f"{pid}:discharge-summary:{end}")), {}); doc = f"{key}-SUMMARY"
+            doc = f"{key}-SUMMARY"
             name = to_office(c, f"{key}-summary", pid, old["prescriber"], names, "The discharge summary", "Nothing. It's for the doctor to read", "Discharge summary", say, now, dict(rule="Summary to the doctor after discharge", due=clock.get("due"), latest_useful=clock.get("due")), question=False)
             if not name: return k.back("It already went. Nothing was sent twice.", to=to)
             store.put(c, "documents", doc, dict(doc_id=doc, patient_id=pid, kind="Discharge summary", text=say, dated=day, discharged=end, author=me(), signed_at=day, signed_time=now.isoformat()[:19], sent_to=name, made_up=True), pid, why="Sent the discharge summary"); k.note(c, "changed", "Sent the discharge summary", pid, office=name)
@@ -520,9 +573,12 @@ def routes(app, k):
         with k.seen() as c:
             b = the_way(c, key)
             if not b or not b["after"]: return k.refuse("That stretch of care", code=404)
-            had = next((r["body"]["follow_up_call"] for r in store.find(c, "after-discharge", b["patient"]) if r["body"].get("discharged") == b["end"] and r["body"].get("follow_up_call")), None)
+            last = min(b["after"]["day31"], k.now(c).date().isoformat())
+            had = next((called for r in store.find(c, "after-discharge", b["patient"])
+                        if r["body"].get("discharged") == b["end"] and (called := documented_call(r["body"], last))), None)
             if had: return k.back(f"The call is already written down, for {short_day(had)}. Nothing changed.", to=to)
-            if not day or not b["end"] <= day.isoformat() <= k.now(c).date().isoformat(): return k.back(f"The day has to fall between {short_day(b['end'])} and today.", to=to, again=True)
+            if b.get("closed_by"): return k.back("This episode is closed. Nothing changed.", to=to)
+            if not day or not b["end"] <= day.isoformat() <= last: return k.back(f"The day has to fall between {short_day(b['end'])} and {short_day(last)}.", to=to, again=True)
             if not t.get("with", "").strip() or not t.get("words", "").strip(): return k.back("Say who you talked to and what they said.", to=to, again=True)
             watch(c, b, follow_up_call=day.isoformat(), call_with=t["with"].strip()[:120], call_words=t["words"].strip()[:1000], call_by=g.me["person_id"], call_at=k.now(c).isoformat()[:19]); k.note(c, "changed", "Recorded the call after discharge", b["patient"], day=day.isoformat())
         return k.back("The call is on file.", to=to)

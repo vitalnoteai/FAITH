@@ -28,7 +28,11 @@ def source(s): return SOURCE.get(s, (s.replace("-", " ").capitalize(), "file"))
 def nice_day(v):
     try: d = datetime.fromisoformat(str(v)[:10])
     except ValueError: return str(v)
-    return d.strftime("%b %-d, %Y")
+    return f"{d:%b} {d.day}, {d:%Y}"
+
+def clock_time(value):
+    """Portable hour without a leading zero, including noon and midnight."""
+    return value.strftime("%I:%M %p").lstrip("0")
 
 def dollars(cents): return "not on file" if cents is None else f"{'-' if cents < 0 else ''}${abs(cents) / 100:,.2f}"
 def short_day(v): return nice_day(v).rsplit(",", 1)[0]
@@ -73,7 +77,7 @@ def facts(b, names):
         elif k == "visit_type": v = VISIT.get(v, v)
         elif k == "discipline": v = DISCIPLINE.get(v, v)
         elif isinstance(v, str) and v in names: v = names[v]
-        elif isinstance(v, str) and len(v) >= 10 and v[4:5] == "-" and v[7:8] == "-": v = nice_day(v) + (datetime.fromisoformat(v).strftime(", %-I:%M %p") if "T" in v else "")
+        elif isinstance(v, str) and len(v) >= 10 and v[4:5] == "-" and v[7:8] == "-": v = nice_day(v) + (", " + clock_time(datetime.fromisoformat(v)) if "T" in v else "")
         elif k.endswith("_cents"): v = f"${v / 100:,.2f}"
         out.append((k.replace("_cents", "").replace("_id", "").replace("_", " ").capitalize(), v))
     return out

@@ -294,7 +294,7 @@ PAGES = ["Hospital discharge summary", "Hospital medicine list", "Office medicin
 def heard(row, staff):
     """How FAITH took the case, in plain words: [(day, time, sentence)]. The first is the patient. A writer or the founder reads it before the exam runs."""
     out = []; ch = chart(row, staff, out); p = ch["patients"][0]; stage = the_stage(row["visit_type_or_stage"]); she = "She" if p["sex"] == "F" else "He"
-    return [("", "", f"{she}'s {p['age']} years old{' and lives alone' if p['lives'] else ''}. {PAYER[p['payer_id']]} pays. FAITH looks at the end of {date.fromisoformat(a_day(row['as_of'])):%b %-d, %Y}, and the case is about {'a ' if stage in STAGES else 'this visit: '}{W.VISIT.get(stage, stage).lower()}"), *out]
+    return [("", "", f"{she}'s {p['age']} years old{' and lives alone' if p['lives'] else ''}. {PAYER[p['payer_id']]} pays. FAITH looks at the end of {W.nice_day(a_day(row['as_of']))}, and the case is about {'a ' if stage in STAGES else 'this visit: '}{W.VISIT.get(stage, stage).lower()}"), *out]
 def parts(row, staff):
     """Every part of one case with the moment it's known: [(known_at, number, source, key, patient, branch, body)], in the shape the engine reads."""
     ch = chart(row, staff); place = {"patients": "patients/north-", "documents": "patients/north-", "visits": "patients/north-", "visit-entries": "patients/north-", "assessments": "patients/north-", "orders": "patients/north-"}
@@ -308,7 +308,12 @@ def parts(row, staff):
             key = r[loader.KEYS[src]] if src in loader.KEYS else f"{src}-{r['patient_id']}-{i:03d}"
             for when, body in told:
                 if src == "visits" and "end" in body and r.get("source_ids"): body["source_ids"] = r["source_ids"]
+                if src == "after-discharge" and "discharged" in body and r.get("discharge_recorded_at"):
+                    when = timing.end(r["discharge_recorded_at"])
                 out.append((when, src, key, r["patient_id"], "North", body))
+            if src == "after-discharge":
+                for at, patch in sources.discharge_updates(r, row.get("source_events") or []):
+                    out.append((timing.end(at), src, key, r["patient_id"], "North", patch))
             if src in ("patients", "denials"):
                 changes = sources.allergy_updates(ch["documents"]) if src == "patients" else sources.denial_changes(ch, r)
                 for at, patch in changes:

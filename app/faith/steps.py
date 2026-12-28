@@ -258,14 +258,14 @@ def case_ordinary(t, c, rows, old, live, lib):
     for s, c in ((x, there(x, c)) for x in live if whole(t, c["came"], x)):
         b = steps_at(c, rows, c["yes"], **yes).get(s["step"]); start = c["yes"] if s["start"] == "yes" else c["came"]; want = counted(start, s["amount"], s["unit"])
         if not t.look(c["yes"], s["name"], "It opened once" if b else "It never opened", "It opens once", bool(b)): continue
-        t.look(b["due"], s["name"], f"Due {words.short_day(b['due'])} at {moment(b['due']):%-I:%M %p}", f"{how_long(s)} from {words.short_day(start)}", moment(b["due"]) == want.replace(second=0))
+        t.look(b["due"], s["name"], f"Due {words.short_day(b['due'])} at {words.clock_time(moment(b['due']))}", f"{how_long(s)} from {words.short_day(start)}", moment(b["due"]) == want.replace(second=0))
         t.look(c["yes"], s["name"], f"{own.HOLDS[b['holds']]}, and the {b['with_'].lower()} has it", "Its own job has it and it's open", b["state"] == "open" and b["with_"] == s["owner"])
         after = steps_at(c, rows, (want + timedelta(minutes=1)).isoformat(), **yes)[s["step"]]; t.look(want + timedelta(minutes=1), s["name"], f"A minute past due it's {after['state']}", f"Late, and the {s['backup'].lower()} has it too", after["state"] == "late" and s["backup"].lower() in after["why"])
         end = steps_at(c, rows, want.isoformat(), {s["step"]: done_(s, want.isoformat())}, **yes)[s["step"]]; t.look(want, s["name"], "Done on the last minute, and it lets go" if end["state"] == "done" else f"It stayed {end['state']}", "Done, and it holds nothing", end["state"] == "done" and not end["late"])
         if s["holds"] == "registration":
             limit = lib.limit("first-visit", c["came"]); by = moment(c["came"]) + timedelta(hours=limit.data["amount"])
             if s["start"] == "yes": t.look(c["came"], s["name"], "It holds registration, and it has no time on it until somebody says yes", "A step that holds registration has a time from the start", False)
-            else: t.look(want, s["name"], f"Registration can wait until {words.short_day(want)} at {want:%-I:%M %p}", f"Before the first visit is due, {words.short_day(by)} at {by:%-I:%M %p}", want <= by)
+            else: t.look(want, s["name"], f"Registration can wait until {words.short_day(want)} at {words.clock_time(want)}", f"Before the first visit is due, {words.short_day(by)} at {words.clock_time(by)}", want <= by)
 def case_twice(t, c, rows, old, live, lib):
     """The packet comes twice, and a new version starts in between. It's still one of each, on the version it started with."""
     one = steps_at(c, rows, c["again"], pages=[c["came"]]); two = own.for_referral(rows, c["id"], ref_(c), {}, [c["came"], c["again"]], moment(c["again"])); keys = [k for k, _ in two]; was = {r.item_id for r in old if not r.data.get("out") and r.data.get("branch") in (None, "", c["branch"])}

@@ -105,7 +105,13 @@ def usual(c, vid):
     if past: t = sorted(int(v["start"][11:13]) * 60 + int(v["start"][14:16]) for v in past)[len(past) // 2]; h = min(max(round(t / 60) - 1, 8), 15); why = f"{'Their last visit' if len(past) == 1 else f'The last {len(past)} visits'} started around {hour(past[len(past) // 2]['start'][:11] + f'{t // 60:02d}:{t % 60:02d}')}"
     else: h, why = 10, "There's no visit like it to go by"
     now = now_of(c); h = max(h, now.hour + 2) if b["date"] == f"{now:%Y-%m-%d}" else h
-    same = [r["body"] for r in c.execute("select body from record where source = 'visits' and body->>'staff_id' = %s and body->>'date' = %s and body->>'status' = 'scheduled' and record_key <> %s and body ? 'planned_start'", (b["staff_id"], b["date"], vid)).fetchall()]
+    same = [r["body"] for r in c.execute("""
+        select body from record
+         where source = 'visits' and record_key = any(array(
+               select record_key from part where source = 'visits' and day = %(day)s
+         )) and body->>'staff_id' = %(who)s and body->>'date' = %(day)s
+            and body->>'status' = 'scheduled' and record_key <> %(visit)s and body ? 'planned_start'
+    """, dict(who=b["staff_id"], day=b["date"], visit=vid))]
     clash = [v for v in same if v["planned_start"][11:13] and int(v["planned_start"][11:13]) == h]; return dict(start=f"{b['date']}T{h:02d}:00", end=f"{b['date']}T{h + 2:02d}:00", why=why + (f". {len(clash)} other{'s are' if len(clash) > 1 else ' is'} already planned for then" if clash else ""))
 def set_window(c, vid, start, end):
     """Puts a time on a visit. It's a new version, so a yes to the old one is looked at again."""

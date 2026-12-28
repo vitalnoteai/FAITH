@@ -19,7 +19,9 @@ def load(vs, took): return sum(length(b["visit_type"], took) + road(b["visit_typ
 
 def schedule(c, a, b, asof=None):
     """Every visit between two days, as it stood at a moment. Only what this person may see comes back."""
-    return [r["body"] for r in c.execute("""select merged(body order by known_at, part_id) body from part where source = 'visits' and known_at <= coalesce(%s, 'infinity'::timestamp) and record_key in (select record_key from part where source = 'visits' and body->>'date' between %s and %s) group by record_key
+    return [r["body"] for r in c.execute("""select merged(body order by known_at, part_id) body from part where source = 'visits' and known_at <= coalesce(%s, 'infinity'::timestamp) and record_key = any(array(
+            select record_key from part where source = 'visits' and day between %s and %s
+        )) group by record_key
         having merged(body order by known_at, part_id)->>'date' between %s and %s and merged(body order by known_at, part_id)->>'status' in ('scheduled', 'done')""", (asof, a, b, a, b)).fetchall()]
 
 def usual(c, branch=None):
@@ -79,8 +81,11 @@ def no_license(x):
 
 class Day:
     """One day's schedule, read once, for as many visits as somebody wants to place on it."""
-    def __init__(d, c, day):
-        d.c, d.day, d.took, d.on, d.gone = c, day, usual(c), schedule(c, day, day), off(c, day, day); d.old = {r["staff_id"]: r for r in c.execute("select * from lapsed(%s)", (day,)).fetchall()}; d.held = [o for o in offers(c, day=day) if o["state"] == "offered"]
+    def __init__(d, c, day, *, durations=None):
+        d.c, d.day = c, day
+        d.took = usual(c) if durations is None else durations
+        d.on, d.gone = schedule(c, day, day), off(c, day, day)
+        d.old = {r["staff_id"]: r for r in c.execute("select * from lapsed(%s)", (day,)).fetchall()}; d.held = [o for o in offers(c, day=day) if o["state"] == "offered"]
         d.folk = c.execute("""select p.person_id id, p.name, p.role, p.branch, r.body->>'skills' skills, r.body->>'languages' languages, r.body->>'territory' territory from person p left join record r on r.source = 'staff' and r.record_key = p.person_id
             where p.kind = 'person' and p.active and p.role = any(%s) order by p.name""", (list(SAME),)).fetchall()
         on = {b["staff_id"] for b in d.on if b["status"] == "scheduled" and b["staff_id"]} - {p["id"] for p in d.folk}          # A: somebody who left, or has another job now, and still has a visit that day

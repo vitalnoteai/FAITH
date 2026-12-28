@@ -27,11 +27,15 @@ def test_a_fax_from_a_number_nobody_listed_is_deleted_without_being_opened(s, co
     l = next(r for r in log if r["what"] == "Turned a fax away"); assert l["detail"]["came_from"] == "0199" and LAST not in json.dumps([r["detail"] for r in log])          # nothing in the file was kept anywhere
 
 def test_a_listed_number_brings_a_packet_to_the_right_desk_and_only_once(s, cody_):
-    r = cody_.post("/practice/fax-list", number=LISTED); assert "may fax this number now" in D.said(r); words, _ = fax(cody_, D.pdf(NEW), LISTED); assert f"{LAST}" in words and "referral desk as MU-" in words, words
+    r = cody_.post("/practice/fax-list", number=LISTED); assert "may fax this number now" in D.said(r); words, sent = fax(cody_, D.pdf(NEW), LISTED); assert f"{LAST}" in words and "referral desk as MU-" in words, words
     pid = words.split(" as ")[1].strip("."); ref, p = D.one(s, "referrals", f"RFL-{pid}"), D.one(s, "patients", pid); assert p["last"] == LAST and p["birth_date"] == "1939-04-11" and ref["branch"] == p["branch"] and ref["patient_id"] == pid
     desk = Person(s, next(x["login"] for x in D_rows(s, "select login from person where role = 'Intake nurse' and branch = %s", ref["branch"])), s["staff_password"]); t = D.text(desk.get(f"/operations/referrals/RFL-{pid}")); assert LAST in t and "By fax" in t and "left lower leg" in t
     other = Person(s, next(x["login"] for x in D_rows(s, "select login from person where role = 'Intake nurse' and branch <> %s order by login", ref["branch"])), s["staff_password"]); assert other.get(f"/operations/referrals/RFL-{pid}").status_code in (403, 404)
-    n = count(s); again, _ = fax(cody_, D.pdf(NEW), LISTED); assert "already here" in again and count(s) == n
+    n = count(s); again, duplicate = fax(cody_, D.pdf(NEW), LISTED); assert "already here" in again and count(s) == n
+    assert sent.location == duplicate.location == f"/practice?patient={pid}"
+    page = cody_.text(sent.location)
+    assert "Follow one patient" in page and f'href="/operations/referrals/RFL-{pid}"' in page
+    assert f'href="/patients/{pid}/needs"' in page and f'href="/revenue/claims/{pid}' not in page
 def D_rows(s, sql, *v):
     with db.connect(s, "owner") as c: return c.execute(sql, v).fetchall()
 

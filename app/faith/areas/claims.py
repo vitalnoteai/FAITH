@@ -39,6 +39,50 @@ def next_moment(now, work):
     last = max((datetime.fromisoformat(x["at"]) for x in work if x["at"]), default=None); return max(now.replace(microsecond=0), last + timedelta(seconds=1) if last else now.replace(microsecond=0)).isoformat()
 def holds(w): t = person(w); return "Nobody has it yet" if not w else f"{t}, has it" if ", " in t else f"{t} has it"
 
+def claim_queue(c, show):
+    """Read the counts and the selected list in the same database snapshot.
+
+    A claim may also need a look back. Count both lists without transferring
+    every claim's supporting evidence, replies and code history to the app.
+    The record key keeps the original tie order for pagination.
+    """
+    rows = c.execute("""
+        with summary as materialized (
+            select record_key, body, source,
+                   case when source = 'claim-check' then body->>'stage' end as stage,
+                   source = 'claim-check' and body->>'look_back' = 'true' as review
+              from worked_out
+             where source in ('claim-check', 'claim-coming', 'claim-due')
+                or (source = 'code-line' and body->>'state' in ('none', 'asked the office')
+                    and body->'hits' = '[]'::jsonb)
+        ), queues as (
+            select record_key, body, review,
+                   case when source = 'claim-due' then 'due'
+                        when source = 'claim-coming' then 'coming'
+                        when source = 'code-line' then 'codes'
+                        when stage = any(%(held)s) then 'held'
+                        when stage = any(%(ready)s) then 'ready'
+                        when stage = any(%(out)s) then 'out' end as tab
+              from summary
+        )
+        select tab, review, record_key,
+               case when tab = %(show)s or (review and %(show)s = 'back') then body end as item
+          from queues
+         order by record_key
+    """, dict(show=show, **{v: list(VIEWS[v][1]) for v in ('held', 'ready', 'out')}))
+    counts, picked = dict.fromkeys(VIEWS, 0), []
+    for row in rows:
+        if row["tab"]:
+            counts[row["tab"]] += 1
+        if row["review"]:
+            counts["back"] += 1
+        if row["item"] is not None:
+            if show == "due":
+                row["item"]["key"] = row["record_key"]
+            picked.append(row["item"])
+    return counts, picked
+
+
 def routes(app, k):
     def new(sid, path, title, needs, role, purpose, rule, find=None):
         k.live.add(sid, path="", needs=needs, only=None, find=find); k.live.made[sid].update(title=title, area="Revenue", edition="desktop", role=role, purpose=purpose, rule=rule); return k.screen(sid, path=path)
@@ -59,13 +103,11 @@ def routes(app, k):
     def claims():
         k.fresh(); a = request.args; show = a.get("show") if a.get("show") in VIEWS else "held"; wait, who = a.get("wait"), a.get("who")
         with k.seen() as c:
-            l = [r["body"] for r in store.worked(c, "claim-check")]
-            back = [b for b in l if b["look_back"]]; none = [r["body"] for r in store.worked(c, "code-line") if not r["body"]["hits"] and r["body"]["state"] in ("none", "asked the office")]; run = [r["body"] for r in store.worked(c, "claim-coming")]; due = [dict(r["body"], key=r["key"]) for r in store.worked(c, "claim-due")]
-            stage = lambda v: [b for b in l if b["stage"] in VIEWS[v][1]]; every = {v: stage(v) for v in ("held", "ready", "out")} | {"back": back, "codes": none, "coming": run, "due": due}
-            pick = every[show]; first = (lambda b: b["one"] and b["one"]["id"]) if show != "codes" else lambda b: None; holds = Counter(b["one"]["name"] for b in pick if b.get("one")); hands = Counter(b["one"]["who"]["name"] for b in pick if b.get("one")); names_ = {b["one"]["name"]: b["one"]["id"] for b in pick if b.get("one")}
+            n, pick = claim_queue(c, show)
+            first = (lambda b: b["one"] and b["one"]["id"]) if show != "codes" else lambda b: None; holds = Counter(b["one"]["name"] for b in pick if b.get("one")); hands = Counter(b["one"]["who"]["name"] for b in pick if b.get("one")); names_ = {b["one"]["name"]: b["one"]["id"] for b in pick if b.get("one")}
             pick = [b for b in pick if (not wait or first(b) == wait) and (not who or b.get("one") and b["one"]["who"]["name"] == who)]
             pick.sort(key=lambda b: (str((b.get("one") or {}).get("since") or b.get("last_day") or b.get("first_day")), b["patient"])); pages = max(1, -(-len(pick) // SIZE)); p = min(max(1, int(a["p"]) if a.get("p", "").isdigit() else 1), pages); rows = pick[(p - 1) * SIZE:p * SIZE]; H = heads(c, {b["patient"] for b in rows}); k.note(c, "read", "Claims", None, show=show, count=len(pick))
-        Q = lambda **n: "/revenue/claims?" + urlencode({x: v for x, v in {"show": show, "wait": wait, "who": who, **n}.items() if v}); name = lambda b: H.get(b["patient"], b["patient"]); n = {v: len(x) for v, x in every.items()}; amount = lambda b: dollars(b["expected_cents"])
+        Q = lambda **n: "/revenue/claims?" + urlencode({x: v for x, v in {"show": show, "wait": wait, "who": who, **n}.items() if v}); name = lambda b: H.get(b["patient"], b["patient"]); amount = lambda b: dollars(b["expected_cents"])
         if show == "codes": head = ["Patient", "On the plan", "The provider's words", "Where it stands"]; body = [d.R(d.sub(name(b), b["patient"]), f"{b['code']}, {b['words']}", d.u("none", "red"), "The office was asked" if b["state"] == "asked the office" else "A coder decides", href=f"/patients/{b['patient']}/codes") for b in rows]
         elif show == "due": head = ["Patient", "Dates", "Visits made", "What it comes to"]; body = [d.R(d.sub(name(b), b["payer"]), d.sub(dates(b), f"Ended {short_day(b['last_day'])}"), str(len(b["visit_ids"])), worth(b), href=f"/revenue/claims/start/{b['key']}") for b in rows]
         elif show == "coming": head = ["Patient", "Dates", "Its claim would wait on", "Who has it"]; body = [d.R(d.sub(name(b), b["payer"]), d.sub(dates(b), f"{many(b['days_left'], 'day')} to go" if b["days_left"] else "Ends today"), b["one"]["what"][:1].upper() + b["one"]["what"][1:] if b["one"] else "Nothing", person(b["one"]["who"]) if b["one"] else "", href=f"/patients/{b['patient']}" if k.may("patients") else None) for b in rows]

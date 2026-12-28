@@ -19,7 +19,7 @@ from .windows import Book, unbilled, unsigned, visit_words
 from .. import expected
 from ..rules.dates import day, episode_day
 from ..rules.library import NoRule
-from ..words import DISCIPLINE, LICENSE, VISIT, a, short_day
+from ..words import clock_time, DISCIPLINE, LICENSE, VISIT, a, short_day
 
 CHART, PLAN, SCHEDULE, REFERRAL = "The chart", "The plan", "The schedule", "The referral"
 OPEN = ("overdue", "due soon", "open", "can't tell")
@@ -228,7 +228,7 @@ def needs(p, ag):
     active = b.eps and not b.eps[-1].end
 
     if not ck[CHART][1]:          # nothing below can be trusted to be whole, so the first line says so and every other one carries it
-        t = ck[CHART][0]; add("chart", "Find out what's changed since the chart stopped answering", f"FAITH last read the chart {t:%b %-d at %-I:%M %p}. Anything done since then isn't on this list.", None, desk(ag, "Information systems lead", p.branch), "The chart isn't answering", "The chart answers and FAITH reads what it missed", "visits", words="As soon as the chart answers", state="can't tell", jobs=["Information systems lead"], sort="0", kind="feed")
+        t = ck[CHART][0]; add("chart", "Find out what's changed since the chart stopped answering", f"FAITH last read the chart {short_day(t)} at {clock_time(t)}. Anything done since then isn't on this list.", None, desk(ag, "Information systems lead", p.branch), "The chart isn't answering", "The chart answers and FAITH reads what it missed", "visits", words="As soon as the chart answers", state="can't tell", jobs=["Information systems lead"], sort="0", kind="feed")
 
     for page, deadline, detail in bookings.unresolved(p):
         add(f"booking:{page.key}", "Confirm the visit time", f"The times differ. {detail}.",
@@ -376,7 +376,9 @@ def clock(p, ag, b, key, c, manager):
     elif lim == "call-after-discharge": what, whom = "The call after discharge", clinician(p, ag, "SN") or owner
     else: what, whom = c["name"], (clinician(p, ag, disc) if disc else None) or owner or (manager if role == "Patient care manager" else dict(person=None, name=role or "The care team", role=role))
     due = c["due"] and (c["due"][:10] if c["due"][11:16] in ("23:59", "00:00", "") else c["due"][:16])
-    return f"clock:{key}", what, c["why"], due, whom, way(p, c, disc), CLOSES.get(lim, "The visit, written up" if c.get("visit_type") else "The record of it in the chart"), STEP.get(lim, "visits")
+    closes = ("The completed visit note or a documented missed visit with the doctor notified" if c.get("verify_visit") else
+              CLOSES.get(lim, "The visit, written up" if c.get("visit_type") else "The record of it in the chart"))
+    return f"clock:{key}", what, c["why"], due, whom, way(p, c, disc), closes, STEP.get(lim, "visits")
 
 def clock_more(p, ag, b, c):
     n = c["opens_on"]; day56 = c["limit"] == "recertification" and c["state"] == "open"; rec = c["based_on"][0] if c["based_on"] else None
@@ -408,7 +410,10 @@ def way(p, c, disc):
     if lim == "recertification": return "Nothing. It isn't due yet" if c["state"] == "open" and c["opens_on"] and c["opens_on"] > p.today.isoformat() else "The assessment isn't done"
     if lim == "send-assessment": return "Medicare sent it back" if c.get("reply") == "Rejected" else "Nothing. It goes with the next batch" if c["state"] == "open" else "It hasn't gone"
     if lim == "face-to-face": return "No visit note in the record falls inside the window"
-    if lim == "missed-visit-note": return "Nobody has written down why" if c["state"] != "open" else "Nothing"          # the visit is over. What's left is saying why and telling the doctor
+    if lim == "missed-visit-note":
+        if c["state"] in ("done on time", "done late", "closed"): return "Nothing"
+        if c.get("verify_visit"): return "No visit note has reached the chart yet"
+        return "Check the reason and whether the doctor was notified"
     if c["visit_type"] or lim == "aide-supervision-skilled":
         v = ahead(p, disc or ("SN" if lim.startswith("aide-supervision") else None), roles=("PT", "OT", "ST", "RN"))
         if v and (not c["due"] or v["date"] <= c["due"][:10]): return f"Nothing. {'It can be done' if lim.startswith('aide') else 'A visit is set'} {'today' if v['date'] == p.today.isoformat() else short_day(v['date'])}"

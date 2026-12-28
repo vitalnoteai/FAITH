@@ -75,7 +75,7 @@ def confirmed(p, ag):
         if not l: continue
         near = sum(x["date"] == v["date"] and x["status"] != "missed" for x in mine); now = l[-1]; said = answers(p, v, l, near, ag); chart = not ag.chart_stopped; good, sides = m.confirmed([y for y in said if y["said"] != "no answer"], l, chart and v["status"] == "scheduled")
         pt, cl = sides["patient"], sides["clinician"]; out = [r for r in sent if r["about"]["direction"] == "Out" and r["about"]["visit"] == v.key]; landed = [r for r in out if r["reached_phone_at"]]; went = [r for r in out if r["sent_at"]]; odd = []; told = (pt or {}).get("told"); wait = max((r["sent_at"] for r in landed), default=None)
-        if chart is False: odd.append(f"The chart hasn't answered since {ag.chart_stopped:%-I:%M %p}, so nobody can check the schedule")
+        if chart is False: odd.append(f"The chart hasn't answered since {words.clock_time(ag.chart_stopped)}, so nobody can check the schedule")
         if told and v["status"] == "scheduled" and not v["planned_start"]: odd.append(f"The patient was told {m_hour(told[0])} to {m_hour(told[1])}, and the schedule has no time")
         elif told and v["planned_start"] and not (told[0] <= v["planned_start"] <= told[1]): odd.append(f"The patient was told {m_hour(told[0])} to {m_hour(told[1])}, and the schedule says {m_hour(v['planned_start'])}")
         if pt and pt.get("unsure"): odd.append(f"The reminder didn't say which of the {near} visits that day it meant")
