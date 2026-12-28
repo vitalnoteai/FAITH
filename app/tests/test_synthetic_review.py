@@ -78,3 +78,33 @@ def test_rehearsal_is_founder_only_and_never_saved(cody, staff):
     assert response.status_code == 200 and "no-store" in response.headers["Cache-Control"]
     assert b"1 reviewed" in response.data and b"0 incomplete" in response.data
     assert b"PRACTICE-12" not in cody.get(path).data
+
+
+@pytest.mark.parametrize("kind,data,task", [
+    ("call", {"text": "I cannot breathe."}, "chart-emergency"),
+    ("coordination", {"text": "I cannot breathe."}, "chart-emergency"),
+    ("weight_check", {"prior_lb": 150, "current_lb": 154, "edema": True}, "chart-weight"),
+    ("wound_check", {"prior_area_cm2": 3, "area_cm2": 5, "redness": True, "drainage": "new"}, "chart-wound"),
+])
+def test_source_observation_survives_a_missing_spreadsheet_page(kind, data, task):
+    note = dict(PROFILE, id="observation", type=kind, data=data)
+    result, = chart_review.batch(table([ask()]), json.dumps(source() + [note]).encode())
+    item, = [i for i in result["says"] if i["kind"] == task]
+    assert item["sources"] == ["observation"] and not result["couldnt"]
+
+
+def test_same_day_future_note_is_rejected_but_future_schedule_is_allowed():
+    events = json.dumps(source()).encode()
+    with pytest.raises(cases.Wrong, match="after the source review"):
+        chart_review.batch(table([ask("2026-03-02 12:01 | Coordination note | I cannot breathe.")]), events)
+    result, = chart_review.batch(table([ask("2026-03-02 12:01 | Planned visit, RN |")]), events)
+    assert not result["couldnt"]
+
+
+def test_repeated_chart_text_links_the_original_instead_of_adding_a_second_task():
+    words = "I cannot breathe."
+    note = dict(PROFILE, id="observation", type="call", data={"text": words})
+    question = ask("2026-03-02 09:00 | Coordination note | " + words)
+    _, row = next(checkpoints.pair([question], source() + [note]))
+    docs = [d for d in cases.chart(row, cases.Staff())["documents"] if d["kind"] == "Coordination note"]
+    assert len(docs) == 1 and docs[0]["source_ids"] == ["observation"]

@@ -46,3 +46,7 @@ An office visit, outcome report, appointment or unsigned draft cannot establish 
 The practice form uses a day-end evaluation clock and mock agency details. The command enriches the supplied question with the corresponding events. It cannot reconstruct an omitted diagnosis from the reduced CSV on its own. A subsequent note on the same patient may be relevant to an open task, but unrelated text or discharge alone does not prove resolution. Examine the source and record a linked review in the appropriate workflow.
 
 Keep synthetic regression results separate from the independently authored release exam. A release score requires unseen cases and the usual independent review.
+
+## Missing pages and review times
+
+The review keeps incoming calls, coordination notes, wound and weight observations, booking confirmations and utilization evidence from the companion record when a page is absent from the reduced table. The same text at the same time links to the original record once. An explicitly timed note later than the checkpoint will stop the review, even on the same calendar day. A future planned visit can still be included. The review time limits the evidence available. The day-end clock still determines which deadlines are shown.

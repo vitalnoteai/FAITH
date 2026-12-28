@@ -77,7 +77,7 @@ def snapshot(question, patient_id, events, through):
     profile = profiles[0]
     if face_identity(row["records"]) != identity(profile):
         raise Wrong("The face sheet and the source events belong to different charts")
-    return dict(row, source_events=sorted(visible, key=lambda e: e["available_at"]))
+    return dict(row, source_events=sorted(visible, key=lambda e: e["available_at"]), source_cutoff=cutoff.isoformat())
 
 
 def allergy_updates(docs):
@@ -87,6 +87,37 @@ def allergy_updates(docs):
         match = re.search(r"(?:^|,\s*|\n)allergies\s*[:=]?\s+(.+?)(?=,\s*advance directive\b|\n|$)", doc["text"], re.I)
         if match:
             yield doc["known_at"], dict(allergies=match[1].strip(), allergy_source=doc["doc_id"])
+
+
+def note_text(kind, data):
+    """Recover a source observation even if a reduced spreadsheet lost its page."""
+    if kind in ("call", "coordination"):
+        text = data.get("text")
+        if not isinstance(text, str) or not text.strip():
+            raise Wrong("An incoming call or coordination record has no text.")
+        return text.strip()
+    # Never turn a medication, order or plan into a practitioner statement.
+    if kind not in {"weight_check", "wound_check", "confirmation", "utilization"}:
+        return None
+    if not data or any(isinstance(v, (list, dict)) for v in data.values()):
+        raise Wrong("Check the observation fields in the source record.")
+    return ", ".join(k.replace("_", " ") + " " + str(v) for k, v in data.items() if v is not None)
+
+
+def match_note(chart, pages, name, at, text):
+    """Preserve conflicting versions. A matching copy at the same time adds no second document."""
+    candidates = pages[name.casefold(), at]
+    norm = lambda v: " ".join(v.split())
+    matches = [doc for doc in candidates if norm(doc["text"]) == norm(text)]
+    if len(matches) > 1:
+        raise Wrong("The same observation appears on multiple pages at one time.")
+    if matches: return matches
+    patient = chart["patients"][0]["patient_id"]
+    doc = dict(patient_id=patient, made_up=True, doc_id=f"{patient}-SOURCE-{len(chart['documents']) + 1}",
+               kind=name, dated=at[:10], known_at=at, author="Source record", signed_at=None, text=text)
+    chart["documents"].append(doc)
+    candidates.append(doc)
+    return [doc]
 
 
 def enrich(chart, events):
@@ -106,9 +137,8 @@ def enrich(chart, events):
         kind, d, at = e["type"], e["data"], e["available_at"][:16]
         name = MEDICATION_PAGE.get(d["source"]) if kind == "med_list" else PAGE.get(kind)
         if name:
-            matches = pages[name.casefold(), at]
-            if kind in ("coordination", "call"):
-                matches = [v for v in matches if v["text"].strip() == d["text"].strip()]
+            note = note_text(kind, d)
+            matches = match_note(chart, pages, name, at, note) if note is not None else pages[name.casefold(), at]
             if len(matches) != 1:
                 if kind == "hospital_summary": raise Wrong("Cannot match a unique hospital summary at its arrival time")
                 if kind in ("med_list", "profile"):

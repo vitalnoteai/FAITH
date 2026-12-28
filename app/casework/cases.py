@@ -184,6 +184,10 @@ def records(row, asof):
         with here(d, kind): k, name, tail = what_is(kind); v = a_visit(kind) if k == MADE else None
         out.append((d, t, kind, ". ".join(x for x in (tail, words) if x), v[0] if v else k, name, v))
     out.sort(key=lambda r: (r[0], r[1] or "99"))
+    if row.get("source_events") and (cutoff := row.get("source_cutoff")):
+        for d, at, kind, _, record, *_ in out:
+            if at and record != PLANNED and f"{d}T{at}" > cutoff[:16]:
+                raise Wrong(f"{kind} at {d} {at} is after the source review. Only a planned visit can be later.")
     if after := next((r[0] for r in out if r[0] > asof and r[4] != PLANNED), None): raise Wrong(f"A record is dated {after}, and FAITH looks on {asof}. Only a planned visit can be later")
     if early := next((r[0] for r in out if (date.fromisoformat(asof) - date.fromisoformat(r[0])).days > 3 * 366), None): raise Wrong(f"A record is dated {early} and FAITH looks on {asof}, more than three years later. One of the years looks wrong")
     if sum(r[4] == "referral" for r in out) > 1: raise Wrong(f"The case has two referrals. Put everything about it on one {q('Referral')} line")
