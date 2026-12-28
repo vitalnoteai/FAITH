@@ -8,7 +8,8 @@ Telling a pattern from luck. 25 offices and 9 counts each means over 200 chances
 count gets an exact chance (Fisher's test: if the unresolved gaps were dealt out at random, how often would this office draw at
 least this many?) and a count only "stands out" when it survives the correction for how many were looked at (Benjamini and
 Hochberg, 5 in 100). Patients sent home by a hospital and patients sent from home are dealt separately, because their packets hold
-different pages. It says an office's packets stand out. It never says why.
+different pages. A candidate must also stand out among comparable packets in its own branch. This is a check for
+branch effects on the same data, not a second independent sample. It says an office's packets stand out. It never says why.
 
 The case mix comparison uses the reasons for care on the referrals. For each office, patients referred by other offices tell
 us which reasons usually involve losing function or carry more risk of hospitalization or death. An office's own results
@@ -51,7 +52,7 @@ def real(chances):
     """Which of these chances still count once how many were looked at is allowed for. {name: chance} in, the names that stand out back."""
     l = sorted(chances.items(), key=lambda t: t[1]); last = max((i for i, (_, p) in enumerate(l, 1) if p <= LUCK * i / len(l)), default=0); return {k for k, _ in l[:last]}
 
-def compare(rows, things):
+def compare(rows, things, candidates=None):
     """Which offices stand out, and for what. rows: [(office, group, {thing})]. An office is held against others only for packets that came the same way, from a hospital or from home,
     because a page only a hospital has can't be missing from a clinic. An office that already stands out for a thing doesn't set the standard for the rest, so it's taken out and everyone is counted again."""
     n, x, out = Counter((o, g) for o, g, _ in rows), Counter((t, o, g) for o, g, l in rows for t in l), set(); offs, groups = sorted({o for o, _, _ in rows}), sorted({g for _, g, _ in rows})
@@ -59,6 +60,7 @@ def compare(rows, things):
         chances = {}
         for t in things:
             for o in offs:
+                if candidates is not None and (o, t) not in candidates: continue
                 rest = [y for y in offs if y == o or (y, t) not in out]; l = [(n[(o, g)], sum(x[(t, y, g)] for y in rest), sum(n[(y, g)] for y in rest)) for g in groups if n[(o, g)]]
                 if deal(l)[-1] <= LUCK: chances[(o, t)] = luck(sum(x[(t, o, g)] for g in groups), l)          # an office with three packets can't prove anything either way, so it isn't counted as a look
         found = real(chances) | out
@@ -114,7 +116,7 @@ FROM_HOSPITAL = ("Hospital discharge summary", "Hospital medicine list")
 def packet_patterns(refs):
     """Keep the full arrival history for the page. Compare confirmed gaps still present on the same checks.
     An uncertain reading, a settled difference and a new problem found after arrival can't establish a pattern."""
-    rows, gaps, kinds = [], {}, set()
+    rows, local, gaps, kinds = [], [], {}, set()
     for r in refs:
         checks = r["checks"]
         open_now = {w for s, w in r["what"].items() if checks[s]["at_arrival"] == checks[s]["result"] == NOT}
@@ -122,8 +124,14 @@ def packet_patterns(refs):
         if not r["office"]: continue
         group = "hospital" if any(d["kind"] in FROM_HOSPITAL for d in r["body"]["pages"]) else "home"
         kinds.update(open_now)
-        rows.append((r["office"], group, {None, *open_now} if open_now else set()))
-    return gaps, compare(rows, [None, *sorted(kinds)])
+        signals = {None, *open_now} if open_now else set()
+        rows.append((r["office"], group, signals))
+        local.append((r["office"], (r["branch"] or "", group), signals))
+    kinds = [None, *sorted(kinds)]
+    candidates = compare(rows, kinds)
+    # A whole branch may receive more incomplete packets. Require each candidate
+    # to stand out locally too. With no comparable offices there is no basis to single one out.
+    return gaps, compare(local, kinds, candidates) if candidates else set()
 
 def reference_mix(office, ends):
     """Reasons with enough history elsewhere, and those where patients usually decline or have excess hospital risk.

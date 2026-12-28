@@ -5,24 +5,25 @@ from datetime import datetime
 from faith.engine import Agency, Patient, Row, partners
 
 
-def packets(conditions):
+def packets(conditions, branches=None):
     """Each office sends 30 packets. The condition gives the arrival and current checks."""
     ag = Agency(datetime(2026, 12, 1), None)
     made = defaultdict(list)
     for office, condition in conditions.items():
-        ag.loose.add("referral-offices", office, "West", ag.now, dict(name=office, branch="West"))
+        branch = (branches or {}).get(office, "West")
+        ag.loose.add("referral-offices", office, branch, ag.now, dict(name=office, branch=branch))
         for i in range(30):
             key = f"{office}-{i}"
             ag.patients[key] = Patient(key, ag.now)
             hospital, first, now = condition(i)
             pages = [dict(kind="Hospital medicine list")] if hospital else []
             at = ag.now.isoformat()
-            made["referral"].append(Row(key, key, "West", dict(
+            made["referral"].append(Row(key, key, branch, dict(
                 came_from=dict(office=dict(id=office), referring=None, will_sign=None),
                 arrived=dict(landed=at, at=at), status="waiting", promised=None,
                 why_home="Same reason", pages=pages)))
             check_id = key + "-medicines"
-            made["referral-check"].append(Row(check_id, key, "West", dict(
+            made["referral-check"].append(Row(check_id, key, branch, dict(
                 referral=key, check_id=check_id, at_arrival=first, result=now)))
     return {k: body["packet"] for k, _, _, body in partners.offices(ag, made)}
 
@@ -52,6 +53,19 @@ def test_hospital_paperwork_is_compared_only_with_other_hospital_paperwork():
     result = packets(dict(east=hospital, south=hospital, north=home, west=home))
     assert result["east"]["unresolved"] == 20
     assert not any(p["stands_out"] for p in result.values())
+
+
+def test_a_branch_pattern_is_not_attributed_to_individual_offices():
+    missing = lambda _: (False, "not met", "not met")
+    clear = lambda _: (False, "met", "met")
+    branches = {"one": "East", "two": "East"}
+    sources = {"one": missing, "two": missing, "three": clear, "four": clear}
+    same = packets(sources, branches)
+    assert same["one"]["unresolved"] == same["two"]["unresolved"] == 30
+    assert not any(p["stands_out"] for p in same.values())
+    distinct = packets(dict(sources, two=clear), branches)
+    assert {k for k, p in distinct.items() if p["stands_out"]} == {"one"}
+    assert not packets(dict(sources, two=clear), {"one": "East"})["one"]["stands_out"]
 
 
 def test_higher_risk_reasons_are_counted_once_and_rare_reasons_are_left_out():

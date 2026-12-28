@@ -81,7 +81,7 @@ def routes(app, k):
         # the packet half
         packet = f.card("The packet", f.stack(f.row("Complete when it arrived", el("b", share(p["complete"], p["arrived"]))), f.row("Every other office", el("b", share(p["rest"]["complete"], p["rest"]["arrived"]))),
             f.row("Confirmed gaps still open", el("b", many(p["unresolved"], "packet"), cls="warn" if p["stands_out"] else None)),
-            f.note("A pattern in unresolved gaps", "These gaps stood out when FAITH compared similar packets. All arrival counts below include gaps settled later.", "warn") if p["stands_out"] else "",
+            f.note("A pattern in unresolved gaps", "These gaps stood out among similar packets across the agency and within the same branch. All arrival counts below include gaps settled later.", "warn") if p["stands_out"] else "",
             *[f.row(x["words"][:1].upper() + x["words"][1:], j(el("b", many(x["count"], "packet")), " ", sub(f"{x['unresolved']} still open") if x["stands_out"] else "")) for x in p["missing"][:4]] or [f.row("What's missing most", "Nothing, so far")],
             f.row("The order and the note disagree", el("b", many(p["order_and_note"], "time"))), f.row("Until a gap was settled", el("b", f"{p['days_to_settle']:g} {'day' if p['days_to_settle'] == 1 else 'days'} for half of them" if p["settled"] else "Nothing settled yet"))), sub(f"{p['arrived']} packets since {short_day(b['first'])}"),
             sub("What the office sends. It says nothing about how anyone did."))

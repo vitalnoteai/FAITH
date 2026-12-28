@@ -1,4 +1,5 @@
 """Separate checks on visit evidence and controlled office referrals."""
+from collections import Counter
 from datetime import datetime
 
 import pytest
@@ -6,6 +7,7 @@ import pytest
 from faith.engine import flags
 from faith.areas.assurance import record_check
 from scorer import first_visit_audit as audit
+from scorer.office_replay import assign
 from scorer.office_trial import trial
 
 
@@ -66,3 +68,17 @@ def test_controlled_offices_detect_both_patterns_independently(seed, null):
     assert counts["acuity_caught"] == (0 if null else 3)
     assert not any(counts[k] for k in ("packets_missed", "packets_false", "acuity_missed", "acuity_false",
                                        "acuity_called_poor", "poor_called_sicker"))
+
+
+def test_replay_preserves_volume_and_branch_without_using_measured_outcomes():
+    records = [dict(branch=b, patient_id=f"{b}-{i}", office_id=f"{b}-{i // 20}",
+                    reason="several unstable conditions" if i < 16 else "other")
+               for b in "ABCD" for i in range(80)]
+    route, targets = assign(records, 9)
+    assert len(targets) == 3
+    assert Counter(route.values()) == Counter(r["office_id"] for r in records)
+    assert all(route[r["patient_id"]].startswith(r["branch"]) for r in records)
+    high = Counter(route[r["patient_id"]] for r in records if r["reason"] != "other")
+    assert all(high[t] == 14 for t in targets)
+    assert assign([dict(r, outcome="changed") for r in records], 9) == (route, targets)
+    assert not assign(records, 9, control=True)[1]
