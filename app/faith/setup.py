@@ -236,7 +236,7 @@ def main(a):
     what = {"open": lambda: open_(a[1], a[2], a[3:]), "try": lambda: try_(a[1]), "clear": lambda: ask(a[1], a[2:] == ["everything"]), "look": lambda: look(a[1]), "name": lambda: name_(a[1], a[2])}.get(a[0])
     if not what: sys.exit(__doc__)
     r = what(); used = a[0] in ("open", "clear") and state(r) == "used"
-    print("It was already finished, and somebody has been using it since. Nothing in it was changed." if used else {"open": f"It's empty and ready. The founder's sign-in is in {settings.path(a[1])}", "try": f"Ruth is in. Run FAITH_AGENCY={a[1]} python3 -m faith.serve", "clear": f"It's empty again, and every table was counted and searched. The founder has a new password. It's in {settings.path(a[1])}. If FAITH was running, stop it and start it again.", "look": r, "name": f"It's {isinstance(r, dict) and r['name']} now. If FAITH was running, stop it and start it again."}[a[0]])
+    print("It was already finished, and somebody has been using it since. Nothing in it was changed." if used else {"open": f"It's empty and ready. The founder's sign-in is in {settings.path(a[1])}", "try": f"Ruth is in. Run FAITH_AGENCY={a[1]} python3 -m faith.serve", "clear": f"It's empty again, and every table was counted and searched. The founder has a new password. It's in {settings.path(a[1])}. If FAITH was running, stop it and start it again.", "look": r, "name": f"It's {a[0] == 'name' and r['name']} now. If FAITH was running, stop it and start it again."}[a[0]])
     if a[0] == "clear" and not used and ANY in r["setup"]["cleared"][-1]["old_logins"].values(): print(ANY + ". Fix that before real work goes in.")
 if __name__ == "__main__":
     try: main(sys.argv[1:])

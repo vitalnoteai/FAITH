@@ -211,6 +211,7 @@ What moved after the export, like who read what, is in its after folder: {', '.j
 """
 
 def main(a):
+    if len(a) != {"export": 2, "load": 4, "destroy": 2}.get(a[0] if a else None): sys.exit(__doc__)
     if a[0] == "export": folder, l = export(settings.load(a[1])); print(f"{len(l)} files, {sum(r['lines'] for r in l if r['file'].startswith('history/')):,} entries. It's in {folder}")
     if a[0] == "load":
         got = load(a[1], a[2], a[3]); [print(f"{'same     ' if r['same'] else 'DIFFERENT'} {r['lines']:>9,} {r['theirs']:>9,}  {r['file']}") for r in got["files"]]
@@ -223,3 +224,4 @@ def main(a):
 if __name__ == "__main__":
     try: main(sys.argv[1:])
     except No as e: sys.exit(f"{e}.")
+    except FileNotFoundError as e: sys.exit(f"There's nothing at {e.filename}, so nothing was done.")

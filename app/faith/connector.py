@@ -243,6 +243,7 @@ def agency(m, slug, founder=None):
     cli.finish(s, founder); return s
 
 def main(a):
+    if not a or a[0] == "look" and len(a) != 3 or a[0] == "load" and len(a) not in (4, 5) or a[0] not in ("look", "load"): sys.exit(__doc__)
     m, x = Mapping(a[1]), Export(os.path.abspath(a[2])); say = lambda t: print(t, flush=True); stop = int(a[4]) if len(a) > 4 else None
     if a[0] == "look":
         n = sum(1 for _ in read(m, x, stop)); say(f"{n:,} entries. {len(unread(m, x))} things on the list of what wasn't read"); [say(f"  {r['table']}: {r['field'][:90]}. {r['what']}. {r['why']} ({r['rows']:,})") for r in unread(m, x)]; return
@@ -252,3 +253,4 @@ def main(a):
 if __name__ == "__main__":
     try: main(sys.argv[1:])
     except No as e: sys.exit(f"{e}.")
+    except FileNotFoundError as e: sys.exit(f"There's nothing at {e.filename}, so nothing was done.")

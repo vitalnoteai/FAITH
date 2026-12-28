@@ -24,6 +24,22 @@ def two():
         if os.path.exists(settings.path(x)): cli.drop(x)
 def again(s): return settings.load(s["slug"])
 
+def test_every_command_the_readme_lists_works_when_its_typed():
+    """Every other test calls what's behind a command. Here each one is typed the way the README has it, and none of them may end in Python's own error."""
+    slug, name = SLUGS[0][:-1] + "t", "Thornbury Home Health"; readme = open(os.path.join(APP, "README.md"), encoding="utf-8").read(); listed = set(re.findall(r"^python3 -m faith\.setup (\w+)", readme, re.M)); done = set()
+    def typed_(*a, answer="", code=0, m="faith.setup", **env):
+        r = subprocess.run([sys.executable, "-m", m, *a], cwd=APP, env={k: v for k, v in dict(os.environ, **env).items() if v is not None}, input=answer, capture_output=True, text=True, timeout=300); said = r.stdout + r.stderr
+        assert r.returncode == code and "Traceback" not in said, (a, said[-900:]); done.add(a[0] if a and m == "faith.setup" and not code else None); return said
+    try:
+        assert "It's empty and ready" in typed_("open", slug, name, "Coast: Brayford; Anstey") and "nobody has signed in yet" in typed_("look", slug) and f"Ruth is in. Run FAITH_AGENCY={slug}" in typed_("try", slug) and "There's a trial in it" in typed_("look", slug)
+        assert "It's empty again" in typed_("clear", slug, answer=name + "\n") and "nothing to clear" in typed_("clear", slug, code=1) and "It's Thornbury Home Care now" in typed_("name", slug, "Thornbury Home Care") and "Thornbury Home Care. " in typed_("look", slug)
+        assert done - {None} == listed == {"open", "try", "look", "clear", "name"}          # one the README adds has to be typed here too
+        for m, use in (("faith.setup", "faith.setup open SLUG"), ("faith.cli", "faith.cli create SLUG"), ("faith.leave", "faith.leave export SLUG"), ("faith.connector", "faith.connector load MAPPING"), ("exam", "exam check"), ("faith.serve", "FAITH_AGENCY=slug")): assert use in typed_(code=1, m=m, FAITH_AGENCY=None)          # typed with nothing after it, a command says how it's used
+        nobody = "nobody" + slug; assert "no agency with that short name" in typed_(m="faith.serve", code=1, FAITH_AGENCY=nobody)
+        for m, *a in (("faith.setup", "look", nobody), ("faith.cli", "drop", nobody), ("faith.leave", "export", nobody), ("faith.leave", "load", "/no/such/folder", nobody, "Nobody"), ("faith.connector", "look", "juniper-shoals", "/no/such/folder"), ("exam", "check", "/no/such.csv")): typed_(*a, m=m, code=1)
+        assert not os.path.exists(settings.path(nobody))
+    finally: cli.drop(slug)
+
 def test_a_new_copy_starts_with_the_rules_the_founder_and_nobody_else(two):
     for s, branches in zip(two, (2, 1)):
         n = setup.inside(s); assert (n["person"], n["part"], n["care_team"], n["session"], n["worked_out"], n["log"]) == (0, branches, 0, 0, 0, 0) and n["library"] > 100 and n["access_rule"] > 1000 and setup.traces(s) == []
