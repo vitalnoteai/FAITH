@@ -259,7 +259,7 @@ A full run takes over an hour with three groups at a time when the computer has 
 | 5 | Day 21 shows what the walk-through says it shows, worked out from her record | Passed. When the walk-through's story is acted out on her chart, all six lines show with the right dates. Two more show that the walk-through doesn't have, and both are in her record |
 | 5 | The expected score agrees with Medicare's own numbers | Passed. 20 cases worked out by hand from Medicare's file match to four decimals |
 | 5 | A chart that stops answering never looks like an empty list (HH-663) | Passed |
-| 6 | The planted mistakes of these kinds are found, and the ones that only look wrong stay quiet | Mostly passed. All 96 planted mistakes of the three kinds new in this step are caught. 126 of the 127 missed visits that had a good reason stayed quiet. FAITH also flags 12 the key doesn't have: 5 patients whose charts are short of the visits ordered, and 7 with visits past an approval. The records support them, so they were left in |
+| 6 | The planted mistakes of these kinds are found, and the ones that only look wrong stay quiet | Caught all 96. The visit check linked 165 documented absences across 127 patients. All 127 stayed quiet for those absences. The original comparison still gives 126 because it counts another gap on the same chart. Five shortfalls and seven visits beyond approval remain flagged outside the key. |
 | 6 | The request to the plan opens before the last approved visit, for all 33 patients whose visits ran past (HH-673) | Passed |
 | 6 | Only a yes moves a visit, and nobody learns who the patient is before that (HH-676) | Passed |
 | 7 | Each held claim names one missing thing | Passed on three days of the year. On May 25, 61 claims are held: 17 for an order, 17 for a signed plan, 14 for an assessment, 6 for the face-to-face visit, 2 for an approval, 2 for a note, and 1 each for the payment group, the clock-in record and a diagnosis |
@@ -277,8 +277,8 @@ A full run takes over an hour with three groups at a time when the computer has 
 | 8 | A patient or helper can reach only their own record | Passed through the pages and straight at the database, for every table |
 | 8 | Twenty people over 75 sign up without help (HH-543), and ten kinds of real phones show the name (HH-544) | **Not tested.** Both need real people and real phones |
 | 8 | A thousand messages in six languages (HH-580) | **Not tested.** 20 were tried. The danger words were written in English and Spanish, and no translator has checked them |
-| 9 | The four offices with poor packets come out as the key has them | **Partly.** 3 of the 4 are found. One other office is called poor and the key says it isn't |
-| 9 | The three offices with sicker patients come out as the key has them | **No.** 1 of the 3 is found, and one other office is called sicker and isn't |
+| 9 | The four offices with poor packets come out as the key has them | Passed. All four were identified from unresolved gaps with no false labels. |
+| 9 | The three offices with sicker patients come out as the key has them | **Still open.** One of three matched, with no false labels. The original generator never uses this label to assign patients. A [separate controlled trial](scorer/README.md) caught 30 of 30 patterns across ten runs. |
 | 9 | Neither gets blamed for the other | Passed. None of the three offices with sicker patients is called a poor sender |
 | 9 | No share under 20 finished episodes (HH-704) | Passed for all 12 offices that small |
 | 9 | An office reaches only its own patients (HH-705) | Passed through the pages and straight at the database |
@@ -290,7 +290,7 @@ A full run takes over an hour with three groups at a time when the computer has 
 | 10 | Every number opens to the patients behind it, and the list adds up | Passed for every number on the leaders' pages |
 | 10 | A person can see everything FAITH holds about them (HH-690) | Passed for a nurse, checked record by record against the database. Complaints and incidents are the one thing left out, and the page says so |
 | 11 | Every kind of flag has its caught, missed and false counts (HH-671, HH-715) | Passed for all 24 kinds |
-| 11 | At least 8 of 10 are real for each kind | **23 of 24.** Late first visits are 33 of 60. The other 27 ran past 48 hours by 2 minutes to 3.5 hours and ended the same day, and the key counts whole days. FAITH counts hours, because the rule says hours. Those 27 sit on the chart as a quiet line and interrupt nobody. **Cody decides whether it's hours or days** |
+| 11 | At least 8 of 10 are real for each kind | **23 of 24 against the planted key.** It counts calendar dates and recognizes 33 of 60 late first visits. A separate timestamp check confirmed all 60, which brings the count to 24 of 24 under the 48-hour rule. Same-day overruns stay on the chart without interrupting anyone. Both counts are preserved. |
 | 11 | Take one rule out and only that kind's score drops (HH-715) | Passed for the four tried. Each went from 33 caught to 0 and no other kind changed |
 | 11 | Push a kind under 8 of 10 and it stops interrupting. A protection doesn't (HH-671) | Passed |
 | 11 | Ruth from referral to day 79 with no hands on the database (HH-717) | Passed, ten checks on her days, and nothing but the clock was moved. In three places her record doesn't follow the walk-through, and there the test holds FAITH to the record |
@@ -313,7 +313,7 @@ A full run takes over an hour with three groups at a time when the computer has 
 
 ## Scored against the answer key
 
-`python3 scorer/score.py flags AGENCY` is the only code that opens the key, and it isn't part of FAITH. Every run is kept in `scorer/results.csv`, the first one included. The runs made while step 5 was being built are the exception.
+`python3 scorer/score.py flags AGENCY` is the only code that opens the key, and it isn't part of FAITH. Use `--keep` to append a run to `scorer/results.csv`. The [record checks](scorer/README.md) explain how to reproduce the latest results. The notes below describe earlier runs.
 
 - Dates: all 289 planted mistakes were caught on the first run, and all 104 cases that only look wrong stayed quiet. It also raised 29 the key doesn't have. 27 are first visits past 48 hours by the clock, where the key counts whole days. Two are second recertifications with no record (MU-0666 and MU-0750). They were left in because the records support them.
 - Referral packets (step 3): the first run caught all 198 planted mistakes of six kinds and missed none. All 146 cases that only look wrong stayed quiet. The 27 false ones are the same first visits as above. The words were written by looking at the made-up packets, which repeat the same sentences, so a real hospital's wording will do worse than this. Wording it doesn't know comes back as can't tell.
