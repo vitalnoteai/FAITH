@@ -296,6 +296,26 @@ def routes(app, k):
     def pick(to, why, wrong, **kept):
         return k.cover("AC01", "Pick your own password", "FAITH Home Health", d.stack(d.txt(why, "muted"), d.note(wrong, "", "warn") if wrong else "", el("form", d.hidden(**kept), d.stack(d.say("password", "New password", "password", autocomplete="new-password", need=True, minlength=12, hint="At least 12 characters"), d.say("again", "The same one again", "password", autocomplete="new-password", need=True), el("button", "Use this one", cls="btn primary")), method="post", action=to)), code=400 if wrong else 200)
 
+    def finish_setup(p, pw, session=None):
+        # Never issue a session on a stale check. The old password and deadline
+        # must still match when the row is written, including after a lock wait.
+        replacement = generate_password_hash(pw)
+        with db.connect(k.s, "owner") as c:
+            if not c.execute("""select 1 from person where person_id = %s and active
+                                and password_hash = %s for update""", (p["person_id"], p["password_hash"])).fetchone():
+                return None
+            if session and not c.execute("""select 1 from session where token_hash = %s and person_id = %s
+                                             and ends > clock_timestamp() and not locked for update""",
+                                         (session, p["person_id"])).fetchone():
+                return None
+            if not c.execute("""update person set password_hash = %s, first_until = null
+                                where person_id = %s and first_until > clock_timestamp() returning person_id""",
+                             (replacement, p["person_id"])).fetchone():
+                return None
+            c.execute("delete from session where person_id = %s", (p["person_id"],))
+            db.log(c, p["person_id"], "changed", "Picked their own password")
+            return k.signed_in(c, p)
+
     @app.route("/first-password", methods=["GET", "POST"], endpoint="first_password")
     def pick_your_own():
         """The only page a first password opens."""
@@ -303,11 +323,10 @@ def routes(app, k):
         wrong = None
         if request.method == "POST":
             pw, again = request.form.get("password", ""), request.form.get("again", "")
-            with db.connect(k.s) as c: p = c.execute("select login, name, password_hash from person where person_id = %s", (g.me["signed_in"],)).fetchone()
+            with db.connect(k.s) as c: p = c.execute("select person_id, login, name, password_hash from person where person_id = %s", (g.me["signed_in"],)).fetchone()
             wrong = why_not(p, pw, again)
             if not wrong:
-                with k.seen() as c: c.execute("select my_password(%s)", (generate_password_hash(pw),)); c.execute("delete from session where person_id = %s and token_hash <> %s", (g.me["signed_in"], g.me["token_hash"])); k.note(c, "changed", "Picked their own password")
-                return redirect("/")
+                return finish_setup(p, pw, g.me["token_hash"]) or redirect("/sign-in")
         return pick("/first-password", "Somebody at the office has seen the one you just used, so it only opens this page.", wrong, csrf=g.me["csrf"])
 
     app.open_to_all.add("start_here")
@@ -321,8 +340,7 @@ def routes(app, k):
         if request.method == "POST":
             pw = request.form.get("password", ""); wrong = why_not(p, pw, request.form.get("again", ""))
             if not wrong:
-                with db.as_person(k.s, p["person_id"]) as c: c.execute("select my_password(%s)", (generate_password_hash(pw),)); c.execute("delete from session where person_id = %s", (p["person_id"],)); db.log(c, p["person_id"], "changed", "Picked their own password")
-                with db.connect(k.s) as c: return k.signed_in(c, p)
+                return finish_setup(p, pw) or k.cover("AC01", "This link doesn't work any more", "FAITH Home Health", d.btn("Sign in", "/sign-in"), code=410)
         return pick("/start", f"Your sign-in name is {p['login']}. Pick a password only you know.", wrong, who=who, key=key)
 
     # ---- AD01. How a branch is set up, and who the patient line goes to

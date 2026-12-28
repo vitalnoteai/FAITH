@@ -1,5 +1,5 @@
 """Getting in, setting the day, being someone else, the log, AI cost, and finding things."""
-import os, secrets, time
+import os, secrets, threading, time
 from datetime import datetime, timedelta
 from urllib.parse import urlencode
 from flask import request, redirect, abort, g, jsonify
@@ -10,6 +10,7 @@ from ..ui import desk as d
 from ..ui.html import j, el, post, hidden
 
 fails = {}
+_login_locks = [threading.Lock() for _ in range(64)]
 CHART_FEED = "the-chart"          # the one connection the made-up agency has: reading its chart
 
 def help_sheet():
@@ -20,14 +21,24 @@ def routes(app, k):
 
     def matches(c, who_, password):
         """The person, if the name and password go together. Five wrong tries lock that name for five minutes."""
-        now = time.time(); recent = [t for t in fails.get(who_, []) if now - t < 300]
-        p = c.execute("select * from person where login = %s and active", (who_,)).fetchone()
-        if len(recent) < 5 and check_password_hash((p or {}).get("password_hash") or NONE, password) and p:
-            fails.pop(who_, None)
-            if p["first_until"] and c.execute("select %s < now() late", (p["first_until"],)).fetchone()["late"]: return None, "That first password ran out. Ask whoever gave it to you for a new one."          # A
-            return p, None
-        fails[who_] = recent + [now]; db.log(c, p["person_id"] if p else "nobody", "refused", "Sign-in" if len(recent) < 5 else "Sign-in, locked for five minutes")
-        return None, "That didn't match. Check the name and password." if len(recent) < 5 else "Too many tries. Wait five minutes."
+        if "\0" in who_ or len(password) > 1024 or "\0" in password:
+            return None, "That didn't match. Check the name and password."
+        key = (s["slug"], who_)
+        with _login_locks[hash(key) % len(_login_locks)]:
+            now = time.monotonic()
+            recent = [t for t in fails.get(key, []) if now - t < 300]
+            p = c.execute("select * from person where login = %s and active and kind = 'person'", (who_,)).fetchone()
+            if len(recent) >= 5:
+                db.log(c, p["person_id"] if p else "nobody", "refused", "Sign-in, locked for five minutes")
+                return None, "Too many tries. Wait five minutes."
+            if check_password_hash((p or {}).get("password_hash") or NONE, password) and p:
+                fails.pop(key, None)
+                if p["first_until"] and c.execute("select %s <= clock_timestamp() late", (p["first_until"],)).fetchone()["late"]:
+                    return None, "That first password ran out. Ask whoever gave it to you for a new one."
+                return p, None
+            if p: fails[key] = recent + [now]
+            db.log(c, p["person_id"] if p else "nobody", "refused", "Sign-in")
+            return None, "That didn't match. Check the name and password."
     k.matches = matches
 
     def signed_in(c, p):
@@ -42,11 +53,19 @@ def routes(app, k):
     def sign_in():
         wrong = None
         if request.method == "POST":
-            with db.connect(s) as c:
+            with db.connect(s, "owner") as c:
                 p, wrong = matches(c, request.form.get("login", "").strip().lower()[:60], request.form.get("password", ""))
-                if p: return signed_in(c, p)
+                # Lock after the expensive check. A concurrent reset or departure must
+                # either see and revoke this session or prevent it from being made.
+                if p:
+                    if c.execute("""select 1 from person where person_id = %s and active and password_hash = %s
+                                    and (first_until is null or first_until > clock_timestamp()) for update""",
+                                 (p["person_id"], p["password_hash"])).fetchone():
+                        return signed_in(c, p)
+                    wrong = "Your sign-in changed. Try again."
         body = d.stack(d.txt("Sign in to your agency workspace.", "muted"), d.field("Agency", s["name"]), d.note(wrong, "", "warn") if wrong else "",
             el("form", d.stack(d.say("login", "Your sign-in name", autocomplete="username", autofocus=True, need=True, autocapitalize="none"), d.say("password", "Password", "password", autocomplete="current-password", need=True), el("button", "Continue", cls="btn primary")), method="post", action="/sign-in"),
+            d.btn("Email the owner a password link", "/owner/request") if s.get("owner_email_enabled") else "",
             d.btn("Sign-in help", open="help"))
         return k.cover("AC01", "Welcome back", "FAITH Home Health", body, extra=[help_sheet()], code=401 if wrong else 200)
 
@@ -91,6 +110,7 @@ def routes(app, k):
         try: t = datetime.fromisoformat(request.form["day"] + "T" + (request.form.get("time") or "23:59")) + timedelta(days=int(request.form.get("add", "0")))
         except (KeyError, ValueError, OverflowError): abort(400)
         if g.me["real_role"] != "Founder": return k.refuse("Move the clock")
+        if t.tzinfo is not None or not 2026 <= t.year <= 2027: abort(400)
         with db.as_person(s, g.me["signed_in"]) as c:
             old = k.now(c); c.execute("select set_clock(%s)", (t,)); k.note(c, "changed", "The clock", was=old.isoformat(), now=t.isoformat())
         return k.back(f"It's now {t:%A, %B %-d, %Y, %-I:%M %p}", to="/")
