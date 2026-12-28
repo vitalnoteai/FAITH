@@ -5,24 +5,22 @@ office's patients are and how they did. There's no score that joins them, and an
 gets no share for its patients at all (HH-703, HH-704).
 
 Telling a pattern from luck. 25 offices and 9 counts each means over 200 chances for something to look bad by accident, so each
-count gets an exact chance (Fisher's test: if the incomplete packets were dealt out at random, how often would this office draw at
+count gets an exact chance (Fisher's test: if the unresolved gaps were dealt out at random, how often would this office draw at
 least this many?) and a count only "stands out" when it survives the correction for how many were looked at (Benjamini and
 Hochberg, 5 in 100). Patients sent home by a hospital and patients sent from home are dealt separately, because their packets hold
 different pages. It says an office's packets stand out. It never says why.
 
-Who's sicker is read from what was known on the day of the referral, which is the reason for care, and never from how the patient
-did. A nurse does the same at the triage desk: the category is set at the door, not after the outcome. Sicker means a reason where
-the agency's patients usually lose ground, or where more of them go to the hospital or die. Holding steady isn't sicker: a neck
-brace isn't expected to gain anything either. What's usual comes from the agency's own other patients with that reason, because
-the made-up year doesn't hold the answers Medicare's own adjustment needs."""
+The case mix comparison uses the reasons for care on the referrals. For each office, patients referred by other offices tell
+us which reasons usually involve losing function or carry more risk of hospitalization or death. An office's own results
+can never make its referrals look more difficult. The made-up year lacks the answers Medicare's own adjustment needs."""
 import re
 from collections import Counter, defaultdict
 from datetime import timedelta
-from math import erfc, exp, lgamma, sqrt
-from statistics import mean, median, pvariance
+from math import exp, lgamma
+from statistics import mean, median
 from . import works_agency
 from .lines import many, working
-from .referral import CHECKS, both, cap
+from .referral import CHECKS, NOT, both, cap
 from .windows import day, moment, shift, text
 from ..words import short_day
 
@@ -66,12 +64,6 @@ def compare(rows, things):
         found = real(chances) | out
         if found == out: return out
         out = found
-
-def higher(mine, everyone):
-    """The chance of an average this high, or higher, for this many patients picked at random from all of them."""
-    n, total = len(mine), len(everyone); v = pvariance(everyone) if total > 1 else 0
-    if not n or n >= total or not v: return 1.0
-    return erfc((mean(mine) - mean(everyone)) / sqrt(v / n * (total - n) / (total - 1)) / sqrt(2)) / 2
 
 # ---- What each referral was, once
 
@@ -119,10 +111,56 @@ def monday(d): return d - timedelta(d.weekday())
 # ---- One office, two halves (HH-703 to HH-705)
 
 FROM_HOSPITAL = ("Hospital discharge summary", "Hospital medicine list")
-def heavier(refs):
-    """The offices whose patients come for reasons that go worse: more who usually lose ground, or more who usually end up in the hospital or die."""
-    refs = [r for r in refs if r["outlook"][0] is not None and r["outlook"][1] is not None]; loses = compare([(r["office"], "all", {"loses"} if r["outlook"][0] < -1 else set()) for r in refs], ["loses"])
-    everyone = [r["outlook"][1] for r in refs]; by = defaultdict(list); [by[r["office"]].append(r["outlook"][1]) for r in refs]; return {o for o, _ in loses} | real({o: higher(l, everyone) for o, l in by.items()})
+def packet_patterns(refs):
+    """Keep the full arrival history for the page. Compare confirmed gaps still present on the same checks.
+    An uncertain reading, a settled difference and a new problem found after arrival can't establish a pattern."""
+    rows, gaps, kinds = [], {}, set()
+    for r in refs:
+        checks = r["checks"]
+        open_now = {w for s, w in r["what"].items() if checks[s]["at_arrival"] == checks[s]["result"] == NOT}
+        gaps[r["id"]] = open_now
+        if not r["office"]: continue
+        group = "hospital" if any(d["kind"] in FROM_HOSPITAL for d in r["body"]["pages"]) else "home"
+        kinds.update(open_now)
+        rows.append((r["office"], group, {None, *open_now} if open_now else set()))
+    return gaps, compare(rows, [None, *sorted(kinds)])
+
+def reference_mix(office, ends):
+    """Reasons with enough history elsewhere, and those where patients usually decline or have excess hospital risk.
+    Use the same minimum of five as usual(). A single extreme change can't move the median to the other side."""
+    history = defaultdict(list)
+    for x in ends:
+        r = x["referral"]
+        if r["office"] and r["office"] != office and r["reason"]:
+            history[r["reason"]].append(x)
+    known = {reason for reason, cases in history.items() if len(cases) >= 5}
+    total = sum(len(history[k]) for k in known)
+    if total < FAIR: return set(), set()
+    events = {k: sum(x["bad"] for x in history[k]) for k in known}
+    all_events = sum(events.values())
+    risks = real({k: luck(events[k], [(len(history[k]), all_events, total)]) for k in known})
+    for k in known:
+        changes = [x["change"] for x in history[k] if x["change"] is not None]
+        if len(changes) >= 5 and median(changes) < -1: risks.add(k)
+    return known, risks
+
+def heavier(refs, ends):
+    """Compare each office's referrals with the rest using the same reasons and exclusions on both sides.
+    A referral with both risk signals counts once. Skip unknown reasons rather than counting them as low risk."""
+    all_reasons, by = Counter(), defaultdict(Counter)
+    for r in refs:
+        if r["office"] and r["reason"]:
+            all_reasons[r["reason"]] += 1
+            by[r["office"]][r["reason"]] += 1
+    chances, counts = {}, {}
+    for office, mine in by.items():
+        known, risks = reference_mix(office, ends)
+        n, total = sum(mine[k] for k in known), sum(all_reasons[k] for k in known)
+        if not 0 < n < total: continue
+        here, marked = sum(mine[k] for k in risks), sum(all_reasons[k] for k in risks)
+        chances[office] = luck(here, [(n, marked, total)])
+        counts[office] = dict(here=here, of=n, elsewhere=marked - here, of_elsewhere=total - n)
+    return {office: counts[office] for office in real(chances)}
 
 def lately_taught(l, office):
     """The last three changes a clinical lead approved for one office, each once, and nothing about whose episode it was."""
@@ -134,25 +172,30 @@ def offices(ag, made):
     b = book(ag, made); offs = sorted(ag.all("referral-offices"), key=lambda r: r.key); landed = {k: r for k, r in b["refs"].items() if r["landed"]}; mine = defaultdict(list); done = defaultdict(list); total = len(landed)
     for r in landed.values(): mine[r["office"]].append(r)
     for x in b["ends"].values(): done[x["referral"]["office"]].append(x)
-    came = lambda r: "hospital" if any(d["kind"] in FROM_HOSPITAL for d in r["body"]["pages"]) else "home"; short_all = sum(bool(r["short"]) for r in landed.values())
-    stands = compare([(r["office"], came(r), {None, *r["what"].values()} if r["short"] else set()) for r in landed.values()], [None, *sorted({w for r in landed.values() for w in r["what"].values()})]); sicker = heavier(landed.values()) if b["enough"] else set()
+    short_all = sum(bool(r["short"]) for r in landed.values())
+    gaps, stands = packet_patterns(landed.values())
+    sicker = heavier(landed.values(), b["ends"].values()) if b["enough"] else {}
     for o in offs:
         l = sorted(mine[o.key], key=lambda r: r["at"]); n = len(l); short = [r for r in l if r["short"]]; since = ag.now - timedelta(LATELY); late = [r for r in l if moment(r["at"]) >= since]
-        def lines(some): c = Counter(w for r in some for w in r["what"].values()); return [dict(what=w, check=next(s for r in some for s, x in r["what"].items() if x == w), words=WHY[w], count=k, referrals=[r["id"] for r in some if w in r["what"].values()], stands_out=(o.key, w) in stands) for w, k in sorted(c.items(), key=lambda t: (-t[1], t[0]))]
+        def lines(some):
+            c = Counter(w for r in some for w in r["what"].values())
+            return [dict(what=w, check=next(s for r in some for s, x in r["what"].items() if x == w), words=WHY[w], count=k,
+                         referrals=[r["id"] for r in some if w in r["what"].values()], unresolved=sum(w in gaps[r["id"]] for r in some),
+                         stands_out=(o.key, w) in stands) for w, k in sorted(c.items(), key=lambda t: (-t[1], t[0]))]
         missing = lines(l); recent = lines(late); months = defaultdict(lambda: [0, 0])
         for r in l: m = months[r["at"][:7]]; m[0] += 1; m[1] += not r["short"]
         waits = sorted((moment(i["closed_at"]) - moment(i["opened_at"])) / timedelta(days=1) for r in l for i in r["flags"].values() if i.get("closed_at") and i.get("check") in OWED and i.get("closed_by"))
         again = [x for x in recent if x["count"] >= REPEATS]; top = next((x for x in again if x["stands_out"]), again[0] if again else None); fix = [f for f in ag.all("partner-fix") if f["office"] == o.key]
-        ours = [dict(what=w, count=len(x), referrals=[r["id"] for r in x]) for w, x in (("The first visit was late, and no order named a later day", [r for r in l if "first_visit_late" in r["flags"]]), ("A start was promised in a week with nobody open", [r for r in l if empty(ag, r)])) if x]
+        ours = [dict(what=w, count=len(x), referrals=[r["id"] for r in x]) for w, x in (("The first visit missed its deadline", [r for r in l if "first_visit_late" in r["flags"]]), ("A start was promised in a week with nobody open", [r for r in l if empty(ag, r)])) if x]
         packet = dict(arrived=n, complete=n - len(short), missing=missing, order_and_note=sum("order_vs_note" in r["flags"] for r in l), rest=dict(arrived=total - n, complete=total - short_all - (n - len(short))), months={m: dict(arrived=a, complete=c) for m, (a, c) in sorted(months.items())}, days_to_settle=round(median(waits), 1) if waits else None, settled=len(waits),
-            stands_out=(o.key, None) in stands or any(x["stands_out"] for x in missing), share=n >= FAIR)
-        yield o.key, None, o["branch"], dict(office=o.key, name=o["name"], kind=o["kind"], branch=o["branch"], contact=o["contact"], route=o["route"], rep=o["rep"], packet=packet, episodes=episodes(o, l, done[o.key], b, o.key in sicker), ours=ours,
+            unresolved=sum(bool(gaps[r["id"]]) for r in l), stands_out=(o.key, None) in stands or any(x["stands_out"] for x in missing), share=n >= FAIR)
+        yield o.key, None, o["branch"], dict(office=o.key, name=o["name"], kind=o["kind"], branch=o["branch"], contact=o["contact"], route=o["route"], rep=o["rep"], packet=packet, episodes=episodes(o, l, done[o.key], b, sicker.get(o.key)), ours=ours,
             one_fix=dict(what=top["what"], check=top["check"], count=top["count"], of=len(late), since=text(since)[:10], words=f"{cap(top['words'])} in {top['count']} of the last {many(len(late), 'packet')}.", ask=ASK[top["what"]], referrals=top["referrals"]) if top else None, fixes=[fixed(f, l, ag) for f in fix], doctors=doctors(l),
             taught=lately_taught([x for p in ag.patients.values() for x in p.all("loop-lesson")], o.key), decided=dict(Counter(r["body"]["status"] for r in l)), last=l[-1]["at"] if l else None, first=l[0]["at"] if l else None)
 
-def episodes(o, l, done, b, sicker):
+def episodes(o, l, done, b, case_mix):
     """How this office's patients did against what's usual for patients like them. No share at all under 20 finished (HH-704)."""
-    n = len(done); out = dict(finished=n, shown=n >= FAIR, needs=FAIR, referrals=[x["referral"]["id"] for x in done], sicker=sicker, reasons=[[w, k] for w, k in Counter(r["reason"] or "Not said" for r in l).most_common()])
+    n = len(done); out = dict(finished=n, shown=n >= FAIR, needs=FAIR, referrals=[x["referral"]["id"] for x in done], sicker=bool(case_mix), case_mix=case_mix, reasons=[[w, k] for w, k in Counter(r["reason"] or "Not said" for r in l).most_common()])
     hold = [r for r in l if r["outlook"][0] is not None and r["outlook"][0] <= 1]; everyone = list(b["refs"].values()); out["holds"] = dict(here=len(hold), of=len(l), elsewhere=sum(r["outlook"][0] is not None and r["outlook"][0] <= 1 for r in everyone) - len(hold), of_elsewhere=len(everyone) - len(l))          # patients who came for a reason where holding steady is the usual result, or losing ground is
     if n < FAIR: return dict(out, why=f"{cap(many(n, 'episode'))} finished. FAITH shows no share under {FAIR}, because two or three patients would swing it.")
     f = [x for x in done if x["change"] is not None and x["usual_change"] is not None]; w = [x for x in done if x["left_whole"] is not None]
@@ -191,7 +234,7 @@ def daily(ag, made):
     for r in b["refs"].values():
         x = r["body"]; due = x["first_visit_due"] or {}; seen = due.get("done_at")
         yield r["id"], r["patient"], r["branch"], dict(referral=r["id"], patient=r["patient"], branch=r["branch"], office=r["office"], office_name=(x["came_from"]["office"] or {}).get("name"), came=r["at"], day=r["at"][:10], status=x["status"], decided_at=x["decision"]["at"], outcome=outcome(x), why=x["reason"] if x["status"] != "accepted" else None, due=due.get("at"), started=seen, ordered_day=due.get("counted_from") == "the ordered start date",
-            late="first_visit_late" in r["flags"], waiting_for=[OWED.get(g_["check"]) or g_["words"] for g_ in x["gaps"]][:3] if not seen and x["status"] in ("waiting", "accepted") else [])
+            late="first_visit_late" in r["flags"], time_conflict=due.get("time_conflict", False), waiting_for=[OWED.get(g_["check"]) or g_["words"] for g_ in x["gaps"]][:3] if not seen and x["status"] in ("waiting", "accepted") else [])
 
 # ---- What was promised, and what happened (HH-706, HH-707, HH-710)
 

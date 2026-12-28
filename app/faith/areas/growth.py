@@ -43,7 +43,9 @@ def routes(app, k):
             calls = sorted((r for r in store.find(c, "partner-call") if not r["body"].get("received")), key=lambda r: r["body"]["due"]); l = [x for x in lines(c) if x["day"] >= since]; made = [r["body"] for r in store.worked(c, "promise-line") if r["body"]["promised"] and since <= r["body"]["promised"]["start"] < now.date().isoformat()]
             rooms_ = sorted((r["body"] for r in store.worked(c, "opening") if r["body"]["week"] == monday(now.date()).isoformat()), key=lambda r: (r["branch"], list(SERVICES).index(r["discipline"]))); whole_ = [o["packet"] for o in offs]; k.note(c, "read", "Home")
         kept = sum(bool(b["started"]) and b["started"][:10] <= b["promised"]["start"] and not b["no_staff"] for b in made); began = [x for x in l if x["started"]]; good = sum(not x["late"] for x in began); arrived, complete = sum(p["arrived"] for p in whole_), sum(p["complete"] for p in whole_)
-        gauges = [t.meter("Starts promised and kept", kept, len(made), "Due in the last 30 days", "mint", k.url("PRF") or "/"), t.meter("Started in 48 hours", good, len(began), "Referrals from the last 30 days", "cyan", "/partners/days?span=week"), t.meter("Packets complete", complete, arrived, "On the day they came in", "warn", k.url("EX02") or "/")]
+        review = sum(x["time_conflict"] for x in began)
+        note = f"Last 30 days · {review} excluded for conflicting times" if review else "Referrals from the last 30 days"
+        gauges = [t.meter("Starts promised and kept", kept, len(made), "Due in the last 30 days", "mint", k.url("PRF") or "/"), t.meter("First visits on time", good - review, len(began) - review, note, "cyan", "/partners/days?span=week"), t.meter("Packets complete", complete, arrived, "On the day they came in", "warn", k.url("EX02") or "/")]
         def say_(o):
             """The one thing to bring up. What an office fixed after somebody asked comes first, because they'd want to know."""
             done = next((x for x in reversed(o["fixes"]) if not x["stopped"] and x["state"] in ("worked", "helped some", "didn't help")), None); going = next((x for x in o["fixes"] if not x["stopped"] and x["state"] in ("waiting", "watching")), None)
@@ -66,6 +68,7 @@ def routes(app, k):
         """One referral's word and color. Late is late even after the visit."""
         if x["status"] == "declined": return "Declined", "mute"
         if x["status"] == "waiting": return "Waiting", "warn"
+        if x["time_conflict"]: return "Check visit time", "warn"
         if x["status"] == "accepted, not admitted": return "Not admitted", "mute"
         if x["started"]: return ("Started late", "red") if x["late"] else ("Started on time", "mint")
         return ("First visit late", "red") if x["late"] or x["due"] and moment(x["due"]) < now else ("First visit due", "cyan")
@@ -78,7 +81,7 @@ def routes(app, k):
         t = [x for x in l if start.isoformat() <= x["day"] <= day.isoformat()]; branch = a.get("branch") if a.get("branch") in mine() else None; office = a.get("office"); Q = lambda **q: "/partners/days?" + urlencode({x: y for x, y in {"day": day.isoformat(), "span": "week" if long else "", "branch": branch or "", "office": office or "", **q}.items() if y})
         def why(w): c_ = Counter(z for x in w for z in x["waiting_for"] or ["Nobody has decided yet"]); return "; ".join(f"{z.rstrip('.')}" + (f" ({n})" if n > 1 else "") for z, n in c_.most_common(2)) or "Nothing"
         def count_row(name, x, href): h = hours(x); return d.R(el("b", name), h["came"], h["accepted"], h["declined"], j(str(len(h["waiting"])), d.wrap("muted small", why(h["waiting"])) if h["waiting"] else ""), h["soon"], el("span", h["late"], cls="red strong" if h["late"] else ""), href=href)
-        h = hours([x for x in t if not branch or x["branch"] == branch]); head = ["", "Came in", "Accepted", "Declined", "Waiting, and why", "First visit on time", "First visit late"]
+        h = hours([x for x in t if not branch or x["branch"] == branch]); head = ["", "Came in", "Accepted", "Declined", "Waiting, and why", "Recorded by deadline", "First visit late"]
         top = d.flush("By branch", d.table(["Branch", *head[1:]], [count_row(b, [x for x in t if x["branch"] == b], Q(branch=b, office="")) for b in mine()], stacks=True), d.txt("Open a branch to see its offices"))
         in_branch = [x for x in t if x["branch"] == (branch or (mine()[0] if len(mine()) == 1 else None))]; offices = sorted({(x["office"], x["office_name"]) for x in in_branch}, key=lambda o: str(o[1])); show = [x for x in in_branch if not office or x["office"] == office] if in_branch else []
         second = d.flush(f"{branch or mine()[0]} by office", d.table(["Office", *head[1:]], [count_row(plain(n), [x for x in in_branch if x["office"] == o], Q(office=o)) for o, n in offices], stacks=True), d.btn("Every office", Q(office="")) if office else d.txt("Open an office to see its referrals")) if in_branch else d.panel("By office", d.sub("Pick a branch first", "Its offices show here, and each office opens to its referrals.")) if t else ""
@@ -86,7 +89,7 @@ def routes(app, k):
         third = d.flush("The referrals", d.table(["Referral", "Came in", "Where it is", "Why, or when"], [line(x) for x in sorted(show, key=lambda x: x["came"])], stacks=True), d.txt(many(len(show), "referral"))) if show else ""
         acts = [d.btn("Day before", Q(day=(day - timedelta(1)).isoformat()), off=None if day.isoformat() > first else "There's nothing earlier"), d.btn("Day after", Q(day=(day + timedelta(1)).isoformat()), off=None if day.isoformat() < last else "That's tomorrow"), d.btn("One day" if long else "Seven days", Q(span="" if long else "week")), d.btn(nice_day(day.isoformat()), open="pick", tone="primary")]
         pick = d.dialog("pick", "Pick a day", el("form", d.say("day", "Day", "date", day.isoformat(), need=True, min=first, max=last), el("input", type="hidden", name="span", value="week") if long else "", el("button", "Show it", cls="btn primary"), action="/partners/days", cls="asks"))
-        return k.desk("RDY", j(d.stats(("Came in", h["came"], f"{short_day(start)} to {short_day(day)}" if long else nice_day(day.isoformat()), "cyan"), ("Accepted", h["accepted"], f"{h['declined']} declined", "mint"), ("Waiting", len(h["waiting"]), why(h["waiting"]) if h["waiting"] else "Every one is decided", "warn" if h["waiting"] else ""), ("First visit late", h["late"], "Past 48 hours, with no ordered day", "red" if h["late"] else "mint")), d.stack(top, second, third)), actions=acts, dialogs=[pick])
+        return k.desk("RDY", j(d.stats(("Came in", h["came"], f"{short_day(start)} to {short_day(day)}" if long else nice_day(day.isoformat()), "cyan"), ("Accepted", h["accepted"], f"{h['declined']} declined", "mint"), ("Waiting", len(h["waiting"]), why(h["waiting"]) if h["waiting"] else "Every one is decided", "warn" if h["waiting"] else ""), ("First visit late", h["late"], "Past 48 hours or the ordered day", "red" if h["late"] else "mint")), d.stack(top, second, third)), actions=acts, dialogs=[pick])
 
     # ---- OPN, what's really open before anyone promises a start (HH-707)
 

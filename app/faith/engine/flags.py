@@ -28,10 +28,13 @@ def runs():
     except FileNotFoundError: return out
     with h:
         for r in csv.DictReader(h):
-            if r["what"] not in ("flags", "only looks wrong"): continue
-            if not out or (out[-1]["at"], out[-1]["commit"], out[-1]["note"]) != (r["at"], r["after_commit"], r["note"]): out.append(dict(run=f"R-{len(out) + 1}", at=r["at"], commit=r["after_commit"], note=r["note"], flags={}, clean={}))
+            section = {"flags": "flags", "only looks wrong": "clean", "record audit": "audit"}.get(r["what"])
+            if not section: continue
+            if not out or (out[-1]["at"], out[-1]["commit"], out[-1]["note"]) != (r["at"], r["after_commit"], r["note"]):
+                if section == "audit": continue  # never attach an orphan check to an unrelated run
+                out.append(dict(run=f"R-{len(out) + 1}", at=r["at"], commit=r["after_commit"], note=r["note"], flags={}, clean={}, audit={}))
             n = lambda f: int(r[f]) if r[f] not in (None, "") else None
-            out[-1]["flags" if r["what"] == "flags" else "clean"][r["kind"]] = {f: n(f) for f in ("planted", "caught", "missed", "false")}
+            out[-1][section][r["kind"]] = {f: n(f) for f in ("planted", "caught", "missed", "false")}
     return out
 def last_scores(l=None):
     """The last run that scored each kind: {kind: its counts, with the run they came from}."""

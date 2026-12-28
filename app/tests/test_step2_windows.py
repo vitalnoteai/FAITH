@@ -201,6 +201,17 @@ def test_48_hours_run_by_the_clock():
     assert story(r(), v("2026-04-03T10:30"))["first-visit"]["state"] == "done on time" and story(r(), v("2026-04-03T10:31"))["first-visit"]["late_by"] == "1 minute"
     o = ("referrals", "R", dict(received_at="2026-04-01T10:30", home_on=None, ordered_start="2026-04-08", decided_by="E9")); assert story(o, v("2026-04-08T16:00"))["first-visit"]["state"] == "done on time" and story(o, v("2026-04-09T08:00"))["first-visit"]["state"] == "done late"
 
+def test_initial_assessment_uses_the_return_time_and_ignores_unrelated_visits():
+    referral = ("referrals", "R", dict(received_at="2026-04-01T10:30", home_on="2026-04-01T14:30"))
+    visit = lambda key, kind, when: ("visits", key, dict(visit_type=kind, start=when, date=when[:10],
+                                                        status="done", discipline="SN", role="RN", staff_id="E1"))
+    before = visit("Old", "SOC", "2026-03-31T11:00")
+    other = visit("Routine", "NURSE", "2026-04-02T09:00")
+    at = visit("Initial", "NOT_ADMITTED", "2026-04-03T14:31")
+    b = story(referral, before, other, at)["first-visit"]
+    assert b["due"] == "2026-04-03T14:30" and b["late_by"] == "1 minute"
+    assert story(referral, other)["first-visit"]["state"] == "overdue"
+
 def test_who_counts_and_who_does_not():
     """An assistant's visit never restarts the therapist's clock. A check by the aide's own helper isn't supervision."""
     b = story(start, pt("2026-04-02"), pt("2026-04-20", "PTA"), pt("2026-05-04", "PTA"), now="2026-05-05T12:00"); assert b["therapy-reassessment:PT:2026-04-02"]["state"] == "overdue" and "1 visit came after the limit" in b["therapy-reassessment:PT:2026-04-02"]["why"] and "therapy-reassessment:PT:2026-04-20" not in b

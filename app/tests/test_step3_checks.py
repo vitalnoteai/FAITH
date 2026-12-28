@@ -224,6 +224,11 @@ def test_an_answer_or_a_no_closes_what_was_open(answer):
 def test_a_late_first_visit():
     late = clean().visit("2026-06-06T09:00").run("2026-06-06T12:00"); assert late.items["first_visit_late"]["interrupts"] and late.items["first_visit_late"]["opened_at"] == "2026-06-04T10:00"
     assert "first_visit_late" not in clean(ordered_start="2026-06-06").visit("2026-06-06T09:00").run("2026-06-06T12:00").items
+    ordered = clean(ordered_start="2026-06-06").visit("2026-06-07T09:00").run("2026-06-07T12:00")
+    assert "The order named" in ordered.items["first_visit_late"]["sentence"]
+    assert ordered.items["first_visit_late"]["interrupts"]
+    early = clean().visit("2026-06-02T09:00").run("2026-06-02T12:00")
+    assert early.referral["first_visit_due"]["time_conflict"] and "first_visit_late" not in early.items
     assert not clean().visit("2026-06-04T10:20").run("2026-06-04T12:00").items["first_visit_late"]["interrupts"]          # 20 minutes over is a line for the chart
     assert clean().run("2026-06-04T10:10").items["first_visit_late"]["interrupts"]          # still nobody there
 

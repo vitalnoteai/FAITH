@@ -213,10 +213,18 @@ class Book:
     def first_visit(b):
         r = b.ref
         if not r or not r["received_at"]: return
-        v = next((v for v in b.done if v["start"]), None); got, home, ordered = r["received_at"], r["home_on"], r["ordered_start"]; start, began = got, f"Referred {says(got)}"
-        if home and day(home) > day(got): start, began = home, f"Referred {says(got)} and home {says(home)}"
-        next_up = next((x for x in b.visits if x["status"] == "scheduled"), None); extra = {}
+        got, home, ordered = r["received_at"], r["home_on"], r["ordered_start"]
+        start, began = got, f"Referred {says(got)}"
+        if home and moment(home) > moment(got): start, began = home, f"Referred {says(got)} and home {says(home)}"
+        # A routine visit or an assessment from a prior day cannot close this clock.
+        initial = [v for v in b.visits if v["visit_type"] in ("SOC", "NOT_ADMITTED") and on(v) >= day(start)]
+        v = next((v for v in initial if v["status"] == "done" and v["start"]), None)
+        next_up = next((x for x in initial if x["status"] == "scheduled"), None); extra = {}
         if ordered: extra = dict(opens=day(ordered), due=day_end(ordered), why=f"Referred {says(got)}, and the order names {short_day(ordered)} as the first day, so that's the day it's due" + (f", and it was done {says(v['start'])}." if v else ".") + (" That was before the day the order names." if v and on(v) < day(ordered) else ""))
+        if v and moment(v["start"]) < moment(start):
+            # Same-day records may be out of sequence. A later admission must
+            # never substitute for this recorded assessment.
+            extra.update(time_conflict=True, more="The assessment time precedes the recorded referral or return home. Check both times.")
         no = "the referral was declined" if (r["decision"] or "").startswith("Declined") else None
         if no: extra.pop("why", None)
         b.row("first-visit", "first-visit", began, start, opened_by="Referral received", name="First visit", code="SOC", point="1", done=v and v["start"], closed=no, owner=(v or next_up or r)["staff_id"] or r["decided_by"], based=[r, v], did="the first visit was", **extra)
@@ -412,9 +420,13 @@ class Book:
                 for x in b.orders:
                     if x["kind"] == "Change of plan" and a <= day(x["taken"]) <= z and "visit" in x["text"] and (re.search(WORDS[d], x["text"].lower()) or d in SKILLED and not re.search("|".join(WORDS.values()), x["text"].lower())): more += f" An order on {short_day(x['taken'])} says: {x['text']} FAITH hasn't counted that in."
                 if loose: more = f"The visit on {' and '.join(short_day(v['date']) for v in loose)} has no note and no reason. " + more
-                tail = f"{len(got)} {'was' if len(got) == 1 else 'were'} made" + (f", {closed}" if closed else ", and nothing says why the rest weren't" if over and not at and not state else "")
+                tail = f"{len(got)} {'was' if len(got) == 1 else 'were'} made"
+                if closed: tail += f", {closed}"
+                elif over and not at and not state:
+                    if wrote: tail += f", {len(wrote)} {'was' if len(wrote) == 1 else 'were'} recorded as missed"
+                    tail += f", and {many(short - len(wrote), 'visit')} {'is' if short - len(wrote) == 1 else 'are'} unexplained"
                 b.row(f"visits:{d}:{a}", "", "", a, opened_by=f"Order for {n} a week", name=f"{name} visits, week of {short_day(a)}", code=ROUTINE[d][0], who=ROUTINE[d][1], opens=a, due=day_end(z), done=at, closed=closed, state=state, owner=(got or mine or [ep.first])[-1]["staff_id"], based=[o, *got, *wrote, *loose], choices=choices, pick=told, confirm=bool(choices and not told), asks=ASKS["calendar"] if turn else ASKS["week"] if choices and not told else None, settles=(o, f"{d} {a}: "), more=more.strip(),
-                      why=f"The order asks for {n} in the week of {short_day(a)} to {short_day(z)}, and {tail}.", ordered=str(n), made=str(len(got)), missed=str(len(wrote))); first = False
+                      why=f"The order asks for {n} in the week of {short_day(a)} to {short_day(z)}, and {tail}.", ordered=str(n), made=str(len(got)), missed=str(len(wrote)), episode_start=text(ep.soc)); first = False
             end = b.last_ordered(ep, d); past = [v for v in done if end and on(v) > end]
             if past: b.row(f"visits:{d}:after-{end}", "", "", past[0]["date"], opened_by="The ordered weeks ran out", name=f"{name} visits after the ordered weeks", code=ROUTINE[d][0], who=ROUTINE[d][1], state="can't tell", owner=past[-1]["staff_id"], based=[weeks[-1][2], *past], why=f"The ordered weeks ended {short_day(end)}, and {many(len(past), 'visit')} came after. No order on file says how many a week from then on, so FAITH can't tell if they match.", ordered="", made=str(len(past)), missed="")
 

@@ -14,6 +14,8 @@ from collections import defaultdict
 from datetime import datetime
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE)); sys.path.insert(0, os.path.dirname(HERE))
 from faith import db, engine, settings
+from scorer.first_visit_audit import first_visits
+from scorer.visit_audit import missed_with_reason
 KEY = os.path.join(ROOT, "data", "made-up-agency", "answer-key")
 
 # A date that was missed is a flag too. Which date goes with which kind of flag, by the names in registers/FLAGS.csv
@@ -50,10 +52,11 @@ def flags(rows):
         if kind and state and out[kind].get(r["patient_id"]) != "open": out[kind][r["patient_id"]] = state; seen[(kind, r["patient_id"])] = at
     return out, seen
 
-def score_flags(s, only=None, show=None):
+def score_flags(s, only=None, show=None, audits=None):
     rows, seconds = found(s); got, seen = flags(rows); real, fine, table = defaultdict(dict), defaultdict(set), []
     for k in lines("planted-mistakes.jsonl"): real[k["kind"]][k["patient_id"]] = k
-    for k in lines("looks-wrong-but-is-fine.jsonl"): fine[k["looks_like"]].add(k["patient_id"])
+    clean = lines("looks-wrong-but-is-fine.jsonl")
+    for k in clean: fine[k["looks_like"]].add(k["patient_id"])
     for kind in sorted(real):
         if only and kind not in only: continue
         g, r = got.get(kind, {}), real[kind]; caught = set(g) & set(r); missed = set(r) - set(g); false = {p for p, st in g.items() if p not in r and st == "open"}; settled = {p for p, st in g.items() if p not in r and st == "settled"}
@@ -61,6 +64,12 @@ def score_flags(s, only=None, show=None):
         table.append(dict(kind=kind, planted=len(r), caught=len(caught), missed=len(missed), false=len(false), opened_then_settled=len(settled), by_the_day_it_could_be_seen=quick))
         if show == kind: print(f"\n{kind}\n missed: {sorted(missed)}\n false:  {sorted(false)}")
     quiet = [dict(kind=k, planted=len(p), stayed_quiet=len([x for x in p if got.get(LOOKS[k], {}).get(x) != "open" or x in real[LOOKS[k]]])) for k, p in sorted(fine.items()) if k in LOOKS and (not only or LOOKS[k] in only)]
+    # Never silently replace a key score. Both checks use the very same findings.
+    if audits is not None:
+        if not only or "first_visit_late" in only:
+            audits["first"] = first_visits(s, got["first_visit_late"])
+        if not only or "ordered_visit_not_made" in only:
+            audits["missed"] = missed_with_reason(s, rows, clean, real["ordered_visit_not_made"])
     return table, quiet, seconds
 
 def score_needs(s):
@@ -107,11 +116,39 @@ def show_table(rows):
     w = {k: max(len(k.replace("_", " ")), *(len(str(r[k])) for r in rows)) for k in rows[0]}; print("  ".join(k.replace("_", " ").ljust(w[k]) for k in w))
     for r in rows: print("  ".join(str(r[k]).ljust(w[k]) for k in w))
 
-def keep(what, note, rows):
+def keep(what, note, rows, at=None):
     p = os.path.join(HERE, "results.csv"); new = not os.path.exists(p); sha = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
     with open(p, "a", newline="", encoding="utf-8") as h:
         w = csv.writer(h); w.writerow(["at", "after_commit", "what", "note", "kind", "planted", "caught", "missed", "false"]) if new else None
-        for r in rows: w.writerow([datetime.now().strftime("%Y-%m-%d %H:%M"), sha, what, note, r["kind"], r["planted"], r.get("caught", r.get("stayed_quiet")), r.get("missed", r["planted"] - r.get("stayed_quiet", 0)), r.get("false", "")])
+        at = at or datetime.now().strftime("%Y-%m-%d %H:%M")
+        for r in rows: w.writerow([at, sha, what, note, r["kind"], r["planted"], r.get("caught", r.get("stayed_quiet")), r.get("missed", r["planted"] - r.get("stayed_quiet", 0)), r.get("false", "")])
+
+def report_audits(audits, table):
+    """The results file gets only counts, never a patient or an answer."""
+    rows = []
+    if "first" in audits:
+        a = audits["first"]
+        x = a["counts"]
+        print(f"Timestamp check on {a['referrals']} referrals ({a['declined']} declined): "
+              f"{x['caught']} late starts caught, {x['missed']} missed, {x['false']} false.")
+        print(f"Separate data concern: {a['conflicting_times']} assessments precede recorded referral or return home.")
+        def meets(r):
+            raised = r["caught"] + r["false"]
+            return raised >= 20 and r["caught"] * 10 >= raised * 8
+        original = sum(meets(r) for r in table)
+        timed = sum(meets(x if r["kind"] == x["kind"] else r) for r in table)
+        print(f"Kinds at 80% precision or higher with at least 20 alerts: {original}/{len(table)} against the key, "
+              f"{timed}/{len(table)} with the independent first-visit clock.")
+        rows.append(x)
+    if "missed" in audits:
+        a = audits["missed"]
+        x = a["evidence"]
+        print(f"Explained visits: {a['events']} linked, {a['unresolved']} unresolved. "
+              f"Quiet for {x['stayed_quiet']} of {x['planted']} patients by visit, "
+              f"{a['patient']['stayed_quiet']} by patient alone.")
+        if not a["unresolved"]:
+            rows.append(x)
+    return rows
 
 def score_offices(s):
     """Which offices FAITH says stand out for their packets, and which send sicker patients, against the key. Counts only, never which office."""
@@ -135,8 +172,17 @@ def count_offices(got, poor, sick):
 def main():
     a = sys.argv[1:]; opt = lambda n: a[a.index(n) + 1] if n in a else None; what, s = a[0], None if a[0] == "adapt" else settings.load(a[1]); note = opt("--keep"); show = opt("--show"); note = f"{note} (patients shown for {show})" if note and show else note
     if what == "flags":
-        t, quiet, sec = score_flags(s, set(opt("--only").split(",")) if opt("--only") else None, show); show_table(t); print(); show_table(quiet)
-        n = {k: sum(r[k] for r in t) for k in ("planted", "caught", "missed", "false")}; print(f"\n{n['caught']} of {n['planted']} caught, {n['missed']} missed, {n['false']} false. Worked out in {sec} seconds"); note and keep("flags", note, t) or note and keep("only looks wrong", note, quiet)
+        audits = {}
+        t, quiet, sec = score_flags(s, set(opt("--only").split(",")) if opt("--only") else None, show, audits)
+        show_table(t); print(); show_table(quiet)
+        n = {k: sum(r[k] for r in t) for k in ("planted", "caught", "missed", "false")}
+        print(f"\n{n['caught']} of {n['planted']} caught, {n['missed']} missed, {n['false']} false. Worked out in {sec} seconds")
+        checked = report_audits(audits, t)
+        if note:
+            at = datetime.now().strftime("%Y-%m-%d %H:%M")
+            keep("flags", note, t, at)
+            keep("only looks wrong", note, quiet, at)
+            keep("record audit", note, checked, at)
     if what == "adapt":
         import adapt_score
         t = adapt_score.score("--wrong" in a); show_table(t); n = {k: sum(r[k] for r in t if r["kind"][:4] != "gap:" and r["kind"] != "number taken back") for k in ("planted", "caught", "missed", "false")}

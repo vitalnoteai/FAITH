@@ -79,8 +79,10 @@ def routes(app, k):
         label = "Since the first one" if m == "all" else date.fromisoformat(m + "-01").strftime("%B %Y"); count = {o: sum(x["outcome"] == o for x in mine) for o in OUTCOMES}; shown = [(o, count[o], TONE.get(o, "muted")) for o in OUTCOMES if count[o] or o in TONE]
         p, e, fix = b["packet"], b["episodes"], b["one_fix"]; Q = lambda **q: request.path + "?" + urlencode({x: y for x, y in {**request.args.to_dict(), **q}.items() if y}); share = lambda a, of: f"{a} of {of}" + (f", {round(100 * a / of)}%" if of >= FAIR else "")
         # the packet half
-        packet = f.card("The packet", f.stack(f.row("Complete when it arrived", el("b", share(p["complete"], p["arrived"]), cls="mint" if not p["stands_out"] else "warn")), f.row("Every other office", el("b", share(p["rest"]["complete"], p["rest"]["arrived"]))),
-            *[f.row(x["words"][:1].upper() + x["words"][1:], j(el("b", many(x["count"], "packet"), cls="warn" if x["stands_out"] else None), " ", sub("more than chance explains") if x["stands_out"] else "")) for x in p["missing"][:4]] or [f.row("What's missing most", "Nothing, so far")],
+        packet = f.card("The packet", f.stack(f.row("Complete when it arrived", el("b", share(p["complete"], p["arrived"]))), f.row("Every other office", el("b", share(p["rest"]["complete"], p["rest"]["arrived"]))),
+            f.row("Confirmed gaps still open", el("b", many(p["unresolved"], "packet"), cls="warn" if p["stands_out"] else None)),
+            f.note("A pattern in unresolved gaps", "These gaps stood out when FAITH compared similar packets. All arrival counts below include gaps settled later.", "warn") if p["stands_out"] else "",
+            *[f.row(x["words"][:1].upper() + x["words"][1:], j(el("b", many(x["count"], "packet")), " ", sub(f"{x['unresolved']} still open") if x["stands_out"] else "")) for x in p["missing"][:4]] or [f.row("What's missing most", "Nothing, so far")],
             f.row("The order and the note disagree", el("b", many(p["order_and_note"], "time"))), f.row("Until a gap was settled", el("b", f"{p['days_to_settle']:g} {'day' if p['days_to_settle'] == 1 else 'days'} for half of them" if p["settled"] else "Nothing settled yet"))), sub(f"{p['arrived']} packets since {short_day(b['first'])}"),
             sub("What the office sends. It says nothing about how anyone did."))
         # the patient half
@@ -89,7 +91,9 @@ def routes(app, k):
             fn, h, v, w = e["function"], e["hospital"], e["visits"], e["left_whole"]
             told = [f.row("Function gained", el("b", f"{fn['change']:+g} points. Patients like these gain {fn['usual']:+g}") if fn else f"Fewer than {FAIR} were scored at both ends"), f.row("Unplanned hospital stays", el("b", f"{h['count']} of {h['of']}. Patients like these have {h['usual']:g}")), f.row("Ordered visits made", el("b", f"{v['made']:,} of {v['ordered']:,}")), f.row("Left with every skilled need answered", el("b", f"{w['count']} of {w['of']}"))]
         else: told = [f.note("No share yet", e["why"], "cyan")]
-        patients = f.card("The patients", f.stack(*told, who, f.note("They send sicker patients", "More of them come for reasons where patients usually lose ground or end up in the hospital. So these results only make sense beside patients like them.", "violet") if e["sicker"] else ""), sub(f"{many(e['finished'], 'finished episode')}"),
+        mix = e["case_mix"]
+        evidence = f.note("More referrals with higher care needs", f"{mix['here']} of {mix['of']} comparable referrals here and {mix['elsewhere']} of {mix['of_elsewhere']} elsewhere came for reasons linked to declining function, hospital stays or death. Only other offices’ patients were used to identify those reasons.", "violet") if mix else ""
+        patients = f.card("The patients", f.stack(*told, who, evidence), sub(f"{many(e['finished'], 'finished episode')}"),
             sub("Compared with the agency's own patients who had the same reason for care. Medicare's adjustment needs answers this record doesn't hold.") if e["shown"] else sub("Who the office's patients are. It says nothing about its packets."))
         # one request, for one office
         latest = b["fixes"][-1] if b["fixes"] else None; can = k.may_write("partner-fix"); live_ = latest and latest["state"] in ("waiting", "watching") and not latest["stopped"]

@@ -82,6 +82,31 @@ def test_markup_escapes_text_and_attribute_values_once():
     assert item == f'<div data-text="{safe}" hidden>{safe}<br><i>{safe}</i></div>'
 
 
+def test_first_visit_gauge_and_list_match_chart_clocks_by_role(a, cody, staff):
+    manager = staff("Branch manager", "North")
+    for who, person in [(cody, "CODY"), (manager, manager.row["person_id"])]:
+        home = who.text("/")
+        page = who.text("/list/late")
+        with db.as_person(a, person) as c:
+            clocks = c.execute("""
+                select t.patient_id, t.body->>'state' state, t.body->>'done_at' done, t.body->>'due' due,
+                       (t.body->>'done_at')::timestamp < (t.body->>'opened_at')::timestamp conflict
+                  from worked_out t join record r on r.patient_id=t.patient_id and r.source='referrals'
+                 where t.source='clock' and t.record_key=t.patient_id || ':first-visit'
+                   and t.body->>'state' in ('done on time', 'done late')
+                   and (r.body->>'received_at')::timestamp > (select now_at from agency_clock) - interval '30 days'
+            """).fetchall()
+        late = {r["patient_id"] for r in clocks if r["state"] == "done late"}
+        assert clocks and late
+        if person == "CODY":
+            assert any(r["patient_id"] in late and r["done"][:10] == r["due"][:10] for r in clocks)
+        assert set(re.findall(r'data-href="/patients/([^"]+)"', page)) == late
+        excluded = sum(r["conflict"] for r in clocks)
+        if excluded: assert f"{excluded} excluded for conflicting times" in home
+        of = len(clocks) - excluded
+        assert f"First visits on time</strong><span><b>{of - len(late)}</b> of {of}" in home
+
+
 def test_new_today_opens_without_reading_the_whole_agency(cody, staff):
     """It took four seconds when the database asked who may see every record there has ever been before it looked at the date."""
     for who in (cody, staff("RN", "North"), staff("Biller")):

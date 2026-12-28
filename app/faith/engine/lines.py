@@ -390,7 +390,7 @@ def weeks(p, ag, ck, b, name, l):
     """Weeks of ordered visits, one line for each discipline: the ones past with no reason, and this week's when nothing is scheduled to meet it."""
     old = [(k, c) for k, c in l if c["state"] == "overdue"]; ask = [(k, c) for k, c in l if c.get("confirm")]; now = [(k, c) for k, c in l if c["state"] in ("due soon", "open") and c["opens_on"] <= p.today.isoformat()]; disc = l[0][0].split(":")[2]; svc = name.replace(" visits", "").lower()
     if old:
-        n = sum(int(c["ordered"]) - int(c["made"]) for _, c in old); w = [short_day(c["opens_on"]) for _, c in old]
+        n = sum(int(c["ordered"]) - int(c["made"]) - int(c["missed"]) for _, c in old); w = [short_day(c["opens_on"]) for _, c in old]
         yield row(p, ag, ck, f"missed:{disc}", f"Say why {many(n, svc + ' visit')} {'was' if n == 1 else 'were'}n't made", (old[0][1]["why"] if len(old) == 1 else f"{len(old)} weeks came up short, starting {', '.join(w[:-1])} and {w[-1]}, and nothing says why."), old[0][1]["due"][:10], clinician(p, ag, disc, False) or desk(ag, "Scheduler", p.branch), "No reason in the chart", "A missed-visit note with the reason, and word to the doctor", "visits", state="overdue", jobs=["Scheduler", *old[0][1]["who"]], record=["orders", old[0][1]["based_on"][0][1]], kind="missed", started=dict(step="visits", who=None), **mark("ordered_visit_not_made", f"{old[0][0].replace(':visits:', ':')}-ordered_visit_not_made"))
     for k, c in ask:
         extra = c["limit"] == "as-needed-orders"; what = f"Decide what covers the as-needed visit of {short_day(c['opened_at'])}" if extra else f"Decide how to count {svc} visits in the week of {short_day(c['opens_on'])}"

@@ -72,7 +72,8 @@ class Case:
         listed = {k for f in p.all("faxes") if f["direction"] == "In" for k in f["documents"] or ()}; here = [x.at for x in w.papers if x.at <= w.got + ONE_PACKET]
         w.arriving = w.now < w.got + ONE_PACKET and bool(listed - {x.key for x in w.papers}); w.landed = max([w.got, *here])
         w.clock = next((row.body for row in p.made["clock"] if row.key == f"{p.id}:first-visit"), None)
-        w.first = min((v for v in p.all("visits") if v["status"] == "done" and v["visit_type"] == "SOC"), key=lambda v: v["date"], default=None)
+        first_day = max(w.got.date(), day(r["home_on"]) if r["home_on"] else w.got.date())
+        w.first = min((v for v in p.all("visits") if v["status"] == "done" and v["visit_type"] == "SOC" and v["date"] and day(v["date"]) >= first_day), key=lambda v: v["date"], default=None)
         w.decided = r["decision"] or ""; w.over = None          # what ended the referral, so nobody has to settle anything
         if w.decided.startswith("Declined"): w.over = (r.known("decision"), "The referral was declined")
         elif "not admitted" in w.decided: w.over = (r.known("decision"), "The patient wasn't admitted")
@@ -475,11 +476,14 @@ def story(p, ag):
     p.referral_story = w; return w
 
 def first_late(w):
-    """The first visit came after its last moment, and no order named a later day. A note that says why settles it."""
+    """The first visit missed its applicable deadline. A note that says why settles it."""
     c = w.clock
-    if not c or c["state"] not in ("overdue", "done late") or w.r["ordered_start"]: return None
+    if not c or c["state"] not in ("overdue", "done late"): return None
     due = moment(c["due"]); why = next(((x, h["words"]) for x in [*w.ours, *w.papers, *(Box(key=d.key, at=d.first_known, kind=d["kind"], text=d["text"] or "", dated=d["dated"], by=d["author"], rec=d) for d in w.p.all("documents") if d["kind"] == "Missed visit note")] if x.at >= w.got for h in packet.said(x.text, "late") if not h["no"] and (h["means"] == "first" or not c["done_at"] or x.at.date() <= day(c["done_at"]))), None)
-    line = f"The first visit was due by {short_day(due)} at {due:%-I:%M %p}, and " + (f"it was {c['late_by']} late." if c["done_at"] else "it hasn't been made.") + " No order names a later day."; order = w.order_voice(w.now); shut = max(due, why[0].at) if why else None; over = w.over and w.over[0] <= w.now and w.over
+    deadline = f"The order named {short_day(due)} for the first visit" if w.r["ordered_start"] else f"The first visit was due by {short_day(due)} at {due:%-I:%M %p}"
+    line = deadline + (f", and it was {c['late_by']} late." if c["done_at"] else ", and it hasn't been made.")
+    if not w.r["ordered_start"]: line += " No order names a later day."
+    order = w.order_voice(w.now); shut = max(due, why[0].at) if why else None; over = w.over and w.over[0] <= w.now and w.over
     if over and not shut: shut = max(due, over[0])
     return "first_visit_late", dict(flag="first_visit_late", stage="referral", sentence=line, family=None, who=WHO["first_visit_late"], also=[], interrupts=not c["done_at"] or day(c["done_at"]) > due.date(), opened_at=text(due), due=text(due), closes_with=CLOSES["first_visit_late"], state="closed" if shut else "open", closed_at=text(shut), closed_by=why and closing(why[0], shut) or over and dict(what=over[1], record=["referrals", w.id], at=text(shut)) or None, check=None, pages=[page(why[0], why[1])] if why else [],
         four_voices=dict(documentation=blank("No page gives a reason for the wait"), order=order, clinician={"says": f"First visit {short_day(c['done_at'])}", "from": "The visit record", "at": c["done_at"]} if c["done_at"] else blank("Nobody from the agency has seen the patient yet"), twins={"says": c["why"], "from": "The rule library, first visit", "at": text(due)}))
@@ -512,7 +516,7 @@ def referral(p, ag):
     yield w.id, dict(referral_id=w.id, patient=p.id, came_from=dict(office=office and dict(id=office.key, name=office["name"], kind=office["kind"]), referring=d("ordering_practitioner"), will_sign=d("following_practitioner")), arrived=dict(at=text(w.got), route=(fax and fax["route"]) or r["via"], landed=None if w.arriving else text(w.landed)),
         pages=[dict(doc_id=x.key, kind=x.kind, dated=x.dated, at=text(x.at)) for x in w.papers if x.rec.source == "documents"], promised=promise and dict(start=promise["promised_start"], disciplines=promise["disciplines"], openings=promise["openings_that_week"], by=promise["rep"]), decision=dict(state=w.decided or "Waiting", who=r["decided_by"], at=r["decided_at"]), reason=r["decline_reason"] or r["waiting_reason"] or None,
         office_told=dict(at=r["office_told_at"], how=r["office_told_how"]) if r["office_told_at"] else dict(at=text(letter.first_known), how="Called, and a letter", doc_id=letter.key) if letter else None, status={"": "waiting"}.get(w.decided, "declined" if w.decided.startswith("Declined") else w.decided.lower()), why_home=w.main,
-        first_visit_due=dict(at=c["due"], rule="first-visit", version=rule and rule.version, counted_from=r["ordered_start"] and "the ordered start date" or ("the return home" if r["home_on"] and day(r["home_on"]) > w.got.date() else "the referral"), words=c["why"], state=c["state"], done_at=done) if c else None,
+        first_visit_due=dict(at=c["due"], rule="first-visit", version=rule and rule.version, counted_from=r["ordered_start"] and "the ordered start date" or ("the return home" if r["home_on"] and moment(r["home_on"]) > w.got else "the referral"), words=c["why"], state=c["state"], done_at=done, late_by=c["late_by"], time_conflict=c.get("time_conflict", False)) if c else None,
         gaps=gaps, ours_or_theirs={g["check"] or "first-visit": g["side"] for g in gaps}, elapsed_hours=None if done or over else hour(w.now - w.got), hours_left=None if done or over or not c or not c["due"] else hour(moment(c["due"]) - w.now))
 
 UNKNOWN = "not in the packet"

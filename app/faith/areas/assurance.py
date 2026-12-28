@@ -35,6 +35,23 @@ def build():
 def bar(label, n, of, tone="cyan"): return el("div", el("span", label), el("div", el("i", cls=tone, style=f"width:{100 * n / of if of else 0:.2f}%"), cls="trackline", style="height:9px"), el("b", pct(n, of), cls=tone), cls="barrow as-bar")
 def lead(label, n, under, tone, href): return el("a", d.wrap("label", label), d.wrap("val " + tone, f"{n:,}" if isinstance(n, int) else n), d.wrap("small muted", under), cls="well as-lead", href=href)
 
+def record_check(run, kind):
+    """Evidence on the same run. These supplemental checks never change what may interrupt."""
+    if not run: return ""
+    if kind == "first_visit_late":
+        x = run["audit"].get(kind)
+        if not x: return ""
+        return d.note("First visits by timestamp",
+                      f"The separate check against the referral and visit records confirmed {x['caught']} of "
+                      f"{x['caught'] + x['false']} flags and found {x['missed']} missed. The planted key uses calendar days.", "cyan")
+    if kind == "ordered_visit_not_made":
+        x = run["audit"].get("missed_with_a_reason")
+        if not x: return ""
+        return d.note("Explained visits checked individually",
+                      f"For {x['caught']} of {x['planted']} patients, no flag concerned the documented absence. "
+                      "The patient count in the key can include a different gap on the same chart.", "cyan")
+    return ""
+
 # ---- One flag, whoever is looking at it
 
 def raised(c, kind):
@@ -113,7 +130,8 @@ def routes(app, k):
         comp = d.dialog("compare", "Compare with another run", el("form", el("input", type="hidden", name="show", value=show), d.stack(d.say("with", "Which one", options=[(r["run"], f"{r['run']} · {r['at']} · {r['note'][:60]}") for r in reversed(l) if r is not this]), d.wrap("flex", el("button", "Compare", cls="btn primary"))), action=f"/assurance/runs/{run}", cls="asks")) if len(l) > 1 else ""
         old = d.note(f"{run} isn't the newest run", f"The newest is {l[-1]['run']}, from {ran(l[-1]['at'])}. What may interrupt goes by the last run of each kind.", "warn") if this is not l[-1] else ""
         forms = [d.dialog(f"miss-{i}", f"{name(m['kind'])}, miss {m['n']} of {m['of']}", d.form("/assurance/misses", d.say("found", "What you found when you looked", rows=3, need=True, hint="What FAITH should have seen, and why it didn't"), d.say("unsafe", "Could a miss like this hurt somebody, or cost them care or a right?", options=[("", "Choose"), ("yes", "Yes"), ("no", "No"), ("can't tell", "Can't tell")], need=True), save="Save what you found", miss=m["key"])) for i, m in enumerate(M)] if show == "missed" and k.may_write("miss-review") else []
-        return k.desk("AS02", d.cols(1.88, 1, j(old, top, pick, beside, main), j(controls, edge, rule)), ctx=dict(run=run), dialogs=[x for x in (which, manifest, comp, *forms) if x], actions=[d.btn("Compare run", open="compare", off=None if comp else "There's only one run"), d.btn("What's in it", open="manifest"), d.btn("Review misses", Q(show="missed"), "primary")])
+        checks = j(record_check(this, "first_visit_late"), record_check(this, "ordered_visit_not_made"))
+        return k.desk("AS02", d.cols(1.88, 1, j(old, top, checks, pick, beside, main), j(controls, edge, rule)), ctx=dict(run=run), dialogs=[x for x in (which, manifest, comp, *forms) if x], actions=[d.btn("Compare run", open="compare", off=None if comp else "There's only one run"), d.btn("What's in it", open="manifest"), d.btn("Review misses", Q(show="missed"), "primary")])
 
     @k.change("/assurance/misses", writes="miss-review")
     def look_at_miss():
@@ -140,7 +158,9 @@ def routes(app, k):
         both = ""
         if kind == "first_visit_late" and now is not None:          # two ways of counting two days, and the rule's own is the one FAITH goes by
             same = [y for y in now if not y["body"]["interrupts"]]
-            both = d.note("Two ways to count two days", f"The rule says 48 hours, so FAITH counts hours from the referral. The key counts whole days. Of {many(len(now), 'late first visit')} here today, {len(same)} went past 48 hours on the very day they were due, and {len(now) - len(same)} by a day or more or not at all yet. FAITH keeps the rule's hours. The {len(same)} show and never stop anybody.", "warn")
+            both = d.note("When the visit was due", f"FAITH counts 48 hours from referral or a later return home, unless the order names a day. Of {many(len(now), 'late first visit')} here today, {len(same)} went past 48 hours on the very day they were due. Those stay on the chart without interrupting anyone. The other {len(now) - len(same)} were completed on a later date or are still overdue.", "warn")
+        if x:
+            both = j(record_check(next(v for v in l if v["run"] == x["run"]), kind), both)
         hist = [(v["run"], v["flags"][kind], v) for v in reversed(l) if kind in v["flags"]]; tab = request.args.get("show") if request.args.get("show") in ("said", "runs", "kept") else "now"
         pick = d.wrap("flex as-pick", *[d.btn(t, Q(show="" if n == "now" else n), "on" if tab == n else "") for n, t in (("now", "Flags now"), ("said", "What people said"), ("runs", "Every run"), ("kept", "When it changed"))])
         if tab == "now": body = d.flush("Flags of this kind now", d.table(["Patient", "What FAITH saw", "Since", "What people said"], [d.R(y["patient"], y["says"], stamp(y["at"]), d.tag("Real", "mint") if (w := said.get(y["row"])) and w["real"] else d.tag("Not real", "red") if w else d.tag("Open", "warn") if y["open"] else d.tag("Settled", "mute"), href=Q(row=y["row"]) + "#one", on=y is sel) for y in show[:60]], empty="There are none that your job can open." if now is not None else "Your job can't open these flags. The counts are above.", stacks=True), f"{sum(y['open'] for y in show)} open of {len(show)}" + (", the first 60 here" if len(show) > 60 else ""))

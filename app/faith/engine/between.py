@@ -42,14 +42,17 @@ def gaps(p, ag):
         c = clocks.get(f"missed:{v.key}")
         if v["status"] != "scheduled" or not c or c["state"] != "overdue": continue
         d = day(v["date"]); named.add((v["discipline"], v.key)); who = ag.name(v["staff_id"])
-        yield f"{p.id}:{v.key}", dict(patient=p.id, kind="no word", discipline=v["discipline"], visit=v.key, visit_type=v["visit_type"], date=v["date"], staff=v["staff_id"], count=1, opened_at=text(shift(d, 1)), week=None,
+        ep = next((e for e in reversed(b.eps) if e.soc <= d), None)
+        order = next((o.key for start, n, o in reversed(ep.plan.get(v["discipline"], ())) if n and start <= d <= shift(start, 6)), None) if ep else None
+        yield f"{p.id}:{v.key}", dict(patient=p.id, kind="no word", discipline=v["discipline"], visit=v.key, visit_type=v["visit_type"], date=v["date"], staff=v["staff_id"], count=1, opened_at=text(shift(d, 1)), week=None, episode_start=ep and text(ep.soc), order=order,
             what=f"{VISIT.get(v['visit_type'], 'Visit')} on {short_day(v['date'])}", why=f"It was on {who or 'nobody'}'s schedule. There's no note and no reason, so nobody can say if it was made.", closes="The note, the reason it wasn't made, or a new day")
     for k, c in clocks.items():
         if not k.startswith("visits:") or c.get("ordered") is None or c["state"] not in ("overdue", "open", "due soon"): continue
         _, d, first = k.split(":"); a_, z = day(first), day(c["due"]); mine = [v for v in b.visits if v["discipline"] == d and a_ <= day(v["date"]) <= z]; quiet = sum(v.key == n for v in mine for _, n in named); short = int(c["ordered"]) - int(c["made"]) - int(c["missed"])
         base = dict(patient=p.id, discipline=d, visit=None, visit_type={"SN": "NURSE", "AIDE": "AIDE"}.get(d, "THERAPY"), week=[text(a_), text(z)], staff=c["owner"], ordered=int(c["ordered"]), made=int(c["made"]), missed=int(c["missed"]))
         if c["state"] == "overdue" and short > quiet:          # the ones with no word are above, each by itself
-            yield f"{p.id}:{d}:{first}", dict(base, kind="short week", date=None, count=short - quiet, opened_at=text(shift(z, 1)), what=f"{many(short - quiet, DISCIPLINE[d].lower() + ' visit')} short in the week of {short_day(a_)}", why=c["why"], closes="The reason it wasn't made, or an order that changes how often")
+            missed = [key for source, key in c["based_on"] if source == "visits" and p.get(source, key)["status"] == "missed"]
+            yield f"{p.id}:{d}:{first}", dict(base, kind="short week", date=None, count=short - quiet, opened_at=text(shift(z, 1)), episode_start=c["episode_start"], order=c["based_on"][0][1], missed_visits=missed, what=f"{many(short - quiet, DISCIPLINE[d].lower() + ' visit')} short in the week of {short_day(a_)}", why=c["why"], closes="The reason it wasn't made, or an order that changes how often")
         elif c["state"] in ("open", "due soon") and (z <= shift(monday(p.today), 6) or here(b, d, first)):          # the whole week is on the schedule by now, or the order was written here and its visits get their days here
             on_it = sum(v["status"] == "scheduled" and day(v["date"]) >= p.today for v in mine); need = short - quiet - on_it; ending = any(v["status"] == "scheduled" and (v["visit_type"] == "DC" or v["discipline"] == d and v["visit_type"] == "DISC_DC") for v in b.visits); away = any(s.counts is not False and not s.back for s in b.stays)
             if need > 0 and not ending and not away: yield f"{p.id}:{d}:{first}", dict(base, kind="no day yet", date=None, count=need, scheduled=on_it, opened_at=text(p.today), what=f"{many(need, DISCIPLINE[d].lower() + ' visit')} with no day yet", why=f"The order asks for {c['ordered']} by {short_day(z)}. {'None are' if int(c['made']) == 0 else c['made'] + (' is' if int(c['made']) == 1 else ' are')} made and {on_it or 'none'} {'is' if on_it == 1 else 'are'} on the schedule." + (f" The doctor wants one by {short_day(w[0])}." if (w := b.waits(b.eps[-1], d, a_, z)) else ""), closes="A day and a person, or the reason it can't be made")
@@ -88,8 +91,10 @@ def mismatches(p, ag):
     for r in p.made["visit-gap"]:
         g = r.body
         if g["kind"] == "no day yet": continue
-        o = next((x for x in sorted(p.all("orders"), key=lambda x: x["taken"] or "", reverse=True) if any(f["discipline"] == g["discipline"] for f in x["frequencies"] or ())), None)
-        yield item(p, "ordered_visit_not_made", f"{g['what']}. {g['why']}", dict(order=voice(o["text"].split(". Goals")[0][:200], o["kind"], o["taken"])) if o else {}, "Scheduler", g["closes"], g["opened_at"], g["visit"], key=r.key, gap=r.key)
+        # A later admission can have a different order for the very same discipline.
+        o = p.get("orders", g["order"])
+        evidence = {k: g[k] for k in ("discipline", "episode_start", "order", "week", "count", "ordered", "made", "missed", "missed_visits") if k in g}
+        yield item(p, "ordered_visit_not_made", f"{g['what']}. {g['why']}", dict(order=voice(o["text"].split(". Goals")[0][:200], o["kind"], o["taken"])) if o else {}, "Scheduler", g["closes"], g["opened_at"], g["visit"], key=r.key, gap=r.key, **evidence)
     for r in p.made["plan-answer"]:
         c = r.body; over = [v for k in c["over"] if (v := p.get("visits", k))]
         if over: yield item(p, "visits_past_approval", c["next"], dict(order=voice(f"{c['approved']} visits approved", c["payer"], c["first_day"])) if c.get("approved") else {}, "Authorization clerk", "The plan's written approval, or the visits come off the claim", min(v["date"] for v in over), over[0].key, key=r.key, visits=[v.key for v in over])

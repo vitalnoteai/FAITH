@@ -17,7 +17,7 @@ def pill(s, tone): return el("span", s, cls="fh-chip", style=f"--tone:var(--{ton
 def fpanel(title, content, extra="", **a): return el("section", d.wrap("fh-sub", el("h2", title), extra), content, cls="fh-panel", **a)
 def heading(title, under, *buttons): return d.wrap("fh-head", el("div", el("h1", title), el("p", under)), d.wrap("fh-actions", *buttons))
 def meter(title, n, of, note, tone, href):
-    lost = len(g.get("lost") or {}) if href == "/list/visits" else 0; cant = bool(lost or href != "/list/orders" and href != "/list/late" and d.cant_say()); p = 0 if cant else n / of * 100 if of else 0
+    lost = len(g.get("lost") or {}) if href == "/list/visits" else 0; cant = bool(lost or href != "/list/orders" and d.cant_say()); p = 0 if cant else n / of * 100 if of else 0
     if cant: note, tone = f"{lost} didn't come in, so there's no share" if lost else "Some charts didn't come in, so there's no share", "warn"
     ring = d.Markup('<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="#273f53" stroke-width="8"/><circle cx="50" cy="50" r="44" pathLength="100" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-dasharray="{} 100" transform="rotate(-90 50 50)"/></svg>').format(p)
     return el("a", el("span", ring, el("b", "?" if cant else f"{p:.0f}%"), cls="fh-meter", aria_hidden="true"), el("span", el("strong", title), el("span", el("b", f"{n:,}"), f" of {of:,}"), el("span", note), cls="fh-measure"), d.icon("chevron", 22), cls="fh-panel fh-metric", href=href, style=f"--tone:var(--{tone})")
@@ -46,6 +46,19 @@ def cases(c, live, names):
             items.append(row)
     return items, questions
 
+def first_visits(c, now):
+    """Completed first assessments on recent referrals. The chart's clock already
+    knows which time, return home or ordered day applied. Both views use it."""
+    return c.execute("""
+        select r.patient_id, p.body->>'first' first, p.body->>'last' last,
+               r.body->'first_visit_due' timing
+          from worked_out r join record p on p.source='patients' and p.record_key=r.patient_id
+         where r.source='referral' and (r.body#>>'{arrived,at}')::timestamp > %s - interval '30 days'
+           and r.body#>>'{first_visit_due,state}' in ('done on time', 'done late')
+         order by (r.body#>>'{first_visit_due,done_at}')::timestamp -
+                  (r.body#>>'{first_visit_due,at}')::timestamp desc, r.patient_id
+    """, (now,)).fetchall()
+
 def routes(app, k):
     def day_line(now): return f"{now:%A, %b %-d, %Y} · {now:%-I:%M %p}"
 
@@ -60,8 +73,11 @@ def routes(app, k):
             if k.may("orders"):
                 o = c.execute("select count(*) n, count(*) filter (where body->>'signed' is not null) s from record where source='orders'").fetchone(); gauges.append(meter("Orders signed", o["s"], o["n"], f"{o['n'] - o['s']} need a signature", "mint", "/list/orders"))
             if k.may("referrals"):
-                r = c.execute("""select count(*) n, count(*) filter (where (body->>'first_visit')::date <= ((body->>'received_at')::timestamp + interval '48 hours')::date) s from record where source='referrals' and body->>'first_visit' is not null and (body->>'received_at')::timestamp > %s - interval '30 days'""", (now,)).fetchone()
-                gauges.append(meter("Started in 48 hours", r["s"], r["n"], "Referrals from the last 30 days", "warn", "/list/late"))
+                firsts = first_visits(c, now)
+                review = sum(r["timing"]["time_conflict"] for r in firsts)
+                on_time = sum(r["timing"]["state"] == "done on time" and not r["timing"]["time_conflict"] for r in firsts)
+                note = f"Last 30 days · {review} excluded for conflicting times" if review else "Completed · referrals in the last 30 days"
+                gauges.append(meter("First visits on time", on_time, len(firsts) - review, note, "warn", "/list/late"))
             live = {r["id"]: r for r in people.roster(c) if r["status"] in people.HERE}
             every, open_ = cases(c, live, names)
             if not every:
@@ -155,8 +171,8 @@ def routes(app, k):
         """The patients behind a gauge (HH-724)."""
         need = {"visits": "visits", "orders": "orders", "late": "referrals"}.get(which)
         if not need or not k.may(need): return k.refuse("A list: " + which[:30], code=404)
-        with k.seen() as c:
-            now = k.now(c); day = now.date().isoformat(); names = k.names(c); rows = []
+        with k.current() as (c, now):
+            day = now.date().isoformat(); names = k.names(c); rows = []
             if which == "visits":
                 title, about = "Today's visits", "Everyone on the schedule today"
                 for r in lists.days(c, day): t, disc, tag, tone = words.visit(r["body"]); rows.append((r["patient_id"], f"{r['first']} {r['last']}", f"{t} · {names.get(r['body']['staff_id'], disc)}", tag, tone, ""))
@@ -166,10 +182,14 @@ def routes(app, k):
                 for r in c.execute("""select o.patient_id, o.body->>'kind' kind, o.body->>'prescriber' dr, (%s::date - (o.body->>'taken')::date) days, p.body->>'first' first, p.body->>'last' last from record o join record p on p.source='patients' and p.record_key=o.patient_id where o.source='orders' and o.body->>'signed' is null order by o.body->>'taken'""", (day,)):
                     rows.append((r["patient_id"], f"{r['first']} {r['last']}", f"{r['kind']} · {names.get(r['dr'], r['dr'])}", f"{r['days']} days", "red" if r["days"] > 14 else "warn", "?tab=records&show=orders"))
             else:
-                title, about = "Started after 48 hours", "Referrals from the last 30 days"
-                for r in c.execute("""select r.patient_id, (r.body->>'first_visit')::date - (r.body->>'received_at')::date days, r.body->>'received_at' got, p.body->>'first' first, p.body->>'last' last from record r join record p on p.source='patients' and p.record_key=r.patient_id where r.source='referrals' and r.body->>'first_visit' is not null
-                    and (r.body->>'first_visit')::date > ((r.body->>'received_at')::timestamp + interval '48 hours')::date and (r.body->>'received_at')::timestamp > %s - interval '30 days' order by days desc""", (now,)):
-                    rows.append((r["patient_id"], f"{r['first']} {r['last']}", "Referred " + words.nice_day(r["got"]), f"{r['days']} days", "red" if r["days"] > 4 else "warn", ""))
+                firsts = first_visits(c, now)
+                review = sum(r["timing"]["time_conflict"] for r in firsts)
+                title, about = "Late first visits", "Completed visits · referrals in the last 30 days"
+                if review: about += f" · {review} conflicting times excluded"
+                for r in firsts:
+                    t = r["timing"]
+                    if t["state"] == "done late":
+                        rows.append((r["patient_id"], f"{r['first']} {r['last']}", f"Due {when(t['at'])} from {t['counted_from']} · seen {when(t['done_at'])}", f"{t['late_by']} late", "warn", ""))
             k.note(c, "read", title, found=len(rows))
         t = d.table(["Patient", "What", "Where it stands"], [d.R(n, what, d.tag(tag, tone), href=f"/patients/{pid}{more}", cls="item") for pid, n, what, tag, tone, more in rows], empty="Nobody right now.", id="list")
         return k.desk(None, d.flush(about, j(d.wrap("between", d.search_box("#list", "A name, or what it is"), d.tag(f"{len(rows):,}", "cyan"), style="padding:13px 16px"), t), f"{now:%b %-d}"), title=title, area="Handoff", actions=[d.btn("Back to today", "/")])

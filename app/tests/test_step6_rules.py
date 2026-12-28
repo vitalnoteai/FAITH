@@ -6,7 +6,7 @@ private cases with counts that name nobody (HH-687).
 What each test expects comes from the records FAITH may read. Nothing here opens the answer key."""
 import html, json, os, re, sys
 from collections import defaultdict
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 import pytest
 sys.path.insert(0, os.path.dirname(__file__))
 from conftest import Person
@@ -102,6 +102,58 @@ def test_a_missed_visit_with_a_written_reason_stays_quiet(a, cody):
     named = {b["visit"] for b in worked(a, "visit-gap").values() if b["visit"]}; assert not named & set(wrote)
     for b in worked(a, "visit-gap").values():          # a short week never counts a visit somebody already explained
         if b["kind"] == "short week": assert b["count"] <= b["ordered"] - b["made"] - b["missed"]
+
+def test_one_explained_miss_and_one_unexplained_gap_in_the_same_week():
+    """An order on a later admission must never supply the reason for the earlier short week."""
+    from faith.engine import between, lines, windows
+    from faith.rules import library
+    now = datetime(2026, 2, 10)
+    ag = engine.Agency(now, library.starting())
+    p = engine.Patient("Example", now)
+    p.made = defaultdict(list)
+    def put(source, key, **body):
+        p.add(source, key, "North", now, body)
+    for start, key, count in (("2026-01-04", "First", 3), ("2026-01-25", "Second", 1)):
+        put("orders", key, taken=start, text=f"{key} order", kind="Plan of care",
+            frequencies=[dict(discipline="SN", visits_a_week=count, weeks=1)])
+        put("visits", key + "-start", date=start, visit_type="SOC", status="done", discipline="SN", role="RN")
+    put("visits", "Skipped", date="2026-01-06", visit_type="NURSE", status="missed", discipline="SN",
+        missed_reason="Road closed", note_id="Note")
+    put("documents", "Note", kind="Missed visit", dated="2026-01-06", text="Road closed. Doctor told.")
+    b = p.book = windows.Book(p, ag)
+    for ep in b.eps: b.weeks(ep)
+    b.not_made()
+    p.made["clock"] = [engine.Row(k, p.id, p.branch, body) for k, body in b.rows]
+    p.made["visit-gap"] = [engine.Row(k, p.id, p.branch, body) for k, body in between.gaps(p, ag)]
+    gap, = p.made["visit-gap"]
+    assert gap.body["count"] == 1 and gap.body["missed_visits"] == ["Skipped"]
+    (_, flag), = between.mismatches(p, ag)
+    assert flag["order"] == "First" and flag["episode_start"] == "2026-01-04"
+    assert flag["four_voices"]["order"]["says"] == "First order"
+    (_, need), = lines.weeks(p, ag, lines.feeds(ag), b, "Skilled nursing visits", b.rows)
+    assert "1 skilled nursing visit wasn't made" in need["what"]
+    assert "1 was recorded as missed" in need["why"] and "1 visit is unexplained" in need["why"]
+
+def test_missed_visit_audit_keeps_other_findings_and_rejects_unproven_exclusions():
+    from scorer.visit_audit import compare
+    case = dict(patient_id="P", evidence=["Note"])
+    visit = dict(patient_id="P", visit_id="Skipped", note_id="Note", status="missed",
+                 discipline="PT", date="2026-01-05", missed_reason="Snow")
+    def audit(visits=(visit,), **gap):
+        finding = dict(flag="ordered_visit_not_made", state="open", **gap)
+        rows = [dict(source="mismatch-between", patient_id="P", body=finding)]
+        result = compare(rows, [case], set(), visits)
+        assert result["patient"]["stayed_quiet"] == 0
+        return result["evidence"]["stayed_quiet"], result["unresolved"]
+    assert audit(visit="Skipped") == (0, 0)
+    assert audit(visit="Another") == (1, 0)
+    assert audit(visits=(), visit="Another") == (0, 1)
+    assert audit() == (0, 0)
+    assert audit(discipline="PT", week=["2026-02-01", "2026-02-07"]) == (1, 0)
+    same = dict(discipline="PT", week=["2026-01-04", "2026-01-10"], ordered=3, made=1, missed=1)
+    assert audit(**same, count=1, missed_visits=["Skipped"]) == (1, 0)
+    assert audit(**same, count=2, missed_visits=["Skipped"]) == (0, 0)
+    assert audit(**same, count=1, missed_visits=["Another"]) == (0, 0)
 
 # ---- HH-676 and HH-688, one list
 
