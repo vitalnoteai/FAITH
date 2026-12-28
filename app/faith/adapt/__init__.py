@@ -233,20 +233,27 @@ def sort(entries, visit=None):
             if last["origin"] == "carried": last["first_dated"] = (re.search(r"\d{4}-\d\d-\d\d", words, re.A) or [visit.get("listed_on")])[0]
             if last["origin"] == "carried" and not last["first_dated"]: last["origin"] = "unknown"          # a carried line with no date can't stand (HH-629)
     two = twice(lines); held = {id(l) for q in two for l in q["lines"]}
-    return dict(lines=[l for l in lines if id(l) not in held], unsorted=unsorted, dropped=dropped, two=[dict(what=q["what"], values=q["values"], lines=[{k: v for k, v in l.items()} for l in q["lines"]]) for q in two])
+    return dict(lines=[l for l in lines if id(l) not in held], unsorted=unsorted, dropped=dropped, two=[dict(q, lines=[dict(l) for l in q["lines"]]) for q in two])
+
+def readings(text):
+    """Every number in it that has a name: what it is, when it was taken (sitting, after walking), and the number."""
+    t, out = plain(text), []
+    for name, p in THINGS:
+        M, cut, lead = list(rx(p).finditer(t)), 0, ""
+        for m, z in zip(M, [*(y.start() for y in M[1:]), None]):          # "142/80 sitting and 120/70 standing" is one of each, so a word goes with the number it's beside
+            before = lead or t[max(cut, m.start() - 12):m.start()]; rest = re.split(NEXT, t[m.end():])[0][:None if z is None else z - m.end()]; k = z and m.end() + len(rest) == z and rx(rf"(?:,|\b(?:and|then|but)\b)\s*((?:{WHEN}\s*)+)$").search(rest); lead = k[1] if k else ""
+            rest = rest[:len(rest) - len(lead)]; cut = m.end() + len(rest); out.append((name, " ".join(rx(WHEN).findall(before + rest)), m[1]))
+    return out
 
 def twice(lines):
     """The same thing with two values and nothing to say which one counts. Both are asked about and neither goes in the note (HH-645)."""
     got = {}
     for l in lines:
-        t = plain(l["text"])
-        for name, p in THINGS:
-            for m in rx(p).finditer(t):
-                rest = re.split(NEXT, t[m.end():])[0]; when = " ".join(rx(WHEN).findall(t[max(0, m.start() - 12):m.start()] + rest)); got.setdefault((name, when), []).append((m[1], l))
+        for name, when, v in readings(l["text"]): got.setdefault((name, when), []).append((v, l))
     out = []
     for (name, when), l in got.items():
         values = list(dict.fromkeys(v for v, _ in l))
-        if len(values) > 1: out.append(dict(what=name, values=values, lines=list({id(x): x for _, x in l}.values())))
+        if len(values) > 1: out.append(dict(what=name, when=when, key=f"{name}|{when}", values=values, lines=list({id(x): x for _, x in l}.values()), about=sorted({x["n"][0] for _, x in l})))
     return out
 
 def needed(visit):
@@ -268,7 +275,7 @@ def ask(got, visit):
     def add(kind, section, why, row=None, **more):
         r = row or _ask(kind, section, visit)
         if r: out.append(dict(kind=kind, section=section, question=r["question"], why=why, order=int(r["order"]), **more))
-    for q in got["two"]: add("two", q["lines"][0]["section"], f"Both {' and '.join(q['values'])} were given for {q['what']}.", values=q["values"], what=q["what"])
+    for q in got["two"]: *V, z = q["values"]; add("two", q["lines"][0]["section"], f"{'Both ' if len(V) < 2 else ''}{', '.join(V)} and {z} were {'all ' if len(V) > 1 else ''}given for {q['what']}{', ' + q['when'] if q['when'] else ''}.", values=q["values"], what=q["what"], when=q["when"], key=q["key"], about=q["about"])
     signs = " ".join(plain(l["text"]) for l in lines if l["section"] == "vital_signs"); thin = "vital_signs" in full and not got["two"] and not re.search(r"\d/\d", signs, re.A) and len(re.findall(r"\d+(?:\.\d+)?", signs, re.A)) < 3
     if thin and "vital_signs" in needed(visit) and "vital_signs" not in no: add("empty", "vital_signs", "Only part of the vital signs was entered.")
     for s in needed(visit):
@@ -294,20 +301,63 @@ def counted(text, n):
     """Where the browser's n lands here. It counts a picture character as two, and Python counts it as one."""
     return n if text.isascii() else len(text.encode("utf-16-le", "surrogatepass")[:2 * n].decode("utf-16-le", "ignore"))
 
+def beside(text, off):
+    """What a line says beside the number that was the wrong one, and the words that number was in, a run at a time. off is [(the thing, when it was taken, its wrong values)]. Nothing back when the two can't be told apart."""
+    fine = {r for r in readings(text) if not any(r[:2] == (what, when) and r[2] in v for what, when, v in off)}; said = lambda s: any(r[0] == what and r[2] in v and r not in fine for r in readings(s) for what, _, v in off)          # one number can be wrong sitting and right standing
+    bits = re.split(r"([,;.] | and )", text, flags=re.I); keep = [i for i in range(0, len(bits), 2) if not said(bits[i])]; left = "".join((bits[i - 1] if n else "") + bits[i] for n, i in enumerate(keep))
+    if len(keep) * 2 > len(bits) or said(left) or not {(a, v) for a, _, v in fine} <= {(a, v) for a, _, v in readings(left)}: return None
+    if not left or re.fullmatch(r"taken at \d+:\d\d [AP]M", left, re.A): return "", [text]
+    gone = []
+    for i in range(0, len(bits), 2):
+        if i in keep: continue
+        if gone and i - 2 not in keep: gone[-1] += bits[i - 1] + bits[i]
+        else: gone.append(bits[i])
+    return left, gone
+
 def draft(entries, say=None, visit=None):
     """The note as it stands. say is what the clinician did with it, and nothing in it is a word for the note:
-    placed {"3:0": a section, or "out"} by entry number and where the fact starts, picked {thing: value}, not_done {section: reason}, opened {section: time}, struck [entry numbers]."""
+    placed {"3:0": a section, or "out"} by entry number and where the fact starts, picked {"pulse|sitting": the value, or a list when more than one is right} with {"pulse|sitting as of": the entries the question was about}, not_done {section: reason}, opened {section: time}, struck [entry numbers]."""
     say, visit = say or {}, dict(visit or {}, not_done=(say or {}).get("not_done") or {}); placed, picked, opened, struck = (say.get(k) or {} for k in ("placed", "picked", "opened", "struck"))
     text = {str(e["n"]): e["text"] for e in entries}; placed = {f"{n}:{counted(text[n], int(at))}" if n in text and at.isdigit() else k: v for k, v in placed.items() for n, _, at in [k.partition(":")]}
     kept = [e for e in entries if e["n"] not in struck]; got = sort(kept, visit); lines, dropped, two, rest = [], got["dropped"], [], got["unsorted"]; when = {e["n"]: e.get("at") or "" for e in kept}
+    num = lambda l: l["n"][0] if isinstance(l["n"], list) else l["n"]; every = {(num(l), l["from"]): l for q in got["two"] for l in q["lines"]}; is_ = {k: {} for k in every}          # is_: what each question makes of a line. in, off, both, loose, or still asked
+    said = lambda l, what, when: {v for a, b, v in readings(l["text"]) if (a, b) == (what, when)}; was = lambda at, l: (n := picked.get(at + " as of")) is None or (num(l) in n if isinstance(n, list) else num(l) <= n)          # was: whether this line was on the page when they answered
+    def right(at, L, has):
+        """The numbers they said are right, and the lines they weren't asked about."""
+        new = [l for l in L if not was(at, l)]; return {v for l in L if l not in new for v in has(l)} if picked[at] == "both" else {picked[at]} if isinstance(picked[at], str) else set(picked[at]), new
+    def alone(at, L, has):
+        """The number they picked is gone, and only one they said was wrong is left. It doesn't slip back in. They say where it goes."""
+        yes, new = right(at, L, has); return isinstance(picked.get(at + " as of"), list) and not new and not any(has(l) & yes for l in L)
     for q in got["two"]:
-        if q["what"] not in picked: two.append(q); continue
-        rx_ = rx(dict(THINGS)[q["what"]])
-        for l in q["lines"]:
-            has = set(m[1] for m in rx_.finditer(plain(l["text"]))) & set(q["values"])
-            if has == {picked[q["what"]]}: got["lines"].append(l)
-            elif picked[q["what"]] in has: rest.append(dict(n=l["n"][0], **{"from": l["from"], "to": l["to"]}, text=l["text"]))          # both numbers in one breath. They say it again, or place it
-            else: dropped.append(dict(n=l["n"][0], said=", ".join(sorted(has)), kept=picked[q["what"]], words=l["text"]))
+        has = lambda l: said(l, q["what"], q["when"]); vals = lambda L: [v for v in q["values"] if any(v in has(l) for l in L)]
+        def say_(L, what, **more):
+            for l in L: is_[num(l), l["from"]][what] = more or True
+        L = [l for l in q["lines"] if placed.get(f"{num(l)}:{l['from']}") != "out"]; about = sorted({num(l) for l in L})          # one they left out isn't one of the two any more
+        at = next((k for k in (q["key"], q["what"]) if k in picked and (k == q["key"] or picked[k] == "both" or picked[k] in q["values"])), None)          # an answer from before step 12 didn't say when, so it counts where that number was asked about
+        if at is None:
+            if len(vals(L)) > 1: two.append(dict(q, values=vals(L), lines=L, about=about)); say_(L, "asked")
+            continue
+        yes, new = right(at, L, has); fresh = [l for l in new if has(l) - yes]; keep = [l for l in L if has(l) <= yes]          # an answer is about what was on the page when it was given. A reading that wasn't there is asked about again
+        if len(vals(L)) < 2:
+            if alone(at, L, has): say_(L, "loose")
+            continue
+        if fresh and len(vals(keep + fresh)) > 1: again = [l for l in L if l in fresh or l in keep]; two.append(dict(q, values=vals(again), lines=again, about=about)); say_(again, "asked")
+        for l in L:
+            if l in fresh or l in keep: say_([l], "in")
+            elif has(l) & yes: say_([l], "both")
+            else: is_[num(l), l["from"]].setdefault("off", []).append((q["what"], q["when"], sorted(has(l)), " and ".join([v for v in q["values"] if v in yes] or vals(keep + fresh) or sorted(yes))))
+    for at in [k for k in picked if "|" in k and k + " as of" in picked and not any(q["key"] == k for q in got["two"])]:
+        has = lambda l: said(l, *at.split("|", 1)); L = [l for l in got["lines"] if has(l)]
+        if alone(at, L, has): rest += [dict(n=num(l), **{"from": l["from"], "to": l["to"]}, text=l["text"]) for l in L]; got["lines"] = [l for l in got["lines"] if l not in L]
+    for k, l in every.items():
+        a = is_[k]
+        if "asked" in a: continue
+        at = {"from": l["from"], "to": l["to"]}; two_ = None if "both" in a or "loose" in a else beside(l["text"], [o[:3] for o in a["off"]]) if "off" in a else ("", [])
+        if two_ is None or "in" in a and "off" in a and not two_[0]: rest.append(dict(n=k[0], **at, text=l["text"])); continue          # a number they picked and one they didn't, in one breath. They say it again, or place it
+        left, gone = two_; dropped += [dict(n=k[0], said=", ".join(v), kept=want, words=", ".join(gone), cut=gone) for *_, v, want in a.get("off", ())]
+        if "off" not in a: got["lines"].append(l)
+        elif any(rx(p).search(plain(left)) for _, p in THINGS): got["lines"].append(dict(l, text=upper(left)))          # the other readings in that line still stand
+        elif left: rest.append(dict(n=k[0], **at, text=left))          # words that may have been about the wrong number. They say where those go
     for l in got["lines"] + rest:
         to = placed.get(f"{l['n'][0] if isinstance(l['n'], list) else l['n']}:{l['from']}")
         if to == "out": dropped.append(dict(n=l["n"][0] if isinstance(l["n"], list) else l["n"], said=l["text"], kept="", words=l["text"]))

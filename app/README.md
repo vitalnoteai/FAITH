@@ -204,9 +204,9 @@ python3 tests/run.py test_step2_windows.py one file
 
 It makes its own copies of the made-up agency and removes them when it ends. The test that keeps two agencies apart also needs one called test_b, built from a copy of data/made-up-agency/build with a different seed in agency.py.
 
-There are 1,648 tests. The full run on step 12's code is still going. The last one that finished was step 11's, on December 27, 2026.
+There are 1,740 tests. All of them passed in one run on step 12's code on December 28, 2026, in a little over two hours.
 
-Before that, somebody who hadn't written step 11 tried to break it, and the tests ran on all of it joined together. These are the mistakes that mattered, and each one now has a test that fails without its fix:
+Before that, a second AI that hadn't written step 11 tried to break it, and the tests ran on all of it joined together. These are the mistakes that mattered, and each one now has a test that fails without its fix:
 
 - The export for an agency that's leaving, and the log of who opened what, both told the administrator that a private case existed and who had it. That job can't open those cases.
 - One person could give both yeses where two people are needed, by signing in as somebody whose password they had just made.
@@ -286,7 +286,7 @@ A full run takes over an hour with three groups at a time when the computer has 
 | 12 | And is then cleared out | Passed. Every table was searched for every made-up name, and the trial's passwords and sign-ins open nothing. The machine was stopped at 30 different moments of opening, trying and clearing, and the same command finished the job each time |
 | 12 | A phone from the trial forgets it, and nothing else on the phone is touched | Passed in Chromium with up to five tabs open, an answer that came late, one that never came, and two agencies at one address. Not tried on a real phone |
 | 12 | Nothing written on a phone is lost or shown as saved when it isn't (HH-642) | Passed in Chromium for six ways it went wrong before: a cut-off answer, a full phone, two tabs, two people on one phone, a browser that throws everything out, and a trial cleared while a note was waiting. Not tried in Safari or on a real phone |
-| 12 | A nurse's words reach the office the way she wrote them, and every button and page on her phone and at her desk says what's true (HH-642, HH-643, HH-645) | Passed in 105 tests, most of them in Chromium, after five reviewers found about 90 faults. Most had been there since step 4, and some came from fixing the ones before. FAITH was then pressed at random on one phone and on two at once, 80 or 90 presses a run, with signal coming and going, until it stopped losing anything |
+| 12 | A nurse's words reach the office the way she wrote them, and every button and page on her phone and at her desk says what's true (HH-642, HH-643, HH-645) | Passed in 148 tests, most of them in Chromium, after nine AI reviewers found about 130 faults. Most had been there since step 4, and some came from fixing the ones before. FAITH was then pressed at random on one phone and on two at once, 80 or 90 presses a run, with signal coming and going, until it stopped losing anything |
 
 `tests/test_every_button.py` signs in as each kind of job, opens every page they can reach and presses everything on it.
 
@@ -308,6 +308,7 @@ A full run takes over an hour with three groups at a time when the computer has 
 - After the count for step 9 was final, I searched a list of field names and it showed one sample row from the office answers. That one office's answer has been in front of me since. Nothing was changed because of it.
 - Danger words in a text (step 8). I wrote 490 made-up texts in two sets, and kept the first score of each, before any word was changed because of it. On the first 320, the list alone sent 45 of 100 emergencies in English and 13 of 20 in Spanish straight to 911 words, and a person was told now for 98 and 20 of them. After the list was widened it was tried on 170 new ones: 33 of 65 in English and 10 of 15 in Spanish went straight to 911, and a person was told now for all 80. Six of the 90 that weren't emergencies got 911 words too. After widening again it catches 78 of those 80, but that's no longer a blind score. I wrote the texts and the list, so real patients will do worse than this.
 - The whole agency (step 11): the same 775 of 776 caught, 1 missed and the same 41 the key doesn't have, with adding, imports, workflows and the rest in place. `python3 scorer/remove_one.py AGENCY` takes one rule out of a copy and scores what's left. For the four rules tried, that kind went from 33 caught to 0 and nothing else moved.
+- The exam and the first agency (step 12): the same 775 of 776 caught, 1 missed and the same 41 the key doesn't have, so the new way of comparing medicines and the changes to notes didn't move what FAITH finds in a chart. These answers were written by the people who built FAITH. No score from outside exists yet.
 - Copied vital signs: all 33 are caught now. Step 2's code caught 21, because an oxygen reading taken after suction was read as the first one.
 
 ## Known limits

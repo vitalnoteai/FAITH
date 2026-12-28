@@ -59,7 +59,7 @@ run({
   },
   /** The day after. A visit's times are on the visit's own day. */
   async yesterday(c, p) {
-    const id = await begin(p); await write(p, id, 'Left heel wound is 3 cm.'); await sync(p); await cue('a day'); await sync(p); await go_(p, 'ARRIVAL/' + id); await fill(p, { arrivalTime: '08:05' }); await tap(p, 'Yes'); await p.locator('.choice').nth(1).locator('button', { hasText: 'Yes' }).click(); await foot(p); await zz(500); await go_(p, 'REVIEW/' + id); await fill(p, { departure: '16:10' }); await foot(p); await zz(300); if (await sheet(p)) await p.click('#sheet .primary'); await zz(500); await sync(p); await sync(p); out.left = await outbox(p)
+    const id = await begin(p); await write(p, id, 'Left heel wound is 3 cm.'); await sync(p); await cue('next day'); await sync(p); await go_(p, 'ARRIVAL/' + id); await fill(p, { arrivalTime: '08:05' }); await tap(p, 'Yes'); await p.locator('.choice').nth(1).locator('button', { hasText: 'Yes' }).click(); await foot(p); await zz(500); await go_(p, 'REVIEW/' + id); await fill(p, { departure: '16:10' }); await foot(p); await zz(300); if (await sheet(p)) await p.click('#sheet .primary'); await zz(500); await sync(p); await sync(p); out.left = await outbox(p)
     out.times = await p.evaluate(async () => { const d = await import('/static/field/data.js'), v = { date: '2026-05-09' }; return [d.at(v, '16:10', d.at(v, '08:05')), d.at(v, '00:20', d.at(v, '22:40')), d.at(v, '07:00', d.at(v, '08:05'))] })
   },
   /** A tap that was a mistake comes back off, and a walk that comes out takes its cane with it. */
@@ -115,5 +115,10 @@ run({
   async desk_reasons(c, p) {
     const id = await begin(p), [c2, q] = await desk(); await to(q, id, 'vitals'); await press(q, "weren't taken"); await q.fill('#sheet textarea', 'Refused everything, was shouting'); await q.click('#sendit'); await idle(q); await to(q, id, 'adapt/review'); out.review = await text(q)
     await to(q, id, 'vitals'); await q.fill('[data-key=pain]', '7'); await press(q, 'Save readings'); await idle(q); await q.fill('[data-key=pain]', ''); await press(q, 'Save readings'); out.cleared = [await idle(q), await lines(q, id)]; await q.fill('[data-key=temp]', '98-6'); await press(q, 'Save readings'); out.slip = [await idle(q), await lines(q, id)]; await c2.close()
+  },
+  /** She's been and gone, and comes back to the visit from an old link. */
+  async departed(c, p) {
+    const id = await begin(p), hash = () => p.evaluate(() => location.hash); out.first = await page(p, 'PREP/' + id); await foot(p); await zz(300); out.toarrive = await hash(); await tap(p, 'Yes'); await p.locator('.content button', { hasText: 'Yes' }).nth(1).click(); await zz(200); await foot(p); await zz(600); out.inside = await page(p, 'PREP/' + id)
+    await p.evaluate(async id => { const d = await import('/static/field/data.js'), v = d.visit(id), t = d.at(v, '08:20'); d.work(id).left = t; await d.post('leave', id, {}, t) }, id); await sync(p); out.prep = await page(p, 'PREP/' + id); await foot(p); await zz(400); out.sum = [await hash(), await page(p, 'ARRIVAL/' + id)]; await foot(p); await zz(400); out.sum2 = await hash()
   },
 })

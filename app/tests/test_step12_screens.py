@@ -6,10 +6,15 @@ import json
 import pytest
 from faith import settings
 from test_step12_phone import FIRST, after, office, phone, sent, trial
+from test_step12_signed import VISIT, add
 from test_step12_words import dana, later, note_versions, owner, untimed
 
+def next_day():
+    """A day on, and nobody but her has charted this visit. The made-up year has it made by then, and a real agency would only have what she sends."""
+    later(24); add("visits", VISIT, dict(status="scheduled", start=None, end=None, synced_at=None))
+
 def go(office, tmp_path, step, days=0):
-    login = trial(FIRST); later(24 * days) if days else None; office.up(FIRST); return phone(tmp_path, office, step, {"a day": lambda: later(24)}, "screens_phone", trial=login)
+    login = trial(FIRST); later(24 * days) if days else None; office.up(FIRST); return phone(tmp_path, office, step, {"a day": lambda: later(24), "next day": next_day}, "screens_phone", trial=login)
 HEEL, SMELL, PAIN = "Left heel wound is 3 cm", "Called Dr. Tarrow about the smell", "Pain 7 of 10"
 def between(t, a, b): return t[t.index(a):t.index(b, t.index(a))]
 
@@ -99,3 +104,7 @@ def test_what_she_wrote_back_stays_in_the_thread(dana):
     ask = dict(dana.row(1, "ask", visit="MU-0001"), body=dict(kind="Handoff", words="Her sugar was high again", to=None)); assert dana.send(ask) == ["kept"]
     owner("with b as (insert into batch(name, added_by) values ('Made up', 'CODY') returning batch_id) insert into part (source, record_key, patient_id, branch, known_at, body, batch_id) select source, record_key, patient_id, branch, known_at, jsonb_build_object('to', body->'to' || '{\"person\": \"EMP-001\"}', 'about', body->'about' || '{\"sent_by\": \"EMP-002\"}'), b.batch_id from part, b where source = 'message' and record_key = %s", ask["uid"]); assert dana.send(dana.row(2, "got", visit="MU-0001", message=ask["uid"], did="taken", words="I called her daughter")) == ["kept"]
     assert [[y["words"] for y in m["yours"]] for m in dana.day()["inbox"] if m["id"] == ask["uid"]] == [["I called her daughter"]]
+
+def test_a_visit_shes_left_isnt_checked_into_again(office, tmp_path):
+    x = go(office, tmp_path, "departed"); no = "This visit isn't happening"; assert "Check in" in x["first"] and no in x["first"] and x["toarrive"].startswith("#ARRIVAL/") and "Back to the visit" in x["inside"] and no in x["inside"]          # at the door she can still say it wasn't made
+    assert "Visit summary" in x["prep"] and "Check in" not in x["prep"] and no not in x["prep"] and x["sum"][0].startswith("#DONE/") and "This visit is done" in x["sum"][1] and "Record arrival" not in x["sum"][1] and x["sum2"].startswith("#DONE/")

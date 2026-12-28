@@ -140,11 +140,25 @@ def arrive(x, b, at, uid):
     if x.v["status"] == "done" and not x.v.get("arrived"):          # charted somewhere else first. A device that was already in the home before the office heard of it, and only had no signal, still counts
         r = x.c.execute("select min(known_at) t from part where source = 'visits' and record_key = %s and body->>'status' = 'done'", (x.id,)).fetchone()
         if not r["t"] or at >= str(r["t"])[:19].replace(" ", "T"): raise No("This visit is already in the chart.")
+    if b.get("fix"): return mend(x, b, at, "arrived", "start", "arrival")
+    if x.v["status"] == "missed" and b.get("after_all"): x.put("visits", x.id, dict(start=at[:16], arrived=at, status="scheduled", **made(x)), "Got in after all"); return dict(arrived=at)          # nobody answered, and then somebody did. Why it wasn't made stays in the visit's history
+    if x.v.get("arrived") and fixed_before(x, "arrived"): return dict(arrived=x.v["arrived"])
     if x.v.get("arrived"):          # another device said so first. The earlier time stands, and a visit that's over stays over
         first = min(at, x.v["arrived"])
         if first < x.v["arrived"] and not x.v.get("note_signed"): x.put("visits", x.id, dict(start=first[:16], arrived=first), "Arrived earlier, by another device")
         return dict(arrived=first if not x.v.get("note_signed") else x.v["arrived"])
     x.c.execute("select make_visit(%s)", (x.id,)); x.put("visits", x.id, dict(start=at[:16], arrived=at, status="scheduled", **made(x)), "Arrived"); return dict(arrived=at)
+
+def fixed_before(x, what): return any(y["what"] == what for y in x.v.get("times_changed") or ())
+def mend(x, b, at, what, field, name):
+    """A time that was typed wrong, said again by the person who was there. The first one stays on the visit with why it changed, and the new one is final over whatever another device says later."""
+    was, why = x.v.get(what), " ".join(str(b.get("why") or "").split())[:300]
+    if not was: raise No(f"There's no {name} for this visit yet.")
+    if not why: raise No("Say why the time is changing.")
+    if x.v.get("note_signed"): raise No("The note is signed, so the times on this visit are final here. If one is wrong, tell the office.")
+    if what == "arrived" and x.v.get("left") and at >= x.v["left"] or what == "left" and at <= x.v["arrived"]: raise No("The time you left has to be after the time you arrived.")
+    if at == was: return {what: at}
+    x.put("visits", x.id, {what: at, field: at[:16], "times_changed": [*(x.v.get("times_changed") or ()), dict(what=what, was=was, now=at, why=why, by=x.me["person_id"])]}, f"Changed the time of {name}"); return {what: at}
 
 def made(x): return {f: None for f in ("missed_reason", "told", "new_plan") if x.v.get(f)}          # somebody was there after all, so why it wasn't made isn't so
 
@@ -233,7 +247,7 @@ def looked(x, b, at, uid):
     w, own = r[0]["body"], store.get(x.c, "concern-work", key) or {}          # what somebody answered a minute ago is in the record before it's on anybody's list
     if own.get("closed_at"): w = dict(w, state="closed", closed=dict(at=own["closed_at"], by=own.get("closed_by"), words=own.get("did")))
     was, me, same = w.get("closed") or {}, x.me["person_id"], lambda s: " ".join((s or "").split()).lower().rstrip(".") == t.lower().rstrip("."); notes = list(own.get("notes") or w.get("notes") or [])
-    if own and not own.get("closed_at") and any(str(n["at"])[:19] > at[:19] and n.get("by") != me for n in notes) and not own.get("did"):          # somebody has written since then, so what was seen earlier doesn't close it
+    if "closed_at" in own and not own["closed_at"] and any(str(n["at"])[:19] > at[:19] and n.get("by") != me for n in notes):          # two answers didn't agree, and it was opened again since. What was seen before that doesn't close it. A note that isn't an answer changes nothing
         if any(same(n["words"]) for n in notes): return {}
         x.put("concern-work", key, dict(notes=sorted([*notes, dict(at=at, by=me, words=t)], key=lambda n: str(n["at"])[:19])), "An earlier answer"); return dict(both=True)
     if w["state"] != "closed" or not was.get("by") and was.get("words") == "Care ended": x.put("concern-work", key, dict(closed_at=at, closed_by=me, did=t), "A concern was answered")
@@ -260,9 +274,10 @@ def nurse_for(x):
 
 def leave(x, b, at, uid):
     if not x.v.get("arrived"): raise No("There's no arrival for this visit yet.")
+    if b.get("fix"): return mend(x, b, at, "left", "end", "departure")
     if at < x.v["arrived"]: raise No("The time you left is before the time you arrived.")
     if x.v["status"] == "missed" and not any(r["source"] == "visit-entry" for r in x.rows): raise No("This visit is marked not made, and nothing is written on it. If you were there, write down what you did first.")
-    if x.v.get("left") and (at >= x.v["left"] or x.v.get("note_signed")): return dict(left=x.v["left"])          # another device said so first. The earlier time stands, the way it does when she got there
+    if x.v.get("left") and (at >= x.v["left"] or x.v.get("note_signed") or fixed_before(x, "left")): return dict(left=x.v["left"])          # another device said so first. The earlier time stands, the way it does when she got there
     x.put("visits", x.id, dict(end=at[:16], left=at, status="done", **made(x), synced_at=str(x.k.now(x.c))[:16].replace(" ", "T"), miles=b.get("miles", x.v.get("miles"))), "Left"); return dict(left=at)
 
 def missed(x, b, at, uid):
@@ -325,7 +340,7 @@ def ask_someone(x, b, at, uid):
     if not t: raise No("There's no question in this yet.")
     who = next((m for m in mates if m["id"] == to), None)
     if not who: raise No("That person isn't on this patient's care.")
-    x.put("message", uid, dict(message_id=uid, about=dict(visit=b.get("visit"), patient=x.pid, kind=(b.get("kind") or "A question")[:80], due=b.get("due"), sent_by=x.me["person_id"], sent_by_name=f"{x.me['name']}, {x.me['role']}", **({"again": b["again"]} if ((store.get(x.c, "message", str(b.get("again") or "")) or {}).get("about") or {}).get("sent_by") == x.me["person_id"] else {})), to=dict(person=who["id"], seat=who["role"], name=who["name"]), why_them=f"On this patient's care, last visit {words.short_day(who['last'])}" if who["last"] else "Answers for this patient's care", why_now=f"An answer is needed by {b['due']}." if b.get("due") else "It was asked at the visit.", words=t, where="Inbox", made_at=at, was_it_needed="not known yet", after_hours=False), "A question to someone on the care"); return dict(to=who["name"])
+    x.put("message", uid, dict(message_id=uid, about=dict(visit=b.get("visit"), patient=x.pid, kind=(b.get("kind") or "A question")[:80], due=b.get("due"), **({"due_at": b["due_at"]} if re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d", str(b.get("due_at") or "")) else {}), sent_by=x.me["person_id"], sent_by_name=f"{x.me['name']}, {x.me['role']}", **({"again": b["again"]} if ((store.get(x.c, "message", str(b.get("again") or "")) or {}).get("about") or {}).get("sent_by") == x.me["person_id"] else {})), to=dict(person=who["id"], seat=who["role"], name=who["name"]), why_them=f"On this patient's care, last visit {words.short_day(who['last'])}" if who["last"] else "Answers for this patient's care", why_now=f"An answer is needed by {b['due']}." if b.get("due") else "It was asked at the visit.", words=t, where="Inbox", made_at=at, was_it_needed="not known yet", after_hours=False), "A question to someone on the care"); return dict(to=who["name"])
 
 def got_it(x, b, at, uid):
     """Seen, taken or turned down by the one it was sent to."""
@@ -366,10 +381,19 @@ def troubles(x):
         r = follow.recipes()[kind]; key = f"ITEM-{x.id}-{kind.replace(' ', '-')}"; b = had.get(key); out.append(dict(kind=kind, name=r["name"], words=w, doctor=r["ask"] == "Doctor", item=b and key, over=bool(b) and b["state"] in ("proved", "let go"), has=b and b["has_it"].get("name"), due=b and (b.get("due") or {}).get("by")))
     return out
 
+def own_papers(c, me, pid):
+    """The newest signed note from each of this person's own visits. An aide's job doesn't open the chart, and a note they signed is still theirs to read and to correct."""
+    V = c.execute("select record_key k from record where source = 'visits' and patient_id = %s and body->>'staff_id' = %s order by body->>'date' desc limit 30", (pid, me["person_id"])).fetchall()
+    return [(r["doc"], r["note"]) for v in V if (r := c.execute("select doc, note from my_note(%s)", (v["k"],)).fetchone()) and (r["note"].get("signed_at") or r["note"].get("signed_time"))]
+def own_paper(c, me, pid, doc):
+    L = own_papers(c, me, pid)
+    if any(b.get("replaces") == doc for _, b in L): raise No("That note was corrected already. Open the newest one and correct that, so nothing in it is lost.")
+    return next((b for k, b in L if k == doc), None)
+
 def corrects(b, uid): return f"{str(b.get('document')).split('-C')[0]}-C{uid[-7:]}"          # the number a correction gets. The phone makes the same one (static/field/data.js)
 def amend(x, b, at, uid):
     """A correction to a note this person signed before. The first one stays, and both say so."""
-    d, t, why = store.get(x.c, "documents", str(b.get("document") or "")), (b.get("text") or "").strip(), (b.get("why") or "").strip()
+    d, t, why = store.get(x.c, "documents", str(b.get("document") or "")) or own_paper(x.c, x.me, x.pid, str(b.get("document") or "")), (b.get("text") or "").strip(), (b.get("why") or "").strip()
     if not d or d.get("patient_id") != x.pid: raise No("That note isn't in this chart.")
     if not str(d.get("author", "")).startswith(x.me["name"] + ","): raise No("Only the person who signed a note can correct it. Ask them.")
     if not t or not why: raise No("Say what it should read, and why it's changing.")
@@ -378,8 +402,7 @@ def amend(x, b, at, uid):
     new = corrects(b, uid); x.put("documents", new, dict(doc_id=new, patient_id=x.pid, visit_id=d.get("visit_id"), kind=d["kind"], dated=d["dated"], author=f"{x.me['name']}, {x.me['role']}", signed_at=at[:10], signed_time=at, text=t, replaces=b["document"], correction_reason=why), "A correction to a signed note")
     try: y = Visit(x.k, x.c, d["visit_id"], x.me) if d.get("visit_id") else None
     except No: y = None          # it was signed before the visit was given to somebody else
-    if y and y.vs["signed"]: chart.correct(y, y.vs["signed"], d.get("text"), t)
-    return dict(document=new)
+    got = chart.correct(y, y.vs["signed"], d.get("text"), t) if y and y.vs["signed"] else {}; return dict(got, document=new, **({"corrected": mended(y)} if y else {}))
 
 def left(l):
     """What's still in the way, in one breath."""
@@ -446,7 +469,7 @@ def pack(k, c, only=None):
     mail = store.find(c, "message"); cant = {a["answers"] for r in mail if isinstance(a := r["body"].get("about"), dict) and a.get("answers") and a.get("kind") == "Can't take it"}
     safe = outage.safety(c, here, k.may); off = outage.down(c)          # what a clinician needs at the door, and how old each part of it is (HH-691)
     return dict(now=now.isoformat()[:19], chart=dict(down=off and off.isoformat()[:16], heard=(off or now).isoformat()[:16]), safety=safe, agency=k.s["name"], me=dict(id=me["person_id"], name=me["name"], role=me["role"], branch=me["branch"], discipline=DISC.get(me["role"])), words=adapt.lists()["version"], drafting=dict(on=draft_on(k.s, c), says=model.SAYS[draft_on(k.s, c)]), route=chart.route(k.s), sections=NAMES,
-        visits=out, license=ended(c, me, today), patients=patients, charts={i: facts(k, c, i, names) for i in sorted(here)}, inbox=inbox(k, c, out, names), sent=[dict(id=r["key"], patient=r["patient"], visit=b["about"].get("visit"), kind=b["about"].get("kind"), to=b["to"].get("name"), to_id=b["to"].get("person"), again=b["about"].get("again"), words=b["words"], at=b["made_at"], due=b["about"].get("due"), seen=b.get("received_at"), taken=b.get("acknowledged_at"), cant=r["key"] in cant) for r in mail if (b := r["body"]) and isinstance(b.get("about"), dict) and b["about"].get("sent_by") == me["person_id"]], week=week(c, me, now))
+        visits=out, license=ended(c, me, today), patients=patients, charts={i: facts(k, c, i, names) for i in sorted(here)}, inbox=inbox(k, c, out, names), sent=[dict(id=r["key"], patient=r["patient"], visit=b["about"].get("visit"), kind=b["about"].get("kind"), to=b["to"].get("name"), to_id=b["to"].get("person"), again=b["about"].get("again"), words=b["words"], at=b["made_at"], due=b["about"].get("due"), due_at=b["about"].get("due_at"), seen=b.get("received_at"), taken=b.get("acknowledged_at"), cant=r["key"] in cant) for r in mail if (b := r["body"]) and isinstance(b.get("about"), dict) and b["about"].get("sent_by") == me["person_id"]], week=week(c, me, now))
 
 def draft_on(s, c): return bool(s.get("ai_drafting")) or phones.practice(c).get("drafter") == "on"
 
@@ -455,9 +478,18 @@ def one(x, names):
     from .areas.visit_yes import stands_at
     v, c = x.v, x.c; ok, why = x.may(); r = {s: next((y["body"] for y in store.worked(c, s, key=q)), None) for s, q in (("brief", x.id), ("aide-tasks", x.pid))}; s = x.scores(); t = x.lib.visit_type(v["visit_type"], v["date"]) if ok or v["visit_type"] in words.VISIT else None; heads = x.vs["heads"]
     lesson = next((y["body"] for y in store.worked(c, "taught", patient=x.pid)), None)
-    return dict(id=x.id, lesson=lesson and lesson["question"], patient=x.pid, type=v["visit_type"], name=words.VISIT.get(v["visit_type"], "Visit"), discipline=v["discipline"], date=v["date"], window=v.get("window"), planned=[v.get("planned_start"), v.get("planned_end")], agreed=stands_at(x.c, [x.id]).get(x.id) if v["status"] == "scheduled" else None, status=v["status"], start=v.get("start"), end=v.get("end"), arrived=v.get("arrived"), left_at=v.get("left"), held=v.get("held"), may_open=ok, why_not=why, ask=x.ask(), who_may=t and t.data["who_words"], must_have=t and t.data["must_have"], rule=t and dict(version=t.version, starts_on=t.starts_on and str(t.starts_on), source=t.source),
+    return dict(id=x.id, lesson=lesson and lesson["question"], patient=x.pid, type=v["visit_type"], name=words.VISIT.get(v["visit_type"], "Visit"), discipline=v["discipline"], date=v["date"], window=v.get("window"), planned=[v.get("planned_start"), v.get("planned_end")], agreed=stands_at(x.c, [x.id]).get(x.id) if v["status"] == "scheduled" else None, status=v["status"], start=v.get("start"), end=v.get("end"), arrived=v.get("arrived"), left_at=v.get("left"), times_changed=v.get("times_changed") or [], note_signed=v.get("note_signed"), held=v.get("held"), may_open=ok, why_not=why, ask=x.ask(), who_may=t and t.data["who_words"], must_have=t and t.data["must_have"], rule=t and dict(version=t.version, starts_on=t.starts_on and str(t.starts_on), source=t.source),
         scored=v["visit_type"] in SCORED, scale=dict(items=V.ITEM, score=V.SCORE, other=NOT_TRIED) if v["visit_type"] in SCORED else None, form=instrument(v, x.lib)[0] if v["visit_type"] in SCORED else None, brief=r["brief"], tasks=r["aide-tasks"] if v["discipline"] == "AIDE" or v["visit_type"] == "AIDE_SUP" else None, entries=[dict(uid=y["record_key"], at=y["body"]["entered_at"], how=y["body"]["how"], text=y["body"]["words"], **{f: y["body"][f] for f in ("key", "instead") if y["body"].get(f)}) for y in x.rows if y["source"] == "visit-entry"],
         versions=[{f: h.get(f) for f in ("id", "entries", "decided", "changes_from", "from_device", "signed_by", "signed_at", "chart_state", "proof_of_arrival", "route", "picked_by", *(["lines"] if model.short(h) else []))} for h in x.vs["all"]], heads=[h["id"] for h in heads], scores=s and {f: s["body"].get(f) for f in ("ten_items", "total", "scored_at", "shown_at", "settled")}, comparison=compare(x) if s and s["body"].get("shown_at") else None, trouble=troubles(x), corrected=mended(x), tells=told_to(x, names))
+
+def in_order(rows):
+    """Signed papers on one visit, oldest first. Each one says which it takes the place of, and that's what counts. Two clocks don't agree, and two signatures can come in the same minute."""
+    by = {r["key"]: r for r in rows}
+    def after(r):
+        n = 0
+        while r and n < 200: r, n = by.get(r["body"].get("replaces")), n + 1
+        return n
+    return sorted(rows, key=lambda r: (after(r), r["body"].get("signed_time") or r["body"].get("dated") or "", r["key"]))
 
 def mended(x):
     """The correction that stands on this note, for a page that shows what the note says now."""
@@ -477,6 +509,7 @@ def facts(k, c, pid, names):
         for f in ("staff_id", "prescriber", "taken_by"):
             if b.get(f): b[f + "_name"] = names.get(b[f], b[f])
         out.setdefault(r["source"], []).append(dict(b, key=r["record_key"], learned=str(r["first_known"])[:16], changed=str(r["last_known"])[:16] if r["last_known"] != r["first_known"] else None))
+    if role == "AIDE": out["documents"] = [dict({f: v for f, v in b.items() if f not in ("made_up", "patient_id") and v is not None}, key=k_, learned=str(b.get("signed_time") or b.get("signed_at"))[:16]) for k_, b in own_papers(c, k_me(), pid)]
     for s in ("window", "skilled-need-on-a-patient", "need-line", "clock", "mismatch-visit", "mismatch-referral", "reading", "wound") if k_me()["role"] != "AIDE" else ():
         if got := [r for r in store.worked(c, s, pid) if s != "clock" or r["body"]["state"] in ("open", "overdue", "due soon", "can't tell")]: out[s] = [dict(r["body"], key=r["key"]) for r in got]
     return out

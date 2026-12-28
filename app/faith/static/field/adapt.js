@@ -147,19 +147,27 @@ export function sort(entries, visit = {}) {
   return { lines: lines.filter((l) => !held.has(l)), unsorted, dropped, two };
 }
 
-export function twice(lines) {
-  const got = new Map();
-  for (const l of lines) {
-    const t = plain(l.text);
-    for (const [name, p] of L.things) for (const m of t.matchAll(new RegExp(p, "gi"))) {
-      const rest = t.slice(m.index + m[0].length).split(rx(L.next))[0], when = ((t.slice(Math.max(0, m.index - 12), m.index) + rest).match(new RegExp(L.when, "gi")) || []).join(" "), k = name + "|" + when;
-      if (!got.has(k)) got.set(k, [name, []]); got.get(k)[1].push([m[1], l]);
-    }
+/** Every number in it that has a name: what it is, when it was taken (sitting, after walking), and the number. */
+export function readings(text) {
+  const t = plain(text), out = [];
+  for (const [name, p] of L.things) {
+    const M = [...t.matchAll(new RegExp(p, "gi"))]; let cut = 0, lead = "";
+    M.forEach((m, i) => { // "142/80 sitting and 120/70 standing" is one of each, so a word goes with the number it's beside
+      const end = m.index + m[0].length, z = M[i + 1]?.index, before = lead || t.slice(Math.max(cut, m.index - 12), m.index); let rest = t.slice(end).split(rx(L.next))[0]; if (z !== undefined) rest = rest.slice(0, z - end);
+      lead = (z !== undefined && end + rest.length === z && rest.match(new RegExp(`(?:,|\\b(?:and|then|but)\\b)\\s*((?:${L.when}\\s*)+)$`, "i"))?.[1]) || "";
+      rest = rest.slice(0, rest.length - lead.length); cut = end + rest.length; out.push([name, ((before + rest).match(new RegExp(L.when, "gi")) || []).join(" "), m[1]]);
+    });
   }
-  const out = [];
-  for (const [name, l] of got.values()) { const values = [...new Set(l.map((x) => x[0]))]; if (values.length > 1) out.push({ what: name, values, lines: [...new Set(l.map((x) => x[1]))] }); }
   return out;
 }
+
+export function twice(lines) {
+  const got = new Map(), out = [];
+  for (const l of lines) for (const [what, when, v] of readings(l.text)) { const k = what + "|" + when; if (!got.has(k)) got.set(k, [what, when, []]); got.get(k)[2].push([v, l]); }
+  for (const [key, [what, when, l]] of got) { const values = [...new Set(l.map((x) => x[0]))]; if (values.length > 1) out.push({ what, when, key, values, lines: [...new Set(l.map((x) => x[1]))], about: nums(l.map((x) => x[1])) }); }
+  return out;
+}
+const num = (l) => (Array.isArray(l.n) ? l.n[0] : l.n), nums = (A) => [...new Set(A.map(num))].sort((a, b) => a - b);
 
 export const needed = (visit) => L.sections.filter((s) => (visit.sections || []).includes(s));
 const row = (kind, section, v) => L.asks.find((r) => r.kind === kind && (!r.section || r.section === section) && (r.visits === "*" || r.visits.split(" ").includes(v.type)) && (r.who === "*" || r.who.split(" ").includes(v.discipline)));
@@ -170,7 +178,7 @@ export function ask(got, visit) {
     if (full.has(s) && every.filter((l) => l.section === s).every(f)) { bare[s] = why; full.delete(s); }          // something's there, and it doesn't answer what the section asks
   if (visit.type === "AIDE_SUP" && full.has("aide_plan")) full.add("narrative");
   const add = (kind, section, why, r, more = {}) => { r = r || row(kind, section, visit); if (r) out.push({ kind, section, question: r.question, why, order: +r.order, ...more }); };
-  for (const q of got.two) add("two", q.lines[0].section, `Both ${q.values.join(" and ")} were given for ${q.what}.`, null, { values: q.values, what: q.what });
+  for (const q of got.two) { const V = q.values.slice(0, -1); add("two", q.lines[0].section, `${V.length < 2 ? "Both " : ""}${V.join(", ")} and ${q.values.at(-1)} were ${V.length > 1 ? "all " : ""}given for ${q.what}${q.when ? ", " + q.when : ""}.`, null, { values: q.values, what: q.what, when: q.when, key: q.key, about: q.about }); }
   const signs = lines.filter((l) => l.section === "vital_signs").map((l) => plain(l.text)).join(" "), thin = full.has("vital_signs") && !got.two.length && !/\d\/\d/.test(signs) && (signs.match(/\d+(?:\.\d+)?/g) || []).length < 3;
   if (thin && needed(visit).includes("vital_signs") && !has(no, "vital_signs")) add("empty", "vital_signs", "Only part of the vital signs was entered.");
   for (const s of needed(visit)) if (!full.has(s) && !has(no, s)) add("empty", s, bare[s] || "This kind of visit needs it, and nothing was entered.");
@@ -190,20 +198,49 @@ export function ask(got, visit) {
   return out.map((q, i) => [q, i]).sort((a, b) => a[0].order - b[0].order || pos(a[0].section) - pos(b[0].section) || a[1] - b[1]).map((x) => x[0]);
 }
 
+/** What a line says beside the number that was the wrong one, and the words that number was in, a run at a time. off is [[the thing, when it was taken, its wrong values]]. Nothing back when the two can't be told apart. */
+function beside(text, off) {
+  const fine = readings(text).filter((r) => !off.some(([what, when, v]) => r[0] === what && r[1] === when && v.includes(r[2]))), said = (s) => readings(s).some((r) => off.some(([what, , v]) => r[0] === what && v.includes(r[2])) && !fine.some((y) => y.join("|") === r.join("|"))); // one number can be wrong sitting and right standing
+  const bits = text.split(/([,;.] | and )/i), all = bits.map((_, i) => i).filter((i) => i % 2 === 0), keep = all.filter((i) => !said(bits[i])), left = keep.map((i, n) => (n ? bits[i - 1] : "") + bits[i]).join("");
+  const there = readings(left), gone = []; if (keep.length === all.length || said(left) || !fine.every((r) => there.some((y) => y[0] === r[0] && y[2] === r[2]))) return null;
+  if (!left || /^taken at \d+:\d\d [AP]M$/.test(left)) return ["", [text]];
+  for (const i of all) if (!keep.includes(i)) { if (gone.length && !keep.includes(i - 2)) gone[gone.length - 1] += bits[i - 1] + bits[i]; else gone.push(bits[i]); }
+  return [left, gone];
+}
+
 export function draft(entries, say = {}, visit = {}) {
   const get = (k, d) => say[k] || d, placed = get("placed", {}), picked = get("picked", {}), opened = get("opened", {}), struck = get("struck", []), has = (o, k) => Object.prototype.hasOwnProperty.call(o, k); visit = { ...visit, not_done: get("not_done", {}) };
   const keep = entries.filter((e) => !struck.includes(e.n)), got = sort(keep, visit), dropped = got.dropped, two = [], when = Object.fromEntries(keep.map((e) => [e.n, e.at || ""])); let rest = got.unsorted, lines = [];
+  const key = (l) => `${num(l)}:${l.from}`, every = new Map(got.two.flatMap((q) => q.lines.map((l) => [key(l), l]))), is = new Map([...every.keys()].map((k) => [k, {}])); // is: what each question makes of a line. in, off, both, loose, or still asked
+  const said = (what, when) => (l) => new Set(readings(l.text).filter((r) => r[0] === what && r[1] === when).map((r) => r[2])), was = (at, l) => { const n = picked[at + " as of"]; return n == null || (Array.isArray(n) ? n.includes(num(l)) : num(l) <= n); }; // was: whether this line was on the page when they answered
+  /** The numbers they said are right, and the lines they weren't asked about. */
+  const right = (at, A, in_) => { const p = picked[at], fresh = A.filter((l) => !was(at, l)); return [new Set(p === "both" ? A.filter((l) => !fresh.includes(l)).flatMap((l) => [...in_(l)]) : [].concat(p)), fresh]; };
+  /** The number they picked is gone, and only one they said was wrong is left. It doesn't slip back in. They say where it goes. */
+  const alone = (at, A, in_) => { const [yes, after] = right(at, A, in_); return Array.isArray(picked[at + " as of"]) && !after.length && !A.some((l) => [...in_(l)].some((v) => yes.has(v))); };
   for (const q of got.two) {
-    if (!has(picked, q.what)) { two.push(q); continue; }
-    const want = picked[q.what], p = L.things.find((x) => x[0] === q.what)[1];
-    for (const l of q.lines) {
-      const here = new Set([...plain(l.text).matchAll(new RegExp(p, "gi"))].map((m) => m[1]).filter((v) => q.values.includes(v)));
-      if (here.size === 1 && here.has(want)) got.lines.push(l);
-      else if (here.has(want)) rest.push({ n: l.n[0], from: l.from, to: l.to, text: l.text });
-      else dropped.push({ n: l.n[0], said: [...here].sort().join(", "), kept: want, words: l.text });
-    }
+    const in_ = said(q.what, q.when), vals = (A) => q.values.filter((v) => A.some((l) => in_(l).has(v))), say_ = (A, what) => { for (const l of A) is.get(key(l))[what] = true; };
+    const all = q.lines.filter((l) => placed[key(l)] !== "out"), about = nums(all); // one they left out isn't one of the two any more
+    const at = [q.key, q.what].find((k) => has(picked, k) && (k === q.key || picked[k] === "both" || q.values.includes(picked[k]))); // an answer from before step 12 didn't say when, so it counts where that number was asked about
+    if (at === undefined) { if (vals(all).length > 1) { two.push({ ...q, values: vals(all), lines: all, about }); say_(all, "asked"); } continue; }
+    const [yes, after] = right(at, all, in_), fresh = after.filter((l) => [...in_(l)].some((v) => !yes.has(v))), stays = all.filter((l) => [...in_(l)].every((v) => yes.has(v))); // an answer is about what was on the page when it was given. A reading that wasn't there is asked about again
+    if (vals(all).length < 2) { if (alone(at, all, in_)) say_(all, "loose"); continue; }
+    const again = all.filter((l) => fresh.includes(l) || stays.includes(l));
+    if (fresh.length && vals(again).length > 1) { two.push({ ...q, values: vals(again), lines: again, about }); say_(again, "asked"); }
+    for (const l of all) if (again.includes(l)) say_([l], "in"); else if ([...in_(l)].some((v) => yes.has(v))) say_([l], "both"); else (is.get(key(l)).off ||= []).push([q.what, q.when, [...in_(l)].sort(), [q.values.filter((v) => yes.has(v)), vals(again), [...yes].sort()].find((V) => V.length)?.join(" and ") || ""]);
   }
-  const num = (l) => (Array.isArray(l.n) ? l.n[0] : l.n);
+  for (const at of Object.keys(picked).filter((k) => k.includes("|") && has(picked, k + " as of") && !got.two.some((q) => q.key === k))) {
+    const i = at.indexOf("|"), in_ = said(at.slice(0, i), at.slice(i + 1)), A = got.lines.filter((l) => in_(l).size);
+    if (alone(at, A, in_)) { rest.push(...A.map((l) => ({ n: num(l), from: l.from, to: l.to, text: l.text }))); got.lines = got.lines.filter((l) => !A.includes(l)); }
+  }
+  for (const [k, l] of every) {
+    const a = is.get(k); if (a.asked) continue;
+    const at = { n: num(l), from: l.from, to: l.to }, two_ = a.both || a.loose ? null : a.off ? beside(l.text, a.off) : ["", []];
+    if (!two_ || a.in && a.off && !two_[0]) { rest.push({ ...at, text: l.text }); continue; } // a number they picked and one they didn't, in one breath. They say it again, or place it
+    const [left, gone] = two_; for (const [, , v, want] of a.off || []) dropped.push({ n: num(l), said: v.join(", "), kept: want, words: gone.join(", "), cut: gone });
+    if (!a.off) got.lines.push(l);
+    else if (L.things.some(([, p]) => rx(p).test(plain(left)))) got.lines.push({ ...l, text: up(left) }); // the other readings in that line still stand
+    else if (left) rest.push({ ...at, text: left }); // words that may have been about the wrong number. They say where those go
+  }
   for (const l of [...got.lines, ...rest]) {
     const to = placed[`${num(l)}:${l.from}`];
     if (to === "out") dropped.push({ n: num(l), said: l.text, kept: "", words: l.text });

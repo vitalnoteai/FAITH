@@ -25,7 +25,7 @@ def nurse(text, kind="NURSE", who="SN", **v): return adapt.sort([dict(n=1, text=
 def said(r, i):
     """Something a clinician could have done with this note, different for each visit: placed a fact, thrown one out, picked a number, said a section wasn't done, opened some and struck an entry."""
     got = adapt.sort(r["entries"], r["visit"]); spot = [f"{l['n'][0]}:{l['from']}" for l in got["lines"]]; loose = [f"{u['n']}:{u['from']}" for u in got["unsorted"]]; secs = r["visit"]["sections"]; last = max((e.get("at") or "" for e in r["entries"]), default="")
-    return dict(placed={**{k: adapt.SECTIONS[(i + j) % 10] for j, k in enumerate(spot[i % 5::7])}, **{k: "out" if (i + j) % 3 else "narrative" for j, k in enumerate(loose)}, **({spot[-1]: "out"} if i % 4 == 1 and spot else {})}, picked={q["what"]: q["values"][i % 2] for q in got["two"][: i % 3]},
+    return dict(placed={**{k: adapt.SECTIONS[(i + j) % 10] for j, k in enumerate(spot[i % 5::7])}, **{k: "out" if (i + j) % 3 else "narrative" for j, k in enumerate(loose)}, **({spot[-1]: "out"} if i % 4 == 1 and spot else {})}, picked={k: y for q in got["two"][: i % 3] for k, y in ((q["key"], q["values"][i % 2]), (q["key"] + " as of", q["about"]))},
         not_done={secs[i % len(secs)]: "She asked to stop"} if i % 6 == 2 and secs else {}, opened={s: last if (i + j) % 5 else "" for j, s in enumerate(secs[: i % 11])}, struck=[r["entries"][0]["n"]] if i % 9 == 4 else [])
 
 def every_visit(branch, tmp):
@@ -69,6 +69,9 @@ def test_every_alphabet_is_the_same_on_the_server_and_the_device(tmp_path):
         assert same([got, adapt.ask(got, asked)]) == json.loads(d), t
         out = got["lines"] + [l for q in got["two"] for l in q["lines"]] + got["unsorted"] + [dict(text=x["words"]) for x in got["dropped"]]; assert not letters(t.upper()) - letters(" ".join(l["text"] for l in out).upper()), t
     for t in ("\u00b5g 50 of thyroid medicine taken today", "\u03bcg 50 of thyroid medicine taken today", "mg 5 of morphine taken", "mL 30 drained from the wound"): assert [l["text"] for g in [adapt.sort([dict(n=1, text=t)], asked)] for l in g["lines"] + g["unsorted"]] == [t]
+    # and placed in Medicines by hand, on both sides. A capital \u00b5 is drawn like an M, and that's a thousand times the dose
+    units = ["\u00b5g 50 taken today", "\u03bcg 50 taken today", "mg 5 taken"]; say = dict(placed={"1:0": "medicines"}); p = subprocess.run(["node", os.path.join(HERE, "adapt", "run.mjs"), os.path.abspath(JS), str(words)], input="\n".join(json.dumps(dict(entries=[dict(n=1, text=t)], visit=asked, say=say)) for t in units), capture_output=True, text=True); assert p.returncode == 0, p.stderr[-800:]
+    for t, d in zip(units, p.stdout.splitlines(), strict=True): assert [[l["section"], l["text"]] for l in adapt.draft([dict(n=1, text=t)], say, asked)["lines"]] == [[l["section"], l["text"]] for l in json.loads(d)[2]["lines"]] == [["medicines", t]]
 
 def test_every_section_left_out_the_first_time_is_asked_about_and_nothing_is_written_in_it():
     asked = missed = 0

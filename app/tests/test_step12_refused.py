@@ -82,3 +82,6 @@ def test_a_visit_keeps_its_first_arrival(dana):
 def test_picking_a_version_leaves_out_what_it_left_out(dana):
     dana.send(dana.words(1, "Blood pressure 188/110", key="bp"), dana.words(2, "Blood pressure 118/70", key="bp", instead=["made-up-row-1"]), dana.words(3, "Lungs clear.")); v = lambda n, ids, **d: dana.row(n, "version", entries=[dict(n=i + 1, uid=f"made-up-row-{x}") for i, x in enumerate(ids)], decided=d)
     assert dana.send(v(4, [1, 2], struck=[1]), v(5, [3])) == ["kept", "kept"] and dana.send(dana.row(6, "pick", version="made-up-row-4")) == ["kept"]; got = owner("select body->'entries' e from part where source = 'visit-entries' and record_key = %s order by part_id desc limit 1", dana.visit)[0]["e"]; assert [y["text"] for y in got] == ["Blood pressure 118/70"]
+
+def test_what_stands_on_refused_words_says_so_and_doesnt_wait_forever(office, tmp_path):
+    x = go(office, tmp_path, "standson"); assert x["gone"] == [False, "fine"] and [k for k, why in x["first"] if why][:1] == ["entry"] and {k for k, _ in x["then"]} >= {"entry", "version"} and all(why for _, why in x["then"]), x["then"]; assert "The office said no" in x["home"] and "Nothing is waiting" not in x["home"] and "on its way" not in x["sync"].lower() and x["sync"].startswith("#SYNC ") and "Send them all again" in x["sync"]; same(x["last"], HEEL)

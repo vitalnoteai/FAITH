@@ -28,7 +28,7 @@ def whole(d, vid, start, end):
     """One visit from the door to the signature, by whoever has it, whatever kind it is. Gives back the signature's number."""
     v = d.v[vid]; at = lambda t: t + ":00"; put = lambda what, t, **b: d.out.append(dict(uid=f"{d.name}-{what}-{vid}-{next(d.n):04}", kind=what, visit=vid, at=at(t), body=b)) or d.out[-1]["uid"]
     put("arrive", start); e = [dict(n=i + 1, uid=put("entry", start, text=t, how="type"), at=at(start), text=t) for i, t in enumerate(WORDS.get(v["discipline"], GOOD["PT"]))]
-    f = adapt.draft(e, {}, v["ask"]); two = {q["what"]: q["values"][0] for q in f["two"]}; say = dict(picked=two, placed={f"{x['n']}:{x['from']}": "narrative" for x in f["unsorted"]}); f = adapt.draft(e, say, v["ask"]); have = {l["section"] for l in f["lines"]}
+    f = adapt.draft(e, {}, v["ask"]); two = {k: y for q in f["two"] for k, y in ((q["key"], q["values"][0]), (q["key"] + " as of", q["about"]))}; say = dict(picked=two, placed={f"{x['n']}:{x['from']}": "narrative" for x in f["unsorted"]}); f = adapt.draft(e, say, v["ask"]); have = {l["section"] for l in f["lines"]}
     say["not_done"] = {x["section"]: "Not needed today" for x in f["sections"] if x["section"] not in have or x["asks"]}; say["opened"] = {x["section"]: at(end) for x in adapt.draft(e, say, v["ask"])["sections"]}; f = adapt.draft(e, say, v["ask"]); assert not f["left"], (vid, v["type"], f["left"])
     if v["scored"]: put("scores", start, items=dict.fromkeys(V.ITEM, 4))
     u = put("version", end, entries=[dict(n=x["n"], uid=x["uid"]) for x in e], changes_from=None, decided=say); s = put("sign", end, version=u, checksum=field.checksum(f["lines"])); put("leave", end); return u, s

@@ -134,7 +134,8 @@ def test_an_aide_has_tasks_and_a_change_reaches_the_nurse_the_same_day(a, mornin
         d = Device(person(a, who))
         for v in d.v.values():
             assert v["ask"]["sections"] == ["interventions", "signatures"] and v["brief"] is None and not v["scored"] and v["tasks"] is not None and (not v["tasks"]["tasks"] or v["tasks"]["at"] and v["tasks"]["from"]); seen += v["id"] in {x["id"] for x in aides}
-        assert not set(s for c in d.pack["charts"].values() for s in c) & {"assessments", "documents", "orders", "medicines", "reading", "skilled-need-on-a-patient", "lab-and-imaging"}
+        papers = [b for c in d.pack["charts"].values() for b in c.get("documents", ())]; mine = {r["k"] for r in rows(a, "select record_key k from record where source = 'visits' and body->>'staff_id' = %s", who)}; assert all(b["visit_id"] in mine and b["author"].startswith(d.pack["me"]["name"]) for b in papers), papers          # only notes the aide signed, to read back and to correct
+        assert not set(s for c in d.pack["charts"].values() for s in c) & {"assessments", "orders", "medicines", "reading", "skilled-need-on-a-patient", "lab-and-imaging"}
     assert seen == len(aides)
     v = aides[0]; d = Device(person(a, v["b"]["staff_id"])); vid = v["id"]; e = d.text(vid, "Bath: done", "Skin care: not done, patient said no", "Told the nurse: left calf looks bigger than the right", "Patient signed", how="tap"); d.add("arrive", vid, 0); r = d.add("report", vid, 5, text="Left calf looks bigger than the right"); u, n = d.note(vid, e); s = d.sign(vid, u, n); d.sync(); assert d.last[r]["state"] == d.last[s]["state"] == "kept", d.last
     m = rows(a, "select body b from record where source = 'message' and record_key = %s", r)[0]["b"]

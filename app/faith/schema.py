@@ -336,7 +336,7 @@ create function my_note(p_visit text) returns table(doc text, note jsonb, visit 
   with v as (select max(patient_id) pid, merged(body order by known_at, part_id) b from part where source = 'visits' and record_key = p_visit and known_at <= (select now_at from agency_clock) and part_id not in (select part_id from set_aside)),
        n as (select p.record_key, merged(p.body order by p.known_at, p.part_id) b, min(p.known_at) first_at from part p, v where v.b->>'staff_id' = (me()).person_id and p.source = 'documents' and p.patient_id = v.pid
          and p.known_at <= (select now_at from agency_clock) and p.part_id not in (select part_id from set_aside) group by p.record_key)
-  select n.record_key, n.b, v.b, v.pid from n, v where n.b->>'visit_id' = p_visit and n.b->>'kind' like 'Visit note,%' order by n.first_at desc, n.record_key desc limit 1 $$;
+  select n.record_key, n.b, v.b, v.pid from n, v where n.b->>'visit_id' = p_visit and n.b->>'kind' like 'Visit note,%' order by exists (select 1 from n m where m.b->>'replaces' = n.record_key), n.first_at desc, n.record_key desc limit 1 $$;          -- the one nothing took the place of. Two in one minute don't go by the clock
 create function my_unsigned() returns table(visit text, line jsonb) language sql stable security definer set search_path = public as $$
   select body->'record'->>1, body from worked_out where source = 'need-line' and body->>'kind' = 'note' and body->>'state' <> 'done' and body->'from_whom'->>'person' = (me()).person_id $$;
 -- The writer's statement that an unsigned note is theirs, with today's date. The note stays as it was. Says why not, or nothing when it's signed.
