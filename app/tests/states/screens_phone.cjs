@@ -37,7 +37,10 @@ run({
   async dropped(c, p) {
     const id = await begin(p); await go_(p, 'VITALS/' + id); await tap(p, "weren't taken"); await p.fill('#sheet textarea', 'She pulled her arm away'); await c.setOffline(true); await zz(400); out.open = await sheet(p); await inSheet(p, 'Save the reason'); await zz(500); out.reason = await p.evaluate(async id => (await import('/static/field/data.js')).work(id).say.not_done, id)
     await write(p, id, 'Left heel wound is 3 cm.'); out.left = await ready(p, id); await go_(p, 'SIGN/' + id); await foot(p); await zz(200); await c.setOffline(false); await zz(1500); await p.click('#sheet .primary'); await zz(500); await sync(p); await sync(p); out.signed = [await outbox(p), await text(p)]
-    // pressed twice before the first is done, a line is one line
+    await p.locator('.content .item', { hasText: 'Transfer to chart' }).first().click()
+    await p.waitForSelector('.content button:has-text("Copy")')
+    out.transfer = await text(p)
+    // A double tap should send a single handoff.
     await go_(p, 'CL12/' + id); await p.locator('.content button.item').first().click(); await zz(200); out.who = await sheet(p); await inSheet(p, 'Patient care manager'); await zz(200); await fill(p, { 'ask:Handoff': 'Please look at the heel on Thursday' }); await foot(p); await p.evaluate(() => { const b = document.querySelector('#sheet .primary'); b.click(); b.click() }); await zz(700); await sync(p); out.toast = await settled(p)
   },
   /** With no signal nothing says it's sent. With signal, only once the office has it. When the office says no, that's what it says. */
