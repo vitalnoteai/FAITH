@@ -15,7 +15,8 @@ def from_packet(s, pid, typed_by=None):
     """Copies the lists on the pages into the chart, once each. A later page changes only what its own list says, and never what a nurse found or settled."""
     p, ag = engine.chart(s, pid); r = p.one("referrals")
     if not r or not r["received_at"]: return 0
-    p.made = defaultdict(list); w = referral.Case(p, ag, r); (hospital, h), (office, o) = referral.lists(w, w.now); apart = {m["medicine"] for m, *_ in referral.differ(w, w.now)}; n = 0
+    # A patient's report is evidence for review, never a change to either prescriber's list.
+    p.made = defaultdict(list); w = referral.Case(p, ag, r); (hospital, h), (office, o) = referral.lists(w, w.now); apart = {m["medicine"] for m, *_ in referral.differ(w, w.now, include_reports=False)}; n = 0
     with db.as_person(s, engine.ME, typed_by) as c:
         c.execute("select pg_advisory_xact_lock(hashtext(%s))", ("medicines " + pid,)); had = {x["key"]: x["body"] for x in store.find(c, "medicines", pid)}
         if had and not all(x.get("from_packet") or x.get("found_there") for x in had.values()): return 0          # the chart came with a list of its own

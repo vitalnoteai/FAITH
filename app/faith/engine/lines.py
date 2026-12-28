@@ -11,7 +11,7 @@ away when the record shows it's done, and not because somebody ticked it. Three 
 Nothing here ever gives a lack of improvement as a reason to end care (HH-660)."""
 import functools, re
 from datetime import date, datetime, timedelta
-from . import works
+from . import works, bookings
 from .flags import mark, of_clock, quiet
 from .needs import WHO, lines as sentences
 from .visits import ITEM, helped, made, papers, readings
@@ -230,6 +230,13 @@ def needs(p, ag):
     if not ck[CHART][1]:          # nothing below can be trusted to be whole, so the first line says so and every other one carries it
         t = ck[CHART][0]; add("chart", "Find out what's changed since the chart stopped answering", f"FAITH last read the chart {t:%b %-d at %-I:%M %p}. Anything done since then isn't on this list.", None, desk(ag, "Information systems lead", p.branch), "The chart isn't answering", "The chart answers and FAITH reads what it missed", "visits", words="As soon as the chart answers", state="can't tell", jobs=["Information systems lead"], sort="0", kind="feed")
 
+    for page, deadline, detail in bookings.unresolved(p):
+        add(f"booking:{page.key}", "Confirm the visit time", f"The times differ. {detail}.",
+            deadline.isoformat(timespec="minutes"), desk(ag, "Scheduler", p.branch),
+            "The three times do not match", "The patient, clinician and calendar agree on the same visit time",
+            "visits", jobs=["Scheduler"], record=["documents", page.key], sources=(SCHEDULE, CHART),
+            state="overdue" if deadline <= p.now else "open", kind="booking", opened_at=text(page.first_known))
+
     # Two accounts of what's usual
     for item, clin, run in usual(p, ag):
         aide = person(ag, run[-1]["who"]); me = person(ag, clin["who"]); today = clin["date"] == p.today.isoformat(); v = p.get("visits", clin["visit"]); there = today and v and v["status"] != "done"
@@ -264,8 +271,12 @@ def needs(p, ag):
     for r in p.made["plan-answer"]:
         c = r.body; due = c.get("ask_by") or (c.get("waiting") or {}).get("due")
         if c["pays"] == "first" and here and c["state"] in ("ask now", "waiting for an answer", "approval ran out", "visits past approval", "not known") and (active or status == "Starting"):
-            late = c["state"] in ("approval ran out", "visits past approval") or past(due and str(due)[:10], p.today - timedelta(1)); wait = c.get("waiting")
-            add(f"plan:{c['payer_id']}", {"waiting for an answer": "The plan's answer on more visits", "not known": "Find out what the plan needs"}.get(c["state"], "The plan's approval for more visits"), c["next"], due and str(due)[:10], desk(ag, "Authorization clerk", p.branch), "Waiting on the plan" if wait else "Nobody has asked the plan yet", "The plan's written approval", "claim", state="overdue" if late else "open", jobs=["Authorization clerk"], sources=(PLAN,), record=["authorizations", c["auth_id"]] if c.get("auth_id") else None, kind="plan", words=None if due else "Before the next visit", **(mark("visits_past_approval", f"{r.key}-visits_past_approval") if c["over"] else {}))
+            wait = c.get("waiting") or {}; visit = wait.get("before_visit")
+            by_visit = visit and (not due or visit[:10] <= due[:10])
+            if by_visit: due = visit
+            late = c["state"] in ("approval ran out", "visits past approval") or past(due, p.now if due and "T" in due else p.today - timedelta(1))
+            record = ["documents", wait["document"]] if wait.get("document") else ["authorizations", c["auth_id"]] if c.get("auth_id") else None
+            add(f"plan:{c['payer_id']}", {"waiting for an answer": "The plan's answer on more visits", "not known": "Find out what the plan needs"}.get(c["state"], "The plan's approval for more visits"), c["next"], due, desk(ag, "Authorization clerk", p.branch), "Waiting on the plan" if wait else "Nobody has asked the plan yet", "The plan's written approval", "claim", state="overdue" if late else "open", jobs=["Authorization clerk"], sources=(PLAN,), record=record, kind="plan", words="Before the next visit" if by_visit or not due else None, **(mark("visits_past_approval", f"{r.key}-visits_past_approval") if c["over"] else {}))
     if status in ("Referred", "Accepted", "Starting", "Waiting"):
         for r in p.made["mismatch-referral"]:
             c = r.body
@@ -296,6 +307,7 @@ def needs(p, ag):
 
 def apart_says(m, on, off):
     """Where a medicine is and isn't. When it's everywhere and the dose isn't the same, what each place says."""
+    if m.get("report"): return m["report"]["words"]
     home, quote = m["home"] or {}, lambda l: " and ".join(f"“{w.rstrip('.')}”" for w in l); says = [(n, l) for n, l in (("the hospital's list", [(m["hospital"] or {}).get("words")]), ("the office's list", [(m["office"] or {}).get("words")]), ("the bottle in the home", home.get("words") or [])) if any(l)]
     if home.get("apart") and m["stopped"]: return f"It was stopped {short_day(m['stopped'])}, and it's in the home{': ' + quote(home['words']) if home.get('words') else ''}."
     if says and (home.get("apart") or not off): t = " and ".join(f"{n} says {quote(l)}" for n, l in says); t = f"it should be {quote([m['now'] or m['medicine']])}, and {t}" if len(says) == 1 and home.get("apart") else t; return t[0].upper() + t[1:] + "."
@@ -308,6 +320,15 @@ def between(p, ag, b, manager, add):
         s = r.body
         if s["hold"] == "ask": add(f"hold:{r.key}", f"Hold {many(len(s['visits']), 'visit')} while they're in the hospital", f"FAITH heard {short_day(s['learned'])} that they were admitted {short_day(s['start'])}. {'It' if len(s['visits']) == 1 else 'They'} would be made to an empty house.", today, desk(ag, "Scheduler", p.branch), "Nobody has confirmed the hold", "A person confirms the hold, or says why the visits stand", "visits", state="due soon", jobs=["Scheduler", "Patient care manager"], record=["hospital-stays", r.key], kind="hold", sort=today + "T00")
     apart = [r for r in p.made["medicine-line"] if r.body["state"] in ("open", "asked")]; two = next((r.key for r in p.made["mismatch-referral"] if r.body["flag"] == "medicine_lists_disagree"), None)
+    # An imported chart can contain the source pages before it has individual medicine records.
+    # Keep the task visible after intake. Once those rows arrive they carry their own tasks.
+    for r in p.made["mismatch-referral"]:
+        c = r.body
+        if not c.get("reports") or c["state"] != "open" or p.made["patient-day"][0].body["status"] == "Starting": continue
+        for drug, report in c["reports"].items():
+            if any(m.body["name"] == drug for m in apart): continue
+            due = report["at"][:10]
+            add(f"medicine-report:{r.key}:{drug}", f"Check {drug} with the prescriber", report["words"], due, nurse, "The sources differ", c["closes_with"], "referral", state=late(due) if due != today else "due soon", jobs=["RN", "Patient care manager"], record=["documents", report["pages"][0]["doc_id"]], kind="medicine-report", sources=(REFERRAL, CHART), **mark(c["flag"], r.key))
     for r in sorted(apart, key=lambda r: not r.body["high_risk"]):
         m = r.body; on = [n for n, k in (("the hospital's list", "hospital"), ("the office's list", "office"), ("in the home", "home")) if m[k] and m[k]["on"]]; off = [n for n, k in (("the hospital's list", "hospital"), ("the office's list", "office"), ("in the home", "home")) if m[k] and not m[k]["on"]]; due = m["opened_at"][:10]
         add(f"medicine:{r.key}", f"Settle {m['name']} with the doctor", apart_says(m, on, off) + (f" It's a {m['group']}, and taking it twice or not at all can do harm." if m["high_risk"] else ""), due, nurse, f"Asked {short_day(m['asked']['at'])}, no answer yet" if m["asked"] else "Nobody has asked the doctor", "The prescriber's answer, written down", "referral", state=late(due) if due != today else "due soon", jobs=["RN", "LPN", "PT", "Patient care manager"], record=["medicines", r.key], kind="medicine", sources=(REFERRAL, CHART), **(mark("medicine_lists_disagree", two) if two and m["hospital"] and m["office"] and m["hospital"]["on"] != m["office"]["on"] else {}))
@@ -321,6 +342,14 @@ def between(p, ag, b, manager, add):
         for c in r.body["untold"]: add(f"coverage:{c['check']}", "Tell billing the coverage changed", c["words"], str(c["at"])[:10], desk(ag, "Authorization clerk", p.branch), "Billing hasn't heard", "Billing says it has the change", "claim", state=late(str(c["at"])) if str(c["at"])[:10] < today else "due soon", jobs=["Authorization clerk", "Biller", "Billing lead"], record=["eligibility-checks", c["check"]], kind="coverage", sources=(PLAN,))
     for r in p.made["concern"]:
         c = r.body
+        if alert := c.get("chart_alert"):
+            if c["state"] != "closed":
+                add(f"concern:{r.key}", alert["title"], alert["sentence"], c["due"], c["owner"] or manager,
+                    "Waiting for the nurse's findings", alert["closes"], "visits",
+                    state="overdue" if c["state"] == "overdue" else "due soon" if c["urgent"] else "open",
+                    jobs=["RN", "Patient care manager"], record=["concern", r.key], kind="concern",
+                    words="Now" if alert["kind"] == "chart-emergency" else "By " + c["due"].replace("T", " "))
+            continue
         if c["state"] in ("open", "overdue"): add(f"concern:{r.key}", (f"Look into the {lower(c['where'])}" if c["where"] else f"Answer a concern about {c['what'][0]}" if c["what"] else "Answer a concern"), f"“{c['words'].rstrip('.')}.” {many(len(c['reports']), 'report')}" + (f", the last on {short_day(c['last_at'][:10])}." if len(c["reports"]) > 1 else f", {short_day(c['opened_at'][:10])}."), c["due"] and c["due"][:10], c["owner"] or manager, "They have it" if c["accepted"] else "Nobody has answered it yet", "What was found and what was done", "visits", state="overdue" if c["state"] == "overdue" else "due soon" if c["urgent"] else "open", jobs=[x for x in [(c["owner"] or {}).get("role"), "Patient care manager"] if x], record=["concern", r.key], kind="concern")
     for r in p.made["mismatch-between"]:
         c = r.body

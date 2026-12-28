@@ -43,6 +43,20 @@ def routes(app, k):
             for r in store.worked(c, "trouble"):
                 b = r["body"]
                 if b["staff"] == my: add("trouble:" + r["key"], "act", "activity", "You wrote this, and nobody's been told", f"“{b['words'][:80]}”", b["at"], pid=b["patient"], url="/workflows/runs", says="Open an item and FAITH gets the call ready. If it's nothing new, leave it.")
+        if k.may("concern"):
+            routes = {}
+            for r in store.worked(c, "concern"):
+                b = r["body"]
+                if b["state"] == "closed" or not (a := b.get("chart_alert")) or a.get("emergency"): continue
+                manager = role in LEADS and (b["urgent"] or b["state"] == "overdue")
+                branch = r["branch"]
+                if b["urgent"] and branch and branch not in routes and k.may("on-call"):
+                    routes[branch] = line.covered(c, branch, now)["route"]
+                if not (manager or b["owner"].get("person") == my or my in routes.get(branch, {}).values() and b["urgent"]): continue
+                add("concern:" + r["key"], "act", "alert" if a["kind"] == "chart-emergency" else "clock",
+                    a["title"], f"“{b['words'][:90]}”", a["at"], by=a["due"], pid=b["patient"],
+                    url="/operations/escalations/" + quote(r["key"]), owner=b["owner"].get("name") or a["owner"],
+                    says=a["closes"])
         if k.may("acceptance"):
             for r in store.worked(c, "acceptance"):          # a group that hears no more often than chance explains (HH-709)
                 b = r["body"]

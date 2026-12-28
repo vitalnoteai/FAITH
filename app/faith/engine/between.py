@@ -15,6 +15,7 @@ import csv, functools, os, re
 from collections import Counter, defaultdict
 from datetime import date, datetime, timedelta
 from . import works, works_agency
+from .chart_alerts import alerts as chart_alerts
 from .lines import CHART, book, clinician, desk, lower, many, person, shift, text
 from .needs import pattern
 from .visits import item, made, papers, voice
@@ -78,7 +79,9 @@ def approvals(p, ag):
         opened = mine[max(at, 1) - 1]; after = next((x for x in asks if x.key != last.key and x["asked"] >= opened["date"] and x["asked"] > last["asked"]), None); sent = p.get("outside-request", f"{p.id}:approval:{last.key}")
         if not after and not sent and c["state"] in ("fine", "not needed"): continue          # nothing more is ordered, so nothing more is asked for
         notes = [dict(visit=v.key, doc=v["note_id"], date=v["date"], who=v["staff_id"], kind=v["visit_type"], signed=bool(v["note_id"] in docs and docs[v["note_id"]]["signed_at"])) for v in mine]; ready = [n for n in notes if n["signed"]]; left = [n for n in notes if not n["signed"]]
-        state = "answered" if after and after["answered"] else "sent" if after or sent else "waiting for notes" if not ready else "ready"
+        # A request confirmed in utilization review might have no separate authorization record yet.
+        # Never offer to send a second request, or invent a transmission date for a reported one.
+        state = "answered" if after and after["answered"] else "sent" if after or sent or c["waiting"] else "waiting for notes" if not ready else "ready"
         yield f"{p.id}:{last.key}", dict(patient=p.id, payer_id=c["payer_id"], payer=c["payer"], auth_id=last.key, approved=c["approved"], used=c["used"], left=c["left"], mark=int(mark), opened_at=opened["date"], opened_by=f"{c['approved'] - max(at, 1)} left after the visit on {short_day(opened['date'])}", last_approved=mine[c["approved"] - 1]["date"] if len(mine) >= c["approved"] else None,
             ask_by=c["ask_by"], past=c["over"], state=state, notes=ready, unsigned=left, sent=sent and sent["sent_at"] or after and after["asked"], next=c["next"])
 
@@ -132,9 +135,20 @@ def medicines(p, ag):
         odd = home is True and bool(m["home_apart"] or after and m["stopped"]); again = odd and after; apart = len(set(lists)) > 1 or bool(m["dose_apart"]) or home is False and any(lists) or home is True and lists and not any(lists) or odd; asked = None if again and asked and str(asked["at"])[:16] <= str(m["home_at"])[:16] else asked
         said = {k: dict(on=bool(on), words=m[k + "_words"], doc=m[k + "_doc"], dated=(d := m[k + "_doc"] and p.get("documents", m[k + "_doc"])) and d["dated"]) for k, on in (("hospital", h), ("office", o)) if m["from_packet"] and on is not None}
         known_at = again and m.known("home_after") or m.known("on_hospital_list") or m.first_known
+        report = (ref or {}).get("reports", {}).get(name)
+        opened, reopened = text(known_at), str(m["home_at"])[:16] if again else None
+        if report and ref["state"] == "open":
+            opened = report["at"] if settled or not apart else min(opened, report["at"])
+            if settled: reopened = report["at"]
+            if asked and str(asked["at"])[:16] < report["at"][:16]: asked = None
+            apart = True
+        elif report and not apart:
+            opened, apart = report["at"], True
+            settled = settled or dict(at=ref["closed_at"], by=(ref.get("closed_by") or {}).get("what"), words="The reported difference was resolved", doc=(ref.get("closed_by") or {}).get("doc_id"))
+        else: report = None
         yield m.key, dict(patient=p.id, medicine=words, name=name, group=known.get("group") or "", high_risk=str(known.get("high_risk")).lower() == "true", hospital=said.get("hospital") if m["from_packet"] else None if not page["hospital"] and h is None else dict(on=bool(h), words=quote(page["hospital"], name), doc=page["hospital"] and page["hospital"].key, dated=page["hospital"] and page["hospital"]["dated"]),
             office=said.get("office") if m["from_packet"] else None if m["found_there"] and o is None else dict(on=bool(o), words=quote(page["office"], name), doc=page["office"] and page["office"].key, dated=page["office"] and page["office"]["dated"]), home=dict(on=home, last_filled=m["last_filled"], at=text(m.known("in_the_home")), words=m["home_words"], apart=bool(odd)) if home is not None else None, dose=bool(m["dose_apart"]),
-            apart=bool(apart), settled=settled, stopped=m["stopped"], now=m["now"], asked=asked, opened_at=text(known_at), again=str(m["home_at"])[:16] if again else None, state="agree" if not apart else "settled" if settled and not again else "asked" if asked else "open")
+            apart=bool(apart), settled=settled, stopped=m["stopped"], now=m["now"], asked=asked, opened_at=opened, again=reopened, state="agree" if not apart else "settled" if settled and not reopened else "asked" if asked else "open", **({"report": report} if report else {}))
 
 # ---- Supplies (HH-678)
 
@@ -323,6 +337,7 @@ def reports(p, ag):
 
 @works("concern")
 def concerns(p, ag):
+    yield from chart_alerts(p, ag)
     if p.bad: return
     b = book(p, ag); open_ = []; every = []; over = b.eps and b.eps[-1].end
     for r in sorted(reports(p, ag), key=lambda r: str(r["at"])):

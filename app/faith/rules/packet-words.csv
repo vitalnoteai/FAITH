@@ -52,6 +52,9 @@ title,office/clinic/progress/encounter/visit/consult/consultation/provider/physi
 title,office/clinic/follow-up/ambulatory/outpatient visit/encounter/appointment,Visit note from the ordering office,,2026-12-26
 title,encounter/visit summary,Visit note from the ordering office,,2026-12-26
 title,outpatient note/consultation,Visit note from the ordering office,,2026-12-26
+title,patient medication/medicine/med/drug list,Patient medicine list,,2026-12-28
+title,pharmacy profile,Pharmacy profile,,2026-12-28
+title,pharmacy medication/medicine/med/drug list/profile,Pharmacy profile,,2026-12-28
 title,medication/medicine/med/drug list/record/profile/summary,Office medicine list,,2026-12-26
 title,current/active/home/outpatient medication/medications/medicine/medicines/meds,Office medicine list,,2026-12-26
 title,list of medication/medications/medicines,Office medicine list,,2026-12-26
@@ -423,6 +426,8 @@ leaving,leaves/leave/leaving/out/exits ... home/house ... every/most/each day/da
 leaving,leaves/leave/leaving/out/exits ... home/house ... without/no trouble/difficulty/problem/problems/help/assistance/effort,out,,2026-12-26
 leaving,no trouble/difficulty/problem/problems leaving/getting ... home/house/out,out,,2026-12-26
 leaving,independent*/ambulatory ... community/outside/outdoors,out,,2026-12-26
+leaving,trips/outings are/take/feel taxing/exhausting,effort,,2026-12-28
+leaving,makes/make/making trips/outings taxing/exhausting,effort,,2026-12-28
 leaving,community ambulator/ambulation,out,,2026-12-26
 leaving,walks/walked/jogs/runs/bikes ... mile/miles/blocks,out,,2026-12-26
 leaving,travels/traveled/flew/vacationed ... to,out,,2026-12-26

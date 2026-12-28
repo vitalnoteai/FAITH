@@ -17,6 +17,7 @@ from datetime import timedelta
 from types import SimpleNamespace as Box
 from . import works, needs
 from .windows import many, shift, text
+from .. import doses
 from ..reading import packet
 from ..rules.dates import day, day_end, moment
 from ..rules.library import NoRule
@@ -26,7 +27,8 @@ CHECKS = [("face-to-face", "Face-to-face visit"), ("skilled-need", "Skilled need
 MET, NOT, UNSURE = "met", "not met", "can't tell"
 SUMMARY, DOCTOR, OFFICE, PROBLEMS, ORDER, ANSWER, COVER = "Hospital discharge summary", "Hospital doctor note", "Visit note from the ordering office", "Office problem list", "Home health referral order", "Answer from the office", "Referral cover sheet"
 HOSPITAL_LIST, OFFICE_LIST, NURSES = "Hospital medicine list", "Office medicine list", "Hospital nursing note"
-KINDS = {SUMMARY, DOCTOR, OFFICE, PROBLEMS, ORDER, ANSWER, COVER, HOSPITAL_LIST, OFFICE_LIST, NURSES, "Hospital therapy note", "Operative note", "Insurance page", "Test results", "Advance directive", packet.BLANK, packet.OTHER}          # pages from outside. Everything else in the chart is ours
+REPORTS = (packet.PATIENT_LIST, packet.PHARMACY)
+KINDS = {SUMMARY, DOCTOR, OFFICE, PROBLEMS, ORDER, ANSWER, COVER, HOSPITAL_LIST, OFFICE_LIST, *REPORTS, NURSES, "Hospital therapy note", "Operative note", "Insurance page", "Test results", "Advance directive", packet.BLANK, packet.OTHER}          # pages from outside. Everything else in the chart is ours
 TELLS = (SUMMARY, DOCTOR, OFFICE, NURSES, "Hospital therapy note", "Operative note")          # pages that say how the patient is
 ONE_PACKET = timedelta(hours=1)          # pages that come within the hour are one packet
 SERVICE = {**{k: v.lower() for k, v in DISCIPLINE.items()}, "SN": "nursing", "AIDE": "an aide", "MSW": "social work"}
@@ -38,7 +40,7 @@ CLOSES = dict(order_vs_note="A new signed order, or a signed note saying the ser
 NEED = dict(blood_thinner="a new blood thinner", wound_care="a wound or incision that needs care", teaching="something new to learn", injection_iv="medicine by needle or IV", catheter="a catheter", ostomy="an ostomy", tube_airway="a feeding or breathing tube", oxygen="new oxygen", oral_medicines="medicines that are being changed", observation="something a nurse has to watch")
 COMMON = set("with from after home health care visit check follow routine change changes high low right left both upper lower long term problem patient needs history other more general new and the for his her".split())
 
-Out = namedtuple("Out", "result why pages goes side missing voices urgent item by family", defaults=((), None, None, (), None, False, None, None, None))
+Out = namedtuple("Out", "result why pages goes side missing voices urgent item by family reports", defaults=((), None, None, (), None, False, None, None, None, None))
 # item: (flag, sentence, interrupts, due). by: the page or record that made it so
 
 def blank(why): return {"blank": why}
@@ -280,12 +282,65 @@ def lists(w, t):
 def same_dose(a, b):
     """Whether two lists give a medicine the same way. What one of them doesn't say can't be told apart, and the check says that's missing."""
     (x, i), (y, j) = dose(a), dose(b); return (x == y or not x or not y) and (i == j or i is None and not a["often"] or j is None and not b["often"])
+def unit_of(m):
+    if not (match := re.search(r"[a-z]+|%", m["dose"], re.I)): return ""
+    unit = match[0].lower().rstrip("s")
+    if unit in ("mg", "mcg", "g", "gm", "gram"): return "mass"
+    return {"tab": "tablet", "cap": "capsule", "iu": "unit", "patche": "patch"}.get(unit, unit)
 def dose(m):
     unit = re.search(r"mcg|mg|g(?:m|rams?)?(?![a-z])", m["dose"], re.I); by = {"mcg": .001, "mg": 1}.get(unit[0].lower(), 1000) if unit else 1          # 0.125 mg and 125 mcg are one dose
-    return tuple(round(float(n.rstrip(".")) * by, 9) for n in re.findall(r"\d[\d.]*", m["dose"].replace(",", "")) if n.count(".") < 2), m["a_day"]
+    amounts = tuple(round(float(n.rstrip(".")) * by, 9) for n in re.findall(r"\d[\d.]*", m["dose"].replace(",", "")) if n.count(".") < 2)
+    return (unit_of(m), amounts) if amounts else None, m["a_day"]
 def called(m): return low(m["name"]) if m["group"] and m["name"].lower() == m["medicine"] else m["name"]          # a brand keeps its capital
 def named(m): return " ".join(x for x in (called(m), m["dose"], low(m["often"])) if x)
-def differ(w, t):
+def reported(w, t, hospital, office):
+    """A supply problem, a different dose or a dispensing conflict requires a nurse.
+    A fill alone never establishes possession, use or which list is right."""
+    reports = {}
+    # A page can be a partial update. Neither omission nor "unknown" settles a prior report.
+    for doc in sorted(w.pages(t, *REPORTS), key=lambda x: (x.dated or "", x.at)):
+        for m in doc.f["medicines"]:
+            known = reports.setdefault(m["medicine"], {})
+            if doc.kind in known and (m.get("reported") == "unknown" or not (m["dose"] or m["mark"] or m.get("reported") == "unavailable")): continue
+            known[doc.kind] = doc, m
+    for k, known in reports.items():
+        prescribed = [l[k] for l in (hospital, office) if k in l]
+        if not prescribed and not (hospital or office): continue
+        active = [m for d, m in prescribed if m["mark"] != "STOP"]
+        last = max((d.dated or "" for d, m in prescribed), default="")
+        rows = [(d, m) for d, m in known.values() if not d.dated or d.dated >= last]
+        changes, changed = [], []
+        for d, m in rows:
+            patient = d.kind == packet.PATIENT_LIST
+            status = m.get("reported")
+            if status == "unknown": continue
+            if not prescribed:
+                if not m["high_risk"] or m["mark"] == "STOP" or status == "unavailable" or k == m["group"] or not m["dose"]: continue
+                changes.append(f"the {d.kind.lower()} lists {named(m)} and no prescriber list here does")
+            elif active and patient and status == "unavailable":
+                changes.append(f"the patient reports no supply of {called(m)} on the active list")
+            elif not active and not patient and status == "dispensed":
+                changes.append(f"the pharmacy reports dispensing {called(m)} but the prescriber lists it as stopped")
+            elif not active and patient and status == "active":
+                changes.append(f"the patient lists {called(m)} as active but the prescriber lists it as stopped")
+            elif active and patient and m["mark"] == "STOP":
+                changes.append(f"the patient lists {called(m)} as stopped but it is still on the active list")
+            elif active and m["dose"] and m["mark"] != "STOP" and all(a["dose"] and (unit_of(a) != unit_of(m) or not same_dose(a, m) and not doses.same(named(a), named(m))) for a in active):
+                source = "patient" if patient else "pharmacy"
+                changes.append(f"the {source} reports {named(m)} and the prescriber lists {named(active[0])}")
+            else: continue
+            changed.append((d, m))
+        if not changes: continue
+        since = max(d.at for d, m in prescribed + changed)
+        drug = (prescribed or changed)[0][1]
+        if settled(w, t, drug, since, strict=True): continue
+        if any(r["name"] == k and r["settled"] and since <= r.known("settled") <= t for r in w.p.all("medicines")): continue
+        evidence = [page(d, m["words"]) for d, m in changed + [r for r in rows if r not in changed] + prescribed]
+        line = "; ".join(changes)
+        report = dict(words=cap(line) + ".", at=text(since), pages=evidence[:len(rows)])
+        yield dict(drug, report=report), drug["high_risk"], line, evidence
+
+def differ(w, t, include_reports=True):
     """What one list has and the other doesn't, and nobody has settled: [(medicine, high risk, words, pages)]."""
     (hospital, h), (office, o) = lists(w, t); out = []
     for k in (dict.fromkeys([*hospital, *office]) if h and o else ()):
@@ -295,15 +350,17 @@ def differ(w, t):
         if not settled(w, t, m, x.at): out.append((m, m["high_risk"], line, [page(y[0], y[1]["words"]) for y in (a, b) if y]))
     last = max((x.dated or "" for x in (h, o) if x), default=""); seen = {k for l in (hospital, office) for k in l}
     for x in w.pages(t):          # a new blood thinner in a note or on the order, and on no list. When the hospital's list is here, that list speaks for the stay
-        if x in (h, o) or not (h or o) or x.kind in (HOSPITAL_LIST, OFFICE_LIST) or h and x.kind in TELLS or (x.dated or last) < last: continue
+        if x in (h, o) or not (h or o) or x.kind in (HOSPITAL_LIST, OFFICE_LIST, *REPORTS) or h and x.kind in TELLS or (x.dated or last) < last: continue
         for m in x.f["medicines"]:
             if m["high_risk"] and m["mark"] != "STOP" and m["medicine"] not in seen and m["medicine"] != m["group"] and (m["dose"] or m["mark"]) and not settled(w, t, m, x.at): seen.add(m["medicine"]); out.append((m, True, f"the {x.kind.lower() if x.kind != packet.OTHER else 'page FAITH cannot name'} has {named(m)} and no medicine list here does", [page(x, m["words"])]))
+    if include_reports: out.extend(reported(w, t, hospital, office))
     return out
 def names_of(m): return [m["name"].lower(), m["medicine"], *(n.strip() for n in packet.MEDICINES.get(m["medicine"], {}).get("other_names", "").split(";") if n.strip())]          # a nurse may write the brand where the list has the other name
-def settled(w, t, m, since):
+def settled(w, t, m, since, strict=False):
     """The page or note where someone settled this medicine with the prescriber's office."""
     names = names_of(m)
     for x in sorted(w.notes(t) + w.pages(t, ANSWER), key=lambda x: x.at):
+        if strict and x.at < since: continue
         if x.at.date() < since.date(): continue          # the same day counts, since a nurse can be in the home before the fax is filed
         if "medicines" in x.answers and w.answered("medicines", t): return x, x.text
         for s in x.text.split("\n"):
@@ -327,7 +384,9 @@ def medicines(w, t):
         there = next((x for x in (o, h) if x and x.key != pages[0]["doc_id"]), None); quote = core(there) if there else ""
         pages += [page(there, quote)] if there and all(p["doc_id"] != there.key for p in pages) else []
         bad = next((x for x in w.pages(t) if x.f["allergies"] and not re.match(r"no\b|none|nkda", x.f["allergies"], re.I)), None); pages = pages[:7] + ([page(bad, bad.f["words"]["allergies"])] if bad else [])          # allergies sit beside the medicines, and the nurse judges
-        return Out(NOT, line, pages, goes="Nurse" if risky else "First visit's brief", side="partner", missing=["one settled list"], urgent=risky, voices=v(f"{many(len(off), 'medicine')} apart: {both(called(d[0]) for d in off)}", *(page(x, core(x, 900)) for x in (h, o) if x)), item=("medicine_lists_disagree", line, risky, None))
+        reports = {m["medicine"]: m["report"] for m, *_ in off if "report" in m}
+        quotes = pages if reports else [page(x, core(x, 900)) for x in (h, o) if x]
+        return Out(NOT, line, pages, goes="Nurse" if risky or reports else "First visit's brief", side="agency" if reports else "partner", missing=["one settled list"], urgent=risky, voices=v(f"{many(len(off), 'medicine')} apart: {both(called(d[0]) for d in off)}", *quotes), item=("medicine_lists_disagree", line, risky, None), reports=reports)
     here = [x for x in (h, o) if x]; pages = [page(x, core(x)) for x in here]
     if not here: return Out(NOT, "There's no medicine list in the packet.", goes="Office", side="partner", missing=["a medicine list"], voices=v("There's nothing to compare"))
     stayed = w.pages(t, SUMMARY, DOCTOR, NURSES, "Hospital therapy note", "Operative note"); more = next((x for x in w.pages(t, packet.OTHER) if x.f["medicines"]), None)
@@ -415,6 +474,9 @@ def when_for(w, slug):
     if slug == "medicines" and (names := {n for t in {w.landed, *(x.at for x in w.papers if w.landed < x.at <= w.now and x.f["medicines"])} for d in differ(w, t) for n in names_of(d[0])}):
         for x in w.ours:
             if any(n in x.text.lower() for n in names): put(x.at, x)
+        if w.pages(w.now, *REPORTS):
+            for m in w.p.all("medicines"):
+                if m["settled"] and m["name"] in names: put(m.known("settled"), m)
     if slug in ("order", "diagnoses", "who-signs"):
         for o in w.p.all("orders"): (o["frequencies"] or slug != "order") and put(counts(o), o)
     if slug == "face-to-face" and w.first: put(w.first.known("status"), w.first)
@@ -470,7 +532,7 @@ def story(p, ag):
         for flag, i in w.life[slug][4].items():
             o = i["out"]; _, line, interrupts, item_due = o.item; law = flag.startswith("visit_note")
             w.items.append((flag, dict(flag=flag, stage="referral", sentence=line, four_voices=o.voices, family=o.family, who=WHO[flag], also=["Nurse"] if o.urgent else [], interrupts=interrupts, opened_at=text(i["opened_at"]), due=by_when(slug, "Nurse" if o.urgent else o.goes, i["opened_at"], item_due) if flag != "visit_note_missing" else text(item_due), closes_with=CLOSES.get(flag) or f"A visit note about {w.main or 'the reason for home health'}" + (f", dated by {short_day(item_due.date())}" if item_due else ""),
-                state="closed" if i["closed_at"] else "open", closed_at=text(i["closed_at"]), closed_by=i["closed_by"], check=slug, pages=o.pages)))
+                state="closed" if i["closed_at"] else "open", closed_at=text(i["closed_at"]), closed_by=i["closed_by"], check=slug, pages=o.pages, **({"reports": o.reports} if o.reports else {}))))
     late = first_late(w)
     if late: w.items.append(late)
     p.referral_story = w; return w

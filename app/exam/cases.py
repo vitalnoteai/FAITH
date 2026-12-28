@@ -9,7 +9,7 @@ import contextlib, csv, io, os, re
 from datetime import date, datetime, timedelta
 from faith import loader, timing, words as W
 from faith.reading import packet
-from . import wording as say
+from . import sources, wording as say
 from .wording import DAY, ISO, MON, WEEKDAY, PAYER, Words, Wrong, a_day, days_in, iso, nice, q, rx, short, spread, tidy, who_pays, years
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); AGENCY = os.path.join(ROOT, "data", "made-up-agency")
@@ -287,6 +287,7 @@ def chart(row, staff, heard=None):
     for a in out["assessments"]: a.update(sent_to_medicare=(date.fromisoformat(a["completed"]) + timedelta(days=1)).isoformat(), medicare_reply="Accepted")
     out["visits"] = made; out["patients"].append(dict(mine, first="Exam", last=pid.replace("EXAM-", "Case "), sex=sex, birth_date=born, age=age, branch="North", address="1 Example Row, Pinfield, Marlow (made up)", phone="555-0100", phone_kind="Home", texting="No", language="English", needs_interpreter=False,
         lives="alone" if alone(story) else "", helper="", payer_id=pay, member_number="MADEUP", second_payer="", home_hazards="", advance_directive="", allergies="", status="Declined at referral" if no else "Not admitted after the first visit" if went and not soc else "Discharged" if out["after-discharge"] else "On service"))
+    if row.get("source_events"): sources.enrich(out, row["source_events"])
     return out
 PAGES = ["Hospital discharge summary", "Hospital medicine list", "Office medicine list", "Office problem list", "Home health referral order", "Referral cover sheet", "Visit note from the ordering office", "Hospital doctor note", "Discharge summary", "Patient instructions", "Notice that care is ending", "Transfer summary", "Coordination note", "Answer from the office", "Statement about an unsigned note"]
 
@@ -304,7 +305,14 @@ def parts(row, staff):
     for src, rows in ch.items():
         for i, r in enumerate(rows, 1):
             told = [(timing.end(r["asked"]), {k: v for k, v in r.items() if k != "made_up"})] if src == "authorizations" and not r["answered"] else timing.parts(place.get(src, "operations/") + src + ".jsonl", r, ctx)          # one the plan hasn't answered has only the day it was asked
-            for when, body in told: out.append((when, src, r[loader.KEYS[src]] if src in loader.KEYS else f"{src}-{r['patient_id']}-{i:03d}", r["patient_id"], "North", body))
+            key = r[loader.KEYS[src]] if src in loader.KEYS else f"{src}-{r['patient_id']}-{i:03d}"
+            for when, body in told:
+                if src == "visits" and "end" in body and r.get("source_ids"): body["source_ids"] = r["source_ids"]
+                out.append((when, src, key, r["patient_id"], "North", body))
+            if src in ("patients", "denials"):
+                changes = sources.allergy_updates(ch["documents"]) if src == "patients" else sources.denial_changes(ch, r)
+                for at, patch in changes:
+                    out.append((timing.end(at), src, key, r["patient_id"], "North", patch))
     return out
 def agency_parts(staff):
     out = []; keep = {"staff", "practitioners", "referral-offices", "payers", "branches", "credentials"}

@@ -234,7 +234,9 @@ def services(s):
     refused = {d for d, *_ in hits("not wanted", s)} | {d for d, _, _, no in hits("service", s) if no is True} - {x["discipline"] for x in got}
     return [dict(discipline=x["discipline"], often=x["often"], words=s) for x in got if x["discipline"] not in refused], [dict(discipline=d, words=s) for d in refused]
 
-MED = re.compile(r"^(?P<name>[A-Za-z][A-Za-z0-9'/-]*(?:\s+(?!\d)[A-Za-z0-9/-]+){0,3}?)\s*(?:\((?P<other>[^)]*)\))?[\s,:]*(?P<dose>(?:\d[\d,.]*|\.\d+)(?:\s*[-/]\s*\d[\d,.]*)*\s*(?:mg|mcg|g|gm|gram|grams|units?|iu|ml|meq|%|puffs?|tabs?|tablets?|caps?|capsules?|drops?|patch(?:es)?|sprays?)(?:/(?:ml|hr|hour|\d+ ?ml|actuation))?)(?![\w])\s*(?P<often>.*)$", re.I)
+# A number in a known name (such as insulin 70/30) precedes the actual dose.
+NUMBERED = "|".join(re.escape(n) for n in MEDICINES if re.search(r"\s\d", n))
+MED = re.compile(r"^(?P<name>" + NUMBERED + r"|[A-Za-z][A-Za-z0-9'/-]*(?:\s+(?!\d)[A-Za-z0-9/-]+){0,3}?)\s*(?:\((?P<other>[^)]*)\))?[\s,:]*(?P<dose>(?:\d[\d,.]*|\.\d+)(?:\s*[-/]\s*\d[\d,.]*)*\s*(?:mg|mcg|g|gm|gram|grams|units?|iu|ml|meq|%|puffs?|tabs?|tablets?|caps?|capsules?|drops?|patch(?:es)?|sprays?)(?:/(?:ml|hr|hour|\d+ ?ml|actuation))?)(?![\w])\s*(?P<often>.*)$", re.I)
 LEAD = re.compile(r"^(?:(?:new|start(?:ed|ing)?|begin|stop(?:ped)?|hold|held|continued?|changed?|increased?|decreased?|take|added|resume|discontinued?|d/c|both|prescribed|given|on)\b[\s:.*-]*|\*+\s*)+", re.I)
 def medicine(s, listed, mark):
     """One medicine from one line, or None. listed: the line sits in a list of medicines, so a known name is enough."""
@@ -254,6 +256,23 @@ def one_each(s):
     """A line that names several medicines, cut in front of each one: "apixaban 5 mg twice a day, furosemide 40 mg daily and aspirin 81 mg"."""
     if not re.search(r",|\+|\band\b|\bbut\b", s) or not re.search(r"\d", s) and MEDWORDS.isdisjoint(tokens(s)): return [s.strip(" ,")] if s.strip(" ,") else []
     at = sorted({m.start() - len(x[1]) for rx in (KNOWN, DOSED) for m in rx.finditer(s) if m.start() and (x := NEXT.search(s[:m.start()]))}); return [p.strip(" ,") for a, b in zip([0, *at], [*at, len(s)]) if (p := re.sub(r"[\s,]+(?:and|but|\+)\s*$", "", s[a:b], flags=re.I)).strip(" ,")]
+
+PATIENT_LIST, PHARMACY = "Patient medicine list", "Pharmacy profile"
+LIST_STATUS = re.compile(r"\.\s+(active|unavailable|stopped|discontinued|dispensed|unknown)\s*(?:\.|$)", re.I)
+def list_status(text, entries):
+    """On a line-item list, keep the status and source quote with that row only.
+    The sentence reader can split off 'stopped.' or count 'active.' as frequency."""
+    for raw in text.splitlines():
+        line = flat(raw)
+        if not (status := LIST_STATUS.search(line)): continue
+        start = line[:status.start()]
+        for m in entries:
+            if m["words"] != start and not m["words"].startswith(start + ". "): continue
+            m["reported"] = status[1].lower()
+            m["words"] = line
+            if m["reported"] in ("stopped", "discontinued"): m["mark"] = "STOP"
+            m["often"] = tidy(LIST_STATUS.split(m["often"], 1)[0])
+            break
 
 def teller(s, before=None):
     """Whose words these are: the family, the patient, or nobody. "She says" means the person named just before."""
@@ -284,15 +303,30 @@ def said(text, *facts):
 
 JOB = re.compile(r"\bwork|\bjob|employ|shift", re.I)
 GOES = re.compile(r"\b(?:went|goes|going|go|leaves?|leaving|left|out|attend\w*|travels?|rides?|trips?|outings?|absences?)\b", re.I)
+# "Independent indoors, uses a cane outside" says nothing about going out
+# independently. Keep genuine statements such as "independent outdoors".
+OTHER_ACTIVITY = re.compile(r"\bindependent\w*\b.*(?:[,;]|\b(?:indoors|inside|transfers?|bathing|dressing|shower|bed mobility)\b)", re.I)
+PRIOR_ABILITY = re.compile(r"\b(?:prior (?:level of )?function|before (?:the )?(?:admission|hospitalization|injury)|previously|used to)\b", re.I)
+
+def describes_past_or_other_activity(s, a, b):
+    if OTHER_ACTIVITY.search(s[a:b]): return True
+    before = re.split(r"[;.]|\b(?:but|today|now|currently|still)\b", s[:a], flags=re.I)[-1]
+    return bool(PRIOR_ABILITY.search(before))
+
 @functools.lru_cache(maxsize=50_000)
 def leaving(text):
     """What a text says about leaving home, sentence by sentence: help, effort, rarely, homebound, out, good reason and not out."""
     out, told, last = [], None, None
     if "\n" not in text and not hits("leaving", text): return out          # most lines of a visit note
+    # Recognition keeps one match per pattern. A past occurrence must not
+    # swallow a second, current occurrence in the same sentence.
+    if PRIOR_ABILITY.search(text):
+        text = re.sub(r"\s+(?:but\s+)?(?=now\b|currently\b|today\b)", ". ", text, flags=re.I)
     for section, s in sentences(text):
         if section == "heading": continue
         told = teller(s, told); by = {}
         for means, a, b, no in hits("leaving", s):
+            if means == "out" and describes_past_or_other_activity(s, a, b): continue
             if means == "out" and (theirs(s, a, b, last if JOB.search(s[a:b]) else None) or not_yet(s, a)): continue          # someone else's job, or what she hopes to do
             by.setdefault(cut(s, a, b), set()).add((means, no))
         last = theirs(s, len(s), len(s))
@@ -378,7 +412,7 @@ def read(text, kind=None):
         # Medicines
         if base != "allergies":
             for part in [y for x in re.split(r";\s*", s) for y in one_each(x)] if "allergies" not in took else ():
-                m = medicine(part.strip(" ."), base == "medicines" or (f["kind"] or "").endswith("medicine list"), mark or None)
+                m = medicine(part.strip(" ."), base == "medicines" or (f["kind"] or "").endswith("medicine list") or f["kind"] == PHARMACY, mark or None)
                 if m and holds(text, m["words"]) and not any(x["medicine"] == m["medicine"] and x["dose"] == m["dose"] for x in f["medicines"]): f["medicines"].append(m)
         if base == "allergies" and not f["allergies"]: put("allergies", after(s, next((m.end() for m in [LABEL.match(s)] if m), 0)), s)
         if re.search(r"\bNKDA\b|\bno known (?:drug |medicine )?allerg", s, re.I): put("allergies", "None known", s)
@@ -407,6 +441,7 @@ def read(text, kind=None):
         ordered = f["services"] and (f["treatments"] or any(x["often"] for x in f["services"]) or f["only"])
         f["kind"] = OFFICE if f["reason"] else "Home health referral order" if ordered else "Office medicine list" if len(f["medicines"]) > 1 and (len(f["medicines"]) >= len(ss) / 2 or any(x.section.startswith("medicines") for x in ss) and not f["nurse"]) else "Referral cover sheet" if f["born"] and (f["address"] or f["phone"]) else OTHER
     if not kind and f["kind"] in ("Office medicine list", OFFICE) and {h[0] for l in top[:3] for h in yes("place", l)} == {"hospital"}: f["kind"] = "Hospital doctor note" if f["kind"] == OFFICE else "Hospital medicine list"
+    if (f["kind"] or "").endswith("medicine list") or f["kind"] == PHARMACY: list_status(text, f["medicines"])
     for x in (w, *(y for v in f.values() if isinstance(v, list) for y in v)):
         for k, v in x.items():
             if isinstance(v, str): x[k] = v.replace(GAP, " ")

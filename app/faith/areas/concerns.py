@@ -8,11 +8,14 @@ from urllib.parse import urlencode
 import psycopg
 from flask import g, redirect, request
 from .. import field, people, store, words
+from .. import line as patient_line
+from ..messages import PROOFS, danger
 from ..rules.library import NoRule, read
 from ..ui import care as v, desk as d
 from ..ui.html import el, j
 from ..words import short_day
 from ..engine.lines import many
+from ..engine.chart_alerts import NURSES, handoff_key
 from .needs import door, stamp
 
 SAID = ["The patient", "Family or a caregiver", "I noticed it", "The doctor's office", "Somebody else"]
@@ -82,7 +85,12 @@ def routes(app, k):
         if not r: return None
         b, now = r["body"], k.now(c); line = "line_id" in b; pid = b["patient"]
         due = str(b["by_when"]["at"] or "") if line else str(b["due"] or ""); due = due and (due if len(due) > 10 else due + "T23:59")
-        return dict(id=eid, line=line, b=b, pid=pid, due=due or None, late=bool(due and now.isoformat()[:16] > due), over=b["state"] in ("done", "closed"), owner=b["from_whom"] if line else b["owner"], what=b["what"] if line else (b["where"] or (f"A concern about {b['what'][0]}" if b["what"] else "A concern")), closes=b["closed_by"]["needs"] if line else "What was found and what was done", now=now, today=now.date().isoformat())
+        a = b.get("chart_alert") or {}
+        what = b["what"] if line else a.get("title") or b["where"] or (f"A concern about {b['what'][0]}" if b["what"] else "A concern")
+        closes = b["closed_by"]["needs"] if line else a.get("closes") or "What was found and what was done"
+        return dict(id=eid, line=line, b=b, pid=pid, due=due or None, late=bool(due and now.isoformat()[:16] > due),
+                    over=b["state"] in ("done", "closed"), owner=b["from_whom"] if line else b["owner"],
+                    what=what, closes=closes, now=now, today=now.date().isoformat())
 
     def first(c, ctx):
         """The one that's waited longest: a concern somebody called urgent, then any late concern, then the latest line."""
@@ -111,7 +119,8 @@ def routes(app, k):
             if not x: return k.refuse("Escalation", None, 404)
             b, pid, now, today, me = x["b"], x["pid"], x["now"], x["today"], g.me; h = heads(c, [pid]).get(pid) or dict(name=pid, branch=me["branch"]); names = k.names(c); R = reviews(c, x); ask = R[-1] if R else None; said = ask and ask["answer"]; owner = x["owner"] or {}; cap = room(c, owner, today); up = above(c, h["branch"], {owner.get("person")}); mates = field.team(c, people.record_rows(c, pid), names) if k.may_write("concern-work") and not x["line"] else []; k.note(c, "read", "An escalation", pid, item=x["id"])
             hist = [r for r in store.history(c, "need-line", x["id"]) if r["body"].get("from_whom") or r["body"].get("whats_in_the_way")] if x["line"] else []; other = [r["body"] for r in store.worked(c, "concern", pid) if r["body"]["state"] != "closed" and r["key"] != x["id"]] if not x["line"] else []
-        mine = not x["over"] and k.may_write("concern-work") and not x["line"]
+        alert = b.get("chart_alert") or {}
+        mine = not x["over"] and k.may_write("concern-work") and not x["line"] and not alert.get("emergency")
         # what happened, oldest first
         if x["line"]:
             acts = [(b["sort"][:10] if b.get("sort") else "", b["why"], "FAITH put it on the needs list", "cyan")] + [(str(r["known_at"].isoformat())[:16], f"{r['name'] or 'Somebody'} {'handed it to ' + who(r['body']['from_whom']) if r['body'].get('from_whom') else 'said what is in the way'}", r["body"].get("whats_in_the_way") or "", "cyan") for r in hist]
@@ -125,8 +134,22 @@ def routes(app, k):
         state = d.tag("Answered" if x["over"] else "Late" if x["late"] else "Look into it", "mint" if x["over"] else "red" if x["late"] else "warn")
         doubt = "" if x["over"] else d.note("Uncertainty remains", ("An empty chart doesn't prove nobody called back. Ask " + (owner.get("name") or "the person who has it") + " before you treat it as missed.") if not x["line"] else "FAITH only knows what's in the chart. If this was done and not written down, it still shows here.", "warn")
         # one concern: what belongs with it, and what doesn't
-        apart = d.stack(*[d.between(d.sub(f"“{r['words'].rstrip('.')}”", when(r["at"], today)), d.do("This isn't the same thing", "/operations/concerns/apart", concern=x["id"], report=r["key"])) for r in b["reports"][1:] if r["how"] != "Charted at a visit"], *[d.between(d.sub(f"“{o['words'].rstrip('.')}”", f"{who(o['owner'])} · {when(o['opened_at'], today)}"), d.do("Join it to this one", "/operations/concerns/join", concern=x["id"], report=o["reports"][0]["key"])) for o in other]) if mine and (len(b["reports"]) > 1 or other) else ""
-        settle = d.panel("What was found", d.stack(d.form(go(x["id"]) + "/answer", d.say("words", "What you found and what you did", rows=3, need=True), d.say("told", "Who did you tell?", options=[("", "Choose"), "The patient", "The family", "The doctor", "The person who raised it", "Nobody yet"], need=True), save="Answer it"), d.form(go(x["id"]) + "/note", d.say("words", "Or leave a note and keep it open", need=True), save="Save the note", tone="")), d.tag("Yours" if owner.get("person") == me["person_id"] else who(owner).split(",")[0], "cyan")) if mine else ""
+        apart = d.stack(*[d.between(d.sub(f"“{r['words'].rstrip('.')}”", when(r["at"], today)), d.do("This isn't the same thing", "/operations/concerns/apart", concern=x["id"], report=r["key"])) for r in b["reports"][1:] if r["how"] != "Charted at a visit"], *[d.between(d.sub(f"“{o['words'].rstrip('.')}”", f"{who(o['owner'])} · {when(o['opened_at'], today)}"), d.do("Join it to this one", "/operations/concerns/join", concern=x["id"], report=o["reports"][0]["key"])) for o in other if not o.get('chart_alert')]) if mine and not b.get('chart_alert') and (len(b["reports"]) > 1 or other) else ""
+        emergency = (b.get("chart_alert") or {}).get("kind") == "chart-emergency"
+        if emergency and not x["over"]:
+            if alert.get("emergency"):
+                doubt = d.btn("Follow the emergency", "/emergencies/" + alert["emergency"], "primary")
+            elif g.me["role"] in NURSES and k.may_write("emergency"):
+                doubt = d.stack(d.note("Care manager to verify immediately",
+                                       "No handoff is recorded. Confirm this report is current before starting the simulated emergency response.", "red"),
+                                d.form(go(x["id"]) + "/call-now", save="Current emergency · alert the on-call team", document=alert["document"]))
+        why_over = d.say("proof", "What establishes the outcome?", options=[("", "Choose"), *PROOFS.items(),
+                         ("not one", "I spoke with them and established it was not an emergency")], need=True) if emergency else ""
+        answer = d.form(go(x["id"]) + "/answer", why_over, d.say("words", "What you found and what you did", rows=3, need=True),
+                        d.say("told", "Who did you tell?", options=[("", "Choose"), "The patient", "The family", "The doctor", "The person who raised it", "Nobody yet"], need=True),
+                        save="Answer it") if not b.get("chart_alert") or me["role"] in NURSES else d.txt("A nurse must document the outcome.")
+        settle = d.panel("What was found", d.stack(answer, d.form(go(x["id"]) + "/note", d.say("words", "Or leave a note and keep it open", need=True), save="Save the note", tone="")),
+                         d.tag("Yours" if owner.get("person") == me["person_id"] else who(owner).split(",")[0], "cyan")) if mine else ""
         rev = ask and (d.tag(DECIDED.get(said["about"].get("decided"), "Answered"), "mint") if said else d.tag("No answer in time", "red") if now.isoformat()[:16] > ask["about"]["due_at"] else d.tag("Awaiting review", "violet")); backup = ask and ask["about"].get("backup") or None; can = ask and not said and not x["over"] and (ask["to"].get("person") == me["person_id"] or backup and backup["person"] == me["person_id"] and now.isoformat()[:16] > ask["about"]["due_at"])
         review = d.panel("Independent review", d.stack(d.row(f"{ask['to']['name']}, {ask['to']['role']}", rev), d.txt(f"“{said['words']}” · {said['about'].get('sent_by_name')}") if said and said["words"] else "", d.form(go(x["id"]) + "/decide", *[d.say(n, q, options=[("", "Choose")] + o, need=True) for n, (q, o) in RATE.items()], d.say("decided", "What should happen?", options=[("", "Choose")] + list(DECIDED.items()), need=True), d.say("words", "Why", rows=2, need=True), save="Send your decision", review=ask["key"]) if can else "") if ask else d.row("Nobody has been asked yet", d.tag("Not asked", "mute")))
         r = (said or {}).get("about") or {}; mins = x["due"] and (datetime.fromisoformat(x["due"][:16]) - now).total_seconds() / 60; urgent = not x["line"] and b["urgent"]; next_ = next((m for m in up if not ask or m["id"] != ask["to"].get("person")), None)
@@ -134,7 +157,7 @@ def routes(app, k):
         impact = r.get("impact") or (f"They named {urgent[0]}" if urgent else {"claim": "The claim", "visits": "The next visit", "start": "Starting care"}.get(b.get("step"), "Nobody has said") if x["line"] else "Nobody has said")
         side = d.panel("Interruption decision", d.stack(d.rows([("Potential impact", impact), ("Likelihood", r.get("likely") or "Nobody has said"), ("Time remaining", d.u(left, "red" if mins is not None and mins < 0 and not x["over"] else "")), ("Reversibility", {"Yes": "It can be undone", "In part": "Only in part", "No": "It can't be undone"}.get(r.get("undo"), "Nobody has said")), ("Owner capacity", cap), ("Escalation route", up[0]["name"] if up else "Nobody is above them")]), d.field("Purpose", ask["about"]["purpose"] if ask else f"Settle {b['what'][0].lower() + b['what'][1:] if x['line'] else 'what they raised'}"), d.field("Backup if unanswered", f"{(backup or {}).get('name') or 'Nobody'} · {when(ask['about']['due_at'], today)}" if ask else f"{next_['name']}, {next_['role']}" if next_ else "Nobody"),
             d.note("Follow through", f"It closes with this: {x['closes'][0].lower() + x['closes'][1:]}.")), "FAITH's own time limits" if not x["line"] else b["by_when"]["words"])
-        proof = d.dialog("proof", "Everything behind this", d.table(["What it says", "Where it came from", ""], [[d.sub(f"“{r['words'].rstrip('.')}”", when(r["at"], today)), r["how"], d.link("Open it", u) if (u := (door(k, pid, ["visits", r["visit"]]) if r["visit"] else f"/patients/{pid}?tab=records&show={'after-hours-calls' if r['key'].startswith('after-hours') else 'patient-messages'}" if k.may("after-hours-calls" if r["key"].startswith("after-hours") else "patient-messages") and not r["taken_by"] else None)) else ""] for r in b["reports"]] if not x["line"] else [[d.sub(b["what"], b["why"]), ", ".join(b["source_checked"]), d.link("Open it", door(k, pid, b["record"])) if b["record"] else ""]]), d.flex(d.btn("Open the chart", f"/patients/{pid}"), d.btn("Open the needs list", (k.url("CN01", patientId=pid) or f"/patients/{pid}") + (f"?line={x['id'].split(':need:')[-1]}" if x["line"] else ""))))
+        proof = d.dialog("proof", "Everything behind this", d.table(["What it says", "Where it came from", ""], [[d.sub(f"“{r['words'].rstrip('.')}”", when(r["at"], today)), r["how"] + (" · " + r["document"] if r.get("document") else ""), d.link("Open it", u) if (u := (door(k, pid, ["documents", r["document"]]) if r.get("document") else door(k, pid, ["visits", r["visit"]]) if r["visit"] else f"/patients/{pid}?tab=records&show={'after-hours-calls' if r['key'].startswith('after-hours') else 'patient-messages'}" if k.may("after-hours-calls" if r["key"].startswith("after-hours") else "patient-messages") and not r["taken_by"] else None)) else ""] for r in b["reports"]] if not x["line"] else [[d.sub(b["what"], b["why"]), ", ".join(b["source_checked"]), d.link("Open it", door(k, pid, b["record"])) if b["record"] else ""]]), d.flex(d.btn("Open the chart", f"/patients/{pid}"), d.btn("Open the needs list", (k.url("CN01", patientId=pid) or f"/patients/{pid}") + (f"?line={x['id'].split(':need:')[-1]}" if x["line"] else ""))))
         route = d.dialog("route", "Who should decide?", d.form(go(x["id"]) + "/review", d.say("to", "Reviewer", options=[("", "Choose")] + [(m["id"], f"{m['name']}, {m['role']}") for m in up if m["id"] != me["person_id"]], need=True), d.say("purpose", "What do you need them to decide?", rows=2, need=True), d.say("within", "Answer within", options=[("30", "30 minutes"), ("60", "One hour"), ("240", "Four hours"), ("day", "The end of the day")]), d.txt("It shows in their work list in FAITH. If they don't answer in time, the next person up can decide it."), save="Send it")) if up and k.may_write("message") and not x["over"] else ""
         hand = d.dialog("hand", "Who should have this?", d.form(go(x["id"]) + "/owner", d.say("to", "Person", options=[("", "Choose")] + ([(me["person_id"], f"Me, {me['role']}")] if owner.get("person") != me["person_id"] else []) + [(m["id"], f"{m['name']}, {m['role']}") for m in {m["id"]: m for m in [*mates, *up] if m["id"] and m["id"] not in (me["person_id"], owner.get("person")) and m["role"] != "AIDE"}.values()], need=True), save="Give it to them")) if mine else ""
         head = d.sub(f"{h['name']} · {pid}{gone}", f"{who(owner)} has it" + (f" · {many(len(b['reports']), 'report')}" if not x["line"] else ""))
@@ -148,6 +171,8 @@ def routes(app, k):
             x = find(c, eid)
             if not x or need == "concern-work" and x["line"]: return k.refuse(what, x and x["pid"], 404)
             if x["over"]: return k.back("That one's already answered.")
+            if (x["b"].get("chart_alert") or {}).get("emergency"):
+                return k.back("Use the emergency record to document the outcome.")
             try:
                 with c.transaction(): m = f(c, x)
             except psycopg.errors.InsufficientPrivilege: return k.back("Your job can't change this one.")
@@ -156,6 +181,26 @@ def routes(app, k):
         return k.back(m)
 
     def text(name="words", n=1000): return " ".join(request.form.get(name, "").split())[:n]
+
+    @k.change("/operations/escalations/<eid>/call-now", writes="emergency")
+    def call_now(eid):
+        """A clinician confirms this is current before any simulated contact.
+        The existing emergency route grants the responders access to that one
+        emergency. Being on call alone never grants patient chart access.
+        """
+        if g.me["role"] not in NURSES: return k.refuse("Confirm an emergency")
+        k.fresh()
+        with k.seen() as c:
+            x = find(c, eid)
+            alert = x and x["b"].get("chart_alert")
+            if not alert or alert["kind"] != "chart-emergency" or alert["document"] != request.form.get("document"):
+                return k.refuse("A charted emergency", None, 404)
+            if x["over"]: return k.back("That one is already answered.")
+            words_ = x["b"]["words"]
+            k.note(c, "changed", "Confirmed a current charted emergency", x["pid"], item=eid)
+        key = patient_line.emergency(k.s, x["pid"], handoff_key(x["id"]), words_, danger(words_), by=g.me["signed_in"])
+        return k.back("The emergency record shows who was called. A call alone does not prove help arrived.", to="/emergencies/" + key)
+
     def tell(c, x, to, about, words_): now = k.now(c); return store.put(c, "message", "M" + uuid.uuid4().hex, dict(about=dict(kind="Review", item=x["id"], patient=x["pid"], what=x["what"], sent_by=g.me["person_id"], sent_by_name=g.me["name"], **about), to=dict(person=to["id"], name=to["name"], role=to["role"]), words=words_, made_at=now.isoformat()[:19]), x["pid"], why="A review")
 
     @k.change("/operations/escalations/<eid>/review", writes="message")
@@ -184,7 +229,17 @@ def routes(app, k):
         def f(c, x):
             t, told = text(), request.form.get("told", "")
             if not t: return "Write down what you found first."
-            store.put(c, "concern-work", x["id"], dict(closed_at=k.now(c).isoformat()[:19], closed_by=g.me["person_id"], did=t + (f" Told {told[0].lower() + told[1:]}." if told and told != "Nobody yet" else " Nobody has been told yet." if told else "")), x["pid"], why="A concern was answered"); return "Answered. It shows on the next visit's brief, and it stays in the chart."
+            review = {}
+            if alert := x["b"].get("chart_alert"):
+                if g.me["role"] not in NURSES: return "A nurse must document the outcome."
+                review["chart_review"] = dict(role=g.me["role"], document=alert["document"])
+                if alert["kind"] == "chart-emergency":
+                    proof = request.form.get("proof")
+                    reason = "A nurse spoke with them and established it was not an emergency" if proof == "not one" else PROOFS.get(proof)
+                    if not reason: return "Document how you know help arrived or how you ruled it out."
+                    review["chart_review"]["outcome"] = proof
+                    t = reason + ". " + t
+            store.put(c, "concern-work", x["id"], dict(closed_at=k.now(c).isoformat()[:19], closed_by=g.me["person_id"], did=t + (f" Told {told[0].lower() + told[1:]}." if told and told != "Nobody yet" else " Nobody has been told yet." if told else ""), **review), x["pid"], why="A concern was answered"); return "Answered. It shows on the next visit's brief, and it stays in the chart."
         return on(eid, "A concern", f)
 
     @k.change("/operations/escalations/<eid>/note", writes="concern-work")
@@ -199,6 +254,7 @@ def routes(app, k):
         def f(c, x):
             r = c.execute("select person_id id, name, role from person where person_id = %s and active and kind = 'person'", (request.form.get("to"),)).fetchone(); ok = r and (r["id"] == g.me["person_id"] or r["id"] in {m["id"] for m in [*field.team(c, people.record_rows(c, x["pid"]), k.names(c)), *above(c, heads(c, [x["pid"]])[x["pid"]]["branch"])]})
             if not ok: return "Pick somebody on this patient's care, or a manager."
+            if x["b"].get("chart_alert") and r["role"] not in NURSES: return "Choose a nurse to review this charted change."
             store.put(c, "concern-work", x["id"], dict(owner=r["id"]), x["pid"], why="Who has a concern"); return "It's yours." if r["id"] == g.me["person_id"] else f"{r['name']} has it now. It's on their needs list."
         return on(eid, "Who has a concern", f)
 
@@ -208,6 +264,8 @@ def routes(app, k):
         if did not in ("apart", "join"): return k.refuse("A concern", None, 404)
         def f(c, x):
             key = request.form.get("report", ""); every = [b for r in store.worked(c, "concern", x["pid"]) for b in r["body"]["reports"]]
+            if x["b"].get("chart_alert") or any(r["key"] == key and r.get("document") for r in every):
+                return "A charted change needs its own review."
             if not any(r["key"] == key for r in every): return None
             store.put(c, "concern-work", f"{x['pid']}:{key}", dict(apart_from=x["id"], joins=None) if did == "apart" else dict(joins=x["id"], apart_from=None), x["pid"], why="Whether two reports are the same thing"); return "It's a concern of its own now." if did == "apart" else "Joined. There's one concern now, with every report in it."
         return on(request.form.get("concern", ""), "A concern", f)

@@ -4,7 +4,7 @@ Everything here is a count or a date, from the records and the plan's own rules 
 the answer is "not known" and a person gets it. No amount of money is ever put in a plan-answer."""
 import re
 from collections import Counter
-from datetime import date
+from datetime import date, datetime
 from types import SimpleNamespace as Box
 from . import works
 from ..rules.dates import add, day, episode_day, moment, recert_window
@@ -49,6 +49,49 @@ def coverage(p):
     return out or [Box(day=date.min, at=p.info.first_known, payer="", active=True, source="patients", key=p.id)]
 
 def granted(a): return bool(a["answered"] and a["approved_visits"] and a["first_day"] and a["last_day"])
+
+def care_ended(p, here):
+    """Only an end of care closes the approval watch. An active or unknown status is not a discharge."""
+    status = (p.info["status"] or "").strip().casefold()
+    ends = [day(v["date"]) for v in p.all("visits") if v["status"] == "done" and v["visit_type"] in ("DC", "DEATH", "TRANSFER_DC")]
+    ends.extend(day(r["discharged"]) for r in p.all("after-discharge") if r["discharged"])
+    if status in ("declined at referral", "not admitted after the first visit", "discharged", "died", "deceased") or status.startswith(("discharged to ", "died ")):
+        ends.append(p.info.known("status").date())
+    end = max((d for d in ends if d <= p.today), default=None)
+    if end is None or any(day(v["date"]) > end for v in here): return False
+    return not any(r["decision"] == "Accepted" and r["received_at"] and day(r["received_at"]) > end for r in p.all("referrals"))
+
+def extension(p, asks, live, left, used):
+    """A utilization report can confirm a pending request without establishing its filing date or a grant."""
+    docs = [d for d in p.all("documents") if (d["kind"] or "").strip().casefold() in ("utilization", "utilization review")]
+    report = max(docs, key=lambda d: (d["dated"] or "", d.last_known), default=None)
+    if not report: return None
+    try: when = day(report["dated"] or report.first_known)
+    except ValueError: return None
+    if when > p.today or day(live.rec["answered"]) > when or any(a.key != live.rec.key and a["answered"] and day(a["answered"]) >= when for a in asks): return None
+    # Require affirmative fields on the same report. A mention in a note or an old request for another block doesn't count.
+    fields = {}
+    for part in re.split(r"[,;\n]", report["text"] or ""):
+        m = re.fullmatch(r"(requested|extension|remaining|used|next[ _]visit|payer[ _]id|auth[ _]id)(?:\s*[:=]\s*|\s+)(.+)", part.strip().rstrip("."), re.I)
+        if m:
+            key = m[1].casefold().replace("_", " ")
+            if key in fields: return None
+            fields[key] = m[2].strip()
+    if fields.get("requested", "").casefold() not in ("true", "yes") or fields.get("extension", "").casefold() != "pending": return None
+    for key, expected in (("payer id", live.rec["payer_id"]), ("auth id", live.rec.key)):
+        if key in fields and fields[key] != str(expected): return None
+    # Link an unnumbered report to its block by the balance at the time. Later visits may use up that balance.
+    if "auth id" not in fields or "remaining" in fields or "used" in fields:
+        try: then_left, then_used = int(fields["remaining"]), int(fields["used"])
+        except (KeyError, ValueError): return None
+        if not (0 <= then_used <= used and then_left + then_used == live.cap): return None
+    before = None
+    if not left and fields.get("next visit"):
+        try: visit = datetime.fromisoformat(fields["next visit"])
+        except ValueError: pass
+        else:
+            if visit.date() >= when: before = visit.isoformat(timespec="minutes") if len(fields["next visit"]) > 10 else visit.date().isoformat()
+    return dict(auth_id=live.rec.key, asked=None, due=None, late=False, reported=when.isoformat(), document=report.key, before_visit=before)
 
 class Approvals:
     """Lays visits over what the plan approved. Each visit uses the earliest approval that covers its day and has a visit left."""
@@ -159,8 +202,7 @@ def answer(p, ag, payer_id, spans, current):
     for v in here:
         if v["status"] != "done" and day(v["date"]) >= today: lay(v)
     past = [v for v in here if why.get(v.key, UNSAID) != UNSAID]; over = [v for v in past if v["status"] == "done"]; unsaid = [v for v in here if why.get(v.key) == UNSAID]
-    # Care has ended when the record says so and no visit came after
-    status, ref = p.info["status"], p.one("referrals"); ended = not current or (bool(status) and not any(day(v["date"]) > p.info.known("status").date() for v in here))
+    status, ref = p.info["status"], p.one("referrals"); ended = not current or care_ended(p, here)
     # The first day a visit may go without an approval: one that already did, or the first the orders call for that nothing covers
     orders = None if ended else still_ordered(p, today, seen); need = min((day(v["date"]) for v in here if v.key in why), default=None) or next((d for w in orders or () if (d := ok.expect(*w))), None)
     now = plan(ag, payer_id, today) or rule; low = now.mark is not None and left_all <= now.mark; ask_by = None
@@ -168,8 +210,12 @@ def answer(p, ag, payer_id, spans, current):
     elif orders is None and not ended and live and low: ask_by = day(made[-1]["date"]) if made else today
     pending = [a for a in asks if not a["answered"]][-1:]; waiting = None
     if pending: a = pending[0]; due = shift(a["asked"], now.decide) if now.decide is not None else None; waiting = {"auth_id": a.key, "asked": a["asked"], "due": due, "late": bool(due and today > due)}; ask_by = None
+    if live and not ended and now.need[0] != "never" and (report := extension(p, asks, live, left_all, used)):
+        based.append(about("documents", report["document"], report["reported"], "Extension requested and pending"))
+        waiting = {**report, **(waiting or {})}
+        ask_by = None
     received = ref and ref["received_at"] and day(ref["received_at"]); decision = (ref and ref["decision"] or "").lower()
-    f = Box(X=short(rule.name), rule=rule, decide=now.decide, today=today, start=start, made=made, why=why, over=over, soon=[v for v in past if v not in over], unsaid=unsaid, live=live, used=used, left=left, left_all=left_all, low=low, need=need, ask_by=ask_by, orders=orders, ended=ended,
+    f = Box(X=short(rule.name), rule=rule, decide=now.decide, today=today, start=start, made=made, why=why, over=over, soon=[v for v in past if v not in over], unsaid=unsaid, live=live, used=used, left=left, left_all=left_all, low=low, need=need, ask_by=ask_by, orders=orders, ended=ended, current=current,
         last=asks[-1] if asks else None, waiting=waiting, received=received, first=start or (ag.rules.due("first-visit", ref["received_at"]).date() if received else today), undecided=bool(ref) and not here and not decision,
         gone=mine[-1] if current and not on(today).active else None, never=status in ("Declined at referral", "Not admitted after the first visit") or (not here and ("declined" in decision or "not admitted" in decision)))
     state, say = verdict(f); appeal = next((x for x in no if not x["appealed"] and x["appeal_due"] and x["days_left"] >= 0), None)
@@ -187,10 +233,14 @@ def verdict(f):
     """The state, and what happens next in plain words. The first one that fits wins, worst first. Sets the day to ask when nothing was ever asked."""
     X, (kind, n), w, b = f.X, f.rule.need, f.waiting, f.live; free = shift(f.start, n - 1) if kind == "free" and f.start else None
     by = lambda: "today" if f.ask_by is None or f.ask_by <= f.today else f"by {short_day(f.ask_by)}"
-    asked = w and f"{X} was asked {short_day(w['asked'])}" + ("." if not w["due"] else f" and its answer was due {short_day(w['due'])}. Call the plan today." if w["late"] else f" and should answer by {short_day(w['due'])}.")
+    asked = w and w["asked"] and f"{X} was asked {short_day(w['asked'])}" + ("." if not w["due"] else f" and its answer was due {short_day(w['due'])}. Call the plan today." if w["late"] else f" and should answer by {short_day(w['due'])}.")
+    if w and w.get("reported"):
+        before = w["before_visit"]
+        when = f" before the visit on {short_day(before)}" if before else " before the next visit"
+        asked = (asked + " " if asked else "") + f"An extension with {X} is pending. Follow up on the existing request{when}."
     said = f"{X} answered \"{f.last['answer']}\" on {short_day(f.last['answered'])}. " if f.last and f.last["answered"] and not granted(f.last) else ""
     count = b and (f"Nothing is approved until {short_day(b.first)}, when {many(f.left, 'more visit')} can start." if b.first > f.today else f"{f.left} of {b.cap} {'is' if f.left == 1 else 'are'} left" + (f", and {f.left_all - f.left} more start later." if f.left_all > f.left else ".") if f.left
-                   else f"All {b.cap} approved visits are used." if f.used == b.cap else f"The approval for {b.cap} visits ended {short_day(b.last)}.")
+                   else ("The one approved visit is used." if b.cap == 1 else f"All {b.cap} approved visits are used.") if f.used == b.cap else f"The approval for {b.cap} visits ended {short_day(b.last)}.")
     if f.gone: return "not known", f"{X} wasn't active when it was checked {short_day(f.gone.at)}. The authorization clerk finds out who pays now."
     if f.over: them = "it" if len(f.over) == 1 else "them"; return "visits past approval", which(f, f.over) + " " + (asked or f"Ask the plan to cover {them}, or take {them} off the claim.")
     if f.soon:
@@ -200,7 +250,10 @@ def verdict(f):
     if kind == "never": return "not needed", f"{X} needs no approval."
     if f.never: return "not needed", "Care didn't start, so there's nothing to ask."
     if f.unsaid: return "not known", f"{X} needs no approval through {short_day(free)}. Its rules don't say what it needs after that, and {many(len(f.unsaid), 'visit')} came later. The authorization clerk asks the plan."
+    if not f.current: return ("fine" if b else "not needed"), f"{X} no longer pays first. Check the current plan for the next visit."
     if f.ended: return ("fine", f"Care has ended and {X} approved every visit.") if b else ("not needed", "Care has ended and no approval was needed.")
+    if w and w.get("reported"):
+        return "waiting for an answer", f"{count} {asked}" + ("" if f.left_all else " Confirm written approval for the next visit.")
     if w: return "waiting for an answer", asked + (f" {count}" + ("" if f.left_all else " Hold the next visit until it answers.") if b else " Hold the first visit until it answers." if (kind, n) == ("visit", 1) and not f.made else "")
     if kind == "free" and not b:
         if f.need and f.ask_by <= f.today: return "ask now", f"Ask {X} today what it needs after {short_day(free)}. Its rules don't say, and care is ordered past that."

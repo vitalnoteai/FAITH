@@ -130,7 +130,7 @@ def plan_says(p, ag):
     if r["approved"]: say = f"{name} approved {n(r['approved'], 'visit')} through {short_day(r['last_day'])}, and {r['left'] or 0} {'is' if r['left'] == 1 else 'are'} left." + (" It looks at progress before it approves more." if low else "")
     elif rule.data.get("approval_when") == "none": say = f"{name} needs no approval."
     else: say = f"{name}: approval is needed {rule.data['approval'][0].lower() + rule.data['approval'][1:]}." if not rule.data["approval"].startswith("None") else f"{name} needs no approval for the first {n(rule.data.get('approval_days') or 0, 'day')}."
-    if w: say += f" It was asked {short_day(w['asked'])} and hasn't answered."
+    if w: say += f" It was asked {short_day(w['asked'])} and hasn't answered." if w["asked"] else f" An extension was pending on {short_day(w['reported'])}."
     return dict(payer=r["payer_id"], low=low, words=say, by=r.get("ask_by"), rule=dict(version=rule.version, source=rule.source, where=rule.where_in_source))
 
 def waiting(p, ag):

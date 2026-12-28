@@ -1,5 +1,7 @@
 # The outside exam
 
+For a separate rehearsal with a CSV and a companion event stream, see [synthetic practice](SYNTHETIC-PRACTICE.md). Only the independent exam described below can count toward a release.
+
 These cases come from nurses, therapists, coders and billers who didn't build FAITH, at least 100 for each release (HH-714). The rules for writers and the columns are in data/made-up-agency/exam/README.md. This page says how to type the records, and how the exam is run.
 
 ## For writers
