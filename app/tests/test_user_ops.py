@@ -75,3 +75,79 @@ def test_expired_credentials_are_visible_in_people(a, staff):
         c.execute("update person set first_until = now() where person_id = %s", (who,))
     assert "Expired" in admin.text("/admin/people/" + who)
     assert "Expired" in admin.text("/admin/people?show=all&q=Tess")
+
+
+def established_staff(a, staff):
+    who, first = new_staff(staff("Human resources lead"))
+    worker = Person(a, who, first)
+    worker.csrf = re.search(r'name="csrf" value="([^"]+)"', worker.text("/first-password"))[1]
+    own = secrets.token_urlsafe(20)
+    assert worker.post("/first-password", password=own, again=own).status_code == 302
+    return who, own
+
+
+def test_password_change_requires_current_secret_and_ends_all_sessions(a, staff):
+    who, old = established_staff(a, staff)
+    worker, second = Person(a, who, old), Person(a, who, old)
+    assert 'action="/account/password"' in worker.text("/account/preferences")
+    new = secrets.token_urlsafe(24)
+    for current, proposed, repeat in (("wrong", new, new), (old, new, "other"), (old, old, old),
+                                      (old, "short", "short"), (old, " " * 14, " " * 14)):
+        r = worker.post("/account/password", password=current, new_password=proposed, again=repeat)
+        assert r.location == "/account/preferences"
+        assert second.get("/more").status_code == 200
+    assert worker.c.post("/account/password", data=dict(password=old, new_password=new, again=new)).status_code == 403
+    r = worker.post("/account/password", password=old, new_password=new, again=new)
+    assert r.location == "/sign-in"
+    assert worker.get("/more").location == second.get("/more").location == "/sign-in"
+    assert Person(a, who, old).r.status_code == 401
+    assert Person(a, who, new).r.status_code == 302
+    with db.connect(a, "owner") as c:
+        events = str(c.execute("select * from log where person_id = %s", (who,)).fetchall())
+        assert "Changed own password" in events and old not in events and new not in events
+
+
+def test_a_session_closing_during_password_change_wins(a, staff, monkeypatch):
+    from faith.areas import account
+    who, old = established_staff(a, staff)
+    worker = Person(a, who, old)
+    new = secrets.token_urlsafe(24)
+    real_hash = account.generate_password_hash
+
+    def revoke(value):
+        with db.connect(a, "owner") as c:
+            c.execute("delete from session where person_id = %s", (who,))
+        return real_hash(value)
+
+    monkeypatch.setattr(account, "generate_password_hash", revoke)
+    r = worker.post("/account/password", password=old, new_password=new, again=new)
+    assert r.location == "/sign-in"
+    assert Person(a, who, old).r.status_code == 302
+    assert Person(a, who, new).r.status_code == 401
+
+
+def test_the_founder_cannot_change_passwords_while_acting_as_staff(a):
+    founder = Person(a, "cody", a["founder_password"])
+    assert founder.post("/be", person="EMP-001").status_code == 302
+    assert 'action="/account/password"' not in founder.text("/account/preferences")
+    assert founder.post("/account/password", password=a["founder_password"]).status_code == 403
+
+
+def test_verification_resumes_the_original_form_without_forwarding_password(a, staff):
+    admin = staff("Human resources lead")
+    once = secrets.token_urlsafe(12)
+    with db.connect(a, "owner") as c:
+        c.execute("update session set verified_at = now() - interval '1 hour' where person_id = %s", (admin.row["person_id"],))
+    data = dict(first="Holly", last="Practice", role="Scheduler", branch="North")
+    url = "/admin/people/start"
+    page = admin.post(url, **data, once=once)
+    assert f'name="held_once" value="{once}"' in page.get_data(as_text=True)
+    r = admin.post("/verify", password=a["staff_password"], to=url, held="yes", held_once=once,
+                   once=secrets.token_urlsafe(12), **data)
+    assert r.status_code == 200 and not r.location
+    html = r.get_data(as_text=True)
+    assert f'action="{url}"' in html and a["staff_password"] not in html
+    assert 'name="password"' not in html and f'name="once" value="{once}"' in html
+    credential(admin.post(url, **data, once=once))
+    assert admin.post(url, **data, once=once).status_code == 302
+    assert admin.post("/verify", password=a["staff_password"], to="/\t/invalid.test").location == "/"

@@ -1,10 +1,12 @@
 """A person's own account: giving the password again, their workspace, what they prefer, and locking the screen. AC02 to AC05,
 ported from docs/design/faith/1.3/desktop/operations.js. There are no passkeys and no phone sign-in, so nothing here offers one."""
-import re
+import re, secrets
 from urllib.parse import urlencode
 from flask import request, redirect, g
 from psycopg.types.json import Jsonb
+from werkzeug.security import generate_password_hash
 from .. import db
+from ..passwords import why_not
 from ..ui import desk as d
 from ..ui.html import j, el, post, hidden
 from .base import help_sheet
@@ -12,7 +14,11 @@ from .base import help_sheet
 FRESH = "15 minutes"          # how long a password counts before something sensitive asks for it again
 ALERTS = [("changes", "Changes to my schedule or patients", [("now", "Right away"), ("day", "In my daily summary")]), ("due", "A date coming up on my work", [("now", "Right away"), ("day", "In my daily summary"), ("no", "Don't tell me")]),
           ("summary", "My daily summary", [("start", "Start of the day"), ("end", "End of the day"), ("no", "Don't send one")])]
-here = lambda to: to if re.match(r"/(?![/\\])", to or "") else "/"         # only ever a page of this app
+def here(to):
+    """A page in this app. Browsers strip tabs and newlines before interpreting a URL."""
+    if not to or not to.startswith("/") or to.startswith("//") or re.search(r"[\\\x00-\x1f\x7f]", to):
+        return "/"
+    return to
 
 def ago(mins):
     n, word = (mins, "minute") if mins < 60 else (mins // 60, "hour")
@@ -29,22 +35,34 @@ def routes(app, k):
         with db.connect(s) as c:
             who = c.execute("select login from person where person_id = %s", (g.me["signed_in"],)).fetchone()["login"]
             p, wrong = k.matches(c, who, request.form.get("password", ""))
-            if p: c.execute("update session set verified_at = now(), locked = false where token_hash = %s", (g.me["token_hash"],))
+            if p:
+                changed = c.execute("""update session set verified_at = clock_timestamp(), locked = false
+                    where token_hash = %s and person_id = %s and locked = %s and ends > clock_timestamp()
+                    and exists (select 1 from person where person_id = %s and active and password_hash = %s)""",
+                    (g.me["token_hash"], p["person_id"], g.me["locked"], p["person_id"], p["password_hash"]))
+                if not changed.rowcount: return "This sign-in has changed. Sign in again."
         return wrong
 
-    typed = lambda: {n: v for n, v in request.form.items() if n not in ("csrf", "password", "to", "back", "held")}
+    def typed():
+        reserved = {"csrf", "password", "new_password", "current_password", "again", "key", "token", "to", "back", "held", "once", "once_words"}
+        return {n: v for n, v in request.form.items() if n not in reserved}
 
     # AC02
     def ask(to, back="/", wrong=None, held=None):
         """back: where to go instead. held: a form they'd already filled in. It waits here, and goes on its way once the password is right."""
-        keep = j(hidden(to=to, back=back), hidden(held="yes", **held) if held else "")
+        keep = j(hidden(to=to, back=back), hidden(held="yes", **held) if held is not None else "")
         return k.cover("AC02", "Verify it's you", "Secure access", d.stack(d.txt(f"{s['name']} · staff access"),
             post("/verify", keep, d.stack(d.well(d.row(d.sub("Use your password", "FAITH doesn't have passkeys yet."), d.icon("lock", 24))), *word(wrong), el("button", "Continue", cls="btn primary"))),
             d.btn("Go back without it", back), d.note("Can't remember it?", "Ask your agency's administrator. No patient information is needed."), out("Cancel and return to sign-in")), code=401 if wrong else 200)
     def sure(back="/"):
         """Call this before something sensitive. None when the password was given lately. Otherwise the page to send back."""
-        with k.seen() as c: ok = c.execute("select verified_at > now() - %s::interval ok from session where token_hash = %s", (FRESH, g.me["token_hash"])).fetchone()["ok"]
-        return None if ok else redirect("/verify?" + urlencode({"to": request.full_path.rstrip("?"), "back": back})) if request.method == "GET" else ask(request.path, back, held=typed())
+        with k.seen() as c:
+            session = c.execute("select verified_at > now() - %s::interval ok from session where token_hash = %s", (FRESH, g.me["token_hash"])).fetchone()
+        if not session: return redirect("/sign-in")
+        if session["ok"]: return None
+        if request.method == "GET":
+            return redirect("/verify?" + urlencode({"to": request.full_path.rstrip("?"), "back": back}))
+        return ask(request.path, back, held=dict(typed(), held_once=request.form.get("once", "")))
     k.sure = sure
 
     @k.screen("AC02")
@@ -56,7 +74,16 @@ def routes(app, k):
         wrong = right_password()
         if wrong: return ask(to, here(f.get("back")), wrong, held)
         with k.seen() as c: k.note(c, "changed", "Gave the password again")
-        return redirect(to, 307 if held else 303)
+        if held is None: return redirect(to, 303)
+        # A 307 would post the password itself to the next page. Send only the
+        # original fields and the original receipt key to the intended form.
+        if not to.startswith(("/admin/people/", "/admin/obligations/")): return k.refuse("Resume a form")
+        key = held.pop("held_once", "") or secrets.token_urlsafe(12)
+        return k.cover("AC02", "Identity verified", "Secure access", d.stack(
+            d.txt("Your changes haven't been saved yet. Continue to submit them.", "muted"),
+            el("form", hidden(csrf=g.me["csrf"], once=key, **held),
+               el("button", "Submit changes", cls="btn primary"), method="post", action=to),
+            d.btn("Go back without saving", here(f.get("back")))))
 
     # AC03
     @k.screen("AC03")
@@ -80,14 +107,55 @@ def routes(app, k):
         said = lambda x: d.tag("Current", "mint") if x["here"] else f"{'Locked, last' if x['locked'] else 'Last'} used {ago(x['mins']).lower()}"
         big = p.get("text", request.cookies.get("faith_text", "normal")); pick = lambda n, options, v: el("select", (el("option", t, value=o, selected=o == v) for o, t in options), name=n, cls="say", id=n)
         account = d.panel("Account", d.stack(d.between(d.sub(g.me["name"], f"{g.me['role']} · {branch()}"), d.wrap("avatar", "".join(x[0] for x in g.me["name"].split()[:2]).upper())), d.row("Sign-in name", login), d.row("Local time", f"{now:%-I:%M %p, %b %-d}"), d.row("Delegated roles", "None"), d.btn("Switch workspace", k.url("AC03")), d.btn("Your work, and what FAITH holds about it", k.url("MYW"))))
-        sessions = d.panel("Active sessions", d.stack(*[d.row(name(x), said(x)) for x in open_[:4]], d.btn("Review devices", open="devices")))
+        mine = g.me["person_id"] == g.me["signed_in"]
+        password = d.dialog("password", "Change your password", d.form("/account/password",
+            d.say("password", "Current password", "password", need=True, autocomplete="current-password"),
+            d.say("new_password", "New password", "password", need=True, autocomplete="new-password", minlength=12, hint="At least 12 characters"),
+            d.say("again", "Repeat the new password", "password", need=True, autocomplete="new-password"),
+            d.txt("Every device will be signed out, including this one. Sign in again with your new password."),
+            save="Change password")) if mine else ""
+        sessions = d.panel("Active sessions", d.stack(*[d.row(name(x), said(x)) for x in open_[:4]], d.btn("Review devices", open="devices"), d.btn("Change password", open="password") if mine else ""))
         look = d.panel("Display & language", d.stack(d.grid(2, d.field("Language", "English (US)"), d.say("text", "Text size", options=[("normal", "Standard"), ("large", "Large · 113%")], value=big)), d.row("High contrast", d.tag("Always on", "mint")), d.row("Reduce motion", "Follows your device"), d.row("Table rows", "Comfortable")))
         tell = d.panel("Notifications", d.stack(*[d.row(el("label", label, for_=n), pick(n, options, p.get("alerts", {}).get(n, options[0][0]))) for n, label, options in ALERTS],
             d.note("Required alerts stay on", "Danger to a patient, and anything already late, goes to whoever's on duty. Nothing you choose here turns that off. FAITH isn't sending alerts yet, so your choices are kept for when it does.", "warn")))
         def device(x): return d.well(d.between(d.sub(name(x), f"Signed in {ago(x['since']).lower()}. Last used {ago(x['mins']).lower()}{', and locked' if x['locked'] else ''}"), d.tag("Current", "mint") if x["here"] else d.do("End it", "/account/sessions/end", session=x["id"])))
         devices = d.dialog("devices", "Where you're signed in", d.stack(*map(device, open_), d.txt("Ending one signs that device out the next time it's touched. Every sign-in ends by itself after 12 hours."), post("/lock", hidden(back="/account/preferences"), el("button", d.icon("lock", 22), "Lock this screen", cls="sheetButton"))))
         body = post("/account/preferences", d.cols(1, 1.45, j(account, sessions), j(look, tell)), id="prefs")
-        return k.desk("AC04", body, actions=[el("button", "Undo edits", cls="btn", type="reset", form="prefs"), el("button", "Save preferences", cls="btn primary", form="prefs")], dialogs=[devices])
+        return k.desk("AC04", body, actions=[el("button", "Undo edits", cls="btn", type="reset", form="prefs"), el("button", "Save preferences", cls="btn primary", form="prefs")], dialogs=[devices, password])
+
+    @k.change("/account/password")
+    def change_password():
+        """Only the signed-in person can change their own password."""
+        who = g.me["signed_in"]
+        if who != g.me["person_id"]: return k.refuse("Change a password while working as somebody else")
+        f = request.form
+        pw = f.get("new_password", "")
+        with db.connect(s) as c:
+            login = c.execute("select login from person where person_id = %s", (who,)).fetchone()["login"]
+            person, wrong = k.matches(c, login, f.get("password", ""))
+        if not person: return k.back(wrong, to="/account/preferences", box="password")
+        if person["first_until"] or person["person_id"] != who: return k.refuse("Change password")
+        reason = why_not(person, pw, f.get("again", ""))
+        if reason: return k.back(reason, to="/account/preferences", box="new_password")
+        new_hash = generate_password_hash(pw)
+        # Recheck after hashing. A reset or lock on a different device wins, even
+        # when it happened while the current password was being checked.
+        with db.connect(s, "owner") as c:
+            unchanged = c.execute("""select 1 from person where person_id = %s and kind = 'person'
+                and active and first_until is null and password_hash = %s for update""",
+                (who, person["password_hash"])).fetchone()
+            current = unchanged and c.execute("""select 1 from session where token_hash = %s and person_id = %s
+                and acts_as is null and not locked and ends > clock_timestamp() for update""",
+                (g.me["token_hash"], who)).fetchone()
+            if not current:
+                k.note(c, "refused", "Password change after sign-in changed")
+                return redirect("/sign-in")
+            c.execute("update person set password_hash = %s where person_id = %s", (new_hash, who))
+            c.execute("delete from session where person_id = %s or acts_as = %s", (who, who))
+            k.note(c, "changed", "Changed own password and ended all sign-ins")
+        response = k.back("Password changed. Sign in again with your new password.", to="/sign-in")
+        response.delete_cookie("faith_session")
+        return response
 
     @k.change("/account/preferences")
     def preferences():
@@ -131,5 +199,8 @@ def routes(app, k):
     def unlock():
         wrong = right_password()
         if wrong: return locked(wrong)
-        with k.seen() as c: k.note(c, "changed", "Unlocked the screen"); at = c.execute("select left_at from session where token_hash = %s", (g.me["token_hash"],)).fetchone()["left_at"]
-        return redirect(here(at), 303)
+        with k.seen() as c:
+            session = c.execute("select left_at from session where token_hash = %s", (g.me["token_hash"],)).fetchone()
+            if not session: return redirect("/sign-in", 303)
+            k.note(c, "changed", "Unlocked the screen")
+        return redirect(here(session["left_at"]), 303)
