@@ -536,3 +536,65 @@ at,after_commit,what,note,kind,planted,caught,missed,false
 2026-12-27 13:26,da92669,offices,"Step 11, as it ships",sicker patients,3,1,2,1
 2026-12-27 13:26,da92669,offices,"Step 11, as it ships",sicker patients taken for poor packets,3,3,0,0
 2026-12-27 13:26,da92669,offices,"Step 11, as it ships",a share shown under 20 episodes,12,12,0,0
+2026-12-28 02:44,90c709b,flags,"Step 12, as it ships",aide_supervision_late,33,33,0,0
+2026-12-28 02:44,90c709b,flags,"Step 12, as it ships",diagnosis_not_in_doctors_record,33,33,0,0
+2026-12-28 02:44,90c709b,flags,"Step 12, as it ships",discharge_summary_late,33,33,0,0
+2026-12-28 02:44,90c709b,flags,"Step 12, as it ships",first_visit_late,33,33,0,27
+2026-12-28 02:44,90c709b,flags,"Step 12, as it ships",goal_said_met_and_not_met,30,30,0,0
+2026-12-28 02:44,90c709b,flags,"Step 12, as it ships",homebound_contradicted,33,33,0,0
+2026-12-28 02:44,90c709b,flags,"Step 12, as it ships",late_resumption,30,30,0,0
+2026-12-28 02:44,90c709b,flags,"Step 12, as it ships",medicine_lists_disagree,34,34,0,0
+2026-12-28 02:44,90c709b,flags,"Step 12, as it ships",need_ended_visits_went_on,30,30,0,0
+2026-12-28 02:44,90c709b,flags,"Step 12, as it ships",note_copied_forward,33,33,0,0
+2026-12-28 02:44,90c709b,flags,"Step 12, as it ships",notice_late,33,33,0,0
+2026-12-28 02:44,90c709b,flags,"Step 12, as it ships",order_never_signed,33,33,0,0
+2026-12-28 02:44,90c709b,flags,"Step 12, as it ships",order_vs_note,31,31,0,0
+2026-12-28 02:44,90c709b,flags,"Step 12, as it ships",ordered_visit_not_made,33,33,0,5
+2026-12-28 02:44,90c709b,flags,"Step 12, as it ships",promise_without_staff,33,33,0,0
+2026-12-28 02:44,90c709b,flags,"Step 12, as it ships",recertification_outside_window,31,31,0,2
+2026-12-28 02:44,90c709b,flags,"Step 12, as it ships",scores_contradict,34,33,1,0
+2026-12-28 02:44,90c709b,flags,"Step 12, as it ships",therapy_check_late,30,30,0,0
+2026-12-28 02:44,90c709b,flags,"Step 12, as it ships",transfer_recorded_late,33,33,0,0
+2026-12-28 02:44,90c709b,flags,"Step 12, as it ships",unsigned_note_on_claim,33,33,0,0
+2026-12-28 02:44,90c709b,flags,"Step 12, as it ships",visit_note_out_of_window,33,33,0,0
+2026-12-28 02:44,90c709b,flags,"Step 12, as it ships",visit_note_wrong_problem,34,34,0,0
+2026-12-28 02:44,90c709b,flags,"Step 12, as it ships",visits_past_approval,33,33,0,7
+2026-12-28 02:44,90c709b,flags,"Step 12, as it ships",wrong_person_did_assessment,30,30,0,0
+2026-12-28 02:44,90c709b,only looks wrong,"Step 12, as it ships",denied_in_error,52,52,0,
+2026-12-28 02:44,90c709b,only looks wrong,"Step 12, as it ships",later_start_was_ordered,30,30,0,
+2026-12-28 02:44,90c709b,only looks wrong,"Step 12, as it ships",left_home_for_a_good_reason,46,46,0,
+2026-12-28 02:44,90c709b,only looks wrong,"Step 12, as it ships",lists_differed_and_were_settled,46,46,0,
+2026-12-28 02:44,90c709b,only looks wrong,"Step 12, as it ships",missed_with_a_reason,127,126,1,
+2026-12-28 02:44,90c709b,only looks wrong,"Step 12, as it ships",no_improvement_but_still_skilled,41,41,0,
+2026-12-28 02:44,90c709b,only looks wrong,"Step 12, as it ships",observation_is_not_a_transfer,24,24,0,
+2026-12-28 02:44,90c709b,only looks wrong,"Step 12, as it ships",return_serves_as_recert,15,15,0,
+2026-12-28 02:44,90c709b,only looks wrong,"Step 12, as it ships",signed_late_but_before_the_claim,35,35,0,
+2026-12-28 02:44,90c709b,only looks wrong,"Step 12, as it ships",therapist_opened_the_case,44,44,0,
+2026-12-28 02:44,90c709b,only looks wrong,"Step 12, as it ships",visit_note_after_start,24,24,0,
+2026-12-28 02:44,90c709b,only looks wrong,"Step 12, as it ships",walks_alone_needs_two_to_stand,21,21,0,
+2026-12-28 02:44,90c709b,only looks wrong,"Step 12, as it ships",wound_closed_teaching_goes_on,11,11,0,
+2026-12-28 02:44,90c709b,skilled needs,"Step 12, as it ships",catheter,34,34,0,0
+2026-12-28 02:44,90c709b,skilled needs,"Step 12, as it ships",fits_nothing,32,32,0,0
+2026-12-28 02:44,90c709b,skilled needs,"Step 12, as it ships",heat_treatment,32,32,0,0
+2026-12-28 02:44,90c709b,skilled needs,"Step 12, as it ships",injection_iv,60,60,0,0
+2026-12-28 02:44,90c709b,skilled needs,"Step 12, as it ships",maintenance_therapy,44,44,0,0
+2026-12-28 02:44,90c709b,skilled needs,"Step 12, as it ships",managing_plan,74,74,0,0
+2026-12-28 02:44,90c709b,skilled needs,"Step 12, as it ships",observation,286,286,0,60
+2026-12-28 02:44,90c709b,skilled needs,"Step 12, as it ships",occupational_therapy,52,52,0,76
+2026-12-28 02:44,90c709b,skilled needs,"Step 12, as it ships",oral_medicines,40,40,0,0
+2026-12-28 02:44,90c709b,skilled needs,"Step 12, as it ships",ostomy,34,34,0,0
+2026-12-28 02:44,90c709b,skilled needs,"Step 12, as it ships",oxygen,44,44,0,0
+2026-12-28 02:44,90c709b,skilled needs,"Step 12, as it ships",physical_therapy,232,232,0,88
+2026-12-28 02:44,90c709b,skilled needs,"Step 12, as it ships",psychiatric_nursing,32,32,0,0
+2026-12-28 02:44,90c709b,skilled needs,"Step 12, as it ships",rehab_nursing,32,32,0,0
+2026-12-28 02:44,90c709b,skilled needs,"Step 12, as it ships",speech_therapy,84,84,0,0
+2026-12-28 02:44,90c709b,skilled needs,"Step 12, as it ships",teaching,265,265,0,44
+2026-12-28 02:44,90c709b,skilled needs,"Step 12, as it ships",tube_airway,62,62,0,0
+2026-12-28 02:44,90c709b,skilled needs,"Step 12, as it ships",wound_care,160,160,0,0
+2026-12-28 02:44,90c709b,still needed,"Step 12, as it ships",need_ended_visits_went_on,30,30,0,0
+2026-12-28 02:44,90c709b,still needed,"Step 12, as it ships",no_improvement_but_still_skilled,41,41,0,0
+2026-12-28 02:44,90c709b,still needed,"Step 12, as it ships",wound_closed_teaching_goes_on,11,11,0,0
+2026-12-28 02:45,90c709b,offices,"Step 12, as it ships",poor packets,4,3,1,1
+2026-12-28 02:45,90c709b,offices,"Step 12, as it ships",sicker patients,3,1,2,1
+2026-12-28 02:45,90c709b,offices,"Step 12, as it ships",sicker patients taken for poor packets,3,3,0,0
+2026-12-28 02:45,90c709b,offices,"Step 12, as it ships",a share shown under 20 episodes,12,12,0,0
