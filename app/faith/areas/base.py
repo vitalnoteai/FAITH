@@ -30,6 +30,13 @@ def routes(app, k):
         return None, "That didn't match. Check the name and password." if len(recent) < 5 else "Too many tries. Wait five minutes."
     k.matches = matches
 
+    def signed_in(c, p):
+        """The page they land on, with a session of their own."""
+        t = secrets.token_urlsafe(32); device = "Phone or tablet" if any(x in request.headers.get("User-Agent", "") for x in ("Mobile", "Android", "iPad")) else "Computer"
+        c.execute("insert into session(token_hash, person_id, csrf, device, ends) values (%s,%s,%s,%s, now() + interval '12 hours')", (app.digest(t), p["person_id"], secrets.token_urlsafe(18), device)); db.log(c, p["person_id"], "signed in", "Signed in")
+        r = redirect("/"); r.set_cookie("faith_session", t, httponly=True, samesite="Strict", secure=os.environ.get("FAITH_HTTP") != "1", max_age=43200); k.dress(r, p["person_id"]); return r
+    k.signed_in = signed_in
+
     # AC01
     @app.route("/sign-in", methods=["GET", "POST"])
     def sign_in():
@@ -37,10 +44,7 @@ def routes(app, k):
         if request.method == "POST":
             with db.connect(s) as c:
                 p, wrong = matches(c, request.form.get("login", "").strip().lower()[:60], request.form.get("password", ""))
-                if p:
-                    t = secrets.token_urlsafe(32); device = "Phone or tablet" if any(x in request.headers.get("User-Agent", "") for x in ("Mobile", "Android", "iPad")) else "Computer"
-                    c.execute("insert into session(token_hash, person_id, csrf, device, ends) values (%s,%s,%s,%s, now() + interval '12 hours')", (app.digest(t), p["person_id"], secrets.token_urlsafe(18), device)); db.log(c, p["person_id"], "signed in", "Signed in")
-                    r = redirect("/"); r.set_cookie("faith_session", t, httponly=True, samesite="Strict", secure=os.environ.get("FAITH_HTTP") != "1", max_age=43200); k.dress(r, p["person_id"]); return r
+                if p: return signed_in(c, p)
         body = d.stack(d.txt("Sign in to your agency workspace.", "muted"), d.field("Agency", s["name"]), d.note(wrong, "", "warn") if wrong else "",
             el("form", d.stack(d.say("login", "Your sign-in name", autocomplete="username", autofocus=True, need=True, autocapitalize="none"), d.say("password", "Password", "password", autocomplete="current-password", need=True), el("button", "Continue", cls="btn primary")), method="post", action="/sign-in"),
             d.btn("Sign-in help", open="help"))

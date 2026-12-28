@@ -1,0 +1,10 @@
+# Only what the package is made from goes to whoever builds it. The answer key, the exam and the designs never do.
+*
+!app/requirements.txt
+!app/faith
+!app/scorer/results.csv
+!registers
+!data/made-up-agency/agency
+!data/made-up-agency/patients
+!data/made-up-agency/operations
+**/__pycache__

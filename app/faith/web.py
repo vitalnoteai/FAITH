@@ -48,6 +48,13 @@ def make(slug=None):
 
     for a in AREAS: importlib.import_module(f"{__package__}.areas.{a}").routes(app, k)
 
+    @app.after_request
+    def as_sent(r):
+        """What stands between FAITH and the browser hands every answer on as it was written, and keeps no copy. Nobody finds this through a search page."""
+        r.headers["X-Robots-Tag"] = "noindex, nofollow"; now = r.headers.get("Cache-Control", "")
+        if "no-transform" not in now: r.headers["Cache-Control"] = ", ".join(x for x in (now, "no-transform", "" if "no-store" in now or "private" in now else "private") if x)
+        return r
+
     @app.errorhandler(404)
     def missing(e):
         return k.refuse("A page that isn't here: " + request.path[:120], code=404) if g.get("me") else redirect("/sign-in")

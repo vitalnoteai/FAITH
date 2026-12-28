@@ -195,6 +195,23 @@ python3 -m faith.setup look quillfeather      what's in it, and what stands betw
 
 Only a copy opened this way can be cleared, and only while a trial is in it, so it won't touch the practice agency or one that never had a trial. Stop the app before clearing and start it again after, because the one that was running still has the old keys.
 
+### At an address on the internet, from one Windows computer
+
+This runs the practice agency in Docker and gives it an address through the Cloudflare account that owns the domain. There's no hosting bill. It's up while that computer is on, awake and online. In PowerShell:
+
+```
+$env:FAITH_ADDRESS='faith.example.com'; irm https://raw.githubusercontent.com/vitalnoteai/FAITH/main/app/host/setup.ps1 | iex
+```
+
+- It looks for Docker Desktop and offers to install it, builds FAITH and the made-up agency, opens Cloudflare's own page for a yes, points the address at this computer and opens the page where the founder picks a password. Run it again any time to pick up where it stopped or to update FAITH. It deletes nothing except the key Cloudflare gave it for the whole domain, once it's done with it.
+- FAITH calls out to Cloudflare and visitors come back in that way, so no port on the computer or the router is opened. On that computer it's also at http://localhost:8748.
+- The founder's first password opens one page, where they pick their own. After that it's no good. If they forget theirs, `$env:FAITH_KEY='a new one, 16 characters or more'` in front of the same line gives them a new first password.
+- The settings are in the FAITH-review folder in the user's own folder. The logins and the database are in Docker's own storage.
+- If a later FAITH keeps things in a different shape, it won't open the old copy and says so. `FAITH_AGENCY=another` in the .env file builds a fresh one beside it.
+- It has only made-up people in it. It isn't set up for real ones.
+
+Any other host that runs containers can use the same package: `python -m faith.host` with `FAITH_AGENCY`, `FAITH_ADMIN`, `FAITH_FIRST_PASSWORD` and a folder that's kept at `/data`. The top of host.py says what each one is.
+
 ## Tests
 
 ```
@@ -225,7 +242,7 @@ A full run takes over an hour with three groups at a time when the computer has 
 | 1 | Set the clock to June 15, 2026 and nothing later shows | Passed, and on three other days |
 | 1 | The answer key can't be read by any part of FAITH | Passed |
 | 1 | AI cost tells and stops at the right call | Passed, and with 12 calls at once |
-| 1 | The same tests on a second kind of host (HH-720) | **Not run.** Docker isn't running here, so the package file isn't tested either |
+| 1 | The same tests on a second kind of host (HH-720) | **Not run in full.** The package was built and run in Docker on December 28, 2026, with its database on another machine, and 575 of its pages were opened as 30 different jobs with none failing. The tests themselves haven't been run inside it |
 | 2 | Every window comes out right on both sides of its limit, for all 1,000 patients, with no AI running | Passed. A second count, written apart from the first, agrees on about 13,500 dates |
 | 3 | Ruth's three items open and close on their days | Passed. The order, the medicines and the face-to-face visit open May 4 and close May 5 |
 | 3 | The packet mistakes are scored against the key | 198 of 198 caught on the first run, 0 missed |

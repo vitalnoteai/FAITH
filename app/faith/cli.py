@@ -21,7 +21,7 @@ def make(slug, name, **more):
     It looks first, before anything is written down. Two people can pick the same short name on two machines that share a database, and the second one's settings must never come to stand for the first one's agency."""
     with psycopg.connect(ADMIN, autocommit=True) as a:
         if a.execute("select 1 from pg_database where datname = %s union all select 1 from pg_roles where rolname = any(%s)", (f"faith_{slug}", [f"faith_{slug}_owner", f"faith_{slug}_app"])).fetchone(): raise Taken(f"There's already a database or a login called faith_{slug}. Nothing was changed")
-        s = settings.create(slug, name, **more)
+        s = settings.create(slug, name, **({"host": a.info.host, "port": a.info.port} if not a.info.host.startswith("/") else {}), **more)          # its database is wherever FAITH_ADMIN's is, on this machine or another one
         try: roles(a, s)
         except (psycopg.errors.DuplicateObject, psycopg.errors.UniqueViolation): os.remove(settings.path(slug)); raise Taken(f"Somebody else just made a database called faith_{slug}. Nothing was changed") from None          # at the same moment, on another machine
         a.execute(sql.SQL("create database {} owner {}").format(sql.Identifier(s["db"]), sql.Identifier(s["owner"])))

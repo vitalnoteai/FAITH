@@ -1,5 +1,12 @@
 # Version history
 
+## Somewhere to look at it · 2026-12-28
+
+- The practice agency can run at an address on the internet from one Windows computer, with one line to paste (app/README.md). It builds itself, starts again by itself, and opens no port.
+- The founder gets a link that opens one page, where they pick their own password. It works once.
+- The package file had never been run. It was missing three lists that some pages read, and it could only use a database on the same machine. Both are fixed, and tests check them now.
+- Moving the day works out all 1,000 patients again, about half a minute. The page now says so while it's happening, and a copy that has just started does it before anybody is let in.
+
 ## Step 12 of 12, the exam and the first agency · 2026-12-27
 
 - The outside exam is built and hasn't been taken. Cases come in as a spreadsheet, FAITH's answers are sealed before the writers' open, and a person decides whether each one was caught (HH-714). It needs 100 cases from people who didn't build FAITH, and there are none yet (OD-36).

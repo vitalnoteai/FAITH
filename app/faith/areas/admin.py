@@ -250,6 +250,12 @@ def routes(app, k):
         except psycopg.errors.InsufficientPrivilege: pass          # an export waits, so no message can be written. The log has it, and the new password can't confirm that export
         return r
 
+    def why_not(p, pw, again):
+        """What's wrong with a password somebody picked, or nothing."""
+        return "The two don't match." if pw != again else "Use at least 12 characters. A few words in a row work well." if len(pw) < 12 else "Pick one that isn't your name or your sign-in name." if p["login"] in pw.lower() or any(w in pw.lower() for w in p["name"].lower().split() if len(w) > 3) else "That's the first password. Pick one nobody else has seen." if check_password_hash(p["password_hash"], pw) else None
+    def pick(to, why, wrong, **kept):
+        return k.cover("AC01", "Pick your own password", "FAITH Home Health", d.stack(d.txt(why, "muted"), d.note(wrong, "", "warn") if wrong else "", el("form", d.hidden(**kept), d.stack(d.say("password", "New password", "password", autocomplete="new-password", need=True, minlength=12, hint="At least 12 characters"), d.say("again", "The same one again", "password", autocomplete="new-password", need=True), el("button", "Use this one", cls="btn primary")), method="post", action=to)), code=400 if wrong else 200)
+
     @app.route("/first-password", methods=["GET", "POST"], endpoint="first_password")
     def pick_your_own():
         """The only page a first password opens."""
@@ -258,11 +264,26 @@ def routes(app, k):
         if request.method == "POST":
             pw, again = request.form.get("password", ""), request.form.get("again", "")
             with db.connect(k.s) as c: p = c.execute("select login, name, password_hash from person where person_id = %s", (g.me["signed_in"],)).fetchone()
-            wrong = "The two don't match." if pw != again else "Use at least 12 characters. A few words in a row work well." if len(pw) < 12 else "Pick one that isn't your name or your sign-in name." if p["login"] in pw.lower() or any(w in pw.lower() for w in p["name"].lower().split() if len(w) > 3) else "That's the first password. Pick one nobody else has seen." if check_password_hash(p["password_hash"], pw) else None
+            wrong = why_not(p, pw, again)
             if not wrong:
                 with k.seen() as c: c.execute("select my_password(%s)", (generate_password_hash(pw),)); c.execute("delete from session where person_id = %s and token_hash <> %s", (g.me["signed_in"], g.me["token_hash"])); k.note(c, "changed", "Picked their own password")
                 return redirect("/")
-        return k.cover("AC01", "Pick your own password", "FAITH Home Health", d.stack(d.txt("Somebody at the office has seen the one you just used, so it only opens this page.", "muted"), d.note(wrong, "", "warn") if wrong else "", el("form", d.hidden(csrf=g.me["csrf"]), d.stack(d.say("password", "New password", "password", autocomplete="new-password", need=True, minlength=12, hint="At least 12 characters"), d.say("again", "The same one again", "password", autocomplete="new-password", need=True), el("button", "Use this one", cls="btn primary")), method="post", action="/first-password")), code=400 if wrong else 200)
+        return pick("/first-password", "Somebody at the office has seen the one you just used, so it only opens this page.", wrong, csrf=g.me["csrf"])
+
+    app.open_to_all.add("start_here")
+    @app.route("/start", methods=["GET", "POST"], endpoint="start_here")
+    def start_here():
+        """A link with somebody's first password in it, so there's nothing to copy. Opening it changes nothing, because a mail program may open it before they do. It's checked the way a sign-in is, five wrong tries and all, and it's no good once they've picked their own."""
+        who, key = (request.values.get(x, "") for x in ("who", "key")); wrong = None
+        with db.connect(k.s) as c: p, no = k.matches(c, who.strip().lower()[:60], key)
+        if not p or not p["first_until"]:
+            return k.cover("AC01", "This link doesn't work any more", "FAITH Home Health", d.stack(d.txt(no if p is None and no and "That didn't match" not in no else "It works once, and for 7 days. If you already picked your password, sign in with it. If you didn't, ask whoever sent it for a new one.", "muted"), d.btn("Sign in", "/sign-in", "primary")), code=410)
+        if request.method == "POST":
+            pw = request.form.get("password", ""); wrong = why_not(p, pw, request.form.get("again", ""))
+            if not wrong:
+                with db.as_person(k.s, p["person_id"]) as c: c.execute("select my_password(%s)", (generate_password_hash(pw),)); c.execute("delete from session where person_id = %s", (p["person_id"],)); db.log(c, p["person_id"], "changed", "Picked their own password")
+                with db.connect(k.s) as c: return k.signed_in(c, p)
+        return pick("/start", f"Your sign-in name is {p['login']}. Pick a password only you know.", wrong, who=who, key=key)
 
     # ---- AD01. How a branch is set up, and who the patient line goes to
 
